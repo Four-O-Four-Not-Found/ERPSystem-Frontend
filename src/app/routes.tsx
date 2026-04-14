@@ -6,8 +6,18 @@ import InventoryScreen from "./components/InventoryScreen";
 import SupplierScreen from "./components/SupplierScreen";
 import FinanceScreen from "./components/FinanceScreen";
 import TransactionHistory from "./components/TransactionHistory";
+import LoginScreen from "./components/LoginScreen";
+import LoadingScreen from "./components/LoadingScreen";
 
 export const router = createBrowserRouter([
+  {
+    path: "/login",
+    Component: LoginScreen,
+  },
+  {
+    path: "/loading",
+    Component: LoadingScreen,
+  },
   {
     path: "/",
     Component: Layout,

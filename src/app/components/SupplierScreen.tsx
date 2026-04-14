@@ -89,13 +89,8 @@ const SupplierScreen = () => {
   const selectedSupplierData = suppliers.find((s) => s.id === selectedSupplier);
 
   return (
-    <div className="p-6 space-y-6">
-      {/* Page header */}
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold text-gray-900">Supplier Management</h1>
-          <p className="text-sm text-gray-500 mt-1">Manage suppliers and procurement</p>
-        </div>
+    <div className="px-3 py-6 space-y-6 sm:px-4 lg:px-6">
+      <div className="flex items-start justify-end">
         <button className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 flex items-center gap-2">
           <Plus size={16} />
           Add Supplier

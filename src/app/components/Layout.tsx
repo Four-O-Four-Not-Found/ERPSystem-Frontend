@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Outlet, Link, useLocation } from "react-router";
+import { useEffect, useState } from "react";
+import { Outlet, Link, Navigate, useLocation } from "react-router";
 import {
   LayoutDashboard,
   ShoppingCart,
@@ -8,35 +8,66 @@ import {
   DollarSign,
   Menu,
   Bell,
-  Search,
   ChevronLeft,
   ChevronDown,
   Receipt,
+  LogOut,
 } from "lucide-react";
-
-type UserRole = "admin" | "cashier" | "inventory_manager";
+import { roleAllowedRoutes, roleDefaultRoute, type UserRole, useAuth } from "../auth";
 
 const Layout = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [userRole, setUserRole] = useState<UserRole>("admin");
   const [roleDropdownOpen, setRoleDropdownOpen] = useState(false);
   const location = useLocation();
+  const { user, isAuthenticated, logout } = useAuth();
+
+  useEffect(() => {
+    const updateSidebarState = () => {
+      setSidebarCollapsed(window.innerWidth < 1024);
+    };
+
+    updateSidebarState();
+    window.addEventListener("resize", updateSidebarState);
+    return () => window.removeEventListener("resize", updateSidebarState);
+  }, []);
+
+  if (!isAuthenticated || !user) {
+    return <Navigate to="/login" replace />;
+  }
 
   const navItems = [
     { path: "/", icon: LayoutDashboard, label: "Dashboard", roles: ["admin"] },
-    { path: "/pos", icon: ShoppingCart, label: "Sales", roles: ["admin", "cashier"] },
+    { path: "/pos", icon: ShoppingCart, label: "Sales", roles: ["cashier"] },
     { path: "/transactions", icon: Receipt, label: "Transactions", roles: ["admin", "cashier"] },
     { path: "/inventory", icon: Package, label: "Inventory", roles: ["admin", "inventory_manager"] },
     { path: "/suppliers", icon: Users, label: "Suppliers", roles: ["admin", "inventory_manager"] },
     { path: "/finance", icon: DollarSign, label: "Finance", roles: ["admin"] },
   ];
+  const pageMeta: Record<string, { title: string; subtitle: string }> = {
+    "/": { title: "Dashboard Overview", subtitle: "Real-time metrics and system status" },
+    "/pos": { title: "Point of Sale", subtitle: "Process sales and create customer orders" },
+    "/transactions": { title: "Transaction History", subtitle: "View and manage all sales transactions" },
+    "/inventory": { title: "Inventory Management", subtitle: "Track and manage product stock levels" },
+    "/suppliers": { title: "Supplier Management", subtitle: "Manage suppliers and procurement" },
+    "/finance": { title: "Finance Dashboard", subtitle: "Financial overview and accounting" },
+  };
 
-  const filteredNavItems = navItems.filter(item => item.roles.includes(userRole));
+  const filteredNavItems = navItems.filter((item) => item.roles.includes(user.role));
+  const allowedRoutes = roleAllowedRoutes[user.role];
+  const isRouteAllowed = allowedRoutes.includes(location.pathname);
+  const currentPage = pageMeta[location.pathname] ?? pageMeta["/"];
+  const showTopProfile = user.role !== "cashier";
+  const showTopNotifications = user.role !== "cashier";
+  const hideTopHeader = user.role === "cashier" && location.pathname === "/pos";
+
+  if (!isRouteAllowed) {
+    return <Navigate to={roleDefaultRoute[user.role]} replace />;
+  }
 
   const getRoleDisplayName = (role: UserRole) => {
     switch (role) {
       case "admin":
-        return "Admin User";
+        return "Admin";
       case "cashier":
         return "Cashier";
       case "inventory_manager":
@@ -60,21 +91,37 @@ const Layout = () => {
   };
 
   return (
-    <div className="flex h-screen bg-gray-50">
+    <div className="flex h-screen bg-gradient-to-br from-emerald-50 via-white to-red-50">
       {/* Sidebar */}
       <aside
-        className={`bg-white border-r border-gray-200 transition-all duration-300 flex flex-col ${
+        className={`border-r border-emerald-100 bg-white/95 backdrop-blur transition-all duration-300 flex flex-col ${
           sidebarCollapsed ? "w-16" : "w-64"
         }`}
       >
         {/* Logo */}
-        <div className="h-16 flex items-center justify-between px-4 border-b border-gray-200">
+        <div className="h-16 flex items-center justify-between px-3 sm:px-4 border-b border-emerald-100">
           {!sidebarCollapsed && (
-            <span className="font-semibold text-gray-900">Hardware ERP</span>
+            <div className="flex items-center gap-3">
+              <img
+                src="/logo.jpg"
+                alt="Hardware ERP logo"
+                className="h-10 w-10 rounded-xl border border-emerald-100 object-cover"
+              />
+              <div>
+                <span className="block font-semibold text-slate-900 text-sm xl:text-base">FLOREMI</span>
+              </div>
+            </div>
+          )}
+          {sidebarCollapsed && (
+            <img
+              src="/logo.jpg"
+              alt="Hardware ERP logo"
+              className="h-9 w-9 rounded-xl border border-emerald-100 object-cover"
+            />
           )}
           <button
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className="p-2 hover:bg-gray-100 rounded-lg text-gray-600"
+            className="p-2 hover:bg-emerald-50 rounded-lg text-slate-600"
           >
             {sidebarCollapsed ? <Menu size={20} /> : <ChevronLeft size={20} />}
           </button>
@@ -88,11 +135,11 @@ const Layout = () => {
             return (
               <Link
                 key={item.path}
-                to={item.path}
+                to={`/loading?to=${encodeURIComponent(item.path)}`}
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors ${
                   isActive
-                    ? "bg-blue-50 text-blue-600"
-                    : "text-gray-700 hover:bg-gray-100"
+                    ? "bg-emerald-50 text-emerald-700"
+                    : "text-slate-700 hover:bg-red-50"
                 }`}
               >
                 <Icon size={20} />
@@ -102,87 +149,119 @@ const Layout = () => {
           })}
         </nav>
 
-        {/* User info with role switcher */}
-        {!sidebarCollapsed && (
-          <div className="p-4 border-t border-gray-200">
+        {user.role === "cashier" && !sidebarCollapsed && (
+          <div className="border-t border-emerald-100 p-3">
             <div className="relative">
               <button
                 onClick={() => setRoleDropdownOpen(!roleDropdownOpen)}
-                className="w-full flex items-center gap-3 hover:bg-gray-50 rounded-lg p-2 -m-2 transition-colors"
+                className="flex w-full items-center gap-3 rounded-xl border border-emerald-100 bg-white px-3 py-2 transition hover:bg-emerald-50"
               >
-                <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white text-sm">
-                  {getRoleInitial(userRole)}
+                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-600 to-red-600 flex items-center justify-center text-white text-sm">
+                  {getRoleInitial(user.role)}
                 </div>
-                <div className="flex-1 min-w-0 text-left">
-                  <div className="text-sm font-medium text-gray-900 truncate">
-                    {getRoleDisplayName(userRole)}
+                <div className="min-w-0 flex-1 text-left">
+                  <div className="text-sm font-medium text-slate-900 truncate">
+                    {user.name}
                   </div>
-                  <div className="text-xs text-gray-500 capitalize">{userRole.replace("_", " ")}</div>
+                  <div className="text-xs text-slate-500">
+                    {getRoleDisplayName(user.role)}
+                  </div>
                 </div>
-                <ChevronDown size={16} className="text-gray-400" />
+                <ChevronDown size={16} className="text-slate-400" />
               </button>
 
-              {/* Role dropdown */}
               {roleDropdownOpen && (
                 <>
                   <div
                     className="fixed inset-0 z-10"
                     onClick={() => setRoleDropdownOpen(false)}
                   />
-                  <div className="absolute bottom-full left-0 right-0 mb-2 bg-white border border-gray-200 rounded-lg shadow-lg z-20 overflow-hidden">
-                    {(["admin", "cashier", "inventory_manager"] as UserRole[]).map((role) => (
-                      <button
-                        key={role}
-                        onClick={() => {
-                          setUserRole(role);
-                          setRoleDropdownOpen(false);
-                        }}
-                        className={`w-full px-4 py-2.5 text-left text-sm hover:bg-gray-50 transition-colors ${
-                          userRole === role ? "bg-blue-50 text-blue-600 font-medium" : "text-gray-700"
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <div
-                            className={`w-6 h-6 rounded-full flex items-center justify-center text-xs text-white ${
-                              userRole === role ? "bg-blue-600" : "bg-gray-400"
-                            }`}
-                          >
-                            {getRoleInitial(role)}
-                          </div>
-                          <span>{getRoleDisplayName(role)}</span>
-                        </div>
-                      </button>
-                    ))}
+                  <div className="absolute bottom-full left-0 z-20 mb-2 w-full overflow-hidden rounded-xl border border-emerald-100 bg-white shadow-lg">
+                    <button
+                      onClick={() => {
+                        logout();
+                        setRoleDropdownOpen(false);
+                      }}
+                      className="flex w-full items-center gap-3 px-4 py-3 text-sm font-medium text-red-700 transition hover:bg-red-50"
+                    >
+                      <LogOut size={16} />
+                      Sign out
+                    </button>
                   </div>
                 </>
               )}
             </div>
           </div>
         )}
+
       </aside>
 
       {/* Main content */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Top navbar */}
-        <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6">
-          <div className="flex items-center gap-4 flex-1">
-            <div className="relative max-w-md w-full">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-              <input
-                type="text"
-                placeholder="Search products, SKU, suppliers..."
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              />
+        {!hideTopHeader && (
+          <header className="h-16 bg-white/90 border-b border-emerald-100 flex items-center justify-between px-3 sm:px-4 lg:px-6 backdrop-blur">
+            <div className="min-w-0 flex-1 pr-4">
+              <div className="truncate text-base font-semibold text-slate-900 sm:text-lg">
+                {currentPage.title}
+              </div>
+              <div className="truncate text-xs text-slate-500">
+                {currentPage.subtitle}
+              </div>
             </div>
-          </div>
 
-          <div className="flex items-center gap-4">
-            <button className="relative p-2 hover:bg-gray-100 rounded-lg text-gray-600">
-              <Bell size={20} />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-            </button>
-          </div>
-        </header>
+            <div className="flex items-center gap-2 sm:gap-4">
+              {showTopNotifications && (
+                <button className="relative p-2 hover:bg-red-50 rounded-lg text-slate-600">
+                  <Bell size={20} />
+                  <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                </button>
+              )}
+              {showTopProfile && (
+                <div className="relative">
+                <button
+                  onClick={() => setRoleDropdownOpen(!roleDropdownOpen)}
+                  className="flex items-center gap-2 rounded-xl border border-emerald-100 bg-white px-2 py-2 sm:gap-3 sm:px-3 transition hover:bg-emerald-50"
+                >
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-600 to-red-600 flex items-center justify-center text-white text-sm">
+                    {getRoleInitial(user.role)}
+                  </div>
+                  <div className="hidden min-w-0 text-left sm:block">
+                    <div className="text-sm font-medium text-slate-900 truncate">
+                      {user.name}
+                    </div>
+                    <div className="text-xs text-slate-500">
+                      {getRoleDisplayName(user.role)}
+                    </div>
+                  </div>
+                  <ChevronDown size={16} className="text-slate-400" />
+                </button>
+
+                {roleDropdownOpen && (
+                  <>
+                    <div
+                      className="fixed inset-0 z-10"
+                      onClick={() => setRoleDropdownOpen(false)}
+                    />
+                    <div className="absolute right-0 top-full z-20 mt-2 w-52 overflow-hidden rounded-xl border border-emerald-100 bg-white shadow-lg">
+                      <button
+                        onClick={() => {
+                          logout();
+                          setRoleDropdownOpen(false);
+                        }}
+                        className="flex w-full items-center gap-3 px-4 py-3 text-sm font-medium text-red-700 transition hover:bg-red-50"
+                      >
+                        <LogOut size={16} />
+                        Sign out
+                      </button>
+                    </div>
+                  </>
+                )}
+                </div>
+              )}
+            </div>
+          </header>
+        )}
 
         {/* Page content */}
         <main className="flex-1 overflow-auto">

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, ShoppingCart, Trash2, Plus, Minus, X, Truck, Store, Printer, User, MapPin, Calendar } from "lucide-react";
+import { Search, ShoppingCart, Trash2, Plus, Minus, X, Truck, Store, Printer, MapPin, Calendar } from "lucide-react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import DeliveryMapSelector from "./DeliveryMapSelector";
@@ -40,6 +40,7 @@ const POSScreen = () => {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const cashierName = "Cashier";
   const [showOrderTypeModal, setShowOrderTypeModal] = useState(false);
   const [showDeliveryForm, setShowDeliveryForm] = useState(false);
   const [showReceipt, setShowReceipt] = useState(false);
@@ -55,8 +56,7 @@ const POSScreen = () => {
   });
   const [selectedDateTime, setSelectedDateTime] = useState<Date | null>(null);
   const [completedOrder, setCompletedOrder] = useState<CompletedOrder | null>(null);
-  const [cashierName] = useState("Maria Garcia");
-
+  const [showMoreHint, setShowMoreHint] = useState(true);
   const categories = ["All", "Power Tools", "Hand Tools", "Fasteners", "Safety", "Plumbing", "Electrical"];
 
   const products = [
@@ -187,20 +187,15 @@ const POSScreen = () => {
     setCompletedOrder(null);
   };
 
+  const handleProductsScroll = (event: React.UIEvent<HTMLDivElement>) => {
+    const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
+    setShowMoreHint(scrollTop + clientHeight < scrollHeight - 8);
+  };
+
   return (
-    <div className="h-full flex bg-gray-50">
+    <div className="grid h-full bg-gray-50 lg:grid-cols-[minmax(0,1fr)_24rem] xl:grid-cols-[minmax(0,1fr)_25rem]">
       {/* Products section */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Top bar with cashier */}
-        <div className="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <h2 className="font-semibold text-gray-900">Point of Sale</h2>
-            <div className="flex items-center gap-2 px-3 py-1.5 bg-blue-50 rounded-lg border border-blue-200">
-              <User size={14} className="text-blue-600" />
-              <span className="text-sm font-medium text-blue-900">{cashierName}</span>
-            </div>
-          </div>
-        </div>
+      <div className="min-w-0 flex flex-col overflow-hidden">
         {/* Search bar */}
         <div className="bg-white border-b border-gray-200 p-4">
           <div className="relative">
@@ -235,7 +230,11 @@ const POSScreen = () => {
         </div>
 
         {/* Product grid */}
-        <div className="flex-1 overflow-y-auto p-4">
+        <div className="relative min-h-0 flex-1">
+          <div
+            className="h-full overflow-y-auto p-4 pb-20 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            onScroll={handleProductsScroll}
+          >
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
             {filteredProducts.map((product) => (
               <button
@@ -250,13 +249,24 @@ const POSScreen = () => {
               </button>
             ))}
           </div>
+          </div>
+          {showMoreHint && (
+            <>
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-[linear-gradient(180deg,rgba(249,250,251,0)_0%,rgba(249,250,251,0.9)_55%,rgba(249,250,251,1)_100%)]" />
+              <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
+            <span className="rounded-full border border-slate-200 bg-white/80 px-4 py-1.5 text-xs font-medium uppercase tracking-[0.18em] text-slate-500 backdrop-blur">
+              See more products
+            </span>
+              </div>
+            </>
+          )}
         </div>
       </div>
 
       {/* Cart panel */}
-      <div className="w-96 bg-white border-l border-gray-200 flex flex-col">
+      <div className="relative hidden h-full overflow-hidden border-l border-gray-200 bg-white shadow-[0_12px_32px_rgba(15,23,42,0.08)] lg:flex lg:flex-col">
         {/* Cart header */}
-        <div className="p-4 border-b border-gray-200">
+        <div className="sticky top-0 p-4 border-b border-gray-200 bg-white z-10">
           <div className="flex items-center gap-2">
             <ShoppingCart size={20} className="text-gray-700" />
             <h2 className="font-semibold text-gray-900">Current Order</h2>
@@ -265,7 +275,7 @@ const POSScreen = () => {
         </div>
 
         {/* Cart items */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-3">
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-5 space-y-3">
           {cart.length === 0 ? (
             <div className="text-center text-gray-500 mt-12">
               <ShoppingCart size={48} className="mx-auto mb-3 text-gray-300" />
@@ -353,8 +363,8 @@ const POSScreen = () => {
 
       {/* Order Type Modal */}
       {showOrderTypeModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 backdrop-blur-[3px]">
+          <div className="w-full max-w-md mx-4 rounded-[1.75rem] border border-white/70 bg-white/92 p-6 shadow-[0_24px_80px_rgba(15,23,42,0.12)]">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-gray-900">Select Order Type</h3>
               <button
@@ -368,7 +378,7 @@ const POSScreen = () => {
             <div className="grid grid-cols-2 gap-4">
               <button
                 onClick={() => handleOrderTypeSelection("in-store")}
-                className="flex flex-col items-center gap-3 p-6 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all"
+                className="flex flex-col items-center gap-3 rounded-[1.25rem] border-2 border-gray-200 p-6 transition-all hover:border-blue-500 hover:bg-blue-50"
               >
                 <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center">
                   <Store size={24} className="text-blue-600" />
@@ -377,7 +387,7 @@ const POSScreen = () => {
               </button>
               <button
                 onClick={() => handleOrderTypeSelection("delivery")}
-                className="flex flex-col items-center gap-3 p-6 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all"
+                className="flex flex-col items-center gap-3 rounded-[1.25rem] border-2 border-gray-200 p-6 transition-all hover:border-blue-500 hover:bg-blue-50"
               >
                 <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center">
                   <Truck size={24} className="text-blue-600" />
@@ -391,8 +401,8 @@ const POSScreen = () => {
 
       {/* Delivery Details Form */}
       {showDeliveryForm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-          <div className="bg-white rounded-lg p-6 max-w-4xl w-full my-8">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/35 backdrop-blur-[3px] p-4 overflow-y-auto">
+          <div className="w-full max-w-4xl my-8 rounded-[1.75rem] border border-white/70 bg-white/92 p-6 shadow-[0_24px_80px_rgba(15,23,42,0.12)]">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-gray-900">Delivery Information</h3>
               <button
