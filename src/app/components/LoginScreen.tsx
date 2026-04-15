@@ -18,7 +18,7 @@ export default function LoginScreen() {
   const { isAuthenticated, login, user } = useAuth();
   const navigate = useNavigate();
   const [pageLoading, setPageLoading] = useState(true);
-  const [username, setUsername] = useState("admin");
+  const [username, setUsername] = useState("admin@toolhub.com");
   const [password, setPassword] = useState("Admin123!");
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -34,7 +34,7 @@ export default function LoginScreen() {
   if (isAuthenticated) {
     return (
       <Navigate
-        to={`/loading?to=${encodeURIComponent(roleDefaultRoute[user?.role ?? "admin"])}`}
+        to={`/loading?to=${encodeURIComponent(roleDefaultRoute[user?.staff_type ?? "admin"])}`}
         replace
       />
     );
@@ -142,7 +142,7 @@ export default function LoginScreen() {
               <form onSubmit={handleSubmit} className="relative space-y-4 sm:space-y-5">
                 <label className="block">
                   <span className="mb-2 block text-sm font-medium text-slate-700">
-                    Username
+                    Staff ID or Email
                   </span>
                   <div className="relative">
                     <User
@@ -157,7 +157,7 @@ export default function LoginScreen() {
                         setErrorMessage("");
                       }}
                       className="h-12 w-full rounded-2xl border border-slate-200/90 bg-white/70 pl-12 pr-4 text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
-                      placeholder="Enter your username"
+                      placeholder="Enter staff_id or email"
                     />
                   </div>
                 </label>

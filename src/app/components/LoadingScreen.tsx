@@ -53,10 +53,17 @@ export default function LoadingScreen() {
     return <Navigate to="/login" replace />;
   }
 
-  const requestedPath = searchParams.get("to") || roleDefaultRoute[user.role];
-  const safeTarget = roleAllowedRoutes[user.role].includes(requestedPath)
+  const allowedRoutes = roleAllowedRoutes[user.staff_type];
+  const defaultTarget = roleDefaultRoute[user.staff_type];
+
+  if (!allowedRoutes || !defaultTarget) {
+    return <Navigate to="/login" replace />;
+  }
+
+  const requestedPath = searchParams.get("to") || defaultTarget;
+  const safeTarget = allowedRoutes.includes(requestedPath)
     ? requestedPath
-    : roleDefaultRoute[user.role];
+    : defaultTarget;
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {

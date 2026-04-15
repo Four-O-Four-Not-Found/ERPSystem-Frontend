@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, Outlet } from "react-router";
 import Layout from "./components/Layout";
 import Dashboard from "./components/Dashboard";
 import POSScreen from "./components/POSScreen";
@@ -8,26 +8,40 @@ import FinanceScreen from "./components/FinanceScreen";
 import TransactionHistory from "./components/TransactionHistory";
 import LoginScreen from "./components/LoginScreen";
 import LoadingScreen from "./components/LoadingScreen";
+import { AuthProvider } from "./auth";
+
+function AuthProviderLayout() {
+  return (
+    <AuthProvider>
+      <Outlet />
+    </AuthProvider>
+  );
+}
 
 export const router = createBrowserRouter([
   {
-    path: "/login",
-    Component: LoginScreen,
-  },
-  {
-    path: "/loading",
-    Component: LoadingScreen,
-  },
-  {
-    path: "/",
-    Component: Layout,
+    Component: AuthProviderLayout,
     children: [
-      { index: true, Component: Dashboard },
-      { path: "pos", Component: POSScreen },
-      { path: "transactions", Component: TransactionHistory },
-      { path: "inventory", Component: InventoryScreen },
-      { path: "suppliers", Component: SupplierScreen },
-      { path: "finance", Component: FinanceScreen },
+      {
+        path: "/login",
+        Component: LoginScreen,
+      },
+      {
+        path: "/loading",
+        Component: LoadingScreen,
+      },
+      {
+        path: "/",
+        Component: Layout,
+        children: [
+          { index: true, Component: Dashboard },
+          { path: "pos", Component: POSScreen },
+          { path: "transactions", Component: TransactionHistory },
+          { path: "inventory", Component: InventoryScreen },
+          { path: "suppliers", Component: SupplierScreen },
+          { path: "finance", Component: FinanceScreen },
+        ],
+      },
     ],
   },
 ]);

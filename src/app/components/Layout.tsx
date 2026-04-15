@@ -52,16 +52,16 @@ const Layout = () => {
     "/finance": { title: "Finance Dashboard", subtitle: "Financial overview and accounting" },
   };
 
-  const filteredNavItems = navItems.filter((item) => item.roles.includes(user.role));
-  const allowedRoutes = roleAllowedRoutes[user.role];
+  const filteredNavItems = navItems.filter((item) => item.roles.includes(user.staff_type));
+  const allowedRoutes = roleAllowedRoutes[user.staff_type];
   const isRouteAllowed = allowedRoutes.includes(location.pathname);
   const currentPage = pageMeta[location.pathname] ?? pageMeta["/"];
-  const showTopProfile = user.role !== "cashier";
-  const showTopNotifications = user.role !== "cashier";
-  const hideTopHeader = user.role === "cashier" && location.pathname === "/pos";
+  const showTopProfile = user.staff_type !== "cashier";
+  const showTopNotifications = user.staff_type !== "cashier";
+  const hideTopHeader = user.staff_type === "cashier" && location.pathname === "/pos";
 
   if (!isRouteAllowed) {
-    return <Navigate to={roleDefaultRoute[user.role]} replace />;
+    return <Navigate to={roleDefaultRoute[user.staff_type]} replace />;
   }
 
   const getRoleDisplayName = (role: UserRole) => {
@@ -149,7 +149,7 @@ const Layout = () => {
           })}
         </nav>
 
-        {user.role === "cashier" && !sidebarCollapsed && (
+        {user.staff_type === "cashier" && !sidebarCollapsed && (
           <div className="border-t border-emerald-100 p-3">
             <div className="relative">
               <button
@@ -157,14 +157,14 @@ const Layout = () => {
                 className="flex w-full items-center gap-3 rounded-xl border border-emerald-100 bg-white px-3 py-2 transition hover:bg-emerald-50"
               >
                 <div className="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-600 to-red-600 flex items-center justify-center text-white text-sm">
-                  {getRoleInitial(user.role)}
+                  {getRoleInitial(user.staff_type)}
                 </div>
                 <div className="min-w-0 flex-1 text-left">
                   <div className="text-sm font-medium text-slate-900 truncate">
-                    {user.name}
+                    {`${user.firstname} ${user.lastname}`.trim()}
                   </div>
                   <div className="text-xs text-slate-500">
-                    {getRoleDisplayName(user.role)}
+                    {getRoleDisplayName(user.staff_type)}
                   </div>
                 </div>
                 <ChevronDown size={16} className="text-slate-400" />
@@ -224,14 +224,14 @@ const Layout = () => {
                   className="flex items-center gap-2 rounded-xl border border-emerald-100 bg-white px-2 py-2 sm:gap-3 sm:px-3 transition hover:bg-emerald-50"
                 >
                   <div className="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-600 to-red-600 flex items-center justify-center text-white text-sm">
-                    {getRoleInitial(user.role)}
+                    {getRoleInitial(user.staff_type)}
                   </div>
                   <div className="hidden min-w-0 text-left sm:block">
                     <div className="text-sm font-medium text-slate-900 truncate">
-                      {user.name}
+                      {`${user.firstname} ${user.lastname}`.trim()}
                     </div>
                     <div className="text-xs text-slate-500">
-                      {getRoleDisplayName(user.role)}
+                      {getRoleDisplayName(user.staff_type)}
                     </div>
                   </div>
                   <ChevronDown size={16} className="text-slate-400" />

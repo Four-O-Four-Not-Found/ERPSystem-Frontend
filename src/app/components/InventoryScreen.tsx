@@ -1,456 +1,94 @@
-import { useState } from "react";
-import { Search, Filter, Download, ArrowUpDown, Package, AlertCircle, X, Plus } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ArrowUpDown, CheckCircle2, Download, Filter, History, Package, Pencil, Plus, RotateCcw, Search, ShieldAlert, Trash2, X, XCircle } from "lucide-react";
+import { getProductStatus, type InventoryHistoryEntry, type Product, type ProductStatus, type RestockRequest, type SupplierPurchaseOrder, useInventoryHistoryData, useProductsData, useRestockRequestsData, useStaffsData, useSupplierPurchaseOrdersData, useSuppliersData } from "../data/erpStore";
+import { useAuth } from "../auth";
 
-const InventoryScreen = () => {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [inventoryMethod, setInventoryMethod] = useState<"FIFO" | "LIFO">("FIFO");
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [newProduct, setNewProduct] = useState({
-    sku: "",
-    name: "",
-    stock: "",
-    reorder: "",
-    warehouse: "",
-    status: "in_stock",
-    category: ""
-  });
+type ProductForm={product_id:string;sku:string;product_name:string;category:string;stocks:string;stock_maximum:string;status:ProductStatus;price:string;added_by:string;supplier_id:string};
+type RequestForm={supplier_id:string;quantity:string;date_to_deliver:string;notes:string};
+const defaultProductForm:ProductForm={product_id:"",sku:"",product_name:"",category:"",stocks:"",stock_maximum:"",status:"in_stock",price:"",added_by:"",supplier_id:""};
+const defaultRequestForm:RequestForm={supplier_id:"",quantity:"",date_to_deliver:"",notes:""};
 
-  const [inventoryData, setInventoryData] = useState([
-    { sku: "HW-1001", name: "Cordless Drill Professional", stock: 145, warehouse: "WH-A", status: "in_stock", reorder: 50, category: "Power Tools" },
-    { sku: "HW-1002", name: "Hammer Set 5-Piece", stock: 45, warehouse: "WH-B", status: "low", reorder: 100, category: "Hand Tools" },
-    { sku: "HW-1003", name: "Screwdriver Kit Precision", stock: 234, warehouse: "WH-A", status: "in_stock", reorder: 80, category: "Hand Tools" },
-    { sku: "HW-1004", name: "Safety Goggles UV Protection", stock: 12, warehouse: "WH-C", status: "low", reorder: 200, category: "Safety" },
-    { sku: "HW-1005", name: "Industrial Bolts M12 (500pk)", stock: 0, warehouse: "WH-A", status: "out", reorder: 150, category: "Fasteners" },
-    { sku: "HW-1006", name: "Wire Stripper Multi-gauge", stock: 178, warehouse: "WH-B", status: "in_stock", reorder: 60, category: "Electrical" },
-    { sku: "HW-1007", name: "Pipe Wrench Heavy Duty 18\"", stock: 89, warehouse: "WH-A", status: "in_stock", reorder: 40, category: "Plumbing" },
-    { sku: "HW-1008", name: "Circular Saw 1500W", stock: 8, warehouse: "WH-C", status: "low", reorder: 30, category: "Power Tools" },
-    { sku: "HW-1009", name: "Measuring Tape 25ft", stock: 312, warehouse: "WH-B", status: "in_stock", reorder: 100, category: "Hand Tools" },
-    { sku: "HW-1010", name: "Work Gloves Reinforced", stock: 156, warehouse: "WH-A", status: "in_stock", reorder: 150, category: "Safety" },
-    { sku: "HW-1011", name: "Stainless Steel Nails 3\" (1000pk)", stock: 23, warehouse: "WH-B", status: "low", reorder: 80, category: "Fasteners" },
-    { sku: "HW-1012", name: "PVC Pipe 2\" Schedule 40", stock: 267, warehouse: "WH-C", status: "in_stock", reorder: 120, category: "Plumbing" },
-  ]);
+export default function InventoryScreen(){
+  const { user }=useAuth();
+  const [products,setProducts]=useProductsData();
+  const [suppliers]=useSuppliersData();
+  const [staffs]=useStaffsData();
+  const [supplierPurchaseOrders,setSupplierPurchaseOrders]=useSupplierPurchaseOrdersData();
+  const [inventoryHistory,setInventoryHistory]=useInventoryHistoryData();
+  const [restockRequests,setRestockRequests]=useRestockRequestsData();
+  const [searchQuery,setSearchQuery]=useState("");
+  const [statusFilter,setStatusFilter]=useState("all");
+  const [isProductModalOpen,setIsProductModalOpen]=useState(false);
+  const [isRestockListOpen,setIsRestockListOpen]=useState(false);
+  const [isAdminHistoryOpen,setIsAdminHistoryOpen]=useState(false);
+  const [editingTarget,setEditingTarget]=useState<Product|null>(null);
+  const [deleteTarget,setDeleteTarget]=useState<Product|null>(null);
+  const [requestTarget,setRequestTarget]=useState<Product|null>(null);
+  const [requestDecisionTarget,setRequestDecisionTarget]=useState<RestockRequest|null>(null);
+  const [requestDecision,setRequestDecision]=useState<"approved"|"rejected">("approved");
+  const [decisionReason,setDecisionReason]=useState("");
+  const [productForm,setProductForm]=useState<ProductForm>({...defaultProductForm,added_by:staffs[0]?.staff_id??"",supplier_id:suppliers[0]?String(suppliers[0].supplier_id):""});
+  const [requestForm,setRequestForm]=useState<RequestForm>(defaultRequestForm);
+  const isAdmin=user?.staff_type==="admin";
+  const isInventoryManager=user?.staff_type==="inventory_manager";
 
-  const handleAddProduct = () => {
-    if (newProduct.sku && newProduct.name && newProduct.stock && newProduct.reorder) {
-      const productToAdd = {
-        sku: newProduct.sku,
-        name: newProduct.name,
-        stock: parseInt(newProduct.stock),
-        warehouse: newProduct.warehouse || "WH-A",
-        status: newProduct.status,
-        reorder: parseInt(newProduct.reorder),
-        category: newProduct.category || "General"
-      };
-      setInventoryData([...inventoryData, productToAdd]);
-      setNewProduct({
-        sku: "",
-        name: "",
-        stock: "",
-        reorder: "",
-        warehouse: "",
-        status: "in_stock",
-        category: ""
-      });
-      setIsModalOpen(false);
-    }
-  };
+  const filteredProducts=useMemo(()=>products.filter((p)=>{const m=p.product_name.toLowerCase().includes(searchQuery.toLowerCase())||p.sku.toLowerCase().includes(searchQuery.toLowerCase())||String(p.product_id).includes(searchQuery);const s=statusFilter==="all"||p.status===statusFilter;return m&&s;}),[products,searchQuery,statusFilter]);
+  const recentHistory=useMemo(()=>[...inventoryHistory].sort((a,b)=>new Date(b.timestamp).getTime()-new Date(a.timestamp).getTime()).slice(0,8),[inventoryHistory]);
+  const restockItems=useMemo(()=>products.filter((p)=>p.status==="low"||p.status==="out"),[products]);
+  const pendingRequests=useMemo(()=>restockRequests.filter((request)=>request.status==="pending"),[restockRequests]);
+  const requestDetails=useMemo(()=>{if(!requestDecisionTarget)return null;const product=products.find((i)=>i.product_id===requestDecisionTarget.product_id);const supplier=suppliers.find((i)=>i.supplier_id===requestDecisionTarget.supplier_id);const requester=staffs.find((i)=>i.staff_id===requestDecisionTarget.requested_by);return <div className="rounded-lg border border-gray-200 p-4"><div className="flex items-start justify-between gap-3"><div><div className="text-sm font-medium text-gray-900">{product?.product_name??`product_id ${requestDecisionTarget.product_id}`}</div><div className="text-xs text-gray-500">{requestDecisionTarget.po_id} • {requestDecisionTarget.request_id}</div></div><span className="rounded-full bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-700">pending</span></div><div className="mt-3 grid grid-cols-2 gap-2 text-xs text-gray-600"><span>Quantity: {requestDecisionTarget.quantity}</span><span>Amount: {(requestDecisionTarget.amount/100).toFixed(2)}</span><span>Supplier: {supplier?.supplier_name??requestDecisionTarget.supplier_id}</span><span>Deliver: {new Date(requestDecisionTarget.date_to_deliver).toLocaleString()}</span><span>Requested by: {requester?.staff_id??requestDecisionTarget.requested_by}</span><span>Requested at: {new Date(requestDecisionTarget.requested_at).toLocaleString()}</span></div><div className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">{requestDecisionTarget.notes||"No notes provided."}</div></div>;},[requestDecisionTarget,products,suppliers,staffs]);
+  const getStatusColor=(s:ProductStatus)=>s==="out"?"bg-red-50 text-red-700 border-red-200":s==="low"?"bg-orange-50 text-orange-700 border-orange-200":"bg-green-50 text-green-700 border-green-200";
+  const getStatusLabel=(s:ProductStatus)=>s==="out"?"Out of Stock":s==="low"?"Low Stock":"In Stock";
 
-  const filteredData = inventoryData.filter((item) => {
-    const matchesSearch =
-      item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.sku.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesStatus = statusFilter === "all" || item.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
+  const resetForm=()=>{setProductForm({...defaultProductForm,added_by:staffs[0]?.staff_id??"",supplier_id:suppliers[0]?String(suppliers[0].supplier_id):""});setEditingTarget(null);setIsProductModalOpen(false);};
+  const openAddModal=()=>{setEditingTarget(null);resetForm();setIsProductModalOpen(true);};
+  const openEditModal=(p:Product)=>{setEditingTarget(p);setProductForm({product_id:String(p.product_id),sku:p.sku,product_name:p.product_name,category:p.category,stocks:String(p.stocks),stock_maximum:String(p.stock_maximum),status:p.status,price:String(p.price),added_by:p.added_by,supplier_id:p.supplier_id?String(p.supplier_id):""});setIsProductModalOpen(true);};
+  const handleStocksChange=(stocksValue:string,stockMaximumValue=productForm.stock_maximum)=>{const stocks=Number(stocksValue),stockMaximum=Number(stockMaximumValue);setProductForm((c)=>({...c,stocks:stocksValue,status:Number.isNaN(stocks)?c.status:getProductStatus(stocks,Number.isNaN(stockMaximum)?0:stockMaximum)}));};
+  const handleStockMaximumChange=(stockMaximumValue:string,stocksValue=productForm.stocks)=>{const stocks=Number(stocksValue),stockMaximum=Number(stockMaximumValue);setProductForm((c)=>({...c,stock_maximum:stockMaximumValue,status:Number.isNaN(stocks)?c.status:getProductStatus(stocks,Number.isNaN(stockMaximum)?0:stockMaximum)}));};
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "in_stock":
-        return "bg-green-50 text-green-700 border-green-200";
-      case "low":
-        return "bg-orange-50 text-orange-700 border-orange-200";
-      case "out":
-        return "bg-red-50 text-red-700 border-red-200";
-      default:
-        return "bg-gray-50 text-gray-700 border-gray-200";
-    }
-  };
+  const handleSaveProduct=()=>{if(!productForm.sku||!productForm.product_name||!productForm.price||!productForm.stocks||!productForm.stock_maximum||!productForm.added_by)return;const nextProductId=editingTarget?editingTarget.product_id:Math.max(0,...products.map((i)=>i.product_id))+1;const nextProduct:Product={product_id:nextProductId,sku:productForm.sku.trim().toUpperCase(),product_name:productForm.product_name.trim(),category:productForm.category.trim(),stocks:Number(productForm.stocks),stock_maximum:Number(productForm.stock_maximum),status:getProductStatus(Number(productForm.stocks),Number(productForm.stock_maximum)),price:Number(productForm.price),added_by:productForm.added_by,supplier_id:productForm.supplier_id?Number(productForm.supplier_id):null};if(editingTarget){if(products.some((i)=>i.sku===nextProduct.sku&&i.product_id!==editingTarget.product_id))return;setProducts((c)=>c.map((i)=>i.product_id===editingTarget.product_id?nextProduct:i));appendHistory({product_id:nextProduct.product_id,sku:nextProduct.sku,product_name:nextProduct.product_name,action:"edited",quantity_change:nextProduct.stocks-editingTarget.stocks,stock_before:editingTarget.stocks,stock_after:nextProduct.stocks,note:"Product record updated"});}else{if(products.some((i)=>i.sku===nextProduct.sku))return;setProducts((c)=>[...c,nextProduct]);appendHistory({product_id:nextProduct.product_id,sku:nextProduct.sku,product_name:nextProduct.product_name,action:"created",quantity_change:nextProduct.stocks,stock_before:0,stock_after:nextProduct.stocks,note:"Product inserted into products table"});}resetForm();};
 
-  const getStatusLabel = (status: string) => {
-    switch (status) {
-      case "in_stock":
-        return "In Stock";
-      case "low":
-        return "Low Stock";
-      case "out":
-        return "Out of Stock";
-      default:
-        return status;
-    }
-  };
+  const openRequestModal=(p:Product)=>{setRequestTarget(p);setRequestForm({supplier_id:p.supplier_id?String(p.supplier_id):suppliers[0]?String(suppliers[0].supplier_id):"",quantity:"",date_to_deliver:"",notes:""});};
+  const handleSubmitRequest=()=>{if(!requestTarget||!user||!requestForm.supplier_id||!requestForm.quantity||!requestForm.date_to_deliver)return;const quantity=Number(requestForm.quantity),supplierId=Number(requestForm.supplier_id);if(!Number.isFinite(quantity)||quantity<=0)return;const stamp=Date.now().toString().slice(-6);setRestockRequests((c)=>[{request_id:`REQ-${stamp}`,po_id:`PO-REQ-${stamp}`,product_id:requestTarget.product_id,supplier_id:supplierId,quantity,date_to_deliver:requestForm.date_to_deliver,amount:requestTarget.price*quantity,notes:requestForm.notes.trim(),requested_by:user.staff_id,requested_at:new Date().toISOString(),status:"pending",admin_reason:""},...c]);setRequestTarget(null);setRequestForm(defaultRequestForm);};
+  const submitRequestDecision=()=>{if(!requestDecisionTarget)return;setRestockRequests((c)=>c.map((r)=>r.request_id===requestDecisionTarget.request_id?{...r,status:requestDecision,admin_reason:decisionReason.trim()}:r));if(requestDecision==="approved"){const po:SupplierPurchaseOrder={po_id:requestDecisionTarget.po_id,supplier_id:requestDecisionTarget.supplier_id,product_id:requestDecisionTarget.product_id,quantity:requestDecisionTarget.quantity,date_to_deliver:requestDecisionTarget.date_to_deliver,amount:requestDecisionTarget.amount,status:"pending",notes:requestDecisionTarget.notes};setSupplierPurchaseOrders((c)=>c.some((x)=>x.po_id===po.po_id)?c:[po,...c]);}setRequestDecisionTarget(null);setRequestDecision("approved");setDecisionReason("");};
+  const handleDeleteProduct=()=>{if(!deleteTarget)return;setProducts((c)=>c.filter((i)=>i.product_id!==deleteTarget.product_id));appendHistory({product_id:deleteTarget.product_id,sku:deleteTarget.sku,product_name:deleteTarget.product_name,action:"deleted",quantity_change:-deleteTarget.stocks,stock_before:deleteTarget.stocks,stock_after:0,note:"Product removed from products table"});setDeleteTarget(null);};
+  const handleExport=()=>{const rows=[["product_id","sku","product_name","category","stocks","stock_maximum","status","price","added_by","supplier_id"],...filteredProducts.map((p)=>[String(p.product_id),p.sku,p.product_name,p.category,String(p.stocks),String(p.stock_maximum),p.status,String(p.price),p.added_by,p.supplier_id?String(p.supplier_id):""])];const csv=rows.map((r)=>r.join(",")).join("\n");const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download=`products_${new Date().toISOString().slice(0,10)}.csv`;link.click();URL.revokeObjectURL(url);};
 
-  return (
-    <div className="h-full flex flex-col px-3 py-6 sm:px-4 lg:px-6">
-      {/* Fixed Header Section - doesn't scroll */}
-      <div className="flex-shrink-0 space-y-4">
-        {/* Filters */}
-        <div className="bg-white rounded-lg border border-gray-200 p-4">
-          <div className="flex items-center gap-4">
-            <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-              <input
-                type="text"
-                placeholder="Search by product name or SKU..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              />
-            </div>
-            <div className="flex items-center gap-2">
-              <Filter size={18} className="text-gray-500" />
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
-              >
-                <option value="all">All Status</option>
-                <option value="in_stock">In Stock</option>
-                <option value="low">Low Stock</option>
-                <option value="out">Out of Stock</option>
-              </select>
-            </div>
-          </div>
-          
-          {/* Method buttons with Export and Add Product on the right */}
-          <div className="flex items-center justify-between mt-4 pt-3 border-t border-gray-100">
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-gray-600">Method:</span>
-              <button
-                onClick={() => setInventoryMethod("FIFO")}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                  inventoryMethod === "FIFO" ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                }`}
-              >
-                FIFO
-              </button>
-              <button
-                onClick={() => setInventoryMethod("LIFO")}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                  inventoryMethod === "LIFO" ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                }`}
-              >
-                LIFO
-              </button>
-            </div>
-            <div className="flex items-center gap-3">
-              <button 
-                onClick={() => setIsModalOpen(true)}
-                className="px-4 py-1.5 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 flex items-center gap-2"
-              >
-                <Plus size={16} />
-                Add Product
-              </button>
-              <button className="px-4 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 flex items-center gap-2">
-                <Download size={16} />
-                Export
-              </button>
-            </div>
-          </div>
+  return <div className="flex h-full flex-col px-3 py-6 sm:px-4 lg:px-6">
+    <div className="flex-shrink-0 space-y-4">
+      <div className="rounded-lg border border-gray-200 bg-white p-4">
+        <div className="flex items-center gap-4">
+          <div className="relative flex-1"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18}/><input type="text" placeholder="Search by product_name..." value={searchQuery} onChange={(e)=>setSearchQuery(e.target.value)} className="w-full rounded-lg border border-gray-300 py-2 pl-10 pr-4 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500"/></div>
+          <div className="flex items-center gap-2"><Filter size={18} className="text-gray-500"/><select value={statusFilter} onChange={(e)=>setStatusFilter(e.target.value)} className="rounded-lg border border-gray-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"><option value="all">All Status</option><option value="in_stock">In Stock</option><option value="low">Low Stock</option><option value="out">Out of Stock</option></select></div>
         </div>
-
-        {/* Compact Stock Alert - One line */}
-        {filteredData.filter((item) => item.status === "low" || item.status === "out").length > 0 && (
-          <div className="bg-orange-50 border border-orange-200 rounded-lg px-4 py-2 flex items-center gap-2">
-            <AlertCircle size={16} className="text-orange-600 flex-shrink-0" />
-            <span className="text-sm text-orange-800">
-              <span className="font-medium">Stock Alert:</span>{" "}
-              {filteredData.filter((item) => item.status === "out").length} out of stock,{" "}
-              {filteredData.filter((item) => item.status === "low").length} running low
-            </span>
-          </div>
-        )}
-      </div>
-
-      {/* Scrollable Inventory Table with Fixed Header */}
-      <div className="flex-1 mt-6 min-h-0 overflow-auto">
-        <div className="bg-white rounded-lg border border-gray-200 h-full flex flex-col">
-          <div className="overflow-x-auto flex-1">
-            <table className="w-full">
-              <thead className="bg-gray-50 sticky top-0 z-10">
-                <tr className="border-b border-gray-200">
-                  <th className="px-5 py-3 text-left">
-                    <button className="flex items-center gap-1 text-xs font-medium text-gray-600 hover:text-gray-900 whitespace-nowrap">
-                      SKU
-                      <ArrowUpDown size={14} />
-                    </button>
-                  </th>
-                  <th className="px-5 py-3 text-left">
-                    <button className="flex items-center gap-1 text-xs font-medium text-gray-600 hover:text-gray-900 whitespace-nowrap">
-                      Product Name
-                      <ArrowUpDown size={14} />
-                    </button>
-                  </th>
-                  <th className="px-5 py-3 text-left">
-                    <button className="flex items-center gap-1 text-xs font-medium text-gray-600 hover:text-gray-900 whitespace-nowrap">
-                      Category
-                      <ArrowUpDown size={14} />
-                    </button>
-                  </th>
-                  <th className="px-5 py-3 text-left">
-                    <button className="flex items-center gap-1 text-xs font-medium text-gray-600 hover:text-gray-900 whitespace-nowrap">
-                      Stock Level
-                      <ArrowUpDown size={14} />
-                    </button>
-                  </th>
-                  <th className="px-5 py-3 text-left">
-                    <button className="flex items-center gap-1 text-xs font-medium text-gray-600 hover:text-gray-900 whitespace-nowrap">
-                      Warehouse
-                      <ArrowUpDown size={14} />
-                    </button>
-                  </th>
-                  <th className="px-5 py-3 text-left">
-                    <button className="flex items-center gap-1 text-xs font-medium text-gray-600 hover:text-gray-900 whitespace-nowrap">
-                      Status
-                      <ArrowUpDown size={14} />
-                    </button>
-                  </th>
-                  <th className="px-5 py-3 text-left text-xs font-medium text-gray-600 whitespace-nowrap">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
-                {filteredData.map((item) => (
-                  <tr key={item.sku} className="hover:bg-gray-50">
-                    <td className="px-5 py-4">
-                      <span className="text-sm font-mono text-gray-900 whitespace-nowrap">{item.sku}</span>
-                    </td>
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 bg-gray-100 rounded flex items-center justify-center flex-shrink-0">
-                          <Package size={16} className="text-gray-500" />
-                        </div>
-                        <span className="text-sm text-gray-900 whitespace-nowrap">{item.name}</span>
-                      </div>
-                    </td>
-                    <td className="px-5 py-4">
-                      <span className="text-sm text-gray-600 whitespace-nowrap">{item.category}</span>
-                    </td>
-                    <td className="px-5 py-4">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`text-sm font-medium whitespace-nowrap ${
-                            item.status === "out"
-                              ? "text-red-600"
-                              : item.status === "low"
-                              ? "text-orange-600"
-                              : "text-gray-900"
-                          }`}
-                        >
-                          {item.stock}
-                        </span>
-                        <span className="text-xs text-gray-500 whitespace-nowrap">/ {item.reorder}</span>
-                      </div>
-                    </td>
-                    <td className="px-5 py-4">
-                      <span className="text-sm text-gray-600 whitespace-nowrap">{item.warehouse}</span>
-                    </td>
-                    <td className="px-5 py-4">
-                      <span
-                        className={`inline-flex px-2 py-1 text-xs font-medium rounded border whitespace-nowrap ${getStatusColor(
-                          item.status
-                        )}`}
-                      >
-                        {getStatusLabel(item.status)}
-                      </span>
-                    </td>
-                    <td className="px-5 py-4">
-                      <button className="text-sm text-blue-600 hover:text-blue-700 font-medium whitespace-nowrap">
-                        Adjust
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        <div className="mt-4 flex items-center justify-between gap-3 border-t border-gray-100 pt-3">
+          <div>{isInventoryManager&&<button onClick={()=>setIsRestockListOpen(true)} className="flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-1.5 text-sm font-medium text-white hover:bg-amber-600"><RotateCcw size={16}/>Request Restock</button>}</div>
+          <div className="flex items-center gap-3">{!isAdmin&&<button onClick={openAddModal} className="flex items-center gap-2 rounded-lg bg-green-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-green-700"><Plus size={16}/>Add Product</button>}{isAdmin&&<button onClick={()=>setIsAdminHistoryOpen(true)} className="flex items-center gap-2 rounded-lg bg-gray-200 px-4 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-300"><History size={16}/>Inventory History</button>}<button onClick={handleExport} className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-blue-700"><Download size={16}/>Export</button></div>
         </div>
       </div>
-
-      {/* Modal Overlay with subtle darken effect (no blur) */}
-      {isModalOpen && (
-        <>
-          {/* Backdrop with darken only */}
-          <div 
-            className="fixed inset-0 bg-black/40 transition-all duration-300 z-40"
-            onClick={() => setIsModalOpen(false)}
-          />
-          
-          {/* Modal */}
-          <div className="fixed inset-0 flex items-center justify-center z-50 p-4">
-            <div 
-              className="bg-white rounded-xl shadow-2xl w-full max-w-3xl animate-in fade-in zoom-in duration-300"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Modal Header */}
-              <div className="flex items-center justify-between p-6 border-b border-gray-200">
-                <h2 className="text-xl font-semibold text-gray-900">Add New Product</h2>
-                <button
-                  onClick={() => setIsModalOpen(false)}
-                  className="text-gray-400 hover:text-gray-600 transition-colors"
-                >
-                  <X size={24} />
-                </button>
-              </div>
-
-              {/* Modal Body - 2 Columns */}
-              <div className="p-6">
-                <div className="grid grid-cols-2 gap-6">
-                  {/* Left Column - Inputs */}
-                  <div className="space-y-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Product Name *
-                      </label>
-                      <input
-                        type="text"
-                        value={newProduct.name}
-                        onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        placeholder="Enter product name"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        SKU *
-                      </label>
-                      <input
-                        type="text"
-                        value={newProduct.sku}
-                        onChange={(e) => setNewProduct({ ...newProduct, sku: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        placeholder="Enter SKU"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Category
-                      </label>
-                      <input
-                        type="text"
-                        value={newProduct.category}
-                        onChange={(e) => setNewProduct({ ...newProduct, category: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        placeholder="e.g., Power Tools, Hand Tools"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Warehouse
-                      </label>
-                      <select
-                        value={newProduct.warehouse}
-                        onChange={(e) => setNewProduct({ ...newProduct, warehouse: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      >
-                        <option value="WH-A">WH-A</option>
-                        <option value="WH-B">WH-B</option>
-                        <option value="WH-C">WH-C</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Right Column - Outputs/Status */}
-                  <div className="space-y-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Stock Level *
-                      </label>
-                      <input
-                        type="number"
-                        value={newProduct.stock}
-                        onChange={(e) => {
-                          setNewProduct({ ...newProduct, stock: e.target.value });
-                          const stockValue = parseInt(e.target.value);
-                          const reorderValue = parseInt(newProduct.reorder);
-                          if (stockValue === 0) {
-                            setNewProduct(prev => ({ ...prev, status: "out" }));
-                          } else if (reorderValue && stockValue <= reorderValue) {
-                            setNewProduct(prev => ({ ...prev, status: "low" }));
-                          } else if (stockValue > 0) {
-                            setNewProduct(prev => ({ ...prev, status: "in_stock" }));
-                          }
-                        }}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        placeholder="Enter stock quantity"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Reorder Level *
-                      </label>
-                      <input
-                        type="number"
-                        value={newProduct.reorder}
-                        onChange={(e) => {
-                          setNewProduct({ ...newProduct, reorder: e.target.value });
-                          const stockValue = parseInt(newProduct.stock);
-                          const reorderValue = parseInt(e.target.value);
-                          if (stockValue === 0) {
-                            setNewProduct(prev => ({ ...prev, status: "out" }));
-                          } else if (reorderValue && stockValue <= reorderValue) {
-                            setNewProduct(prev => ({ ...prev, status: "low" }));
-                          } else if (stockValue > 0) {
-                            setNewProduct(prev => ({ ...prev, status: "in_stock" }));
-                          }
-                        }}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        placeholder="Enter reorder threshold"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Status
-                      </label>
-                      <select
-                        value={newProduct.status}
-                        onChange={(e) => setNewProduct({ ...newProduct, status: e.target.value })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      >
-                        <option value="in_stock">In Stock</option>
-                        <option value="low">Low Stock</option>
-                        <option value="out">Out of Stock</option>
-                      </select>
-                    </div>
-                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                      <p className="text-sm text-blue-800">
-                        <span className="font-medium">Note:</span> Status will be automatically updated based on stock level and reorder threshold.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Modal Footer */}
-              <div className="flex items-center justify-end gap-3 p-6 border-t border-gray-200">
-                <button
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleAddProduct}
-                  className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors"
-                >
-                  Add Product
-                </button>
-              </div>
-            </div>
-          </div>
-        </>
-      )}
     </div>
-  );
-};
 
-export default InventoryScreen;
+    <div className="mt-6 grid min-h-0 flex-1 gap-6 xl:grid-cols-[minmax(0,1fr)_28rem]">
+      <div className="min-h-0 overflow-auto rounded-lg border border-gray-200 bg-white"><table className="w-full"><thead className="sticky top-0 z-10 bg-gray-50"><tr className="border-b border-gray-200">{["product_name","category","stocks","status"].map((l)=><th key={l} className="px-5 py-3 text-left"><button className="flex items-center gap-1 whitespace-nowrap text-xs font-medium text-gray-600 hover:text-gray-900">{l}<ArrowUpDown size={14}/></button></th>)}{!isAdmin&&<th className="px-5 py-3 text-left text-xs font-medium text-gray-600">Actions</th>}</tr></thead><tbody className="divide-y divide-gray-200">{filteredProducts.map((product)=><tr key={product.product_id} className="hover:bg-gray-50"><td className="px-5 py-4"><div className="flex items-center gap-3"><div className="flex h-8 w-8 items-center justify-center rounded bg-gray-100"><Package size={16} className="text-gray-500"/></div><span className="text-sm text-gray-900">{product.product_name}</span></div></td><td className="px-5 py-4 text-sm text-gray-600">{product.category}</td><td className="px-5 py-4 text-sm text-gray-900">{product.stocks} / {product.stock_maximum}</td><td className="px-5 py-4"><span className={`inline-flex rounded border px-2 py-1 text-xs font-medium ${getStatusColor(product.status)}`}>{getStatusLabel(product.status)}</span></td>{!isAdmin&&<td className="px-5 py-4"><div className="flex flex-wrap items-center gap-3">{isInventoryManager&&<button onClick={()=>openRequestModal(product)} className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-700"><RotateCcw size={14}/>Request Restock</button>}<button onClick={()=>openEditModal(product)} className="inline-flex items-center gap-1 text-sm font-medium text-amber-600 hover:text-amber-700"><Pencil size={14}/>Edit</button><button onClick={()=>setDeleteTarget(product)} className="inline-flex items-center gap-1 text-sm font-medium text-red-600 hover:text-red-700"><Trash2 size={14}/>Delete</button></div></td>}</tr>)}</tbody></table></div>
+
+      <div className="rounded-lg border border-gray-200 bg-white">{isAdmin?<>
+        <div className="flex items-center gap-2 border-b border-gray-200 p-5"><ShieldAlert size={18} className="text-slate-600"/><h3 className="font-medium text-gray-900">Restock Requests</h3></div>
+        <div className="max-h-[70vh] space-y-3 overflow-y-auto p-5">{pendingRequests.length===0?<div className="rounded-lg border border-dashed border-gray-200 p-6 text-center text-sm text-gray-500">No pending restock requests.</div>:pendingRequests.map((request)=>{const product=products.find((i)=>i.product_id===request.product_id);const supplier=suppliers.find((i)=>i.supplier_id===request.supplier_id);const requester=staffs.find((i)=>i.staff_id===request.requested_by);return <div key={request.request_id} className="cursor-pointer rounded-lg border border-gray-200 p-4 hover:bg-gray-50" onClick={()=>{setRequestDecisionTarget(request);setRequestDecision("approved");setDecisionReason("");}}><div className="flex items-start justify-between gap-3"><div><div className="text-sm font-medium text-gray-900">{product?.product_name??`product_id ${request.product_id}`}</div><div className="text-xs text-gray-500">{request.po_id} � {request.request_id}</div></div><span className="rounded-full bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-700">{request.status}</span></div><div className="mt-3 grid grid-cols-2 gap-2 text-xs text-gray-600"><span>Quantity: {request.quantity}</span><span>Amount: {(request.amount/100).toFixed(2)}</span><span>Supplier: {supplier?.supplier_name??request.supplier_id}</span><span>Deliver: {new Date(request.date_to_deliver).toLocaleString()}</span><span>Requested by: {requester?.staff_id??request.requested_by}</span><span>Requested at: {new Date(request.requested_at).toLocaleString()}</span></div><div className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">{request.notes||"No notes provided."}</div>{request.admin_reason&&<div className="mt-2 text-xs text-slate-500">Admin reason: {request.admin_reason}</div>}{request.status==="pending"&&<div className="mt-3 flex gap-2"><button onClick={(e)=>{e.stopPropagation();setRequestDecisionTarget(request);setRequestDecision("approved");setDecisionReason("");}} className="flex-1 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-700">Approve</button><button onClick={(e)=>{e.stopPropagation();setRequestDecisionTarget(request);setRequestDecision("rejected");setDecisionReason("");}} className="flex-1 rounded-lg border border-red-300 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Reject</button></div>}</div>;})}</div>
+      </>:<>
+        <div className="flex items-center gap-2 border-b border-gray-200 p-5"><History size={18} className="text-slate-600"/><h3 className="font-medium text-gray-900">Inventory History</h3></div>
+        <div className="max-h-[70vh] space-y-3 overflow-y-auto p-5">{recentHistory.map((entry)=><div key={entry.id} className="rounded-lg border border-gray-200 p-4"><div className="flex items-start justify-between gap-3"><div><div className="text-sm font-medium text-gray-900">{entry.product_name}</div><div className="text-xs text-gray-500">product_id {entry.product_id} • {entry.sku}</div></div><span className="rounded-full bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-700">{entry.action}</span></div><div className="mt-3 text-sm text-gray-600">{entry.note}</div><div className="mt-3 grid grid-cols-2 gap-2 text-xs text-gray-500"><span>Before: {entry.stock_before}</span><span>After: {entry.stock_after}</span><span className={entry.quantity_change>=0?"text-emerald-600":"text-red-600"}>Change: {entry.quantity_change>=0?"+":""}{entry.quantity_change}</span><span>{new Date(entry.timestamp).toLocaleString()}</span></div></div>)}</div>
+      </>}</div>
+    </div>
+
+    {isProductModalOpen&&<div className="fixed inset-0 z-50 flex items-center justify-center p-4"><div className="absolute inset-0 bg-black/40" onClick={resetForm}/><div className="relative w-full max-w-4xl rounded-xl bg-white shadow-2xl"><div className="flex items-center justify-between border-b border-gray-200 p-6"><h2 className="text-xl font-semibold text-gray-900">{editingTarget?"Edit Product":"Add Product"}</h2><button onClick={resetForm} className="text-gray-400 hover:text-gray-600"><X size={24}/></button></div><div className="grid grid-cols-2 gap-6 p-6"><div className="space-y-4"><input value={productForm.product_id} disabled className="w-full rounded-lg border border-gray-300 px-3 py-2"/><input value={productForm.sku} onChange={(e)=>setProductForm((c)=>({...c,sku:e.target.value}))} placeholder="sku" className="w-full rounded-lg border border-gray-300 px-3 py-2"/><input value={productForm.product_name} onChange={(e)=>setProductForm((c)=>({...c,product_name:e.target.value}))} placeholder="product_name" className="w-full rounded-lg border border-gray-300 px-3 py-2"/><input value={productForm.category} onChange={(e)=>setProductForm((c)=>({...c,category:e.target.value}))} placeholder="category" className="w-full rounded-lg border border-gray-300 px-3 py-2"/><input type="number" value={productForm.price} onChange={(e)=>setProductForm((c)=>({...c,price:e.target.value}))} placeholder="price" className="w-full rounded-lg border border-gray-300 px-3 py-2"/></div><div className="space-y-4"><input type="number" value={productForm.stocks} onChange={(e)=>handleStocksChange(e.target.value)} placeholder="stocks" className="w-full rounded-lg border border-gray-300 px-3 py-2"/><input type="number" value={productForm.stock_maximum} onChange={(e)=>handleStockMaximumChange(e.target.value)} placeholder="stock_maximum" className="w-full rounded-lg border border-gray-300 px-3 py-2"/><select value={productForm.status} onChange={(e)=>setProductForm((c)=>({...c,status:e.target.value as ProductStatus}))} className="w-full rounded-lg border border-gray-300 px-3 py-2"><option value="in_stock">in_stock</option><option value="low">low</option><option value="out">out</option></select><select value={productForm.added_by} onChange={(e)=>setProductForm((c)=>({...c,added_by:e.target.value}))} className="w-full rounded-lg border border-gray-300 px-3 py-2">{staffs.map((staff)=><option key={staff.staff_id} value={staff.staff_id}>{staff.staff_id}</option>)}</select><select value={productForm.supplier_id} onChange={(e)=>setProductForm((c)=>({...c,supplier_id:e.target.value}))} className="w-full rounded-lg border border-gray-300 px-3 py-2"><option value="">No supplier</option>{suppliers.map((supplier)=><option key={supplier.supplier_id} value={supplier.supplier_id}>{supplier.supplier_id} - {supplier.supplier_name}</option>)}</select></div></div><div className="flex items-center justify-end gap-3 border-t border-gray-200 p-6"><button onClick={resetForm} className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200">Cancel</button><button onClick={handleSaveProduct} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">{editingTarget?"Save Changes":"Insert Product"}</button></div></div></div>}
+
+    {isRestockListOpen&&<div className="fixed inset-0 z-50 flex items-center justify-center p-4"><div className="absolute inset-0 bg-black/40" onClick={()=>setIsRestockListOpen(false)}/><div className="relative w-full max-w-3xl rounded-xl bg-white shadow-2xl"><div className="flex items-center justify-between border-b border-gray-200 p-6"><div><h2 className="text-xl font-semibold text-gray-900">Request Restock</h2><p className="mt-1 text-sm text-gray-500">Low stock and out of stock materials</p></div><button onClick={()=>setIsRestockListOpen(false)} className="text-gray-400 hover:text-gray-600"><X size={24}/></button></div><div className="max-h-[70vh] overflow-y-auto p-6 space-y-3">{restockItems.length===0?<div className="rounded-lg border border-dashed border-gray-200 p-8 text-center text-sm text-gray-500">No low stock or out of stock items.</div>:restockItems.map((product)=><div key={product.product_id} className="flex items-center justify-between gap-4 rounded-lg border border-gray-200 p-4"><div className="min-w-0"><div className="text-sm font-medium text-gray-900">{product.product_name}</div><div className="mt-1 text-xs text-gray-500">{product.category}</div><div className="mt-2 flex items-center gap-3 text-xs"><span className="text-gray-600">Stocks: {product.stocks}</span><span className="text-gray-400">/</span><span className="text-gray-600">Stock Maximum: {product.stock_maximum}</span><span className={`rounded-full px-2 py-1 font-medium ${product.status==="out"?"bg-red-50 text-red-700":"bg-orange-50 text-orange-700"}`}>{getStatusLabel(product.status)}</span></div></div><button onClick={()=>{setIsRestockListOpen(false);openRequestModal(product);}} className="shrink-0 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">Request Restock</button></div>)}</div><div className="flex items-center justify-end border-t border-gray-200 p-6"><button onClick={()=>setIsRestockListOpen(false)} className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200">Close</button></div></div></div>}
+
+    {isAdmin&&isAdminHistoryOpen&&<div className="fixed inset-0 z-50 flex items-center justify-center p-4"><div className="absolute inset-0 bg-black/40" onClick={()=>setIsAdminHistoryOpen(false)}/><div className="relative flex max-h-[85vh] w-full max-w-4xl flex-col rounded-xl bg-white shadow-2xl"><div className="flex items-center justify-between border-b border-gray-200 p-6"><div><h2 className="text-xl font-semibold text-gray-900">Inventory History</h2><p className="mt-1 text-sm text-gray-500">Approved and rejected restock requests</p></div><button onClick={()=>setIsAdminHistoryOpen(false)} className="text-gray-400 hover:text-gray-600"><X size={24}/></button></div><div className="space-y-3 overflow-y-auto p-6">{requestHistory.length===0?<div className="rounded-lg border border-dashed border-gray-200 p-8 text-center text-sm text-gray-500">No approved or rejected requests yet.</div>:requestHistory.map((request)=>{const product=products.find((i)=>i.product_id===request.product_id);const supplier=suppliers.find((i)=>i.supplier_id===request.supplier_id);const requester=staffs.find((i)=>i.staff_id===request.requested_by);return <div key={request.request_id} className="rounded-lg border border-gray-200 p-4"><div className="flex items-start justify-between gap-3"><div><div className="text-sm font-medium text-gray-900">{product?.product_name??`product_id ${request.product_id}`}</div><div className="text-xs text-gray-500">{request.po_id} � {request.request_id}</div></div><span className={`rounded-full px-2 py-1 text-[11px] font-medium ${request.status==="approved"?"bg-emerald-50 text-emerald-700":"bg-red-50 text-red-700"}`}>{request.status}</span></div><div className="mt-3 grid grid-cols-2 gap-2 text-xs text-gray-600"><span>Quantity: {request.quantity}</span><span>Amount: {(request.amount/100).toFixed(2)}</span><span>Supplier: {supplier?.supplier_name??request.supplier_id}</span><span>Deliver: {new Date(request.date_to_deliver).toLocaleString()}</span><span>Requested by: {requester?.staff_id??request.requested_by}</span><span>Requested at: {new Date(request.requested_at).toLocaleString()}</span></div><div className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">{request.notes||"No notes provided."}</div>{request.admin_reason&&<div className="mt-2 text-xs text-slate-500">Admin reason: {request.admin_reason}</div>}</div>;})}</div><div className="flex items-center justify-end border-t border-gray-200 p-6"><button onClick={()=>setIsAdminHistoryOpen(false)} className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200">Close</button></div></div></div>}
+    {requestTarget&&<div className="fixed inset-0 z-50 flex items-center justify-center p-4"><div className="absolute inset-0 bg-black/40" onClick={()=>setRequestTarget(null)}/><div className="relative w-full max-w-2xl rounded-xl bg-white shadow-2xl"><div className="flex items-center justify-between border-b border-gray-200 p-6"><div><h2 className="text-xl font-semibold text-gray-900">Request Restock</h2><p className="mt-1 text-sm text-gray-500">{requestTarget.product_name}</p></div><button onClick={()=>setRequestTarget(null)} className="text-gray-400 hover:text-gray-600"><X size={24}/></button></div><div className="grid grid-cols-2 gap-6 p-6"><div className="space-y-4"><div className="rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700"><div className="flex justify-between"><span>product_id</span><span>{requestTarget.product_id}</span></div><div className="mt-2 flex justify-between"><span>sku</span><span>{requestTarget.sku}</span></div><div className="mt-2 flex justify-between"><span>stocks</span><span>{requestTarget.stocks}</span></div><div className="mt-2 flex justify-between"><span>stock_maximum</span><span>{requestTarget.stock_maximum}</span></div><div className="mt-2 flex justify-between"><span>amount per unit</span><span>{(requestTarget.price/100).toFixed(2)}</span></div></div><select value={requestForm.supplier_id} onChange={(e)=>setRequestForm((c)=>({...c,supplier_id:e.target.value}))} className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"><option value="">Select supplier</option>{suppliers.map((supplier)=><option key={supplier.supplier_id} value={supplier.supplier_id}>{supplier.supplier_id} - {supplier.supplier_name}</option>)}</select><input type="number" min="1" value={requestForm.quantity} onChange={(e)=>setRequestForm((c)=>({...c,quantity:e.target.value}))} placeholder="quantity" className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"/></div><div className="space-y-4"><input type="datetime-local" value={requestForm.date_to_deliver} onChange={(e)=>setRequestForm((c)=>({...c,date_to_deliver:e.target.value}))} className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"/><textarea value={requestForm.notes} onChange={(e)=>setRequestForm((c)=>({...c,notes:e.target.value}))} placeholder="notes" rows={7} className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"/><div className="rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800">Supplier purchase order details:<div className="mt-2 text-xs">`po_id` is auto-generated, `amount` is based on unit price and quantity, and admin must approve or reject the request.</div></div></div></div><div className="flex items-center justify-end gap-3 border-t border-gray-200 p-6"><button onClick={()=>setRequestTarget(null)} className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200">Cancel</button><button onClick={handleSubmitRequest} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">Submit Request</button></div></div></div>}
+
+    {requestDecisionTarget&&<div className="fixed inset-0 z-50 flex items-center justify-center p-4"><div className="absolute inset-0 bg-black/40" onClick={()=>setRequestDecisionTarget(null)}/><div className="relative w-full max-w-2xl rounded-xl bg-white shadow-2xl"><div className="flex items-center justify-between border-b border-gray-200 p-6"><h2 className="text-xl font-semibold text-gray-900">Review Restock Request</h2><button onClick={()=>setRequestDecisionTarget(null)} className="text-gray-400 hover:text-gray-600"><X size={24}/></button></div><div className="space-y-4 p-6">{(()=>{const product=products.find((i)=>i.product_id===requestDecisionTarget.product_id);const supplier=suppliers.find((i)=>i.supplier_id===requestDecisionTarget.supplier_id);const requester=staffs.find((i)=>i.staff_id===requestDecisionTarget.requested_by);return <div className="rounded-lg border border-gray-200 p-4"><div className="flex items-start justify-between gap-3"><div><div className="text-sm font-medium text-gray-900">{product?.product_name??`product_id ${requestDecisionTarget.product_id}`}</div><div className="text-xs text-gray-500">{requestDecisionTarget.po_id} • {requestDecisionTarget.request_id}</div></div><span className="rounded-full bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-700">pending</span></div><div className="mt-3 grid grid-cols-2 gap-2 text-xs text-gray-600"><span>Quantity: {requestDecisionTarget.quantity}</span><span>Amount: {(requestDecisionTarget.amount/100).toFixed(2)}</span><span>Supplier: {supplier?.supplier_name??requestDecisionTarget.supplier_id}</span><span>Deliver: {new Date(requestDecisionTarget.date_to_deliver).toLocaleString()}</span><span>Requested by: {requester?.staff_id??requestDecisionTarget.requested_by}</span><span>Requested at: {new Date(requestDecisionTarget.requested_at).toLocaleString()}</span></div><div className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">{requestDecisionTarget.notes||"No notes provided."}</div></div>})()}<textarea value={decisionReason} onChange={(e)=>setDecisionReason(e.target.value)} placeholder="Decision reason (optional)" rows={3} className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"/></div><div className="flex items-center justify-end gap-3 border-t border-gray-200 p-6"><button onClick={()=>setRequestDecisionTarget(null)} className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200">Cancel</button><button onClick={()=>{setRequestDecision("approved"); submitRequestDecision();}} className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"><CheckCircle2 size={16}/>Approve</button><button onClick={()=>{setRequestDecision("rejected"); submitRequestDecision();}} className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"><XCircle size={16}/>Reject</button></div></div></div>}
+
+    {deleteTarget&&<div className="fixed inset-0 z-50 flex items-center justify-center p-4"><div className="absolute inset-0 bg-black/40" onClick={()=>setDeleteTarget(null)}/><div className="relative w-full max-w-md rounded-xl bg-white shadow-2xl"><div className="flex items-center justify-between border-b border-gray-200 p-6"><h2 className="text-xl font-semibold text-gray-900">Delete Product</h2><button onClick={()=>setDeleteTarget(null)} className="text-gray-400 hover:text-gray-600"><X size={24}/></button></div><div className="space-y-3 p-6"><p className="text-sm text-gray-700">Remove <span className="font-medium text-gray-900">{deleteTarget.product_name}</span> from `products`?</p><div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">This removes the selected row and records the delete event in inventory history.</div></div><div className="flex items-center justify-end gap-3 border-t border-gray-200 p-6"><button onClick={()=>setDeleteTarget(null)} className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200">Cancel</button><button onClick={handleDeleteProduct} className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">Delete Product</button></div></div></div>}
+  </div>;
+}
