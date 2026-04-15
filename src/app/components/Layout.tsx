@@ -5,6 +5,7 @@ import {
   ShoppingCart,
   Package,
   Users,
+  UserCog,
   DollarSign,
   Menu,
   Bell,
@@ -41,6 +42,7 @@ const Layout = () => {
     { path: "/transactions", icon: Receipt, label: "Transactions", roles: ["admin", "cashier"] },
     { path: "/inventory", icon: Package, label: "Inventory", roles: ["admin", "inventory_manager"] },
     { path: "/suppliers", icon: Users, label: "Suppliers", roles: ["admin", "inventory_manager"] },
+    { path: "/users", icon: UserCog, label: "User Management", roles: ["admin"] },
     { path: "/finance", icon: DollarSign, label: "Finance", roles: ["admin"] },
   ];
   const pageMeta: Record<string, { title: string; subtitle: string }> = {
@@ -49,6 +51,7 @@ const Layout = () => {
     "/transactions": { title: "Transaction History", subtitle: "View and manage all sales transactions" },
     "/inventory": { title: "Inventory Management", subtitle: "Track and manage product stock levels" },
     "/suppliers": { title: "Supplier Management", subtitle: "Manage suppliers and procurement" },
+    "/users": { title: "User Management", subtitle: "Create, edit, and control staff access" },
     "/finance": { title: "Finance Dashboard", subtitle: "Financial overview and accounting" },
   };
 

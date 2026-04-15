@@ -17,7 +17,7 @@ export const roleDefaultRoute: Record<UserRole, string> = {
 };
 
 export const roleAllowedRoutes: Record<UserRole, string[]> = {
-  admin: ["/", "/transactions", "/inventory", "/suppliers", "/finance"],
+  admin: ["/", "/transactions", "/inventory", "/suppliers", "/finance", "/users"],
   cashier: ["/pos", "/transactions"],
   inventory_manager: ["/inventory", "/suppliers"],
 };

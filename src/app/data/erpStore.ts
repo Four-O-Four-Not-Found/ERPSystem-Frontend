@@ -138,6 +138,21 @@ export interface RestockRequest {
   admin_reason: string;
 }
 
+export interface TaxConfiguration {
+  tax_configuration_id: number;
+  percentage: number;
+  updated_at: string;
+  updated_by: string;
+}
+
+export interface TaxHistoryEntry {
+  id: string;
+  previous_percentage: number;
+  next_percentage: number;
+  updated_at: string;
+  updated_by: string;
+}
+
 const STAFFS_STORAGE_KEY = "erp.staffs.v2";
 const STAFF_INFORMATION_STORAGE_KEY = "erp.staff-information.v2";
 const SUPPLIERS_STORAGE_KEY = "erp.suppliers.v2";
@@ -152,6 +167,8 @@ const ORDERS_DELIVERY_ITEMS_STORAGE_KEY = "erp.orders-delivery-items.v2";
 const DELIVERY_FEES_STORAGE_KEY = "erp.delivery-fees.v2";
 const INVENTORY_HISTORY_STORAGE_KEY = "erp.inventory-history.v2";
 const RESTOCK_REQUESTS_STORAGE_KEY = "erp.restock-requests.v1";
+const TAX_CONFIGURATION_STORAGE_KEY = "erp.tax-configuration.v1";
+const TAX_HISTORY_STORAGE_KEY = "erp.tax-history.v1";
 const ERP_STORE_EVENT = "erp-store-updated";
 
 const defaultStaffs: Staff[] = [
@@ -260,6 +277,23 @@ const defaultRestockRequests: RestockRequest[] = [
   },
 ];
 
+const defaultTaxConfiguration: TaxConfiguration = {
+  tax_configuration_id: 1,
+  percentage: 8,
+  updated_at: "2026-04-15T09:00:00",
+  updated_by: "STF-ADMIN-001",
+};
+
+const defaultTaxHistory: TaxHistoryEntry[] = [
+  {
+    id: "TAXH-1001",
+    previous_percentage: 7,
+    next_percentage: 8,
+    updated_at: "2026-04-15T09:00:00",
+    updated_by: "STF-ADMIN-001",
+  },
+];
+
 export const getProductStatus = (stocks: number, stockMaximum: number): ProductStatus => {
   if (stocks <= 0) return "out";
   if (stocks <= stockMaximum) return "low";
@@ -323,3 +357,5 @@ export const useOrdersDeliveryItemsData = createStoredHook(ORDERS_DELIVERY_ITEMS
 export const useDeliveryFeesData = createStoredHook(DELIVERY_FEES_STORAGE_KEY, defaultDeliveryFees);
 export const useInventoryHistoryData = createStoredHook(INVENTORY_HISTORY_STORAGE_KEY, defaultInventoryHistory);
 export const useRestockRequestsData = createStoredHook(RESTOCK_REQUESTS_STORAGE_KEY, defaultRestockRequests);
+export const useTaxConfigurationData = createStoredHook(TAX_CONFIGURATION_STORAGE_KEY, defaultTaxConfiguration);
+export const useTaxHistoryData = createStoredHook(TAX_HISTORY_STORAGE_KEY, defaultTaxHistory);

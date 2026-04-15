@@ -8,6 +8,7 @@ import FinanceScreen from "./components/FinanceScreen";
 import TransactionHistory from "./components/TransactionHistory";
 import LoginScreen from "./components/LoginScreen";
 import LoadingScreen from "./components/LoadingScreen";
+import UserManagement from "./components/UserManagement";
 import { AuthProvider } from "./auth";
 
 function AuthProviderLayout() {
@@ -40,6 +41,7 @@ export const router = createBrowserRouter([
           { path: "inventory", Component: InventoryScreen },
           { path: "suppliers", Component: SupplierScreen },
           { path: "finance", Component: FinanceScreen },
+          { path: "users", Component: UserManagement },
         ],
       },
     ],

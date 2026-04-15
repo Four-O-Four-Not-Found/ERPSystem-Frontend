@@ -1,10 +1,13 @@
 import { useMemo, useState } from "react";
-import { Calendar, DollarSign, Download, FileText, Filter, Receipt, Search, Store, Truck, User, X, File } from "lucide-react";
-import { useOrdersDeliveryData, useOrdersDeliveryInformationsData, useOrdersDeliveryItemsData, useOrdersInstoreData, useOrdersInstoreItemsData, useProductsData, useStaffInformationData } from "../data/erpStore";
+import { Calendar, DollarSign, Download, FileText, Filter, Receipt, Search, Store, Truck, User, X, File, Percent } from "lucide-react";
+import { useOrdersDeliveryData, useOrdersDeliveryInformationsData, useOrdersDeliveryItemsData, useOrdersInstoreData, useOrdersInstoreItemsData, useProductsData, useStaffInformationData, useTaxConfigurationData, useTaxHistoryData } from "../data/erpStore";
+import { useAuth } from "../auth";
+import { toast } from "sonner";
 
 type ReportPeriod = "daily" | "weekly" | "monthly" | "yearly";
 
 const TransactionHistory = () => {
+  const { user } = useAuth();
   const [ordersInstore] = useOrdersInstoreData();
   const [ordersInstoreItems] = useOrdersInstoreItemsData();
   const [ordersDelivery] = useOrdersDeliveryData();
@@ -12,9 +15,13 @@ const TransactionHistory = () => {
   const [ordersDeliveryItems] = useOrdersDeliveryItemsData();
   const [products] = useProductsData();
   const [staffInformation] = useStaffInformationData();
+  const [taxConfiguration, setTaxConfiguration] = useTaxConfigurationData();
+  const [taxHistory, setTaxHistory] = useTaxHistoryData();
   const [searchQuery, setSearchQuery] = useState("");
   const [filterType, setFilterType] = useState<"all" | "delivery" | "in-store">("all");
   const [showReportModal, setShowReportModal] = useState(false);
+  const [showTaxModal, setShowTaxModal] = useState(false);
+  const [taxInput, setTaxInput] = useState(String(taxConfiguration.percentage));
   const [reportFilterVoided, setReportFilterVoided] = useState<"all" | "voided" | "active">("all");
   const [reportFilterDelivery, setReportFilterDelivery] = useState(true);
   const [reportFilterInStore, setReportFilterInStore] = useState(true);
@@ -105,6 +112,43 @@ const TransactionHistory = () => {
     return { total, count: filteredReportData.length, nonVoided };
   }, [filteredReportData]);
 
+  const taxHistoryWithNames = useMemo(() => taxHistory.map((entry) => {
+    const staff = staffInformation.find((info) => info.staff_id === entry.updated_by);
+    return {
+      ...entry,
+      updatedByName: staff ? `${staff.firstname} ${staff.lastname}` : entry.updated_by,
+    };
+  }).sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()), [staffInformation, taxHistory]);
+
+  const handleSaveTaxPercentage = () => {
+    const nextPercentage = Number(taxInput);
+    if (!Number.isFinite(nextPercentage) || nextPercentage < 0) {
+      toast.error("Enter a valid tax percentage.");
+      return;
+    }
+    if (nextPercentage === taxConfiguration.percentage) {
+      setShowTaxModal(false);
+      return;
+    }
+
+    const timestamp = new Date().toISOString();
+    setTaxHistory((current) => [{
+      id: `TAXH-${Date.now().toString().slice(-6)}`,
+      previous_percentage: taxConfiguration.percentage,
+      next_percentage: nextPercentage,
+      updated_at: timestamp,
+      updated_by: user?.staff_id ?? "STF-ADMIN-001",
+    }, ...current]);
+    setTaxConfiguration({
+      tax_configuration_id: taxConfiguration.tax_configuration_id,
+      percentage: nextPercentage,
+      updated_at: timestamp,
+      updated_by: user?.staff_id ?? "STF-ADMIN-001",
+    });
+    setShowTaxModal(false);
+    toast.success(`Tax percentage updated to ${nextPercentage}%.`);
+  };
+
   const exportAsPDF = (period: ReportPeriod) => {
     const buckets = new Map<string, { label: string; total: number; orders: number }>();
     const formatLabel = (value: string) => {
@@ -167,7 +211,7 @@ ${rows.map((row) => row.join(",")).join("\n")}
         <div className="bg-white rounded-lg p-5 border border-gray-200"><div className="flex items-start justify-between"><div><p className="text-sm text-gray-600">delivery orders</p><p className="text-2xl font-semibold text-gray-900 mt-2">{deliveryOrders}</p></div><div className="w-10 h-10 rounded-lg bg-indigo-50 flex items-center justify-center"><Truck size={20} className="text-indigo-600" /></div></div></div>
       </div>
 
-      <div className="bg-white rounded-lg border border-gray-200 p-4"><div className="flex items-center gap-4"><div className="flex-1 relative"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} /><input type="text" placeholder="Search by order id or cashier_id..." value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" /></div><div className="flex items-center gap-2"><Filter size={18} className="text-gray-500" /><select value={filterType} onChange={(event) => setFilterType(event.target.value as typeof filterType)} className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"><option value="all">All Orders</option><option value="in-store">orders_instore</option><option value="delivery">orders_delivery</option></select></div></div></div>
+      <div className="bg-white rounded-lg border border-gray-200 p-4"><div className="flex items-center gap-4"><div className="flex-1 relative"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} /><input type="text" placeholder="Search by order id or cashier_id..." value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" /></div><div className="flex items-center gap-2"><Filter size={18} className="text-gray-500" /><select value={filterType} onChange={(event) => setFilterType(event.target.value as typeof filterType)} className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"><option value="all">All Orders</option><option value="in-store">orders_instore</option><option value="delivery">orders_delivery</option></select><button onClick={() => { setTaxInput(String(taxConfiguration.percentage)); setShowTaxModal(true); }} className="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-100"><Percent size={16} />Tax Percentage</button></div></div></div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="space-y-4">{filteredTransactions.map((transaction) => { const cashier = staffInformation.find((info) => info.staff_id === transaction.cashier_id); return <button key={transaction.id} onClick={() => setSelectedTransactionId(transaction.id)} className={`w-full text-left bg-white rounded-lg p-5 border transition-all ${selectedTransactionId === transaction.id ? "border-blue-500 shadow-md" : "border-gray-200 hover:border-gray-300"}`}><div className="flex items-start justify-between mb-3"><div><div className="flex items-center gap-3"><span className="font-mono font-semibold text-gray-900">{transaction.id}</span><span className={`inline-flex items-center gap-1 px-2 py-1 text-xs font-medium rounded ${transaction.type === "delivery" ? "bg-blue-50 text-blue-700" : "bg-green-50 text-green-700"}`}>{transaction.type === "delivery" ? <Truck size={12} /> : <Store size={12} />}{transaction.type}</span><span className={`inline-flex rounded px-2 py-1 text-xs font-medium ${transaction.is_void ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-700"}`}>{transaction.is_void ? "void" : "active"}</span></div><div className="flex items-center gap-1 text-sm text-gray-500 mt-2"><Calendar size={12} /><span>{new Date(transaction.date_time).toLocaleString()}</span></div><div className="flex items-center gap-1 text-sm text-gray-600 mt-1"><User size={12} /><span>{cashier ? `${cashier.firstname} ${cashier.lastname}` : transaction.cashier_id}</span></div></div><div className="text-right"><div className="text-xl font-bold text-gray-900">{(transaction.total / 100).toFixed(2)}</div><div className="text-xs text-gray-500 mt-1">{transaction.items.length} rows</div></div></div></button>; })}</div>
@@ -175,6 +219,75 @@ ${rows.map((row) => row.join(",")).join("\n")}
       </div>
 
       <button onClick={() => setShowReportModal(true)} className="fixed bottom-8 right-8 flex items-center gap-2 px-5 py-3 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 hover:shadow-xl transition-all"><FileText size={20} /><span className="font-medium">Create Report</span></button>
+
+      {showTaxModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg p-6 max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900">Tax Percentage</h3>
+                <p className="mt-1 text-sm text-gray-500">Updating this percentage changes the sales tax used on the cashier side.</p>
+              </div>
+              <button onClick={() => setShowTaxModal(false)} className="text-gray-400 hover:text-gray-600">
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-[20rem_minmax(0,1fr)] gap-6 flex-1 overflow-hidden">
+              <div className="space-y-4 rounded-lg border border-gray-200 bg-gray-50 p-4">
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4">
+                  <div className="text-xs uppercase tracking-[0.18em] text-emerald-700">Current Tax</div>
+                  <div className="mt-2 text-3xl font-bold text-gray-900">{taxConfiguration.percentage}%</div>
+                  <div className="mt-2 text-xs text-gray-600">Updated {new Date(taxConfiguration.updated_at).toLocaleString()}</div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">New Tax Percentage</label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={taxInput}
+                    onChange={(event) => setTaxInput(event.target.value)}
+                    className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Enter tax percentage"
+                  />
+                </div>
+
+                <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800">
+                  Cashier sales tax preview: {Number(taxInput || "0") || 0}%
+                </div>
+
+                <div className="flex gap-3 pt-2">
+                  <button onClick={() => setShowTaxModal(false)} className="flex-1 rounded-lg bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200">Cancel</button>
+                  <button onClick={handleSaveTaxPercentage} className="flex-1 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">Save Tax</button>
+                </div>
+              </div>
+
+              <div className="overflow-y-auto rounded-lg border border-gray-200">
+                <div className="border-b border-gray-200 p-4">
+                  <h4 className="font-medium text-gray-900">Tax Change History</h4>
+                  <p className="mt-1 text-sm text-gray-500">Every tax update is saved here.</p>
+                </div>
+                <div className="p-4 space-y-3">
+                  {taxHistoryWithNames.map((entry) => (
+                    <div key={entry.id} className="rounded-lg border border-gray-200 p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <div className="text-sm font-medium text-gray-900">{entry.previous_percentage}% to {entry.next_percentage}%</div>
+                          <div className="text-xs text-gray-500 mt-1">{new Date(entry.updated_at).toLocaleString()}</div>
+                        </div>
+                        <span className="rounded-full bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700">Tax Update</span>
+                      </div>
+                      <div className="mt-3 text-sm text-gray-600">Updated by {entry.updatedByName}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {showReportModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
