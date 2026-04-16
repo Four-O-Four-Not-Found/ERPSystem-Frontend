@@ -1,6 +1,10 @@
 import { useMemo, useState } from "react";
-import { Calendar, DollarSign, Download, FileText, Filter, Receipt, Search, Store, Truck, User, X, File, Percent } from "lucide-react";
-import { useOrdersDeliveryData, useOrdersDeliveryInformationsData, useOrdersDeliveryItemsData, useOrdersInstoreData, useOrdersInstoreItemsData, useProductsData, useStaffInformationData, useTaxConfigurationData, useTaxHistoryData } from "../data/erpStore";
+import { 
+  Calendar, DollarSign, Download, FileText, Filter, Receipt, 
+  Search, Store, Truck, User, X, File, Percent 
+} from "lucide-react";
+import { useAppSelector, useAppDispatch } from "../store";
+import { setTaxConfiguration, setTaxHistory } from "../../features/finance/redux/financeSlice";
 import { useAuth } from "../auth";
 import { toast } from "sonner";
 
@@ -8,15 +12,20 @@ type ReportPeriod = "daily" | "weekly" | "monthly" | "yearly";
 
 const TransactionHistory = () => {
   const { user } = useAuth();
-  const [ordersInstore] = useOrdersInstoreData();
-  const [ordersInstoreItems] = useOrdersInstoreItemsData();
-  const [ordersDelivery] = useOrdersDeliveryData();
-  const [ordersDeliveryInformations] = useOrdersDeliveryInformationsData();
-  const [ordersDeliveryItems] = useOrdersDeliveryItemsData();
-  const [products] = useProductsData();
-  const [staffInformation] = useStaffInformationData();
-  const [taxConfiguration, setTaxConfiguration] = useTaxConfigurationData();
-  const [taxHistory, setTaxHistory] = useTaxHistoryData();
+  const dispatch = useAppDispatch();
+  
+  const { 
+    ordersInstore, 
+    ordersInstoreItems, 
+    ordersDelivery, 
+    ordersDeliveryInformations, 
+    ordersDeliveryItems 
+  } = useAppSelector(state => state.pos);
+  
+  const { products } = useAppSelector(state => state.inventory);
+  const { information: staffInformation } = useAppSelector(state => state.users);
+  const { taxConfiguration, taxHistory } = useAppSelector(state => state.finance);
+
   const [searchQuery, setSearchQuery] = useState("");
   const [filterType, setFilterType] = useState<"all" | "delivery" | "in-store">("all");
   const [showReportModal, setShowReportModal] = useState(false);
@@ -70,20 +79,17 @@ const TransactionHistory = () => {
   const getFilteredTransactions = () => {
     let filtered = transactions;
 
-    // Apply void filter
     if (reportFilterVoided === "voided") {
       filtered = filtered.filter((txn) => txn.is_void);
     } else if (reportFilterVoided === "active") {
       filtered = filtered.filter((txn) => !txn.is_void);
     }
 
-    // Apply order type filter
     const typeFilters: ("delivery" | "in-store")[] = [];
     if (reportFilterDelivery) typeFilters.push("delivery");
     if (reportFilterInStore) typeFilters.push("in-store");
     filtered = filtered.filter((txn) => typeFilters.includes(txn.type));
 
-    // Apply date range filter
     if (reportDateFrom) {
       const fromDate = new Date(reportDateFrom).getTime();
       filtered = filtered.filter((txn) => new Date(txn.date_time).getTime() >= fromDate);
@@ -132,19 +138,22 @@ const TransactionHistory = () => {
     }
 
     const timestamp = new Date().toISOString();
-    setTaxHistory((current) => [{
+    const historyEntry = {
       id: `TAXH-${Date.now().toString().slice(-6)}`,
       previous_percentage: taxConfiguration.percentage,
       next_percentage: nextPercentage,
       updated_at: timestamp,
       updated_by: user?.staff_id ?? "STF-ADMIN-001",
-    }, ...current]);
-    setTaxConfiguration({
+    };
+
+    dispatch(setTaxHistory([historyEntry, ...taxHistory]));
+    dispatch(setTaxConfiguration({
       tax_configuration_id: taxConfiguration.tax_configuration_id,
       percentage: nextPercentage,
       updated_at: timestamp,
       updated_by: user?.staff_id ?? "STF-ADMIN-001",
-    });
+    }));
+
     setShowTaxModal(false);
     toast.success(`Tax percentage updated to ${nextPercentage}%.`);
   };
@@ -300,7 +309,6 @@ ${rows.map((row) => row.join(",")).join("\n")}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 flex-1 overflow-hidden">
-              {/* LEFT: Filters */}
               <div className="space-y-5 overflow-y-auto pb-4">
                 <h4 className="font-medium text-gray-900 mb-4">Filter Options</h4>
 
@@ -351,7 +359,6 @@ ${rows.map((row) => row.join(",")).join("\n")}
                 </div>
               </div>
 
-              {/* RIGHT: Preview & Export */}
               <div className="overflow-y-auto">
                 <h4 className="font-medium text-gray-900 mb-3">Preview & Export</h4>
 

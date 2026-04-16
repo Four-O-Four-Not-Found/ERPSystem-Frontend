@@ -23,7 +23,7 @@ export function useInventoryPage() {
   const dispatch = useAppDispatch();
   const { products, history, restockRequests } = useAppSelector((state) => state.inventory);
   const { suppliers } = useAppSelector((state) => state.suppliers);
-  const { staffs } = useAppSelector((state) => state.users);
+  const { users } = useAppSelector((state) => state.users);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -80,7 +80,7 @@ export function useInventoryPage() {
 
   const openAddModal = () => {
     setEditingTarget(null);
-    setProductForm({ ...defaultProductForm, added_by: staffs[0]?.staff_id ?? "" });
+    setProductForm({ ...defaultProductForm, added_by: users[0]?.staff_id ?? "" });
     setIsProductModalOpen(true);
   };
 
@@ -107,7 +107,7 @@ export function useInventoryPage() {
     history,
     restockRequests,
     suppliers,
-    staffs,
+    users,
     searchQuery,
     setSearchQuery,
     statusFilter,

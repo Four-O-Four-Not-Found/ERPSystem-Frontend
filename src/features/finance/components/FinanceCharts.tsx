@@ -1,4 +1,5 @@
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, AreaChart, Area } from "recharts";
+import { TrendingUp } from "lucide-react";
 
 interface FinanceChartsProps {
   revenueExpenseData: any[];

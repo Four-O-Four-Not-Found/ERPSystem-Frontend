@@ -18,7 +18,7 @@ interface ProductModalProps {
     supplier_id: string;
   };
   suppliers: Supplier[];
-  staffs: Staff[];
+  users: Staff[];
   onSetProductForm: (form: any) => void;
   onStocksChange: (stocks: string) => void;
   onStockMaximumChange: (maximum: string) => void;
@@ -33,7 +33,7 @@ export default function ProductModal({
   editingTarget,
   productForm,
   suppliers,
-  staffs,
+  users,
   onSetProductForm,
   onStocksChange,
   onStockMaximumChange,
@@ -44,7 +44,7 @@ export default function ProductModal({
     suppliers.find((s) => String(s.supplier_id) === productForm.supplier_id)
       ?.supplier_name ?? "Not assigned";
   const selectedStaffLabel =
-    staffs.find((s) => s.staff_id === productForm.added_by)?.staff_id ??
+    users.find((s) => s.staff_id === productForm.added_by)?.staff_id ??
     "Not assigned";
 
   return (
@@ -300,7 +300,7 @@ export default function ProductModal({
                       }
                       className="w-full rounded-2xl border border-slate-200 px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-300 focus:ring-4 focus:ring-emerald-100"
                     >
-                      {staffs.map((staff) => (
+                      {users.map((staff) => (
                         <option key={staff.staff_id} value={staff.staff_id}>
                           {staff.staff_id}
                         </option>

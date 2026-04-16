@@ -1,7 +1,7 @@
-import { X, MapPin, Calendar, Clock, User, Phone } from "lucide-react";
+import { X, MapPin, Calendar, Clock, User, Phone, Truck } from "lucide-react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
-import DeliveryMapSelector from "../../pos/components/DeliveryMapSelector";
+import DeliveryMapSelector from "./DeliveryMapSelector";
 
 interface DeliveryFormModalProps {
   form: {
