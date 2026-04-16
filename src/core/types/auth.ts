@@ -1,0 +1,20 @@
+export type StaffType = "admin" | "cashier" | "inventory_manager";
+
+export interface Staff {
+  staff_id: string;
+  staff_type: StaffType;
+  email: string;
+  password: string;
+  status: "active" | "inactive";
+}
+
+export interface StaffInformation {
+  staff_info_id: number;
+  staff_id: string;
+  firstname: string;
+  lastname: string;
+  middlename: string;
+  address: string;
+  phone_number: number;
+  resume: string;
+}
