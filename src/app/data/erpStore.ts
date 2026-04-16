@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { supabase } from "../../lib/supabase";
 
 export type StaffType = "admin" | "cashier" | "inventory_manager";
 export type ProductStatus = "in_stock" | "low" | "out";
@@ -10,6 +11,7 @@ export interface Staff {
   staff_type: StaffType;
   email: string;
   password: string;
+  status: "active" | "inactive";
 }
 
 export interface StaffInformation {
@@ -171,17 +173,9 @@ const TAX_CONFIGURATION_STORAGE_KEY = "erp.tax-configuration.v1";
 const TAX_HISTORY_STORAGE_KEY = "erp.tax-history.v1";
 const ERP_STORE_EVENT = "erp-store-updated";
 
-const defaultStaffs: Staff[] = [
-  { staff_id: "STF-ADMIN-001", staff_type: "admin", email: "admin@toolhub.com", password: "Admin123!" },
-  { staff_id: "STF-CASH-001", staff_type: "cashier", email: "cashier@toolhub.com", password: "Cashier123!" },
-  { staff_id: "STF-INV-001", staff_type: "inventory_manager", email: "inventory@toolhub.com", password: "Inventory123!" },
-];
+const defaultStaffs: Staff[] = [];
 
-const defaultStaffInformation: StaffInformation[] = [
-  { staff_info_id: 1, staff_id: "STF-ADMIN-001", firstname: "Miguel", lastname: "Santos", middlename: "", address: "Davao City", phone_number: 639171111111, resume: "" },
-  { staff_info_id: 2, staff_id: "STF-CASH-001", firstname: "Clara", lastname: "Reyes", middlename: "", address: "Davao City", phone_number: 639181111111, resume: "" },
-  { staff_info_id: 3, staff_id: "STF-INV-001", firstname: "Jasper", lastname: "Cruz", middlename: "", address: "Davao City", phone_number: 639191111111, resume: "" },
-];
+const defaultStaffInformation: StaffInformation[] = [];
 
 const defaultSuppliers: Supplier[] = [
   { supplier_id: 1, supplier_name: "Global Hardware Distributors", categories: "Power Tools,Hand Tools", phone_number: 5551234567, email: "contact@globalhd.com", status: "active" },
@@ -343,17 +337,378 @@ function createStoredHook<T>(storageKey: string, fallback: T) {
   };
 }
 
-export const useStaffsData = createStoredHook(STAFFS_STORAGE_KEY, defaultStaffs);
-export const useStaffInformationData = createStoredHook(STAFF_INFORMATION_STORAGE_KEY, defaultStaffInformation);
+function normalizeProductRow(row: Product): Product {
+  return {
+    product_id: Number(row.product_id),
+    sku: row.sku,
+    product_name: row.product_name,
+    category: row.category,
+    stocks: Number(row.stocks),
+    stock_maximum: Number(row.stock_maximum),
+    status: row.status,
+    price: Number(row.price),
+    added_by: row.added_by,
+    supplier_id: row.supplier_id === null ? null : Number(row.supplier_id),
+  };
+}
+
+function normalizeStaffRow(row: Staff): Staff {
+  return {
+    staff_id: row.staff_id,
+    staff_type: row.staff_type,
+    email: row.email,
+    password: row.password ?? "",
+    status: row.status === "inactive" ? "inactive" : "active",
+  };
+}
+
+function normalizeStaffInformationRow(row: StaffInformation): StaffInformation {
+  return {
+    staff_info_id: Number(row.staff_info_id),
+    staff_id: row.staff_id,
+    firstname: row.firstname,
+    lastname: row.lastname,
+    middlename: row.middlename ?? "",
+    address: row.address ?? "",
+    phone_number: Number(row.phone_number ?? 0),
+    resume: row.resume ?? "",
+  };
+}
+
+type SupabaseSyncConfig<T extends Record<string, unknown>, K extends keyof T> = {
+  tableName: string;
+  primaryKey: K;
+  rows: T[];
+  normalizeRow: (row: T) => T;
+};
+
+type SupabaseArrayHookConfig<T extends Record<string, unknown>, K extends keyof T> = {
+  storageKey: string;
+  fallback: T[];
+  tableName: string;
+  primaryKey: K;
+  orderColumn: keyof T;
+  normalizeRow: (row: T) => T;
+};
+
+async function syncArrayTableToSupabase<T extends Record<string, unknown>, K extends keyof T>({
+  tableName,
+  primaryKey,
+  rows,
+  normalizeRow,
+}: SupabaseSyncConfig<T, K>) {
+  const normalizedRows = rows.map(normalizeRow);
+
+  const { error: upsertError } = await supabase
+    .from(tableName)
+    .upsert(normalizedRows, { onConflict: String(primaryKey) });
+
+  if (upsertError) {
+    throw upsertError;
+  }
+
+  const { data: existingRows, error: existingRowsError } = await supabase
+    .from(tableName)
+    .select(String(primaryKey));
+
+  if (existingRowsError) {
+    throw existingRowsError;
+  }
+
+  const keepValues = new Set(normalizedRows.map((row) => row[primaryKey]));
+  const deleteValues = (existingRows ?? [])
+    .map((row) => row[primaryKey] as T[K])
+    .filter((value) => !keepValues.has(value));
+
+  if (deleteValues.length === 0) {
+    return;
+  }
+
+  const { error: deleteError } = await supabase
+    .from(tableName)
+    .delete()
+    .in(String(primaryKey), deleteValues as never[]);
+
+  if (deleteError) {
+    throw deleteError;
+  }
+}
+
+async function syncProductsToSupabase(products: Product[]) {
+  await syncArrayTableToSupabase({
+    tableName: "products",
+    primaryKey: "product_id",
+    rows: products,
+    normalizeRow: normalizeProductRow,
+  });
+}
+
+function normalizeOrdersInstoreRow(row: OrdersInstore): OrdersInstore {
+  return {
+    order_instore_id: row.order_instore_id,
+    date_time: row.date_time,
+    cashier_id: row.cashier_id,
+    total: Number(row.total),
+    is_void: Boolean(row.is_void),
+  };
+}
+
+function normalizeOrdersInstoreItemRow(row: OrdersInstoreItem): OrdersInstoreItem {
+  return {
+    item_id: Number(row.item_id),
+    order_id: row.order_id,
+    product_id: Number(row.product_id),
+  };
+}
+
+function normalizeOrdersDeliveryRow(row: OrdersDelivery): OrdersDelivery {
+  return {
+    order_delivery_id: row.order_delivery_id,
+    date_time: row.date_time,
+    cashier_id: row.cashier_id,
+    total: Number(row.total),
+    is_void: Boolean(row.is_void),
+  };
+}
+
+function normalizeOrdersDeliveryInformationRow(row: OrdersDeliveryInformation): OrdersDeliveryInformation {
+  return {
+    orders_delivery_information_id: Number(row.orders_delivery_information_id),
+    order_delivery_id: row.order_delivery_id,
+    recipient: row.recipient,
+    phone: Number(row.phone),
+    location: row.location,
+    distance: row.distance,
+    delivery_fee: Number(row.delivery_fee),
+    driver: row.driver,
+    preferred_time: row.preferred_time,
+  };
+}
+
+function normalizeOrdersDeliveryItemRow(row: OrdersDeliveryItem): OrdersDeliveryItem {
+  return {
+    item_id: Number(row.item_id),
+    order_id: row.order_id,
+    product_id: Number(row.product_id),
+  };
+}
+
+function createSupabaseArrayHook<T extends Record<string, unknown>, K extends keyof T>({
+  storageKey,
+  fallback,
+  tableName,
+  primaryKey,
+  orderColumn,
+  normalizeRow,
+}: SupabaseArrayHookConfig<T, K>) {
+  return function useSupabaseArrayData() {
+    const [value, setValueState] = useState<T[]>(() => readStorage(storageKey, fallback));
+
+    useEffect(() => {
+      let isMounted = true;
+
+      const syncLocalValue = () => {
+        if (!isMounted) {
+          return;
+        }
+        setValueState(readStorage(storageKey, fallback));
+      };
+
+      const loadRows = async () => {
+        const { data, error } = await supabase
+          .from(tableName)
+          .select("*")
+          .order(String(orderColumn), { ascending: true });
+
+        if (error) {
+          syncLocalValue();
+          return;
+        }
+
+        if (!data || data.length === 0) {
+          writeStorage(storageKey, fallback);
+          if (isMounted) {
+            setValueState(fallback);
+          }
+          try {
+            await syncArrayTableToSupabase({
+              tableName,
+              primaryKey,
+              rows: fallback,
+              normalizeRow,
+            });
+          } catch {
+            // Keep local fallback if initial seed fails.
+          }
+          return;
+        }
+
+        const normalized = data.map((row) => normalizeRow(row as T));
+        writeStorage(storageKey, normalized);
+        if (isMounted) {
+          setValueState(normalized);
+        }
+      };
+
+      void loadRows();
+
+      window.addEventListener(ERP_STORE_EVENT, syncLocalValue as EventListener);
+      window.addEventListener("storage", syncLocalValue);
+
+      return () => {
+        isMounted = false;
+        window.removeEventListener(ERP_STORE_EVENT, syncLocalValue as EventListener);
+        window.removeEventListener("storage", syncLocalValue);
+      };
+    }, [fallback, normalizeRow, orderColumn, primaryKey, storageKey, tableName]);
+
+    const setValue = (nextValue: T[] | ((current: T[]) => T[])) => {
+      setValueState((current) => {
+        const resolved = typeof nextValue === "function" ? nextValue(current) : nextValue;
+        writeStorage(storageKey, resolved);
+        void syncArrayTableToSupabase({
+          tableName,
+          primaryKey,
+          rows: resolved,
+          normalizeRow,
+        }).catch(() => {
+          // Local state remains usable even if remote sync fails.
+        });
+        return resolved;
+      });
+    };
+
+    return [value, setValue] as const;
+  };
+}
+
+export function useProductsData() {
+  const [products, setProductsState] = useState<Product[]>(() => readStorage(PRODUCTS_STORAGE_KEY, defaultProducts));
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const syncLocalProducts = () => {
+      if (!isMounted) {
+        return;
+      }
+      setProductsState(readStorage(PRODUCTS_STORAGE_KEY, defaultProducts));
+    };
+
+    const loadProducts = async () => {
+      const { data, error } = await supabase
+        .from("products")
+        .select("*")
+        .order("product_id", { ascending: true });
+
+      if (error) {
+        syncLocalProducts();
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        writeStorage(PRODUCTS_STORAGE_KEY, defaultProducts);
+        setProductsState(defaultProducts);
+        try {
+          await syncProductsToSupabase(defaultProducts);
+        } catch {
+          // Keep local fallback if initial seed fails.
+        }
+        return;
+      }
+
+      const normalized = data.map((row) => normalizeProductRow(row as Product));
+      writeStorage(PRODUCTS_STORAGE_KEY, normalized);
+      if (isMounted) {
+        setProductsState(normalized);
+      }
+    };
+
+    void loadProducts();
+
+    window.addEventListener(ERP_STORE_EVENT, syncLocalProducts as EventListener);
+    window.addEventListener("storage", syncLocalProducts);
+
+    return () => {
+      isMounted = false;
+      window.removeEventListener(ERP_STORE_EVENT, syncLocalProducts as EventListener);
+      window.removeEventListener("storage", syncLocalProducts);
+    };
+  }, []);
+
+  const setProducts = (nextValue: Product[] | ((current: Product[]) => Product[])) => {
+    setProductsState((current) => {
+      const resolved = typeof nextValue === "function" ? nextValue(current) : nextValue;
+      writeStorage(PRODUCTS_STORAGE_KEY, resolved);
+      void syncProductsToSupabase(resolved).catch(() => {
+        // Local state remains usable even if remote sync fails.
+      });
+      return resolved;
+    });
+  };
+
+  return [products, setProducts] as const;
+}
+
+export const useStaffsData = createSupabaseArrayHook({
+  storageKey: STAFFS_STORAGE_KEY,
+  fallback: defaultStaffs,
+  tableName: "staff_directory",
+  primaryKey: "staff_id",
+  orderColumn: "staff_id",
+  normalizeRow: normalizeStaffRow,
+});
+export const useStaffInformationData = createSupabaseArrayHook({
+  storageKey: STAFF_INFORMATION_STORAGE_KEY,
+  fallback: defaultStaffInformation,
+  tableName: "staff_information",
+  primaryKey: "staff_info_id",
+  orderColumn: "staff_info_id",
+  normalizeRow: normalizeStaffInformationRow,
+});
 export const useSuppliersData = createStoredHook(SUPPLIERS_STORAGE_KEY, defaultSuppliers);
 export const useSupplierPerformanceData = createStoredHook(SUPPLIER_PERFORMANCE_STORAGE_KEY, defaultSupplierPerformance);
-export const useProductsData = createStoredHook(PRODUCTS_STORAGE_KEY, defaultProducts);
 export const useSupplierPurchaseOrdersData = createStoredHook(SUPPLIER_PO_STORAGE_KEY, defaultSupplierPurchaseOrders);
-export const useOrdersInstoreData = createStoredHook(ORDERS_INSTORE_STORAGE_KEY, defaultOrdersInstore);
-export const useOrdersInstoreItemsData = createStoredHook(ORDERS_INSTORE_ITEMS_STORAGE_KEY, defaultOrdersInstoreItems);
-export const useOrdersDeliveryData = createStoredHook(ORDERS_DELIVERY_STORAGE_KEY, defaultOrdersDelivery);
-export const useOrdersDeliveryInformationsData = createStoredHook(ORDERS_DELIVERY_INFORMATION_STORAGE_KEY, defaultOrdersDeliveryInformations);
-export const useOrdersDeliveryItemsData = createStoredHook(ORDERS_DELIVERY_ITEMS_STORAGE_KEY, defaultOrdersDeliveryItems);
+export const useOrdersInstoreData = createSupabaseArrayHook({
+  storageKey: ORDERS_INSTORE_STORAGE_KEY,
+  fallback: defaultOrdersInstore,
+  tableName: "orders_instore",
+  primaryKey: "order_instore_id",
+  orderColumn: "date_time",
+  normalizeRow: normalizeOrdersInstoreRow,
+});
+export const useOrdersInstoreItemsData = createSupabaseArrayHook({
+  storageKey: ORDERS_INSTORE_ITEMS_STORAGE_KEY,
+  fallback: defaultOrdersInstoreItems,
+  tableName: "orders_instore_items",
+  primaryKey: "item_id",
+  orderColumn: "item_id",
+  normalizeRow: normalizeOrdersInstoreItemRow,
+});
+export const useOrdersDeliveryData = createSupabaseArrayHook({
+  storageKey: ORDERS_DELIVERY_STORAGE_KEY,
+  fallback: defaultOrdersDelivery,
+  tableName: "orders_delivery",
+  primaryKey: "order_delivery_id",
+  orderColumn: "date_time",
+  normalizeRow: normalizeOrdersDeliveryRow,
+});
+export const useOrdersDeliveryInformationsData = createSupabaseArrayHook({
+  storageKey: ORDERS_DELIVERY_INFORMATION_STORAGE_KEY,
+  fallback: defaultOrdersDeliveryInformations,
+  tableName: "orders_delivery_information",
+  primaryKey: "orders_delivery_information_id",
+  orderColumn: "orders_delivery_information_id",
+  normalizeRow: normalizeOrdersDeliveryInformationRow,
+});
+export const useOrdersDeliveryItemsData = createSupabaseArrayHook({
+  storageKey: ORDERS_DELIVERY_ITEMS_STORAGE_KEY,
+  fallback: defaultOrdersDeliveryItems,
+  tableName: "orders_delivery_items",
+  primaryKey: "item_id",
+  orderColumn: "item_id",
+  normalizeRow: normalizeOrdersDeliveryItemRow,
+});
 export const useDeliveryFeesData = createStoredHook(DELIVERY_FEES_STORAGE_KEY, defaultDeliveryFees);
 export const useInventoryHistoryData = createStoredHook(INVENTORY_HISTORY_STORAGE_KEY, defaultInventoryHistory);
 export const useRestockRequestsData = createStoredHook(RESTOCK_REQUESTS_STORAGE_KEY, defaultRestockRequests);

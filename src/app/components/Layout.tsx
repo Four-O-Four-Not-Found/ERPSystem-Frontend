@@ -13,13 +13,16 @@ import {
   ChevronDown,
   Receipt,
   LogOut,
+  Eye,
 } from "lucide-react";
 import { roleAllowedRoutes, roleDefaultRoute, type UserRole, useAuth } from "../auth";
+import { useNavigate } from "react-router";
 
 const Layout = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [roleDropdownOpen, setRoleDropdownOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const { user, isAuthenticated, logout } = useAuth();
 
   useEffect(() => {
@@ -53,13 +56,14 @@ const Layout = () => {
     "/suppliers": { title: "Supplier Management", subtitle: "Manage suppliers and procurement" },
     "/users": { title: "User Management", subtitle: "Create, edit, and control staff access" },
     "/finance": { title: "Finance Dashboard", subtitle: "Financial overview and accounting" },
+    "/profile": { title: "My Profile", subtitle: "View your account and staff information" },
   };
 
   const filteredNavItems = navItems.filter((item) => item.roles.includes(user.staff_type));
   const allowedRoutes = roleAllowedRoutes[user.staff_type];
   const isRouteAllowed = allowedRoutes.includes(location.pathname);
   const currentPage = pageMeta[location.pathname] ?? pageMeta["/"];
-  const showTopProfile = user.staff_type !== "cashier";
+  const showTopProfile = true;
   const showTopNotifications = user.staff_type !== "cashier";
   const hideTopHeader = user.staff_type === "cashier" && location.pathname === "/pos";
 
@@ -179,7 +183,17 @@ const Layout = () => {
                     className="fixed inset-0 z-10"
                     onClick={() => setRoleDropdownOpen(false)}
                   />
-                  <div className="absolute bottom-full left-0 z-20 mb-2 w-full overflow-hidden rounded-xl border border-emerald-100 bg-white shadow-lg">
+                    <div className="absolute bottom-full left-0 z-20 mb-2 w-full overflow-hidden rounded-xl border border-emerald-100 bg-white shadow-lg">
+                    <button
+                      onClick={() => {
+                        navigate("/loading?to=%2Fprofile");
+                        setRoleDropdownOpen(false);
+                      }}
+                      className="flex w-full items-center gap-3 border-b border-emerald-100 px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-emerald-50"
+                    >
+                      <Eye size={16} />
+                      View Profile
+                    </button>
                     <button
                       onClick={() => {
                         logout();
@@ -247,6 +261,16 @@ const Layout = () => {
                       onClick={() => setRoleDropdownOpen(false)}
                     />
                     <div className="absolute right-0 top-full z-20 mt-2 w-52 overflow-hidden rounded-xl border border-emerald-100 bg-white shadow-lg">
+                      <button
+                        onClick={() => {
+                          navigate("/loading?to=%2Fprofile");
+                          setRoleDropdownOpen(false);
+                        }}
+                        className="flex w-full items-center gap-3 border-b border-emerald-100 px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-emerald-50"
+                      >
+                        <Eye size={16} />
+                        View Profile
+                      </button>
                       <button
                         onClick={() => {
                           logout();

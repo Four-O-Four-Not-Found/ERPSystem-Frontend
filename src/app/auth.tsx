@@ -6,7 +6,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { useStaffInformationData, useStaffsData } from "./data/erpStore";
+import { supabase } from "../lib/supabase";
 
 export type UserRole = "admin" | "cashier" | "inventory_manager";
 
@@ -17,9 +17,9 @@ export const roleDefaultRoute: Record<UserRole, string> = {
 };
 
 export const roleAllowedRoutes: Record<UserRole, string[]> = {
-  admin: ["/", "/transactions", "/inventory", "/suppliers", "/finance", "/users"],
-  cashier: ["/pos", "/transactions"],
-  inventory_manager: ["/inventory", "/suppliers"],
+  admin: ["/", "/transactions", "/inventory", "/suppliers", "/finance", "/users", "/profile"],
+  cashier: ["/pos", "/transactions", "/profile"],
+  inventory_manager: ["/inventory", "/suppliers", "/profile"],
 };
 
 type AuthUser = {
@@ -45,13 +45,14 @@ type LoginCredentials = {
 type AuthContextValue = {
   user: AuthUser | null;
   isAuthenticated: boolean;
-  login: (credentials: LoginCredentials) => {
+  login: (credentials: LoginCredentials) => Promise<{
     success: boolean;
     message?: string;
     role?: UserRole;
-  };
+  }>;
   logout: () => void;
   switchRole: (role: UserRole) => void;
+  updateUserProfile: (profile: Partial<Pick<AuthUser, "firstname" | "lastname">>) => void;
 };
 
 const AUTH_STORAGE_KEY = "hardware-erp-auth";
@@ -64,8 +65,6 @@ function isUserRole(value: unknown): value is UserRole {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [staffs] = useStaffsData();
-  const [staffInformation] = useStaffInformationData();
 
   useEffect(() => {
     const storedUser = window.localStorage.getItem(AUTH_STORAGE_KEY);
@@ -94,58 +93,60 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       if (isUserRole(parsedUser.role)) {
-        const matchedStaff = staffs.find(
-          (staff) =>
-            staff.staff_type === parsedUser.role &&
-            (staff.email === parsedUser.email || staff.staff_id === parsedUser.username),
-        ) ?? staffs.find((staff) => staff.staff_type === parsedUser.role);
-        const matchedInfo = staffInformation.find((entry) => entry.staff_id === matchedStaff?.staff_id);
-
-        if (matchedStaff && matchedInfo) {
-          const migratedUser: AuthUser = {
-            staff_id: matchedStaff.staff_id,
-            staff_type: matchedStaff.staff_type,
-            email: matchedStaff.email,
-            firstname: matchedInfo.firstname,
-            lastname: matchedInfo.lastname,
-          };
-          setUser(migratedUser);
-          window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(migratedUser));
-          return;
-        }
+        window.localStorage.removeItem(AUTH_STORAGE_KEY);
+        return;
       }
 
       window.localStorage.removeItem(AUTH_STORAGE_KEY);
     } catch {
       window.localStorage.removeItem(AUTH_STORAGE_KEY);
     }
-  }, [staffInformation, staffs]);
+  }, []);
 
-  const login = ({ username, password }: LoginCredentials) => {
+  const login = async ({ username, password }: LoginCredentials) => {
     const normalizedUsername = username.trim().toLowerCase();
-    const expectedStaff = staffs.find(
-      (candidate) => candidate.email.toLowerCase() === normalizedUsername || candidate.staff_id.toLowerCase() === normalizedUsername,
-    );
-    const expectedInfo = staffInformation.find((entry) => entry.staff_id === expectedStaff?.staff_id);
-
-    if (!expectedStaff || !expectedInfo || password !== expectedStaff.password) {
+    if (!normalizedUsername || !password) {
       return {
         success: false,
-        message: "Incorrect staff ID/email or password.",
+        message: "Enter your staff ID/email and password.",
       };
     }
 
-    const nextUser: AuthUser = {
-      staff_id: expectedStaff.staff_id,
-      staff_type: expectedStaff.staff_type,
-      email: expectedStaff.email,
-      firstname: expectedInfo.firstname,
-      lastname: expectedInfo.lastname,
-    };
+    try {
+      const { data, error } = await supabase.rpc("authenticate_staff", {
+        login_identifier: normalizedUsername,
+        login_password: password,
+      });
 
-    setUser(nextUser);
-    window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
-    return { success: true, role: nextUser.staff_type };
+      if (error) {
+        throw error;
+      }
+
+      const matchedUser = data?.[0];
+      if (!matchedUser || !isUserRole(matchedUser.staff_type)) {
+        return {
+          success: false,
+          message: "Incorrect staff ID/email or password.",
+        };
+      }
+
+      const nextUser: AuthUser = {
+        staff_id: matchedUser.staff_id,
+        staff_type: matchedUser.staff_type,
+        email: matchedUser.email,
+        firstname: matchedUser.firstname ?? "",
+        lastname: matchedUser.lastname ?? "",
+      };
+
+      setUser(nextUser);
+      window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
+      return { success: true, role: nextUser.staff_type };
+    } catch {
+      return {
+        success: false,
+        message: "Unable to connect to the login database.",
+      };
+    }
   };
 
   const logout = () => {
@@ -158,17 +159,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const roleProfile = staffs.find((entry) => entry.staff_type === role);
-    const roleInfo = staffInformation.find((entry) => entry.staff_id === roleProfile?.staff_id);
-    if (!roleProfile || !roleInfo) {
+    const nextUser: AuthUser = {
+      ...user,
+      staff_type: role,
+    };
+
+    setUser(nextUser);
+    window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
+  };
+
+  const updateUserProfile = (profile: Partial<Pick<AuthUser, "firstname" | "lastname">>) => {
+    if (!user) {
       return;
     }
+
     const nextUser: AuthUser = {
-      staff_id: roleProfile.staff_id,
-      staff_type: roleProfile.staff_type,
-      email: roleProfile.email,
-      firstname: roleInfo.firstname,
-      lastname: roleInfo.lastname,
+      ...user,
+      firstname: profile.firstname ?? user.firstname,
+      lastname: profile.lastname ?? user.lastname,
     };
 
     setUser(nextUser);
@@ -182,8 +190,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login,
       logout,
       switchRole,
+      updateUserProfile,
     }),
-    [staffInformation, staffs, user],
+    [user],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -198,18 +207,3 @@ export function useAuth() {
 
   return context;
 }
-
-export const demoCredentials = {
-  admin: {
-    username: "admin@toolhub.com",
-    password: "Admin123!",
-  },
-  cashier: {
-    username: "cashier@toolhub.com",
-    password: "Cashier123!",
-  },
-  inventory_manager: {
-    username: "inventory@toolhub.com",
-    password: "Inventory123!",
-  },
-};

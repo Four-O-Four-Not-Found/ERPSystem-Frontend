@@ -18,8 +18,9 @@ export default function LoginScreen() {
   const { isAuthenticated, login, user } = useAuth();
   const navigate = useNavigate();
   const [pageLoading, setPageLoading] = useState(true);
-  const [username, setUsername] = useState("admin@toolhub.com");
-  const [password, setPassword] = useState("Admin123!");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -48,9 +49,11 @@ export default function LoginScreen() {
     );
   }
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const result = login({ username, password });
+    setIsSubmitting(true);
+    const result = await login({ username, password });
+    setIsSubmitting(false);
 
     if (!result.success) {
       setErrorMessage(result.message ?? "Unable to sign in.");
@@ -152,6 +155,7 @@ export default function LoginScreen() {
                     <input
                       type="text"
                       value={username}
+                      disabled={isSubmitting}
                       onChange={(event) => {
                         setUsername(event.target.value);
                         setErrorMessage("");
@@ -174,6 +178,7 @@ export default function LoginScreen() {
                     <input
                       type={showPassword ? "text" : "password"}
                       value={password}
+                      disabled={isSubmitting}
                       onChange={(event) => {
                         setPassword(event.target.value);
                         setErrorMessage("");
@@ -183,6 +188,7 @@ export default function LoginScreen() {
                     />
                     <button
                       type="button"
+                      disabled={isSubmitting}
                       onClick={() => setShowPassword((value) => !value)}
                       className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-slate-700"
                     >
@@ -200,9 +206,10 @@ export default function LoginScreen() {
 
                 <button
                   type="submit"
-                  className="inline-flex h-12 w-full items-center justify-center rounded-2xl bg-[linear-gradient(90deg,_#166534_0%,_#16a34a_48%,_#dc2626_100%)] px-4 font-semibold text-white shadow-lg shadow-emerald-900/20 transition hover:translate-y-[-1px] hover:shadow-xl"
+                  disabled={isSubmitting}
+                  className="inline-flex h-12 w-full items-center justify-center rounded-2xl bg-[linear-gradient(90deg,_#166534_0%,_#16a34a_48%,_#dc2626_100%)] px-4 font-semibold text-white shadow-lg shadow-emerald-900/20 transition hover:translate-y-[-1px] hover:shadow-xl disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-70 disabled:shadow-none"
                 >
-                  Enter workspace
+                  {isSubmitting ? "Signing in..." : "Enter workspace"}
                 </button>
               </form>
           </div>

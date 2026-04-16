@@ -9,6 +9,7 @@ import TransactionHistory from "./components/TransactionHistory";
 import LoginScreen from "./components/LoginScreen";
 import LoadingScreen from "./components/LoadingScreen";
 import UserManagement from "./components/UserManagement";
+import ProfileScreen from "./components/ProfileScreen";
 import { AuthProvider } from "./auth";
 
 function AuthProviderLayout() {
@@ -42,6 +43,7 @@ export const router = createBrowserRouter([
           { path: "suppliers", Component: SupplierScreen },
           { path: "finance", Component: FinanceScreen },
           { path: "users", Component: UserManagement },
+          { path: "profile", Component: ProfileScreen },
         ],
       },
     ],
