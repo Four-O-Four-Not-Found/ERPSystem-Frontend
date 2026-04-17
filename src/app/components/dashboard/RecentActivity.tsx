@@ -71,7 +71,7 @@ const RecentActivity = ({ transactions, lowStockItems, loading }: RecentActivity
                 <tr key={txn.id}>
                   <td>{txn.id}</td>
                   <td>{txn.customer}</td>
-                  <td className="font-medium">{txn.amount}</td>
+                  <td className="font-medium">₱{txn.amount.toLocaleString()}</td>
                   <td><S.StatusBadge status={txn.status}>{txn.status}</S.StatusBadge></td>
                 </tr>
               ))}

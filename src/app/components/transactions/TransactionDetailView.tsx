@@ -52,7 +52,7 @@ const TransactionDetailView = ({
               <div className="text-gray-600">distance:</div>
               <div className="font-medium text-gray-900">{transaction.delivery_information.distance_km} km</div>
               <div className="text-gray-600">delivery_fee:</div>
-              <div className="font-medium text-gray-900">{(transaction.total / 100).toFixed(2)}</div>
+              <div className="font-medium text-gray-900">₱ {(transaction.total / 100).toFixed(2)}</div>
               <div className="text-gray-600">driver:</div>
               <div className="font-medium text-gray-900">{transaction.delivery_information.driver}</div>
             </div>
@@ -70,7 +70,7 @@ const TransactionDetailView = ({
                     <div className="item-name">{product?.product_name ?? "Unknown product"}</div>
                     <div className="item-meta">item_id {item.item_id} • product_id {item.product_id}</div>
                   </div>
-                  <div className="item-price">{product ? (product.price / 100).toFixed(2) : "-"}</div>
+                  <div className="item-price">₱ {product ? (product.price / 100).toFixed(2) : "-"}</div>
                 </S.ItemRow>
               );
             })}
@@ -79,7 +79,7 @@ const TransactionDetailView = ({
 
         <S.TotalSection>
           <span className="label">total</span>
-          <span className="value">{(transaction.total / 100).toFixed(2)}</span>
+          <span className="value">₱ {(transaction.total / 100).toFixed(2)}</span>
         </S.TotalSection>
       </div>
     </S.DetailView>

@@ -46,14 +46,14 @@ export default function PaymentModal({
             </div>
             <div className="flex justify-between items-end border-t border-slate-100 pt-4">
                 <span className="text-sm font-bold text-slate-900 uppercase tracking-widest">Grand Total</span>
-                <span className="text-3xl font-black text-slate-900">{(total / 100).toFixed(2)}</span>
+                <span className="text-3xl font-black text-slate-900">₱ {(total / 100).toFixed(2)}</span>
             </div>
           </div>
 
           <div className="space-y-3 px-2">
             <label className="text-xs font-black uppercase tracking-[0.15em] text-slate-400">Amount Received</label>
             <div className="relative">
-                <div className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-xl font-black text-slate-300">$</div>
+                <div className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-xl font-black text-slate-300">₱</div>
                 <input 
                     type="number"
                     autoFocus
@@ -68,7 +68,7 @@ export default function PaymentModal({
           <div className="rounded-[1.5rem] bg-emerald-50 p-5 px-6">
             <div className="flex items-center justify-between text-emerald-900">
                 <span className="text-xs font-black uppercase tracking-[0.1em] opacity-60">Change Due</span>
-                <span className="text-xl font-black">{(change / 100).toFixed(2)}</span>
+                <span className="text-xl font-black">₱ {(change / 100).toFixed(2)}</span>
             </div>
           </div>
 

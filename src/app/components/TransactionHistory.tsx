@@ -150,7 +150,7 @@ const TransactionHistory = () => {
         <B.StatCard>
           <div className="flex-1">
             <p className="label">orders total</p>
-            <p className="value">{(totalRevenue / 100).toFixed(2)}</p>
+            <p className="value">₱ {(totalRevenue / 100).toFixed(2)}</p>
           </div>
           <div className="icon-wrapper bg-green-50">
             <DollarSign size={20} className="text-green-600" />

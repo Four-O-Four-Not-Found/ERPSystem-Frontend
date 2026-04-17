@@ -52,10 +52,10 @@ const Dashboard = () => {
   };
 
   const kpiData = [
-    { id: "revenue", label: "Total Revenue", value: stats ? `$${stats.revenueToday.toLocaleString()}` : "$0", change: stats?.revenueChange || "+0%", trend: "up", icon: DollarSign },
+    { id: "revenue", label: "Total Revenue", value: stats ? `₱${stats.revenueToday.toLocaleString()}` : "₱0", change: stats?.revenueChange || "+0%", trend: "up", icon: DollarSign },
     { id: "orders", label: "Orders Today", value: stats?.ordersToday.toString() || "0", change: stats?.ordersChange || "+0%", trend: "up", icon: ShoppingBag },
     { id: "stock", label: "Low Stock Items", value: stats?.lowStockItems.toString() || "0", change: stats?.stockChange || "0", trend: "down", icon: AlertTriangle },
-    { id: "profit", label: "Net Profit", value: stats ? `$${stats.netProfitToday.toLocaleString()}` : "$0", change: stats?.profitChange || "+0%", trend: "up", icon: TrendingUp },
+    { id: "profit", label: "Net Profit", value: stats ? `₱${stats.netProfitToday.toLocaleString()}` : "₱0", change: stats?.profitChange || "+0%", trend: "up", icon: TrendingUp },
   ];
 
   return (
