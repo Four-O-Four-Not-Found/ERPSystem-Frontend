@@ -36,7 +36,8 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
-            // Group the core UI framework ecosystem together to avoid circularity (Radix, MUI, Emotion, React)
+            // Group the core UI framework ecosystem (React, MUI, Radix)
+            // Combined to avoid circularity warnings
             if (
               id.includes('react') || 
               id.includes('react-dom') || 
@@ -48,10 +49,16 @@ export default defineConfig({
             ) {
               return 'vendor-framework';
             }
+            // Group visualization libraries
             if (id.includes('recharts') || id.includes('leaflet') || id.includes('d3')) {
               return 'vendor-viz';
             }
-            if (id.includes('jspdf') || id.includes('date-fns') || id.includes('redux') || id.includes('supabase')) {
+            // Isolate Supabase client
+            if (id.includes('supabase')) {
+              return 'vendor-supabase';
+            }
+            // Group other stable utilities (excluding jspdf to allow lazy-loading)
+            if (id.includes('date-fns') || id.includes('redux')) {
               return 'vendor-utils';
             }
             return 'vendor';
