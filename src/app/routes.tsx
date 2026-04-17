@@ -3,6 +3,7 @@ import { createBrowserRouter, Outlet } from "react-router";
 import Layout from "./components/Layout";
 import Dashboard from "./components/Dashboard";
 import { AuthProvider } from "./auth";
+import LoadingBar from "./components/LoadingBar";
 import LoadingScreen from "./components/LoadingScreen";
 
 // Lazy loaded feature pages
@@ -17,7 +18,7 @@ const ProfileScreen = lazy(() => import("./components/ProfileScreen"));
 
 function SuspenseLayout() {
   return (
-    <Suspense fallback={<LoadingScreen />}>
+    <Suspense fallback={<LoadingBar />}>
       <Outlet />
     </Suspense>
   );

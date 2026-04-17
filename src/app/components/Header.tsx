@@ -63,7 +63,7 @@ const Header = ({ title, subtitle, showNotifications, showProfile }: HeaderProps
 								<S.DropdownMenu alignment="right">
 									<S.DropdownItem
 										onClick={() => {
-											navigate("/loading?to=%2Fprofile");
+											navigate("/profile");
 											setRoleDropdownOpen(false);
 										}}
 									>
@@ -73,7 +73,7 @@ const Header = ({ title, subtitle, showNotifications, showProfile }: HeaderProps
 									<S.DropdownItem
 										variant="danger"
 										onClick={() => {
-											logout();
+											navigate("/loading?mode=logout");
 											setRoleDropdownOpen(false);
 										}}
 									>
