@@ -1,46 +1,70 @@
-import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
-import { cva, type VariantProps } from "class-variance-authority";
+import styled from '@emotion/styled';
+import { theme } from '../../../core/styles/theme';
 
-import { cn } from "./utils";
+export type BadgeVariant = 'success' | 'warning' | 'danger' | 'info' | 'default' | 'primary';
 
-const badgeVariants = cva(
-  "inline-flex items-center justify-center rounded-md border px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-[color,box-shadow] overflow-hidden",
-  {
-    variants: {
-      variant: {
-        default:
-          "border-transparent bg-primary text-primary-foreground [a&]:hover:bg-primary/90",
-        secondary:
-          "border-transparent bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90",
-        destructive:
-          "border-transparent bg-destructive text-white [a&]:hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
-        outline:
-          "text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-    },
-  },
-);
-
-function Badge({
-  className,
-  variant,
-  asChild = false,
-  ...props
-}: React.ComponentProps<"span"> &
-  VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot : "span";
-
-  return (
-    <Comp
-      data-slot="badge"
-      className={cn(badgeVariants({ variant }), className)}
-      {...props}
-    />
-  );
+interface BadgeProps {
+  variant?: BadgeVariant;
+  size?: 'sm' | 'md';
 }
 
-export { Badge, badgeVariants };
+const getVariantStyles = (variant: BadgeVariant = 'default') => {
+  switch (variant) {
+    case 'success':
+      return `
+        background-color: ${theme.colors.emerald[50]};
+        color: ${theme.colors.emerald[700]};
+        border: 1px solid ${theme.colors.emerald[100]};
+      `;
+    case 'info':
+      return `
+        background-color: ${theme.colors.blue[50]};
+        color: ${theme.colors.blue[700]};
+        border: 1px solid ${theme.colors.blue[100]};
+      `;
+    case 'danger':
+      return `
+        background-color: ${theme.colors.red[50]};
+        color: ${theme.colors.red[700]};
+        border: 1px solid ${theme.colors.red[100]};
+      `;
+    case 'warning':
+      return `
+        background-color: #fffbeb;
+        color: #b45309;
+        border: 1px solid #fef3c7;
+      `;
+    case 'primary':
+      return `
+        background-color: ${theme.colors.blue[600]};
+        color: white;
+      `;
+    default:
+      return `
+        background-color: ${theme.colors.gray[100]};
+        color: ${theme.colors.gray[700]};
+        border: 1px solid ${theme.colors.gray[200]};
+      `;
+  }
+};
+
+export const Badge = styled.span<BadgeProps>`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: ${props => props.size === 'sm' ? '0.125rem 0.375rem' : '0.25rem 0.625rem'};
+  font-size: ${props => props.size === 'sm' ? '0.7rem' : '0.75rem'};
+  font-weight: ${theme.typography.fontWeight.medium};
+  border-radius: ${theme.borderRadius.full};
+  white-space: nowrap;
+  
+  ${props => getVariantStyles(props.variant)}
+
+  svg {
+    width: ${props => props.size === 'sm' ? '0.75rem' : '0.875rem'};
+    height: ${props => props.size === 'sm' ? '0.75rem' : '0.875rem'};
+  }
+`;
+
+export default Badge;

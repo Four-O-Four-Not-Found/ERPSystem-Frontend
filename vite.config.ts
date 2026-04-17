@@ -7,7 +7,7 @@ import react from '@vitejs/plugin-react'
 function figmaAssetResolver() {
   return {
     name: 'figma-asset-resolver',
-    resolveId(id) {
+    resolveId(id: string) {
       if (id.startsWith('figma:asset/')) {
         const filename = id.replace('figma:asset/', '')
         return path.resolve(__dirname, 'src/assets', filename)
@@ -31,6 +31,35 @@ export default defineConfig({
     },
   },
 
-  // File types to support raw imports. Never add .css, .tsx, or .ts files to this.
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            // Group the core UI framework ecosystem together to avoid circularity (Radix, MUI, Emotion, React)
+            if (
+              id.includes('react') || 
+              id.includes('react-dom') || 
+              id.includes('react-router') ||
+              id.includes('@mui') || 
+              id.includes('@emotion') || 
+              id.includes('radix-ui') ||
+              id.includes('lucide-react')
+            ) {
+              return 'vendor-framework';
+            }
+            if (id.includes('recharts') || id.includes('leaflet') || id.includes('d3')) {
+              return 'vendor-viz';
+            }
+            if (id.includes('jspdf') || id.includes('date-fns') || id.includes('redux') || id.includes('supabase')) {
+              return 'vendor-utils';
+            }
+            return 'vendor';
+          }
+        },
+      },
+    },
+    chunkSizeWarningLimit: 600,
+  },
   assetsInclude: ['**/*.svg', '**/*.csv'],
 })

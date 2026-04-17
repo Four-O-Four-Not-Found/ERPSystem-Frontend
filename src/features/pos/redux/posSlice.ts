@@ -1,0 +1,119 @@
+import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
+import { Order, OrderItem, DeliveryInformation } from '../../../core/types/pos';
+import { posService } from '../../../core/services/posService';
+import { PaginationParams } from '../../../core/api/types';
+
+interface CartItem {
+  product_id: number;
+  sku: string;
+  product_name: string;
+  price: number;
+  quantity: number;
+}
+
+interface POSState {
+  orders: Order[];
+  totalRecords: number;
+  totalPages: number;
+  currentPage: number;
+  cart: CartItem[];
+  loading: boolean;
+  error: string | null;
+}
+
+const initialState: POSState = {
+  orders: [],
+  totalRecords: 0,
+  totalPages: 0,
+  currentPage: 1,
+  cart: [],
+  loading: false,
+  error: null,
+};
+
+export const fetchOrderHistory = createAsyncThunk(
+  'pos/fetchHistory',
+  async (params: PaginationParams = { pageNumber: 1, pageSize: 50 }) => {
+    const response = await posService.getTransactionHistory(params);
+    return response;
+  }
+);
+
+export const createTransactionAction = createAsyncThunk(
+  'pos/createTransaction',
+  async (order: Partial<Order>) => {
+    const response = await posService.createTransaction(order);
+    return response;
+  }
+);
+
+const posSlice = createSlice({
+  name: 'pos',
+  initialState,
+  reducers: {
+    addToCart: (state, action: PayloadAction<CartItem>) => {
+      const existing = state.cart.find(i => i.product_id === action.payload.product_id);
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        state.cart.push(action.payload);
+      }
+    },
+    removeFromCart: (state, action: PayloadAction<number>) => {
+      state.cart = state.cart.filter(i => i.product_id !== action.payload);
+    },
+    updateCartQuantity: (state, action: PayloadAction<{ product_id: number; delta: number }>) => {
+      const item = state.cart.find(i => i.product_id === action.payload.product_id);
+      if (item) {
+        item.quantity = Math.max(0, item.quantity + action.payload.delta);
+        if (item.quantity === 0) {
+          state.cart = state.cart.filter(i => i.product_id !== action.payload.product_id);
+        }
+      }
+    },
+    clearCart: (state) => {
+      state.cart = [];
+    },
+    setCurrentPage: (state, action: PayloadAction<number>) => {
+      state.currentPage = action.payload;
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      // Fetch History
+      .addCase(fetchOrderHistory.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchOrderHistory.fulfilled, (state, action) => {
+        state.loading = false;
+        state.orders = action.payload.data;
+        state.totalRecords = action.payload.totalRecords;
+        state.totalPages = action.payload.totalPages;
+        state.currentPage = action.payload.pageNumber;
+      })
+      .addCase(fetchOrderHistory.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || 'Failed to fetch order history';
+      })
+      // Create Transaction
+      .addCase(createTransactionAction.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(createTransactionAction.fulfilled, (state, action) => {
+        state.loading = false;
+        state.orders.unshift(action.payload);
+        state.totalRecords += 1;
+        state.cart = []; // Clear cart on success
+      })
+      .addCase(createTransactionAction.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || 'Failed to process transaction';
+      });
+  },
+});
+
+export const { 
+    addToCart, removeFromCart, updateCartQuantity, clearCart, setCurrentPage 
+} = posSlice.actions;
+export default posSlice.reducer;

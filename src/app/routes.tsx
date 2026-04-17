@@ -1,23 +1,62 @@
-import { createBrowserRouter } from "react-router";
+import { lazy, Suspense } from "react";
+import { createBrowserRouter, Outlet } from "react-router";
 import Layout from "./components/Layout";
 import Dashboard from "./components/Dashboard";
-import POSScreen from "./components/POSScreen";
-import InventoryScreen from "./components/InventoryScreen";
-import SupplierScreen from "./components/SupplierScreen";
-import FinanceScreen from "./components/FinanceScreen";
-import TransactionHistory from "./components/TransactionHistory";
+import { AuthProvider } from "./auth";
+import LoadingScreen from "./components/LoadingScreen";
+
+// Lazy loaded feature pages
+const POSPage = lazy(() => import("../features/pos/pages/POSPage"));
+const InventoryPage = lazy(() => import("../features/inventory/pages/InventoryPage"));
+const SupplierPage = lazy(() => import("../features/suppliers/pages/SupplierPage"));
+const FinancePage = lazy(() => import("../features/finance/pages/FinancePage"));
+const UserManagementPage = lazy(() => import("../features/users/pages/UserManagementPage"));
+const TransactionHistory = lazy(() => import("./components/TransactionHistory"));
+const LoginScreen = lazy(() => import("./components/LoginScreen"));
+const ProfileScreen = lazy(() => import("./components/ProfileScreen"));
+
+function SuspenseLayout() {
+  return (
+    <Suspense fallback={<LoadingScreen />}>
+      <Outlet />
+    </Suspense>
+  );
+}
+
+function AuthProviderLayout() {
+  return (
+    <AuthProvider>
+       <SuspenseLayout />
+    </AuthProvider>
+  );
+}
 
 export const router = createBrowserRouter([
   {
-    path: "/",
-    Component: Layout,
+    Component: AuthProviderLayout,
     children: [
-      { index: true, Component: Dashboard },
-      { path: "pos", Component: POSScreen },
-      { path: "transactions", Component: TransactionHistory },
-      { path: "inventory", Component: InventoryScreen },
-      { path: "suppliers", Component: SupplierScreen },
-      { path: "finance", Component: FinanceScreen },
+      {
+        path: "/login",
+        Component: LoginScreen,
+      },
+      {
+        path: "/loading",
+        Component: LoadingScreen,
+      },
+      {
+        path: "/",
+        Component: Layout,
+        children: [
+          { index: true, Component: Dashboard },
+          { path: "pos", Component: POSPage },
+          { path: "transactions", Component: TransactionHistory },
+          { path: "inventory", Component: InventoryPage },
+          { path: "suppliers", Component: SupplierPage },
+          { path: "finance", Component: FinancePage },
+          { path: "users", Component: UserManagementPage },
+          { path: "profile", Component: ProfileScreen },
+        ],
+      },
     ],
   },
 ]);
