@@ -6,6 +6,7 @@ export interface Staff {
   email: string;
   password: string;
   status: "active" | "inactive";
+  information?: StaffInformation;
 }
 
 export interface StaffInformation {

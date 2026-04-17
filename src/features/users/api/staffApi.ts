@@ -1,17 +1,6 @@
 import { baseApi } from "../../../core/api/baseApi";
 import { PaginatedResponse } from "../../../core/api/types";
-
-export interface Staff {
-	staffId: string;
-	staffType: "admin" | "cashier" | "inventory_manager";
-	email: string;
-	status: "active" | "inactive";
-	information?: {
-		firstname: string;
-		lastname: string;
-		phoneNumber?: string;
-	};
-}
+export type { Staff } from "../../../core/types/auth";
 
 export const staffApi = baseApi.injectEndpoints({
 	endpoints: (builder) => ({

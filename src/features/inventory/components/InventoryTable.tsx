@@ -64,9 +64,8 @@ export default function InventoryTable({
             ))
           ) : (
             products.map((product: Product) => {
-              const pid = product.product_id || (product as any).productId;
               return (
-                <tr key={pid} className="hover:bg-gray-50 group">
+                <tr key={product.product_id} className="hover:bg-gray-50 group">
 
               <td className="px-5 py-4">
                 <div className="flex items-center gap-3">
