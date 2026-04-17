@@ -5,6 +5,7 @@ import UserFormModal from "../components/UserFormModal";
 import UserCredentialsModal from "../components/UserCredentialsModal";
 import DeleteUserModal from "../components/DeleteUserModal";
 import { useUsersPage } from "../hooks/useUsersPage";
+import * as S from "./UserManagementPage.styles";
 
 export default function UserManagementPage() {
   const {
@@ -46,32 +47,29 @@ export default function UserManagementPage() {
   };
 
   return (
-    <div className="px-6 py-8 space-y-8 bg-slate-50 min-h-full">
-      <section className="rounded-[2.5rem] border border-slate-200 bg-white/95 p-8 shadow-sm backdrop-blur-md">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-                <div className="h-2 w-2 rounded-full bg-blue-600 animate-pulse" />
-                <span className="text-[10px] font-black uppercase tracking-[0.3em] text-blue-600">Administrative Console</span>
+    <S.UsersContainer>
+      <S.GovernanceCard>
+        <S.GovernanceHeader>
+          <S.TitleSection>
+            <div className="badge">
+                <div className="dot" />
+                <span className="text">Administrative Console</span>
             </div>
-            <h1 className="text-3xl font-black text-slate-900 tracking-tight">Personnel Governance</h1>
-            <p className="max-w-xl text-sm font-medium text-slate-500"> Manage team access, provision credentials, and monitor staff status across the enterprise.</p>
-          </div>
+            <h1>Personnel Governance</h1>
+            <p> Manage team access, provision credentials, and monitor staff status across the enterprise.</p>
+          </S.TitleSection>
 
-          <button
-            onClick={handleOpenAddModal}
-            className="group relative flex items-center justify-center gap-2 overflow-hidden rounded-2xl bg-blue-600 px-8 py-4 text-sm font-black text-white shadow-lg shadow-blue-200 transition-all hover:bg-blue-700 hover:shadow-blue-300 active:scale-95"
-          >
+          <S.PersonnelButton onClick={handleOpenAddModal}>
             <Plus size={18} />
             Onboard Personnel
-            <div className="absolute inset-x-0 -bottom-1 h-1 w-0 bg-white/20 transition-all group-hover:w-full" />
-          </button>
-        </div>
+            <div className="line" />
+          </S.PersonnelButton>
+        </S.GovernanceHeader>
 
-        <div className="mt-10">
+        <S.StatsWrapper>
             <UserStats stats={stats} />
-        </div>
-      </section>
+        </S.StatsWrapper>
+      </S.GovernanceCard>
 
       <UsersTable 
         users={users}
@@ -109,6 +107,6 @@ export default function UserManagementPage() {
           onCancel={() => setDeleteTarget(null)}
         />
       )}
-    </div>
+    </S.UsersContainer>
   );
 }

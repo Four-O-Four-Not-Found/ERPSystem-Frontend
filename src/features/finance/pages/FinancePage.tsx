@@ -3,6 +3,7 @@ import FinanceCharts from "../components/FinanceCharts";
 import TransactionsTable from "../components/TransactionsTable";
 import AccountsTable from "../components/AccountsTable";
 import { useFinancePage } from "../hooks/useFinancePage";
+import * as S from "./FinancePage.styles";
 
 export default function FinancePage() {
   const {
@@ -15,11 +16,11 @@ export default function FinancePage() {
   } = useFinancePage();
 
   return (
-    <div className="px-6 py-8 space-y-8 bg-slate-50 min-h-full">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-black text-slate-900 tracking-tight">Financial Overview</h1>
-        <p className="text-sm font-medium text-slate-500">Real-time monitoring of revenue, expenses, and liquidity.</p>
-      </div>
+    <S.FinanceContainer>
+      <S.PageHeader>
+        <h1>Financial Overview</h1>
+        <p>Real-time monitoring of revenue, expenses, and liquidity.</p>
+      </S.PageHeader>
 
       <FinanceSummaryCards data={summaryData} />
 
@@ -28,7 +29,7 @@ export default function FinancePage() {
         profitData={profitData}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <S.AccountsGrid>
         <AccountsTable 
           title="Accounts Payable"
           subtitle="Outbound payments to vendors and suppliers."
@@ -41,9 +42,9 @@ export default function FinancePage() {
           data={accountsReceivable}
           type="receivable"
         />
-      </div>
+      </S.AccountsGrid>
 
       <TransactionsTable transactions={transactions} />
-    </div>
+    </S.FinanceContainer>
   );
 }

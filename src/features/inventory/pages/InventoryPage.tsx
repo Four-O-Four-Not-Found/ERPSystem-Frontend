@@ -3,7 +3,6 @@ import {
 	Filter,
 	Plus,
 	RotateCcw,
-	History,
 	Download,
 } from "lucide-react";
 import InventoryTable from "../components/InventoryTable";
@@ -12,6 +11,8 @@ import ProductModal from "../components/ProductModal";
 import RestockModal from "../components/RestockModal";
 import { useInventoryPage } from "../hooks/useInventoryPage";
 import { useAuth } from "../../../app/auth";
+import * as S from "./InventoryPage.styles";
+import * as B from "../../../core/styles/BaseComponents.styles";
 
 export default function InventoryPage() {
 	const { user } = useAuth();
@@ -34,9 +35,9 @@ export default function InventoryPage() {
 		handleSaveProduct,
 		openAddModal,
 		openEditModal,
-        isRestockModalOpen,
-        setIsRestockModalOpen,
-        restockTarget,
+		isRestockModalOpen,
+		setIsRestockModalOpen,
+		restockTarget,
 		openRestockModal,
 		handleRestock,
 		handleExportPDF,
@@ -46,67 +47,64 @@ export default function InventoryPage() {
 	const isInventoryManager = user?.staff_type === "inventory_manager";
 
 	return (
-		<div className="flex h-full flex-col px-3 py-6 sm:px-4 lg:px-6">
-			<div className="flex-shrink-0 space-y-4">
-				<div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-xl shadow-slate-200/50">
-					<div className="flex items-center gap-6">
-						<div className="relative flex-1">
-							<Search
-								className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-300"
-								size={20}
-							/>
-							<input
-								type="text"
-								placeholder="Search products, SKUs, or categories..."
-								value={searchQuery}
-								onChange={(e) => setSearchQuery(e.target.value)}
-								className="w-full rounded-[1.25rem] border border-slate-100 bg-slate-50 py-4 pl-14 pr-6 text-sm font-bold text-slate-900 outline-none transition-all placeholder:text-slate-300 focus:bg-white focus:ring-4 focus:ring-blue-400/5"
-							/>
+		<S.InventoryContainer>
+			<S.ControlCard>
+				<S.SearchBarRow>
+					<S.SearchWrapper>
+						<Search size={20} />
+						<B.Input
+							type="text"
+							placeholder="Search products, SKUs, or categories..."
+							value={searchQuery}
+							onChange={(e) => setSearchQuery(e.target.value)}
+							style={{ 
+								borderRadius: '1.25rem', 
+								paddingLeft: '3.5rem', 
+								backgroundColor: 'var(--muted)',
+								fontWeight: 'bold'
+							}}
+						/>
+					</S.SearchWrapper>
+					<S.FilterWrapper>
+						<div className="icon-box">
+							<Filter size={20} />
 						</div>
-						<div className="flex items-center gap-3">
-							<div className="flex h-12 w-12 items-center justify-center rounded-[1.25rem] bg-slate-50 text-slate-400">
-                                <Filter size={20} />
-                            </div>
-							<select
-								value={statusFilter}
-								onChange={(e) => setStatusFilter(e.target.value)}
-								className="rounded-2xl border border-slate-100 bg-slate-50 px-6 py-3.5 text-sm font-black text-slate-900 outline-none transition-all focus:bg-white"
-							>
-								<option value="all">All Status</option>
-								<option value="in_stock">In Stock</option>
-								<option value="low">Low Stock</option>
-								<option value="out">Out of Stock</option>
-							</select>
-						</div>
-					</div>
-					<div className="mt-6 flex items-center justify-between gap-3 border-t border-slate-50 pt-6">
-						<div>
-							{isInventoryManager && (
-								<button className="flex items-center gap-2.5 rounded-2xl bg-amber-500 px-6 py-3 text-sm font-black text-white shadow-lg shadow-amber-200 transition-all hover:bg-amber-600 hover:-translate-y-0.5">
-									<RotateCcw size={18} />
-									Restock Requests
-								</button>
-							)}
-						</div>
-						<div className="flex items-center gap-4">
-							{!isAdmin && (
-								<button
-									onClick={openAddModal}
-									className="flex items-center gap-2.5 rounded-2xl bg-slate-900 px-6 py-3 text-sm font-black text-white shadow-xl shadow-slate-200 transition-all hover:bg-slate-800 hover:-translate-y-0.5"
-								>
-									<Plus size={18} />
-									New Product
-								</button>
-							)}
-							<button onClick={handleExportPDF} className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 shadow-sm transition-all hover:bg-blue-600 hover:text-white">
-								<Download size={20} />
-							</button>
-						</div>
-					</div>
-				</div>
-			</div>
+						<select
+							value={statusFilter}
+							onChange={(e) => setStatusFilter(e.target.value)}
+						>
+							<option value="all">All Status</option>
+							<option value="in_stock">In Stock</option>
+							<option value="low">Low Stock</option>
+							<option value="out">Out of Stock</option>
+						</select>
+					</S.FilterWrapper>
+				</S.SearchBarRow>
 
-			<div className="mt-8 grid min-h-0 flex-1 gap-8 xl:grid-cols-[minmax(0,1fr)_28rem]">
+				<S.ActionRow>
+					<div>
+						{isInventoryManager && (
+							<S.StyledRestockButton>
+								<RotateCcw size={18} />
+								Restock Requests
+							</S.StyledRestockButton>
+						)}
+					</div>
+					<div className="flex items-center gap-4">
+						{!isAdmin && (
+							<S.NewProductButton onClick={openAddModal}>
+								<Plus size={18} />
+								New Product
+							</S.NewProductButton>
+						)}
+						<S.ExportPDFButton onClick={handleExportPDF}>
+							<Download size={20} />
+						</S.ExportPDFButton>
+					</div>
+				</S.ActionRow>
+			</S.ControlCard>
+
+			<S.ContentGrid>
 				<InventoryTable
 					products={filteredProducts}
 					isAdmin={isAdmin}
@@ -128,7 +126,7 @@ export default function InventoryPage() {
 					onSetRequestDecisionTarget={() => {}}
 					onSetSelectedHistoryEntry={() => {}}
 				/>
-			</div>
+			</S.ContentGrid>
 
 			{isProductModalOpen && (
 				<ProductModal
@@ -144,14 +142,14 @@ export default function InventoryPage() {
 				/>
 			)}
 
-            {isRestockModalOpen && restockTarget && (
-                <RestockModal
-                    product={restockTarget}
-                    suppliers={suppliers}
-                    onClose={() => setIsRestockModalOpen(false)}
-                    onSubmit={handleRestock}
-                />
-            )}
-		</div>
+			{isRestockModalOpen && restockTarget && (
+				<RestockModal
+					product={restockTarget}
+					suppliers={suppliers}
+					onClose={() => setIsRestockModalOpen(false)}
+					onSubmit={handleRestock}
+				/>
+			)}
+		</S.InventoryContainer>
 	);
 }

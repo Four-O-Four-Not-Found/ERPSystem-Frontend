@@ -7,6 +7,8 @@ import DeliveryFormModal from "../components/DeliveryFormModal";
 import VoidReceiptModal from "../components/VoidReceiptModal";
 import { usePOSPage } from "../hooks/usePOSPage";
 import { useAuth } from "../../../app/auth";
+import * as S from "./POSPage.styles";
+import * as B from "../../../core/styles/BaseComponents.styles";
 
 export default function POSPage() {
   const { user } = useAuth();
@@ -31,6 +33,7 @@ export default function POSPage() {
     amountReceived,
     setAmountReceived,
     paymentError,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     setPaymentError,
     showVoidModal,
     setShowVoidModal,
@@ -45,56 +48,49 @@ export default function POSPage() {
   } = usePOSPage();
 
   return (
-    <div className="grid h-full lg:grid-cols-[minmax(0,1fr)_26rem] xl:grid-cols-[minmax(0,1fr)_28rem]">
-      <div className="flex flex-col bg-slate-50 overflow-hidden">
-        <div className="border-b border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                <div className="relative flex-1">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                    <input 
+    <S.POSLayout>
+      <S.MainArea>
+        <S.POSHeader>
+            <S.HeaderContent>
+                <S.SearchBox>
+                    <Search size={18} />
+                    <B.Input 
                         type="text" 
                         placeholder="Search products by name, SKU, or ID..." 
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full rounded-[1.25rem] border border-slate-200 py-3.5 pl-12 pr-4 text-sm font-medium outline-none transition-all focus:border-blue-400 focus:ring-4 focus:ring-blue-400/5 placeholder:text-slate-300" 
+                        style={{ borderRadius: '1.25rem', paddingLeft: '3rem' }}
                     />
-                </div>
-                <button 
-                  onClick={() => setShowVoidModal(true)}
-                  className="flex items-center justify-center gap-2 rounded-[1.25rem] border border-red-100 bg-red-50/50 px-6 py-3.5 text-sm font-bold text-red-600 transition-all hover:bg-red-50 hover:text-red-700 active:scale-95"
-                >
+                </S.SearchBox>
+                <S.VoidButton onClick={() => setShowVoidModal(true)}>
                     <RotateCcw size={18} />
                     Void Receipt
-                </button>
-            </div>
-        </div>
+                </S.VoidButton>
+            </S.HeaderContent>
+        </S.POSHeader>
 
-        <div className="border-b border-slate-200 bg-white px-6 py-4">
-            <div className="flex gap-3 overflow-x-auto pb-1 custom-scrollbar">
+        <S.CategoryNav>
+            <S.CategoryList>
                 {categories.map((cat) => (
-                    <button 
+                    <S.CategoryButton 
                         key={cat} 
+                        active={selectedCategory === cat.toLowerCase()}
                         onClick={() => setSelectedCategory(cat.toLowerCase())}
-                        className={`rounded-2xl px-6 py-2.5 text-sm font-bold transition-all whitespace-nowrap active:scale-95 ${
-                            selectedCategory === cat.toLowerCase() 
-                            ? "bg-slate-900 text-white shadow-lg shadow-slate-200" 
-                            : "bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700"
-                        }`}
                     >
                         {cat}
-                    </button>
+                    </S.CategoryButton>
                 ))}
-            </div>
-        </div>
+            </S.CategoryList>
+        </S.CategoryNav>
 
-        <div className="flex-1 overflow-y-auto p-6 md:p-8 custom-scrollbar">
+        <S.ProductArea>
             <ProductGrid 
               products={products}
               onAddToCart={handleAddToCart}
               getAvailableStocks={getAvailableStocks}
             />
-        </div>
-      </div>
+        </S.ProductArea>
+      </S.MainArea>
 
       <CartSidebar 
         cart={cart}
@@ -169,6 +165,6 @@ export default function POSPage() {
           taxPercentage={taxPercentage}
         />
       )}
-    </div>
+    </S.POSLayout>
   );
 }

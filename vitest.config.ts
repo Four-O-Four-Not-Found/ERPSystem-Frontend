@@ -10,12 +10,6 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
-    pool: 'forks' as const,
-    poolOptions: {
-      forks: {
-        singleFork: true,
-      },
-    },
     isolate: false,
     testTimeout: 10000,
   },
