@@ -134,7 +134,7 @@ export function usePOSPage() {
         onUpdateQuantity: (id: number, delta: number) => dispatch(updateCartQuantity({ product_id: id, delta })),
         onRemoveItem: (id: number) => dispatch(removeFromCart(id)),
         onClearCart: () => dispatch(clearCart()),
-        recentHistory: historyData?.data.map(o => ({ ...o, id: o.orderId })) || [],
+        recentHistory: historyData?.data.map((o: any) => ({ ...o, id: o.order_id })) || [],
         loading: inventoryLoading || posLoading || historyLoading,
         error: null,
     };

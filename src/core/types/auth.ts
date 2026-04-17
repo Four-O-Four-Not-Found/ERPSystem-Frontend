@@ -10,12 +10,12 @@ export interface Staff {
 }
 
 export interface StaffInformation {
-  staff_info_id: number;
-  staff_id: string;
+  staff_info_id?: number;
+  staff_id?: string;
   firstname: string;
   lastname: string;
-  middlename: string;
-  address: string;
-  phone_number: number;
-  resume: string;
+  middlename?: string;
+  address?: string;
+  phone_number?: string;
+  resume?: string;
 }

@@ -12,7 +12,7 @@ import {
   User,
 } from "lucide-react";
 import { roleDefaultRoute, useAuth } from "../auth";
-import { LoadingIndicator } from "./LoadingScreen";
+import { LoadingIndicator } from "./LoadingIndicator";
 
 export default function LoginScreen() {
   const { isAuthenticated, login, user } = useAuth();
@@ -35,7 +35,7 @@ export default function LoginScreen() {
   if (isAuthenticated) {
     return (
       <Navigate
-        to={`/loading?to=${encodeURIComponent(roleDefaultRoute[user?.staff_type ?? "admin"])}`}
+        to={roleDefaultRoute[user?.staff_type ?? "admin"]}
         replace
       />
     );
@@ -60,7 +60,7 @@ export default function LoginScreen() {
       return;
     }
 
-    navigate(`/loading?to=${encodeURIComponent(roleDefaultRoute[result.role ?? "admin"])}`);
+    navigate(roleDefaultRoute[result.role ?? "admin"]);
   };
 
   return (

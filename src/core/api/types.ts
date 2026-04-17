@@ -5,10 +5,10 @@ export interface PaginationParams {
 
 export interface PaginatedResponse<T> {
   data: T[];
-  pageNumber: number;
-  pageSize: number;
-  totalRecords: number;
-  totalPages: number;
+  page_number: number;
+  page_size: number;
+  total_records: number;
+  total_pages: number;
 }
 
 export interface ApiError {

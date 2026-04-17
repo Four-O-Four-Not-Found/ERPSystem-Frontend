@@ -17,16 +17,13 @@ export interface Product {
 }
 
 export interface InventoryHistoryEntry {
-  id: string;
+  transaction_id: number;
   product_id: number;
-  sku: string;
-  product_name: string;
-  action: "created" | "restocked" | "edited" | "deleted";
+  transaction_type: string; // sale, restock, void_return, manual_adjustment
   quantity_change: number;
-  stock_before: number;
-  stock_after: number;
-  timestamp: string;
-  note: string;
+  reference_id: string | null;
+  transaction_date: string;
+  product?: Product;
 }
 
 export interface RestockRequest {

@@ -1,18 +1,21 @@
 import { baseApi } from "../../../core/api/baseApi";
-import { PaginatedResponse } from "../../../core/api/types";
-export type { Staff } from "../../../core/types/auth";
+import { PaginatedResponse, PaginationParams } from "../../../core/api/types";
+import { Staff } from "../../../core/types/auth";
 
 export const staffApi = baseApi.injectEndpoints({
 	endpoints: (builder) => ({
-		getStaff: builder.query<
-			PaginatedResponse<Staff>,
-			{ pageNumber: number; pageSize: number }
-		>({
-			query: ({ pageNumber, pageSize }) => ({
-				url: "staff",
-				params: { pageNumber, pageSize },
+		getStaff: builder.query<PaginatedResponse<Staff>, PaginationParams>({
+			query: (params) => ({
+				url: "/staff",
+				params,
 			}),
-			providesTags: ["Staff"],
+			providesTags: (result: PaginatedResponse<Staff> | undefined) =>
+				result
+					? [
+							...result.data.map(({ staff_id }) => ({ type: "Staff" as const, id: staff_id })),
+							{ type: "Staff", id: "LIST" },
+					  ]
+					: [{ type: "Staff", id: "LIST" }],
 		}),
 		createStaff: builder.mutation<Staff, Partial<Staff>>({
 			query: (body) => ({

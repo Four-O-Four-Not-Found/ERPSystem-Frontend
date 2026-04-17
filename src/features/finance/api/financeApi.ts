@@ -2,10 +2,10 @@ import { baseApi } from "../../../core/api/baseApi";
 import { PaginatedResponse, PaginationParams } from "../../../core/api/types";
 
 export interface FinanceSummary {
-  totalRevenue: number;
-  totalExpenses: number;
-  netProfit: number;
-  cashBalance: number;
+  total_revenue: number;
+  total_expenses: number;
+  net_profit: number;
+  cash_balance: number;
 }
 
 export interface FinanceChartEntry {

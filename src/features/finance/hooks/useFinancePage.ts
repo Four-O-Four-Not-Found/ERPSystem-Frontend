@@ -11,10 +11,10 @@ export function useFinancePage() {
   const { data: transactionsData, isLoading: transactionsLoading } = useGetTransactionsQuery({ pageNumber: 1, pageSize: 10 });
 
   const summaryData = [
-    { label: "Total Revenue", value: summary ? `₱${(summary.totalRevenue || 0).toLocaleString()}` : "₱0", change: "+18.2%", trend: "up" as const, icon: DollarSign },
-    { label: "Total Expenses", value: summary ? `₱${(summary.totalExpenses || 0).toLocaleString()}` : "₱0", change: "+12.1%", trend: "up" as const, icon: CreditCard },
-    { label: "Net Profit", value: summary ? `₱${(summary.netProfit || 0).toLocaleString()}` : "₱0", change: "+24.5%", trend: "up" as const, icon: TrendingUp },
-    { label: "Cash Balance", value: summary ? `₱${(summary.cashBalance || 0).toLocaleString()}` : "₱0", change: "-5.2%", trend: "down" as const, icon: Wallet },
+    { label: "Total Revenue", value: summary ? `₱${(summary.total_revenue || 0).toLocaleString()}` : "₱0", change: "+18.2%", trend: "up" as const, icon: DollarSign },
+    { label: "Total Expenses", value: summary ? `₱${(summary.total_expenses || 0).toLocaleString()}` : "₱0", change: "+12.1%", trend: "up" as const, icon: CreditCard },
+    { label: "Net Profit", value: summary ? `₱${(summary.net_profit || 0).toLocaleString()}` : "₱0", change: "+24.5%", trend: "up" as const, icon: TrendingUp },
+    { label: "Cash Balance", value: summary ? `₱${(summary.cash_balance || 0).toLocaleString()}` : "₱0", change: "-5.2%", trend: "down" as const, icon: Wallet },
   ];
 
   return {

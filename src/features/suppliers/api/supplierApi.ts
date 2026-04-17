@@ -1,16 +1,24 @@
 import { baseApi } from "../../../core/api/baseApi";
 import { PaginatedResponse, PaginationParams } from "../../../core/api/types";
-export type { Supplier, SupplierPurchaseOrder } from "../../../core/types/supplier";
+import { Supplier, SupplierPurchaseOrder } from "../../../core/types/supplier";
+
+export type { Supplier, SupplierPurchaseOrder };
 
 export const supplierApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
         getSuppliers: builder.query<PaginatedResponse<Supplier>, PaginationParams>({
-            query: (params) => ({
-                url: '/suppliers',
-                params,
-            }),
-            providesTags: ['Suppliers'],
-        }),
+      query: (params) => ({
+        url: '/suppliers',
+        params,
+      }),
+      providesTags: (result: PaginatedResponse<Supplier> | undefined) =>
+        result
+          ? [
+              ...result.data.map(({ supplier_id }) => ({ type: 'Suppliers' as const, id: supplier_id })),
+              { type: 'Suppliers', id: 'LIST' },
+            ]
+          : [{ type: 'Suppliers', id: 'LIST' }],
+    }),
         getSupplierById: builder.query<Supplier, number>({
             query: (id) => `/suppliers/${id}`,
             providesTags: (result, error, id) => [{ type: 'Suppliers', id }],

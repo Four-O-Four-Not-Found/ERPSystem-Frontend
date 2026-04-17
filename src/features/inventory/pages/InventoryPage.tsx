@@ -4,8 +4,11 @@ import {
 	Plus,
 	RotateCcw,
 	Download,
+	Box,
+	ClipboardList,
 } from "lucide-react";
 import InventoryTable from "../components/InventoryTable";
+import InventoryHistoryTable from "../components/InventoryHistoryTable";
 import InventorySidebar from "../components/InventorySidebar";
 import ProductModal from "../components/ProductModal";
 import RestockModal from "../components/RestockModal";
@@ -13,6 +16,7 @@ import { useInventoryPage } from "../hooks/useInventoryPage";
 import { useAuth } from "../../../app/auth";
 import * as S from "./InventoryPage.styles";
 import * as B from "../../../core/styles/BaseComponents.styles";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../../app/components/ui/tabs";
 
 export default function InventoryPage() {
 	const { user } = useAuth();
@@ -20,6 +24,7 @@ export default function InventoryPage() {
 		products,
 		filteredProducts,
 		history,
+		historyPagination,
 		restockRequests,
 		suppliers,
 		users,
@@ -41,6 +46,7 @@ export default function InventoryPage() {
 		openRestockModal,
 		handleRestock,
 		handleExportPDF,
+		setHistoryPage,
 		loading,
 	} = useInventoryPage();
 
@@ -83,21 +89,15 @@ export default function InventoryPage() {
 				</S.SearchBarRow>
 
 				<S.ActionRow>
-					<div>
-						{isInventoryManager && (
-							<S.StyledRestockButton>
-								<RotateCcw size={18} />
-								Restock Requests
-							</S.StyledRestockButton>
-						)}
-					</div>
-					<div className="flex items-center gap-4">
+					<div className="flex-1">
 						{!isAdmin && (
 							<S.NewProductButton onClick={openAddModal}>
 								<Plus size={18} />
 								New Product
 							</S.NewProductButton>
 						)}
+					</div>
+					<div className="flex items-center gap-4">
 						<S.ExportPDFButton onClick={handleExportPDF}>
 							<Download size={20} />
 						</S.ExportPDFButton>
@@ -105,30 +105,60 @@ export default function InventoryPage() {
 				</S.ActionRow>
 			</S.ControlCard>
 
-			<S.ContentGrid>
-				<InventoryTable
-					products={filteredProducts}
-					isAdmin={isAdmin}
-					isInventoryManager={isInventoryManager}
-					onOpenRestockModal={openRestockModal}
-					onOpenEditModal={openEditModal}
-					onDeleteProduct={() => {}}
-					loading={loading}
-				/>
+			<Tabs defaultValue="stocks" className="w-full">
+				<div className="flex items-center justify-between mb-2">
+					<TabsList>
+						<TabsTrigger value="stocks">
+							<Box size={16} />
+							<span>Real-time Stocks</span>
+						</TabsTrigger>
+						<TabsTrigger value="history">
+							<ClipboardList size={16} />
+							<span>Transaction Logs</span>
+						</TabsTrigger>
+					</TabsList>
+				</div>
 
-				<InventorySidebar
-					isAdmin={isAdmin}
-					pendingRequests={restockRequests.filter(
-						(r: any) => r.status === "pending",
-					)}
-					recentHistory={history}
-					products={products}
-					suppliers={suppliers}
-					users={users}
-					onSetRequestDecisionTarget={() => {}}
-					onSetSelectedHistoryEntry={() => {}}
-				/>
-			</S.ContentGrid>
+				<TabsContent value="stocks">
+					<S.ContentGrid>
+						<InventoryTable
+							products={filteredProducts}
+							isAdmin={isAdmin}
+							isInventoryManager={isInventoryManager}
+							onOpenRestockModal={openRestockModal}
+							onOpenEditModal={openEditModal}
+							onDeleteProduct={() => {}}
+							loading={loading}
+						/>
+
+						<InventorySidebar
+							isAdmin={isAdmin}
+							pendingRequests={restockRequests.filter(
+								(r: any) => r.status === "pending",
+							)}
+							recentHistory={history.slice(0, 5)}
+							products={products}
+							suppliers={suppliers}
+							users={users}
+							onSetRequestDecisionTarget={() => {}}
+							onSetSelectedHistoryEntry={() => {}}
+						/>
+					</S.ContentGrid>
+				</TabsContent>
+
+				<TabsContent value="history">
+					<div className="h-[70vh]">
+						<InventoryHistoryTable 
+							data={history}
+							pageNumber={historyPagination.page_number}
+							totalPages={historyPagination.total_pages}
+							totalRecords={historyPagination.total_records}
+							onPageChange={setHistoryPage}
+							loading={loading}
+						/>
+					</div>
+				</TabsContent>
+			</Tabs>
 
 			{isProductModalOpen && (
 				<ProductModal

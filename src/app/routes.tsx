@@ -44,10 +44,6 @@ export const router = createBrowserRouter([
         Component: LoginScreen,
       },
       {
-        path: "/loading",
-        Component: LoadingScreen,
-      },
-      {
         path: "/",
         Component: Layout,
         errorElement: <ErrorScreen />,

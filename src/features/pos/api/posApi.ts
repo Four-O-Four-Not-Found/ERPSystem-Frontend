@@ -2,15 +2,15 @@ import { baseApi } from "../../../core/api/baseApi";
 import { PaginatedResponse, PaginationParams } from "../../../core/api/types";
 
 export interface Order {
-    orderId: string;
-    orderType: string;
-    dateTime: string;
-    cashierId: string;
+    order_id: string;
+    order_type: string;
+    date_time: string;
+    cashier_id: string;
     subtotal: number;
-    taxAmount: number;
-    deliveryFee: number;
-    totalAmount: number;
-    isVoid: boolean;
+    tax_amount: number;
+    delivery_fee: number;
+    total_amount: number;
+    is_void: boolean;
 }
 
 export const posApi = baseApi.injectEndpoints({

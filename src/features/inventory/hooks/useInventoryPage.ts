@@ -27,9 +27,23 @@ const defaultProductForm = {
 
 export function useInventoryPage() {
   const { user } = useAuth();
-  const { data: productsData, isLoading: productsLoading } = useGetProductsQuery({ pageNumber: 1, pageSize: 50 });
-  const { data: history } = useGetInventoryHistoryQuery();
-  const { data: restockRequests } = useGetRestockRequestsQuery();
+  
+  // Pagination State
+  const [productPage, setProductPage] = useState(1);
+  const [historyPage, setHistoryPage] = useState(1);
+  const pageSize = 15;
+
+  const { data: productsData, isLoading: productsLoading } = useGetProductsQuery({ 
+    pageNumber: productPage, 
+    pageSize 
+  });
+  
+  const { data: historyData, isLoading: historyLoading } = useGetInventoryHistoryQuery({ 
+    pageNumber: historyPage, 
+    pageSize 
+  });
+  
+  const { data: restockData } = useGetRestockRequestsQuery({ pageNumber: 1, pageSize: 50 });
   
   const [createProduct] = useCreateProductMutation();
   const [updateProduct] = useUpdateProductMutation();
@@ -47,6 +61,7 @@ export function useInventoryPage() {
   const [restockTarget, setRestockTarget] = useState<Product | null>(null);
 
   const products = productsData?.data || [];
+  const history = historyData?.data || [];
 
   const filteredProducts = useMemo(() => {
     return products.filter((p) => {
@@ -102,9 +117,7 @@ export function useInventoryPage() {
     if (!restockTarget) return;
 
     try {
-        // This will be migrated to supplierApi later, staying as is for now but ensuring real ID
         toast.info("Sending restock request via API...");
-        // Simulation of the restock action
         setIsRestockModalOpen(false);
         setRestockTarget(null);
         toast.success("Restock order sent!");
@@ -153,8 +166,13 @@ export function useInventoryPage() {
   return {
     products,
     filteredProducts,
-    history: history || [],
-    restockRequests: restockRequests || [],
+    history,
+    historyPagination: {
+        page_number: historyData?.page_number || 1,
+        total_pages: historyData?.total_pages || 1,
+        total_records: historyData?.total_records || 0
+    },
+    restockRequests: restockData?.data || [],
     suppliers,
     users,
     searchQuery,
@@ -175,7 +193,8 @@ export function useInventoryPage() {
     openRestockModal,
     handleRestock,
     handleExportPDF,
-    loading: productsLoading,
+    setHistoryPage,
+    loading: productsLoading || historyLoading,
     error: null,
   };
 }

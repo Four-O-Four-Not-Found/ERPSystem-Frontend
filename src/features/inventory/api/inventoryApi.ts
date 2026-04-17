@@ -48,12 +48,18 @@ export const inventoryApi = baseApi.injectEndpoints({
       },
       invalidatesTags: (result: any, error: any, { id }: { id: number }) => [{ type: 'Inventory', id }],
     }),
-    getInventoryHistory: builder.query<InventoryHistoryEntry[], void>({
-      query: () => '/inventory/history',
+    getInventoryHistory: builder.query<PaginatedResponse<InventoryHistoryEntry>, PaginationParams>({
+      query: (params) => ({
+        url: '/inventory/history',
+        params,
+      }),
       providesTags: ['Inventory'],
     }),
-    getRestockRequests: builder.query<RestockRequest[], void>({
-      query: () => '/inventory/restock-requests',
+    getRestockRequests: builder.query<PaginatedResponse<RestockRequest>, PaginationParams>({
+      query: (params) => ({
+        url: '/inventory/restock-requests',
+        params,
+      }),
       providesTags: ['Inventory'],
     }),
   }),
