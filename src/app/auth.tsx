@@ -65,6 +65,7 @@ function isUserRole(value: unknown): value is UserRole {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
+  console.log("AuthProvider: Current user state:", user);
 
   useEffect(() => {
     const storedUser = window.localStorage.getItem(AUTH_STORAGE_KEY);

@@ -32,13 +32,14 @@ export default function SupplierSidebar({
 
       <div className="flex-1 space-y-3 overflow-y-auto pr-2 custom-scrollbar">
         {suppliers.map((supplier) => {
-          const isActive = selectedSupplierId === supplier.supplier_id;
+          const sid = supplier.supplierId || supplier.supplier_id;
+          const isActive = selectedSupplierId === sid;
           const isLive = supplier.status === "active";
           
           return (
             <button 
-              key={supplier.supplier_id} 
-              onClick={() => onSelectSupplier(supplier.supplier_id)} 
+              key={sid} 
+              onClick={() => onSelectSupplier(sid)} 
               className={`w-full rounded-[2rem] border p-5 text-left transition-all ${
                 isActive 
                   ? "border-blue-400 bg-blue-50/50 shadow-lg shadow-blue-900/5 ring-4 ring-blue-400/5" 
@@ -48,10 +49,10 @@ export default function SupplierSidebar({
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1 overflow-hidden">
                   <div className={`text-sm font-black truncate transition-colors ${isActive ? 'text-blue-900' : 'text-slate-900'}`}>
-                    {supplier.supplier_name}
+                    {supplier.supplierName || supplier.supplier_name}
                   </div>
                   <div className="mt-0.5 text-[10px] font-black uppercase tracking-tighter text-slate-400">
-                    ID-{supplier.supplier_id}
+                    ID-{sid}
                   </div>
                 </div>
                 <div className={`h-2 w-2 rounded-full ${isLive ? 'bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.5)]' : 'bg-slate-300'}`} />
@@ -59,7 +60,7 @@ export default function SupplierSidebar({
               <div className="flex items-center gap-4 border-t border-slate-100/50 pt-4">
                 <div className="flex items-center gap-1.5 rounded-full bg-slate-50 px-2.5 py-1">
                   <Clock size={12} className="text-slate-400" />
-                  <span className="text-[10px] font-black text-slate-700">{getLeadTime(supplier.supplier_id)}D LEAD</span>
+                  <span className="text-[10px] font-black text-slate-700">{getLeadTime(sid)}D LEAD</span>
                 </div>
               </div>
             </button>

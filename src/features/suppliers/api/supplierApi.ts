@@ -2,21 +2,21 @@ import { baseApi } from "../../../core/api/baseApi";
 import { PaginatedResponse, PaginationParams } from "../../../core/api/types";
 
 export interface Supplier {
-    supplier_id: number;
-    supplier_name: string;
-    contact_person: string;
-    phone_number: string;
+    supplierId: number;
+    supplierName: string;
+    contactPerson: string;
+    phoneNumber: string;
     email: string;
     status: string;
 }
 
 export interface PurchaseOrder {
-    po_id: string;
-    supplier_id: number;
-    ordered_by: string;
+    poId: string;
+    supplierId: number;
+    orderedBy: string;
     status: string;
-    total_cost: number;
-    created_at: string;
+    totalCost: number;
+    createdAt: string;
 }
 
 export const supplierApi = baseApi.injectEndpoints({

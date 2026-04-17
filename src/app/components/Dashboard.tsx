@@ -14,6 +14,7 @@ import {
 } from "../../features/dashboard/api/dashboardApi";
 
 const Dashboard = () => {
+  console.log("Dashboard: Rendering index component");
   const [expandedReports, setExpandedReports] = useState<string[]>(["sales"]);
 
   const { data: stats, isLoading: statsLoading } = useGetDashboardStatsQuery();
@@ -21,6 +22,7 @@ const Dashboard = () => {
   const { data: activity, isLoading: activityLoading } = useGetRecentActivityQuery();
   const { data: financialData } = useGetFinancialReportQuery();
   const { data: supplierData } = useGetSupplierPerformanceQuery();
+  console.log("Dashboard: Data check:", { stats: !!stats, sales: !!salesChart, activity: !!activity });
 
   const handleGenerateReport = (reportType: string) => {
     // Report generation logic remains same but could be improved later with real data export
@@ -56,10 +58,10 @@ const Dashboard = () => {
   };
 
   const kpiData = [
-    { id: "revenue", label: "Total Revenue", value: stats ? `₱${stats.revenueToday.toLocaleString()}` : "₱0", change: stats?.revenueChange || "+0%", trend: "up", icon: DollarSign },
-    { id: "orders", label: "Orders Today", value: stats?.ordersToday.toString() || "0", change: stats?.ordersChange || "+0%", trend: "up", icon: ShoppingBag },
-    { id: "stock", label: "Low Stock Items", value: stats?.lowStockItems.toString() || "0", change: stats?.stockChange || "0", trend: "down", icon: AlertTriangle },
-    { id: "profit", label: "Net Profit", value: stats ? `₱${stats.netProfitToday.toLocaleString()}` : "₱0", change: stats?.profitChange || "+0%", trend: "up", icon: TrendingUp },
+    { id: "revenue", label: "Total Revenue", value: stats ? `₱${(stats.revenueToday || 0).toLocaleString()}` : "₱0", change: stats?.revenueChange || "+0%", trend: "up", icon: DollarSign },
+    { id: "orders", label: "Orders Today", value: (stats?.ordersToday || 0).toString(), change: stats?.ordersChange || "+0%", trend: "up", icon: ShoppingBag },
+    { id: "stock", label: "Low Stock Items", value: (stats?.lowStockItems || 0).toString(), change: stats?.stockChange || "0", trend: "down", icon: AlertTriangle },
+    { id: "profit", label: "Net Profit", value: stats ? `₱${(stats.netProfitToday || 0).toLocaleString()}` : "₱0", change: stats?.profitChange || "+0%", trend: "up", icon: TrendingUp },
   ];
 
   return (

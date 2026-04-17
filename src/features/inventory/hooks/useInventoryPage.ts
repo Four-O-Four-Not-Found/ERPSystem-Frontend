@@ -50,8 +50,11 @@ export function useInventoryPage() {
 
   const filteredProducts = useMemo(() => {
     return products.filter((p) => {
-      const m = p.product_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                p.sku.toLowerCase().includes(searchQuery.toLowerCase());
+      const productName = (p.product_name || "").toLowerCase();
+      const sku = (p.sku || "").toLowerCase();
+      const search = searchQuery.toLowerCase();
+      
+      const m = productName.includes(search) || sku.includes(search);
       const s = statusFilter === "all" || p.status === statusFilter;
       return m && s;
     });

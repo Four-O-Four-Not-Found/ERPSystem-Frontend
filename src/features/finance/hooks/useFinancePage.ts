@@ -11,10 +11,10 @@ export function useFinancePage() {
   const { data: transactionsData, isLoading: transactionsLoading } = useGetTransactionsQuery();
 
   const summaryData = [
-    { label: "Total Revenue", value: summary ? `₱${summary.totalRevenue.toLocaleString()}` : "₱0", change: "+18.2%", trend: "up" as const, icon: DollarSign },
-    { label: "Total Expenses", value: summary ? `₱${summary.totalExpenses.toLocaleString()}` : "₱0", change: "+12.1%", trend: "up" as const, icon: CreditCard },
-    { label: "Net Profit", value: summary ? `₱${summary.netProfit.toLocaleString()}` : "₱0", change: "+24.5%", trend: "up" as const, icon: TrendingUp },
-    { label: "Cash Balance", value: summary ? `₱${summary.cashBalance.toLocaleString()}` : "₱0", change: "-5.2%", trend: "down" as const, icon: Wallet },
+    { label: "Total Revenue", value: summary ? `₱${(summary.totalRevenue || 0).toLocaleString()}` : "₱0", change: "+18.2%", trend: "up" as const, icon: DollarSign },
+    { label: "Total Expenses", value: summary ? `₱${(summary.totalExpenses || 0).toLocaleString()}` : "₱0", change: "+12.1%", trend: "up" as const, icon: CreditCard },
+    { label: "Net Profit", value: summary ? `₱${(summary.netProfit || 0).toLocaleString()}` : "₱0", change: "+24.5%", trend: "up" as const, icon: TrendingUp },
+    { label: "Cash Balance", value: summary ? `₱${(summary.cashBalance || 0).toLocaleString()}` : "₱0", change: "-5.2%", trend: "down" as const, icon: Wallet },
   ];
 
   return {

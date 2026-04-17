@@ -5,6 +5,7 @@ import Dashboard from "./components/Dashboard";
 import { AuthProvider } from "./auth";
 import LoadingBar from "./components/LoadingBar";
 import LoadingScreen from "./components/LoadingScreen";
+import ErrorScreen from "./components/ErrorScreen";
 
 // Lazy loaded feature pages
 const POSPage = lazy(() => import("../features/pos/pages/POSPage"));
@@ -25,6 +26,7 @@ function SuspenseLayout() {
 }
 
 function AuthProviderLayout() {
+  console.log("AuthProviderLayout: Rendering root wrapper");
   return (
     <AuthProvider>
        <SuspenseLayout />
@@ -35,6 +37,7 @@ function AuthProviderLayout() {
 export const router = createBrowserRouter([
   {
     Component: AuthProviderLayout,
+    errorElement: <ErrorScreen />,
     children: [
       {
         path: "/login",
@@ -47,6 +50,7 @@ export const router = createBrowserRouter([
       {
         path: "/",
         Component: Layout,
+        errorElement: <ErrorScreen />,
         children: [
           { index: true, Component: Dashboard },
           { path: "pos", Component: POSPage },

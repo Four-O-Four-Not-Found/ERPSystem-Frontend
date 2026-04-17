@@ -37,9 +37,14 @@ export function usePOSPage() {
 
     const filteredProducts = useMemo(() => {
         return products.filter((p: Product) => {
-            const m = p.product_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                      p.sku.toLowerCase().includes(searchQuery.toLowerCase());
-            const c = selectedCategory === "all" || p.category.toLowerCase() === selectedCategory.toLowerCase();
+            const productName = (p.product_name || "").toLowerCase();
+            const sku = (p.sku || "").toLowerCase();
+            const category = (p.category || "").toLowerCase();
+            const search = (searchQuery || "").toLowerCase();
+            const selected = (selectedCategory || "all").toLowerCase();
+
+            const m = productName.includes(search) || sku.includes(search);
+            const c = selected === "all" || category === selected;
             return m && c;
         });
     }, [products, searchQuery, selectedCategory]);
@@ -129,7 +134,7 @@ export function usePOSPage() {
         onUpdateQuantity: (id: number, delta: number) => dispatch(updateCartQuantity({ product_id: id, delta })),
         onRemoveItem: (id: number) => dispatch(removeFromCart(id)),
         onClearCart: () => dispatch(clearCart()),
-        recentHistory: historyData?.data || [],
+        recentHistory: historyData?.data.map(o => ({ ...o, id: o.orderId })) || [],
         loading: inventoryLoading || posLoading || historyLoading,
         error: null,
     };

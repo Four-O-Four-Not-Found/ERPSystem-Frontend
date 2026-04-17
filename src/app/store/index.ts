@@ -8,6 +8,7 @@ import financeReducer from '../../features/finance/redux/financeSlice';
 
 import { baseApi } from '../../core/api/baseApi';
 
+console.log("Store: Initializing Redux Store...");
 export const store = configureStore({
   reducer: {
     [baseApi.reducerPath]: baseApi.reducer,

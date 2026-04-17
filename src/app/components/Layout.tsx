@@ -14,6 +14,7 @@ const Layout = () => {
 	const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 	const location = useLocation();
 	const { user, isAuthenticated } = useAuth();
+	console.log("Layout: Rendering. Auth:", { isAuthenticated, user, path: location.pathname });
 
 	useEffect(() => {
 		const updateSidebarState = () => {
