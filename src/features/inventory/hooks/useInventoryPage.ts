@@ -4,8 +4,7 @@ import { fetchProducts, addProduct, updateProductAction, setHistory, setRestockR
 import { fetchSuppliers, restockFromSupplierAction } from "../../suppliers/redux/supplierSlice";
 import { Product, ProductStatus, RestockRequest, InventoryHistoryEntry } from "../../../core/types/inventory";
 import { toast } from "sonner";
-import { jsPDF } from "jspdf";
-import autoTable from "jspdf-autotable";
+import { exportService } from "../../../core/services/exportService";
 
 const defaultProductForm = {
   product_id: "",
@@ -113,6 +112,15 @@ export function useInventoryPage() {
     }
   };
 
+  const handleExportPDF = async () => {
+    try {
+        await exportService.exportInventoryToPDF(filteredProducts);
+        toast.success("Inventory report exported successfully");
+    } catch (err: any) {
+        toast.error("Failed to export inventory report");
+    }
+  };
+
   const openAddModal = () => {
     setEditingTarget(null);
     setProductForm({ ...defaultProductForm, added_by: users[0]?.staff_id ?? "" });
@@ -165,6 +173,7 @@ export function useInventoryPage() {
     restockTarget,
     openRestockModal,
     handleRestock,
+    handleExportPDF,
     loading,
     error,
   };

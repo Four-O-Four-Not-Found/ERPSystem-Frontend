@@ -37,8 +37,9 @@ export default function InventoryPage() {
         isRestockModalOpen,
         setIsRestockModalOpen,
         restockTarget,
-        openRestockModal,
-        handleRestock,
+		openRestockModal,
+		handleRestock,
+		handleExportPDF,
 	} = useInventoryPage();
 
 	const isAdmin = user?.staff_type === "admin";
@@ -97,7 +98,7 @@ export default function InventoryPage() {
 									New Product
 								</button>
 							)}
-							<button className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 shadow-sm transition-all hover:bg-blue-600 hover:text-white">
+							<button onClick={handleExportPDF} className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 shadow-sm transition-all hover:bg-blue-600 hover:text-white">
 								<Download size={20} />
 							</button>
 						</div>

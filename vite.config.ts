@@ -31,6 +31,29 @@ export default defineConfig({
     },
   },
 
-  // File types to support raw imports. Never add .css, .tsx, or .ts files to this.
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('react') || id.includes('react-dom') || id.includes('react-router')) {
+              return 'vendor-react';
+            }
+            if (id.includes('lucide-react') || id.includes('@mui') || id.includes('@emotion') || id.includes('radix-ui')) {
+              return 'vendor-ui';
+            }
+            if (id.includes('recharts') || id.includes('leaflet') || id.includes('d3')) {
+              return 'vendor-viz';
+            }
+            if (id.includes('jspdf') || id.includes('date-fns') || id.includes('redux') || id.includes('supabase')) {
+              return 'vendor-utils';
+            }
+            return 'vendor';
+          }
+        },
+      },
+    },
+    chunkSizeWarningLimit: 600,
+  },
   assetsInclude: ['**/*.svg', '**/*.csv'],
 })

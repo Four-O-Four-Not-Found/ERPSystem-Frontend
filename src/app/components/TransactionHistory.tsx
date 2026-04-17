@@ -7,6 +7,7 @@ import { useAppSelector, useAppDispatch } from "../store";
 import { setTaxConfiguration, setTaxHistory } from "../../features/finance/redux/financeSlice";
 import { useAuth } from "../auth";
 import { toast } from "sonner";
+import { exportService } from "../../core/services/exportService";
 
 type ReportPeriod = "daily" | "weekly" | "monthly" | "yearly";
 
@@ -15,11 +16,8 @@ const TransactionHistory = () => {
   const dispatch = useAppDispatch();
   
   const { 
-    ordersInstore, 
-    ordersInstoreItems, 
-    ordersDelivery, 
-    ordersDeliveryInformations, 
-    ordersDeliveryItems 
+    orders,
+    loading 
   } = useAppSelector(state => state.pos);
   
   const { products } = useAppSelector(state => state.inventory);
@@ -27,7 +25,7 @@ const TransactionHistory = () => {
   const { taxConfiguration, taxHistory } = useAppSelector(state => state.finance);
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [filterType, setFilterType] = useState<"all" | "delivery" | "in-store">("all");
+  const [filterType, setFilterType] = useState<"all" | "delivery" | "instore">("all");
   const [showReportModal, setShowReportModal] = useState(false);
   const [showTaxModal, setShowTaxModal] = useState(false);
   const [taxInput, setTaxInput] = useState(String(taxConfiguration.percentage));
@@ -38,35 +36,24 @@ const TransactionHistory = () => {
   const [reportDateTo, setReportDateTo] = useState("");
 
   const transactions = useMemo(() => {
-    const instoreRows = ordersInstore.map((order) => ({
-      id: order.order_instore_id,
-      type: "in-store" as const,
+    return orders.map((order) => ({
+      id: order.order_id,
+      type: order.order_type,
       date_time: order.date_time,
       cashier_id: order.cashier_id,
-      total: order.total,
+      total: order.total_amount,
       is_void: order.is_void,
-      items: ordersInstoreItems.filter((item) => item.order_id === order.order_instore_id),
-      delivery_information: null,
-    }));
-    const deliveryRows = ordersDelivery.map((order) => ({
-      id: order.order_delivery_id,
-      type: "delivery" as const,
-      date_time: order.date_time,
-      cashier_id: order.cashier_id,
-      total: order.total,
-      is_void: order.is_void,
-      items: ordersDeliveryItems.filter((item) => item.order_id === order.order_delivery_id),
-      delivery_information: ordersDeliveryInformations.find((info) => info.order_delivery_id === order.order_delivery_id) ?? null,
-    }));
-    return [...instoreRows, ...deliveryRows].sort((a, b) => new Date(b.date_time).getTime() - new Date(a.date_time).getTime());
-  }, [ordersDelivery, ordersDeliveryInformations, ordersDeliveryItems, ordersInstore, ordersInstoreItems]);
+      items: order.order_items,
+      delivery_information: order.delivery_information,
+    })).sort((a, b) => new Date(b.date_time).getTime() - new Date(a.date_time).getTime());
+  }, [orders]);
 
   const [selectedTransactionId, setSelectedTransactionId] = useState<string | null>(transactions[0]?.id ?? null);
   const selectedTransaction = transactions.find((item) => item.id === selectedTransactionId) ?? null;
 
   const filteredTransactions = useMemo(() => transactions.filter((txn) => {
     const cashier = staffInformation.find((info) => info.staff_id === txn.cashier_id);
-    const matchesSearch = txn.id.toLowerCase().includes(searchQuery.toLowerCase()) || txn.cashier_id.toLowerCase().includes(searchQuery.toLowerCase()) || `${cashier?.firstname ?? ""} ${cashier?.lastname ?? ""}`.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (txn.id ?? "").toLowerCase().includes(searchQuery.toLowerCase()) || txn.cashier_id.toLowerCase().includes(searchQuery.toLowerCase()) || `${cashier?.firstname ?? ""} ${cashier?.lastname ?? ""}`.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesFilter = filterType === "all" || txn.type === filterType;
     return matchesSearch && matchesFilter;
   }), [filterType, searchQuery, staffInformation, transactions]);
@@ -158,58 +145,13 @@ const TransactionHistory = () => {
     toast.success(`Tax percentage updated to ${nextPercentage}%.`);
   };
 
-  const exportAsPDF = (period: ReportPeriod) => {
-    const buckets = new Map<string, { label: string; total: number; orders: number }>();
-    const formatLabel = (value: string) => {
-      const date = new Date(value);
-      if (period === "daily") return date.toISOString().slice(0, 10);
-      if (period === "weekly") return `Week of ${new Date(date.setDate(date.getDate() - date.getDay())).toISOString().slice(0, 10)}`;
-      if (period === "monthly") return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
-      return String(date.getFullYear());
-    };
-    filteredReportData.forEach((transaction) => {
-      const label = formatLabel(transaction.date_time);
-      const current = buckets.get(label) ?? { label, total: 0, orders: 0 };
-      current.total += transaction.total;
-      current.orders += 1;
-      buckets.set(label, current);
-    });
-
-    const rows = Array.from(buckets.values())
-      .sort((a, b) => a.label.localeCompare(b.label))
-      .map((row) => [
-        row.label,
-        (row.total / 100).toFixed(2),
-        String(row.orders),
-        ((row.total / row.orders) / 100).toFixed(2),
-      ]);
-
-    const pdfContent = `
-TRANSACTIONS REPORT - ${period.toUpperCase()}
-Generated: ${new Date().toLocaleString()}
-
-FILTERS APPLIED:
-- Void Status: ${reportFilterVoided}
-- Order Types: ${[reportFilterDelivery && "Delivery", reportFilterInStore && "In-Store"].filter(Boolean).join(", ")}
-- Date Range: ${reportDateFrom || "Any"} to ${reportDateTo || "Any"}
-
-SUMMARY:
-- Total Transactions: ${filteredReportData.length}
-- Non-Voided Orders: ${reportTotals.nonVoided}
-- Total Amount: ${(reportTotals.total / 100).toFixed(2)}
-
-${period.toUpperCase()} BREAKDOWN:
-Period,Total,Orders,Average Order
-${rows.map((row) => row.join(",")).join("\n")}
-    `;
-
-    const element = document.createElement("iframe");
-    element.setAttribute("srcdoc", `<pre>${pdfContent}</pre>`);
-    element.setAttribute("style", "display:none");
-    document.body.appendChild(element);
-    setTimeout(() => {
-      element.contentWindow?.print();
-    }, 250);
+  const exportAsPDF = async (period: ReportPeriod) => {
+    try {
+        await exportService.exportTransactionsToPDF(filteredReportData, period, reportTotals);
+        toast.success(`${period} report exported successfully`);
+    } catch (err) {
+        toast.error("Failed to generate report");
+    }
   };
 
   return (
