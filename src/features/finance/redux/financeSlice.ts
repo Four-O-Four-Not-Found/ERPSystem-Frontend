@@ -53,6 +53,12 @@ const financeSlice = createSlice({
     setTaxConfiguration: (state, action: PayloadAction<TaxConfiguration>) => {
       state.taxConfiguration = action.payload;
     },
+    setTaxHistory: (state, action: PayloadAction<TaxHistoryEntry[]>) => {
+      state.taxHistory = action.payload;
+    },
+    setDeliveryFees: (state, action: PayloadAction<DeliveryFee[]>) => {
+      state.deliveryFees = action.payload;
+    },
     setCurrentPage: (state, action: PayloadAction<number>) => {
       state.currentPage = action.payload;
     },
@@ -80,5 +86,5 @@ const financeSlice = createSlice({
   },
 });
 
-export const { setTaxConfiguration, setCurrentPage } = financeSlice.actions;
+export const { setTaxConfiguration, setTaxHistory, setDeliveryFees, setCurrentPage } = financeSlice.actions;
 export default financeSlice.reducer;
