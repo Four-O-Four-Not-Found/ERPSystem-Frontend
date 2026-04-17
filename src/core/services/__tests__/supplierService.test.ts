@@ -19,7 +19,7 @@ describe("SupplierService", () => {
 		};
 
 		const response = await supplierService.restock(1, restockRequest);
-		expect(response.success).toBe(true);
+		expect(response.poId).toBeDefined();
 		expect(response.smsStatus).toBe("Sent");
 	});
 });
