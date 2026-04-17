@@ -36,8 +36,7 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
-            // Group the core UI framework ecosystem (React, MUI, Radix)
-            // Combined to avoid circularity warnings
+            // Group the core UI framework ecosystem
             if (
               id.includes('react') || 
               id.includes('react-dom') || 
@@ -49,6 +48,10 @@ export default defineConfig({
             ) {
               return 'vendor-framework';
             }
+            // Group heavy animation libraries
+            if (id.includes('motion') || id.includes('framer-motion')) {
+              return 'vendor-animations';
+            }
             // Group visualization libraries
             if (id.includes('recharts') || id.includes('leaflet') || id.includes('d3')) {
               return 'vendor-viz';
@@ -57,8 +60,13 @@ export default defineConfig({
             if (id.includes('supabase')) {
               return 'vendor-supabase';
             }
-            // Group other stable utilities (excluding jspdf to allow lazy-loading)
-            if (id.includes('date-fns') || id.includes('redux')) {
+            // Group utilities and pickers
+            if (
+              id.includes('date-fns') || 
+              id.includes('redux') || 
+              id.includes('datepicker') || 
+              id.includes('day-picker')
+            ) {
               return 'vendor-utils';
             }
             return 'vendor';
@@ -66,7 +74,7 @@ export default defineConfig({
         },
       },
     },
-    chunkSizeWarningLimit: 600,
+    chunkSizeWarningLimit: 1000,
   },
   assetsInclude: ['**/*.svg', '**/*.csv'],
 })
