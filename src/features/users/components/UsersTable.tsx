@@ -1,5 +1,5 @@
 import { Pencil, Trash2, UserX, UserCog } from "lucide-react";
-import { User } from "../../../core/types/auth";
+import { Staff } from "../../../core/types/auth";
 
 interface UsersTableProps {
   users: any[];
@@ -23,16 +23,16 @@ export default function UsersTable({
         <p className="text-sm font-medium text-slate-500">Search and manage system access for all personnel.</p>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="min-w-full">
-          <thead className="bg-slate-50">
-            <tr className="text-left border-b border-slate-100">
+      <div className="max-h-[60vh] overflow-auto scrollbar-thin scrollbar-thumb-slate-200">
+        <table className="min-w-full border-separate border-spacing-0">
+          <thead className="sticky top-0 z-20 bg-slate-50/95 backdrop-blur-sm shadow-[0_1px_0_0_rgba(226,232,240,1)]">
+            <tr className="text-left">
               <th className="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Identity</th>
               <th className="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Email</th>
               <th className="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Phone</th>
               <th className="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Role</th>
               <th className="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Status</th>
-              <th className="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Actions</th>
+              <th className="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">

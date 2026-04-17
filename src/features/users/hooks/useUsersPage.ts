@@ -49,7 +49,7 @@ export function useUsersPage() {
 
     const handleFieldChange = (field: string, value: string) => {
         setFormValues(prev => ({ ...prev, [field]: value }));
-        setErrors(prev => ({ ...prev, [field]: undefined }));
+        setErrors((prev: any) => ({ ...prev, [field]: undefined }));
     };
 
     const handleSubmit = async (e: React.FormEvent) => {

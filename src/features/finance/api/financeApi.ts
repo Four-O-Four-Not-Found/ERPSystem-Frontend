@@ -1,4 +1,5 @@
 import { baseApi } from "../../../core/api/baseApi";
+import { PaginatedResponse, PaginationParams } from "../../../core/api/types";
 
 export interface FinanceSummary {
   totalRevenue: number;

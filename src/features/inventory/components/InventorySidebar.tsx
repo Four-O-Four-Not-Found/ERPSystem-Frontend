@@ -86,8 +86,7 @@ export default function InventorySidebar({
 											</span>
 											<span>
 												Supplier:{" "}
-												{supplier?.supplierName ??
-													supplier?.supplier_name ??
+												{supplier?.supplier_name ??
 													request.supplier_id}
 											</span>
 											<span>

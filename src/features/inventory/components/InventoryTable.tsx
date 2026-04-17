@@ -34,9 +34,9 @@ export default function InventoryTable({
   loading,
 }: InventoryTableProps) {
   return (
-    <div className="min-h-0 overflow-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-      <table className="w-full">
-        <thead className="sticky top-0 z-10 bg-gray-50 border-b border-gray-200">
+    <div className="min-h-0 max-h-[70vh] overflow-auto rounded-lg border border-gray-200 bg-white shadow-sm scrollbar-thin scrollbar-thumb-gray-200">
+      <table className="w-full border-collapse">
+        <thead className="sticky top-0 z-20 bg-gray-50/95 backdrop-blur-sm border-b border-gray-200">
           <tr>
             {["product_name", "category", "unit_of_measure", "location_aisle", "stocks", "status"].map((l: string) => (
               <th key={l} className="px-5 py-3 text-left">
@@ -129,8 +129,10 @@ export default function InventoryTable({
                   )}
                 </div>
               </td>
-            </tr>
-          )))}
+              </tr>
+            );
+          })
+        )}
         </tbody>
       </table>
     </div>

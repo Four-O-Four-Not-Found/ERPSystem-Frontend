@@ -8,7 +8,7 @@ import {
 export function useFinancePage() {
   const { data: summary, isLoading: summaryLoading } = useGetFinanceSummaryQuery();
   const { data: revenueExpense, isLoading: chartLoading } = useGetRevenueExpenseReportQuery();
-  const { data: transactionsData, isLoading: transactionsLoading } = useGetTransactionsQuery();
+  const { data: transactionsData, isLoading: transactionsLoading } = useGetTransactionsQuery({ pageNumber: 1, pageSize: 10 });
 
   const summaryData = [
     { label: "Total Revenue", value: summary ? `₱${(summary.totalRevenue || 0).toLocaleString()}` : "₱0", change: "+18.2%", trend: "up" as const, icon: DollarSign },

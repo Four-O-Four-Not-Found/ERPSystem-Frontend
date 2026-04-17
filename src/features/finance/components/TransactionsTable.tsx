@@ -21,10 +21,10 @@ export default function TransactionsTable({ transactions }: TransactionsTablePro
         </div>
         <button className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-black uppercase tracking-widest text-slate-600 hover:bg-slate-50">View Statement</button>
       </div>
-      <div className="overflow-x-auto">
-        <table className="w-full">
-          <thead>
-            <tr className="border-b border-slate-100 bg-slate-50/50 text-left">
+      <div className="max-h-[50vh] overflow-auto scrollbar-thin scrollbar-thumb-slate-200">
+        <table className="w-full border-separate border-spacing-0">
+          <thead className="sticky top-0 z-20 bg-slate-50/95 backdrop-blur-sm shadow-[0_1px_0_0_rgba(226,232,240,1)]">
+            <tr className="text-left">
               <th className="px-6 py-4 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">ID</th>
               <th className="px-6 py-4 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Movement</th>
               <th className="px-6 py-4 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Description</th>

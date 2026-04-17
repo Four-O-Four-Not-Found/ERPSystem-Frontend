@@ -17,20 +17,20 @@ export function useSuppliersPage() {
     // Set initial selection once data loads
     useMemo(() => {
         if (!selectedSupplierId && suppliers.length > 0) {
-            setSelectedSupplierId(suppliers[0].supplierId);
+            setSelectedSupplierId(suppliers[0].supplier_id);
         }
     }, [suppliers, selectedSupplierId]);
 
     const filteredSuppliers = useMemo(() => {
         return suppliers.filter((s) => {
-            const name = (s.supplierName || "").toLowerCase();
+            const name = (s.supplier_name || "").toLowerCase();
             const search = (searchQuery || "").toLowerCase();
-            return name.includes(search) || String(s.supplierId).includes(search);
+            return name.includes(search) || String(s.supplier_id).includes(search);
         });
     }, [searchQuery, suppliers]);
 
     const selectedSupplier = useMemo(() => 
-        suppliers.find((s) => s.supplierId === selectedSupplierId) ?? null
+        suppliers.find((s) => s.supplier_id === selectedSupplierId) ?? null
     , [selectedSupplierId, suppliers]);
 
     const selectedPerformance = useMemo(() => 
@@ -38,11 +38,11 @@ export function useSuppliersPage() {
     , [selectedSupplierId, performance]);
 
     const linkedProductsCount = useMemo(() => 
-        products.filter((p) => p.supplierId === selectedSupplierId).length
+        products.filter((p) => p.supplier_id === selectedSupplierId).length
     , [selectedSupplierId, products]);
 
     const supplierPurchaseOrders = useMemo(() => 
-        purchaseOrders.filter((po) => po.supplierId === selectedSupplierId)
+        purchaseOrders.filter((po) => po.supplier_id === selectedSupplierId)
     , [selectedSupplierId, purchaseOrders]);
 
     return {
