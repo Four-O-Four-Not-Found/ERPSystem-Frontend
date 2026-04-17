@@ -6,7 +6,7 @@ interface InventoryTableProps {
   products: Product[];
   isAdmin: boolean;
   isInventoryManager: boolean;
-  onOpenRequestModal: (product: Product) => void;
+  onOpenRestockModal: (product: Product) => void;
   onOpenEditModal: (product: Product) => void;
   onDeleteProduct: (product: Product) => void;
 }
@@ -25,7 +25,7 @@ export default function InventoryTable({
   products,
   isAdmin,
   isInventoryManager,
-  onOpenRequestModal,
+  onOpenRestockModal,
   onOpenEditModal,
   onDeleteProduct,
 }: InventoryTableProps) {
@@ -37,16 +37,14 @@ export default function InventoryTable({
             {["product_name", "category", "stocks", "status"].map((l) => (
               <th key={l} className="px-5 py-3 text-left">
                 <button className="flex items-center gap-1 whitespace-nowrap text-xs font-medium text-gray-600 hover:text-gray-900">
-                  {l}
+                  {l.split('_').join(' ').toUpperCase()}
                   <ArrowUpDown size={14} />
                 </button>
               </th>
             ))}
-            {!isAdmin && (
-              <th className="px-5 py-3 text-left text-xs font-medium text-gray-600">
-                Actions
-              </th>
-            )}
+            <th className="px-5 py-3 text-left text-xs font-medium text-gray-600">
+              Actions
+            </th>
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-200">
@@ -57,52 +55,56 @@ export default function InventoryTable({
                   <div className="flex h-8 w-8 items-center justify-center rounded bg-gray-100">
                     <Package size={16} className="text-gray-500" />
                   </div>
-                  <span className="text-sm text-gray-900">
-                    {product.product_name}
-                  </span>
+                  <div>
+                    <span className="block text-sm font-bold text-slate-900 leading-none">
+                      {product.product_name}
+                    </span>
+                    <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">{product.sku}</span>
+                  </div>
                 </div>
               </td>
-              <td className="px-5 py-4 text-sm text-gray-600">
+              <td className="px-5 py-4 text-xs font-bold text-slate-500">
                 {product.category}
               </td>
-              <td className="px-5 py-4 text-sm text-gray-900">
-                {product.stocks} / {product.stock_maximum}
+              <td className="px-5 py-4 text-sm font-black text-slate-900">
+                {product.stocks} <span className="text-slate-300 font-medium">/ {product.stock_maximum}</span>
               </td>
               <td className="px-5 py-4">
                 <span
-                  className={`inline-flex rounded border px-2 py-1 text-xs font-medium ${getStatusColor(
+                  className={`inline-flex rounded-lg border px-2.5 py-1 text-[10px] font-black uppercase tracking-wider ${getStatusColor(
                     product.status
                   )}`}
                 >
                   {getStatusLabel(product.status)}
                 </span>
               </td>
-              {!isAdmin && (
-                <td className="px-5 py-4">
-                  <div className="flex flex-wrap items-center gap-3">
-                    {isInventoryManager && (
-                      <button
-                        onClick={() => onOpenRequestModal(product)}
-                        className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-700"
-                      >
-                        <RotateCcw size={14} />
-                      </button>
-                    )}
+              <td className="px-5 py-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  {(isAdmin || isInventoryManager) && (
                     <button
-                      onClick={() => onOpenEditModal(product)}
-                      className="inline-flex items-center gap-1 text-sm font-medium text-amber-600 hover:text-amber-700"
+                      onClick={() => onOpenRestockModal(product)}
+                      title="Restock via SMS"
+                      className="group flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition-all hover:bg-blue-600 hover:text-white"
                     >
-                      <Pencil size={14} />
+                      <RotateCcw size={14} className="transition-transform group-hover:-rotate-45" />
                     </button>
+                  )}
+                  <button
+                    onClick={() => onOpenEditModal(product)}
+                    className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600 transition-all hover:bg-amber-600 hover:text-white"
+                  >
+                    <Pencil size={14} />
+                  </button>
+                  {isAdmin && (
                     <button
                       onClick={() => onDeleteProduct(product)}
-                      className="inline-flex items-center gap-1 text-sm font-medium text-red-600 hover:text-red-700"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-50 text-red-600 transition-all hover:bg-red-600 hover:text-white"
                     >
                       <Trash2 size={14} />
                     </button>
-                  </div>
-                </td>
-              )}
+                  )}
+                </div>
+              </td>
             </tr>
           ))}
         </tbody>

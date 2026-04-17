@@ -1,12 +1,7 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { OrdersInstore, OrdersInstoreItem, OrdersDelivery, OrdersDeliveryInformation, OrdersDeliveryItem } from '../../../core/types/pos';
-import { readStorage, writeStorage } from '../../../core/utils/persistence';
-
-const ORDERS_INSTORE_KEY = "erp.orders-instore.v2";
-const ORDERS_INSTORE_ITEMS_KEY = "erp.orders-instore-items.v2";
-const ORDERS_DELIVERY_KEY = "erp.orders-delivery.v2";
-const ORDERS_DELIVERY_INFO_KEY = "erp.orders-delivery-info.v2";
-const ORDERS_DELIVERY_ITEMS_KEY = "erp.orders-delivery-items.v2";
+import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
+import { Order, OrderItem, DeliveryInformation } from '../../../core/types/pos';
+import { posService } from '../../../core/services/posService';
+import { PaginationParams } from '../../../core/api/types';
 
 interface CartItem {
   product_id: number;
@@ -17,26 +12,40 @@ interface CartItem {
 }
 
 interface POSState {
-  ordersInstore: OrdersInstore[];
-  ordersInstoreItems: OrdersInstoreItem[];
-  ordersDelivery: OrdersDelivery[];
-  ordersDeliveryInformations: OrdersDeliveryInformation[];
-  ordersDeliveryItems: OrdersDeliveryItem[];
+  orders: Order[];
+  totalRecords: number;
+  totalPages: number;
+  currentPage: number;
   cart: CartItem[];
   loading: boolean;
   error: string | null;
 }
 
 const initialState: POSState = {
-  ordersInstore: readStorage(ORDERS_INSTORE_KEY, []),
-  ordersInstoreItems: readStorage(ORDERS_INSTORE_ITEMS_KEY, []),
-  ordersDelivery: readStorage(ORDERS_DELIVERY_KEY, []),
-  ordersDeliveryInformations: readStorage(ORDERS_DELIVERY_INFO_KEY, []),
-  ordersDeliveryItems: readStorage(ORDERS_DELIVERY_ITEMS_KEY, []),
+  orders: [],
+  totalRecords: 0,
+  totalPages: 0,
+  currentPage: 1,
   cart: [],
   loading: false,
   error: null,
 };
+
+export const fetchOrderHistory = createAsyncThunk(
+  'pos/fetchHistory',
+  async (params: PaginationParams = { pageNumber: 1, pageSize: 50 }) => {
+    const response = await posService.getTransactionHistory(params);
+    return response;
+  }
+);
+
+export const createTransactionAction = createAsyncThunk(
+  'pos/createTransaction',
+  async (order: Partial<Order>) => {
+    const response = await posService.createTransaction(order);
+    return response;
+  }
+);
 
 const posSlice = createSlice({
   name: 'pos',
@@ -65,36 +74,46 @@ const posSlice = createSlice({
     clearCart: (state) => {
       state.cart = [];
     },
-    addInstoreOrder: (state, action: PayloadAction<{ order: OrdersInstore; items: OrdersInstoreItem[] }>) => {
-      state.ordersInstore.unshift(action.payload.order);
-      state.ordersInstoreItems.push(...action.payload.items);
-      writeStorage(ORDERS_INSTORE_KEY, state.ordersInstore);
-      writeStorage(ORDERS_INSTORE_ITEMS_KEY, state.ordersInstoreItems);
+    setCurrentPage: (state, action: PayloadAction<number>) => {
+      state.currentPage = action.payload;
     },
-    addDeliveryOrder: (state, action: PayloadAction<{ order: OrdersDelivery; info: OrdersDeliveryInformation; items: OrdersDeliveryItem[] }>) => {
-      state.ordersDelivery.unshift(action.payload.order);
-      state.ordersDeliveryInformations.unshift(action.payload.info);
-      state.ordersDeliveryItems.push(...action.payload.items);
-      writeStorage(ORDERS_DELIVERY_KEY, state.ordersDelivery);
-      writeStorage(ORDERS_DELIVERY_INFO_KEY, state.ordersDeliveryInformations);
-      writeStorage(ORDERS_DELIVERY_ITEMS_KEY, state.ordersDeliveryItems);
-    },
-    voidOrder: (state, action: PayloadAction<{ id: string; type: 'instore' | 'delivery' }>) => {
-        if (action.payload.type === 'instore') {
-            const order = state.ordersInstore.find(o => o.order_instore_id === action.payload.id);
-            if (order) order.is_void = true;
-            writeStorage(ORDERS_INSTORE_KEY, state.ordersInstore);
-        } else {
-            const order = state.ordersDelivery.find(o => o.order_delivery_id === action.payload.id);
-            if (order) order.is_void = true;
-            writeStorage(ORDERS_DELIVERY_KEY, state.ordersDelivery);
-        }
-    }
+  },
+  extraReducers: (builder) => {
+    builder
+      // Fetch History
+      .addCase(fetchOrderHistory.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchOrderHistory.fulfilled, (state, action) => {
+        state.loading = false;
+        state.orders = action.payload.data;
+        state.totalRecords = action.payload.totalRecords;
+        state.totalPages = action.payload.totalPages;
+        state.currentPage = action.payload.pageNumber;
+      })
+      .addCase(fetchOrderHistory.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || 'Failed to fetch order history';
+      })
+      // Create Transaction
+      .addCase(createTransactionAction.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(createTransactionAction.fulfilled, (state, action) => {
+        state.loading = false;
+        state.orders.unshift(action.payload);
+        state.totalRecords += 1;
+        state.cart = []; // Clear cart on success
+      })
+      .addCase(createTransactionAction.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || 'Failed to process transaction';
+      });
   },
 });
 
 export const { 
-    addToCart, removeFromCart, updateCartQuantity, clearCart, 
-    addInstoreOrder, addDeliveryOrder, voidOrder 
+    addToCart, removeFromCart, updateCartQuantity, clearCart, setCurrentPage 
 } = posSlice.actions;
 export default posSlice.reducer;

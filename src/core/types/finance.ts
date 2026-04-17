@@ -20,3 +20,11 @@ export interface TaxHistoryEntry {
   updated_at: string;
   updated_by: string;
 }
+
+export interface Expense {
+  expense_id: number;
+  description: string;
+  amount: number;
+  expense_date: string;
+  category: string;
+}

@@ -1,11 +1,76 @@
+# ERPSystem Frontend - Modern High-Fidelity ERP Dashboard
 
-  # Hardware Inventory Management Dashboard
+A premium React-based dashboard designed for enterprise resource planning. This frontend is engineered for speed, responsiveness, and a superior user experience, connected directly to a high-performance ASP.NET Core API.
 
-  This is a code bundle for Hardware Inventory Management Dashboard. The original project is available at https://www.figma.com/design/RUlMJx21fdEkBCGZnrIYo6/Hardware-Inventory-Management-Dashboard.
+## 💎 Design Philosophy
 
-  ## Running the code
+- **Premium Aesthetics**: Glassmorphism, subtle micro-animations, and a professional HSL-based color palette.
+- **Micro-Interactions**: Real-time total indicators, smooth modal transitions, and responsive data tables.
+- **Modern Typography**: Powered by **Outfit** and **Inter** for maximum readability.
 
-  Run `npm i` to install the dependencies.
+## 🚀 Technology Stack
 
-  Run `npm run dev` to start the development server.
-  
+- **Framework**: React 18 with Vite
+- **State Management**: Redux Toolkit (Thunks for Async API flow)
+- **Styling**: Vanilla CSS with TailwindCSS integration
+- **Icons**: Lucide React
+- **API Communication**: Dedicated `apiClient` using native `fetch` with JWT middleware
+
+## 📂 Process & File Mapping
+
+### 📦 Inventory Management
+Manages product listings, stock levels, and supplier-linked restocking.
+- **Main View**: `src/features/inventory/pages/InventoryPage.tsx`
+- **Logic Hook**: `useInventoryPage.ts`
+- **Restock Flow**: Triggered in `InventoryTable.tsx` -> Opens `RestockModal.tsx` -> Calls `restockFromSupplierAction`.
+- **Backend Sync**: Hits `/api/inventory` and `/api/suppliers/{id}/restock`.
+
+### 🛒 Point of Sale (POS)
+A real-time interface for processing sales and tracking order history.
+- **Main View**: `src/features/pos/pages/POSPage.tsx`
+- **Cart Logic**: Managed in `posSlice.ts` and `usePOSPage.ts`.
+- **Backend Sync**: Finalizes transactions via `/api/pos/transaction`.
+
+### 🏦 Finance & Expenses
+Tracks company-wide expenses and financial reporting.
+- **Data Flow**: `financeService.ts` -> `financeSlice.ts`.
+- **Backend Sync**: Synchronizes with `/api/finance/expenses`.
+
+### 🤝 Supplier Management
+Directory of suppliers linked back to the Inventory restock system.
+- **Services**: `supplierService.ts` used for fetching profiles and sending RESTOCK via SMS.
+
+---
+
+## 🛠️ Architecture
+
+### Generic API Client
+A custom-built [apiClient.ts](file:///c:/Users/Lenovo/source/repos/ERPSystem-Frontend2/src/core/api/apiClient.ts) encapsulates:
+- Base URL configuration via `.env`.
+- Automatic JWT token injection from `localStorage`.
+- Unified error handling and response parsing.
+
+### Feature-Based Structure
+The project is organized by features (e.g., `inventory`, `pos`, `finance`), each containing its own:
+- `components/`: UI-specific atoms and molecules.
+- `hooks/`: Functional logic and state orchestration.
+- `redux/`: State slices and async thunks.
+
+---
+
+## 🏁 Getting Started
+
+1. **Environment Setup**: Create a `.env` file:
+   ```env
+   VITE_API_URL=http://localhost:5257
+   ```
+
+2. **Installation**:
+   ```bash
+   npm install
+   ```
+
+3. **Development**:
+   ```bash
+   npm run dev
+   ```

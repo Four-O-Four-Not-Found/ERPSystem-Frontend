@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { BadgeCheck, Briefcase, IdCard, KeyRound, Mail, MapPin, Phone, Save, ShieldCheck, UserCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "../auth";
-import { useStaffInformationData, useStaffsData } from "../data/erpStore";
+import { useAppSelector } from "../store";
 import { supabase } from "../../lib/supabase";
 
 function getRoleLabel(role: string) {
@@ -45,9 +45,9 @@ const emptyPasswordForm: PasswordForm = {
 
 export default function ProfileScreen() {
   const { user, updateUserProfile } = useAuth();
-  const [staffs] = useStaffsData();
-  const [staffInformation] = useStaffInformationData();
-  const staff = staffs.find((entry) => entry.staff_id === user?.staff_id);
+  const { users, information: staffInformation } = useAppSelector(state => state.users);
+  
+  const staff = users.find((entry) => entry.staff_id === user?.staff_id);
   const info = staffInformation.find((entry) => entry.staff_id === user?.staff_id);
   const fullName = `${user?.firstname ?? ""} ${user?.lastname ?? ""}`.trim();
   const initials = `${user?.firstname?.[0] ?? ""}${user?.lastname?.[0] ?? ""}`.trim() || "U";

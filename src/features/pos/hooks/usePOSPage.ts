@@ -5,17 +5,16 @@ import {
     updateCartQuantity, 
     removeFromCart, 
     clearCart,
-    addInstoreOrder,
-    addDeliveryOrder,
-    voidOrder
+    createTransactionAction,
 } from "../redux/posSlice";
 import { Product } from "../../../core/types/inventory";
+import { Order, OrderItem } from "../../../core/types/pos";
 import { toast } from "sonner";
 
 export function usePOSPage() {
     const dispatch = useAppDispatch();
     const { products } = useAppSelector((state) => state.inventory);
-    const { cart, ordersInstore, ordersDelivery } = useAppSelector((state) => state.pos);
+    const { cart, orders, loading, error } = useAppSelector((state) => state.pos);
     const { taxConfiguration } = useAppSelector((state) => state.finance);
 
     const [searchQuery, setSearchQuery] = useState("");
@@ -74,22 +73,31 @@ export function usePOSPage() {
         }
     };
 
-    const handleFinalizeOrder = (cashierId: string) => {
-        if (pendingOrderType === "instore") {
-            const orderId = `INS-${Date.now().toString().slice(-6)}`;
-            dispatch(addInstoreOrder({
-                order: {
-                    order_instore_id: orderId,
-                    date_time: new Date().toISOString(),
-                    cashier_id: cashierId,
-                    total: subtotal + tax,
-                    is_void: false
-                },
-                items: cart.map(i => ({ item_id: Math.random(), order_id: orderId, product_id: i.product_id }))
-            }));
-            dispatch(clearCart());
+    const handleFinalizeOrder = async (cashierId: string) => {
+        if (!pendingOrderType) return;
+
+        const order: Partial<Order> = {
+            order_type: pendingOrderType,
+            date_time: new Date().toISOString(),
+            cashier_id: cashierId,
+            subtotal: subtotal,
+            tax_amount: tax,
+            delivery_fee: 0, // Should be updated if delivery
+            total_amount: subtotal + tax,
+            is_void: false,
+            order_items: cart.map(i => ({
+                product_id: i.product_id,
+                quantity: i.quantity,
+                unit_price: i.price
+            }))
+        };
+
+        try {
+            await dispatch(createTransactionAction(order)).unwrap();
             setShowPaymentModal(false);
-            toast.success("Order completed (In-store)");
+            toast.success("Order completed successfully");
+        } catch (err: any) {
+            toast.error(err.message || "Failed to complete order");
         }
     };
 
@@ -125,5 +133,7 @@ export function usePOSPage() {
         onUpdateQuantity: (id: number, delta: number) => dispatch(updateCartQuantity({ product_id: id, delta })),
         onRemoveItem: (id: number) => dispatch(removeFromCart(id)),
         onClearCart: () => dispatch(clearCart()),
+        loading,
+        error,
     };
 }

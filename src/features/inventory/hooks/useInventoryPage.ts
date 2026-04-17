@@ -1,10 +1,10 @@
 import { useState, useMemo, useEffect } from "react";
 import { useAppSelector, useAppDispatch } from "../../../app/store";
-import { fetchProducts, saveProducts, setProducts, setHistory, setRestockRequests } from "../redux/inventorySlice";
+import { fetchProducts, addProduct, updateProductAction, setHistory, setRestockRequests } from "../redux/inventorySlice";
+import { fetchSuppliers, restockFromSupplierAction } from "../../suppliers/redux/supplierSlice";
 import { Product, ProductStatus, RestockRequest, InventoryHistoryEntry } from "../../../core/types/inventory";
 import { toast } from "sonner";
-import { jsPDF } from "jspdf";
-import autoTable from "jspdf-autotable";
+import { exportService } from "../../../core/services/exportService";
 
 const defaultProductForm = {
   product_id: "",
@@ -21,9 +21,9 @@ const defaultProductForm = {
 
 export function useInventoryPage() {
   const dispatch = useAppDispatch();
-  const { products, history, restockRequests } = useAppSelector((state) => state.inventory);
+  const { products, history, restockRequests, loading, error } = useAppSelector((state) => state.inventory);
   const { suppliers } = useAppSelector((state) => state.suppliers);
-  const { staffs } = useAppSelector((state) => state.users);
+  const { users } = useAppSelector((state) => state.users);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -31,8 +31,13 @@ export function useInventoryPage() {
   const [editingTarget, setEditingTarget] = useState<Product | null>(null);
   const [productForm, setProductForm] = useState(defaultProductForm);
 
+  // Restock feature
+  const [isRestockModalOpen, setIsRestockModalOpen] = useState(false);
+  const [restockTarget, setRestockTarget] = useState<Product | null>(null);
+
   useEffect(() => {
-    dispatch(fetchProducts());
+    dispatch(fetchProducts({ pageNumber: 1, pageSize: 50 }));
+    dispatch(fetchSuppliers({ pageNumber: 1, pageSize: 100 }));
   }, [dispatch]);
 
   const filteredProducts = useMemo(() => {
@@ -44,15 +49,13 @@ export function useInventoryPage() {
     });
   }, [products, searchQuery, statusFilter]);
 
-  const handleSaveProduct = () => {
+  const handleSaveProduct = async () => {
     if (!productForm.sku || !productForm.product_name || !productForm.price) {
         toast.error("Please fill in all required fields");
         return;
     }
 
-    const nextProductId = editingTarget ? editingTarget.product_id : Math.max(0, ...products.map((i) => i.product_id)) + 1;
-    const nextProduct: Product = {
-      product_id: nextProductId,
+    const productPayload: Partial<Product> = {
       sku: productForm.sku.trim().toUpperCase(),
       product_name: productForm.product_name.trim(),
       category: productForm.category.trim(),
@@ -64,23 +67,63 @@ export function useInventoryPage() {
       supplier_id: productForm.supplier_id ? Number(productForm.supplier_id) : null,
     };
 
-    let newProducts;
-    if (editingTarget) {
-      newProducts = products.map((i) => i.product_id === editingTarget.product_id ? nextProduct : i);
-    } else {
-      newProducts = [...products, nextProduct];
-    }
+    try {
+        if (editingTarget) {
+            await dispatch(updateProductAction({ 
+                id: editingTarget.product_id, 
+                product: productPayload 
+            })).unwrap();
+            toast.success("Product updated");
+        } else {
+            await dispatch(addProduct(productPayload)).unwrap();
+            toast.success("Product added");
+        }
 
-    dispatch(saveProducts(newProducts));
-    setIsProductModalOpen(false);
-    setProductForm(defaultProductForm);
-    setEditingTarget(null);
-    toast.success(editingTarget ? "Product updated" : "Product added");
+        setIsProductModalOpen(false);
+        setProductForm(defaultProductForm);
+        setEditingTarget(null);
+    } catch (err: any) {
+        toast.error(err.message || "Failed to save product");
+    }
+  };
+
+  const handleRestock = async (data: { supplierId: number; quantity: number; unitCost: number }) => {
+    if (!restockTarget) return;
+
+    try {
+        const result = await dispatch(restockFromSupplierAction({
+            supplierId: data.supplierId,
+            request: {
+                adminId: "00000000-0000-0000-0000-000000000000", // Placeholder for now
+                estimatedCost: data.quantity * data.unitCost,
+                items: [{
+                    productId: restockTarget.product_id,
+                    quantity: data.quantity,
+                    unitCost: data.unitCost
+                }]
+            }
+        })).unwrap();
+
+        toast.success(`Restock order sent! SMS Status: ${result.smsStatus}`);
+        setIsRestockModalOpen(false);
+        setRestockTarget(null);
+    } catch (err: any) {
+        toast.error(err.message || "Failed to send restock order");
+    }
+  };
+
+  const handleExportPDF = async () => {
+    try {
+        await exportService.exportInventoryToPDF(filteredProducts);
+        toast.success("Inventory report exported successfully");
+    } catch (err: any) {
+        toast.error("Failed to export inventory report");
+    }
   };
 
   const openAddModal = () => {
     setEditingTarget(null);
-    setProductForm({ ...defaultProductForm, added_by: staffs[0]?.staff_id ?? "" });
+    setProductForm({ ...defaultProductForm, added_by: users[0]?.staff_id ?? "" });
     setIsProductModalOpen(true);
   };
 
@@ -101,13 +144,18 @@ export function useInventoryPage() {
     setIsProductModalOpen(true);
   };
 
+  const openRestockModal = (p: Product) => {
+    setRestockTarget(p);
+    setIsRestockModalOpen(true);
+  };
+
   return {
     products,
     filteredProducts,
     history,
     restockRequests,
     suppliers,
-    staffs,
+    users,
     searchQuery,
     setSearchQuery,
     statusFilter,
@@ -120,5 +168,13 @@ export function useInventoryPage() {
     handleSaveProduct,
     openAddModal,
     openEditModal,
+    isRestockModalOpen,
+    setIsRestockModalOpen,
+    restockTarget,
+    openRestockModal,
+    handleRestock,
+    handleExportPDF,
+    loading,
+    error,
   };
 }

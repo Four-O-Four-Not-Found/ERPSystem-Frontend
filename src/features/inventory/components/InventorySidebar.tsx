@@ -9,7 +9,7 @@ interface InventorySidebarProps {
   recentHistory: InventoryHistoryEntry[];
   products: Product[];
   suppliers: Supplier[];
-  staffs: Staff[];
+  users: Staff[];
   onSetRequestDecisionTarget: (request: RestockRequest) => void;
   onSetSelectedHistoryEntry: (entry: InventoryHistoryEntry) => void;
 }
@@ -20,7 +20,7 @@ export default function InventorySidebar({
   recentHistory,
   products,
   suppliers,
-  staffs,
+  users,
   onSetRequestDecisionTarget,
   onSetSelectedHistoryEntry,
 }: InventorySidebarProps) {
@@ -41,7 +41,7 @@ export default function InventorySidebar({
               pendingRequests.map((request) => {
                 const product = products.find((i) => i.product_id === request.product_id);
                 const supplier = suppliers.find((i) => i.supplier_id === request.supplier_id);
-                const requester = staffs.find((i) => i.staff_id === request.requested_by);
+                const requester = users.find((i) => i.staff_id === request.requested_by);
                 return (
                   <div
                     key={request.request_id}

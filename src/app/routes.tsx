@@ -1,21 +1,32 @@
+import { lazy, Suspense } from "react";
 import { createBrowserRouter, Outlet } from "react-router";
 import Layout from "./components/Layout";
 import Dashboard from "./components/Dashboard";
-import POSPage from "../features/pos/pages/POSPage";
-import InventoryPage from "../features/inventory/pages/InventoryPage";
-import SupplierPage from "../features/suppliers/pages/SupplierPage";
-import FinancePage from "../features/finance/pages/FinancePage";
-import TransactionHistory from "./components/TransactionHistory";
-import LoginScreen from "./components/LoginScreen";
-import LoadingScreen from "./components/LoadingScreen";
-import UserManagementPage from "../features/users/pages/UserManagementPage";
-import ProfileScreen from "./components/ProfileScreen";
 import { AuthProvider } from "./auth";
+import LoadingScreen from "./components/LoadingScreen";
+
+// Lazy loaded feature pages
+const POSPage = lazy(() => import("../features/pos/pages/POSPage"));
+const InventoryPage = lazy(() => import("../features/inventory/pages/InventoryPage"));
+const SupplierPage = lazy(() => import("../features/suppliers/pages/SupplierPage"));
+const FinancePage = lazy(() => import("../features/finance/pages/FinancePage"));
+const UserManagementPage = lazy(() => import("../features/users/pages/UserManagementPage"));
+const TransactionHistory = lazy(() => import("./components/TransactionHistory"));
+const LoginScreen = lazy(() => import("./components/LoginScreen"));
+const ProfileScreen = lazy(() => import("./components/ProfileScreen"));
+
+function SuspenseLayout() {
+  return (
+    <Suspense fallback={<LoadingScreen />}>
+      <Outlet />
+    </Suspense>
+  );
+}
 
 function AuthProviderLayout() {
   return (
     <AuthProvider>
-      <Outlet />
+       <SuspenseLayout />
     </AuthProvider>
   );
 }

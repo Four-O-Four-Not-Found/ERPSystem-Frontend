@@ -6,12 +6,12 @@ const STAFFS_STORAGE_KEY = "erp.staffs.v2";
 const STAFF_INFORMATION_STORAGE_KEY = "erp.staff-information.v2";
 
 interface UserState {
-  staffs: Staff[];
+  users: Staff[];
   information: StaffInformation[];
 }
 
 const initialState: UserState = {
-  staffs: readStorage(STAFFS_STORAGE_KEY, []),
+  users: readStorage(STAFFS_STORAGE_KEY, []),
   information: readStorage(STAFF_INFORMATION_STORAGE_KEY, []),
 };
 
@@ -19,8 +19,8 @@ const userSlice = createSlice({
   name: 'users',
   initialState,
   reducers: {
-    setStaffs: (state, action: PayloadAction<Staff[]>) => {
-      state.staffs = action.payload;
+    setUsers: (state, action: PayloadAction<Staff[]>) => {
+      state.users = action.payload;
       writeStorage(STAFFS_STORAGE_KEY, action.payload);
     },
     setInformation: (state, action: PayloadAction<StaffInformation[]>) => {
@@ -30,5 +30,5 @@ const userSlice = createSlice({
   },
 });
 
-export const { setStaffs, setInformation } = userSlice.actions;
+export const { setUsers, setInformation } = userSlice.actions;
 export default userSlice.reducer;
