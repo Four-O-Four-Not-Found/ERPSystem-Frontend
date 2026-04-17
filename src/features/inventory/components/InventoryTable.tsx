@@ -34,10 +34,10 @@ export default function InventoryTable({
       <table className="w-full">
         <thead className="sticky top-0 z-10 bg-gray-50">
           <tr className="border-b border-gray-200">
-            {["product_name", "category", "stocks", "status"].map((l) => (
+            {["product_name", "category", "unit_of_measure", "location_aisle", "stocks", "status"].map((l) => (
               <th key={l} className="px-5 py-3 text-left">
                 <button className="flex items-center gap-1 whitespace-nowrap text-xs font-medium text-gray-600 hover:text-gray-900">
-                  {l.split('_').join(' ').toUpperCase()}
+                  {l === "unit_of_measure" ? "UOM" : l === "location_aisle" ? "LOCATION" : l.split('_').join(' ').toUpperCase()}
                   <ArrowUpDown size={14} />
                 </button>
               </th>
@@ -65,6 +65,12 @@ export default function InventoryTable({
               </td>
               <td className="px-5 py-4 text-xs font-bold text-slate-500">
                 {product.category}
+              </td>
+              <td className="px-5 py-4 text-xs font-bold text-slate-500 uppercase">
+                {product.unit_of_measure}
+              </td>
+              <td className="px-5 py-4 text-xs font-medium text-slate-400">
+                {product.location_aisle}
               </td>
               <td className="px-5 py-4 text-sm font-black text-slate-900">
                 {product.stocks} <span className="text-slate-300 font-medium">/ {product.stock_maximum}</span>

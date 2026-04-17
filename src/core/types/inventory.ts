@@ -5,6 +5,9 @@ export interface Product {
   sku: string;
   product_name: string;
   category: string;
+  unit_of_measure: string;
+  location_aisle: string;
+  weight_kg: number;
   stocks: number;
   stock_maximum: number;
   status: ProductStatus;
