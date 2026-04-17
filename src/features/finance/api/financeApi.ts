@@ -31,8 +31,11 @@ export const financeApi = baseApi.injectEndpoints({
       query: () => '/finance/reports/revenue-expenses',
       providesTags: ['Finance'],
     }),
-    getTransactions: builder.query<Transaction[], void>({
-      query: () => '/finance/transactions',
+    getTransactions: builder.query<PaginatedResponse<Transaction>, PaginationParams>({
+      query: (params) => ({
+        url: '/finance/transactions',
+        params,
+      }),
       providesTags: ['Finance'],
     }),
   }),

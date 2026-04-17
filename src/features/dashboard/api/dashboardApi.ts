@@ -48,11 +48,21 @@ export const dashboardApi = baseApi.injectEndpoints({
       query: () => '/dashboard/activity',
       providesTags: ['Dashboard', 'Inventory', 'POS'],
     }),
+    getFinancialReport: builder.query<any[], void>({
+      query: () => '/dashboard/financial-report',
+      providesTags: ['Dashboard', 'Finance'],
+    }),
+    getSupplierPerformance: builder.query<any[], void>({
+      query: () => '/dashboard/supplier-performance',
+      providesTags: ['Dashboard', 'Suppliers'],
+    }),
   }),
 });
 
 export const { 
   useGetDashboardStatsQuery, 
   useGetSalesChartQuery, 
-  useGetRecentActivityQuery 
+  useGetRecentActivityQuery,
+  useGetFinancialReportQuery,
+  useGetSupplierPerformanceQuery
 } = dashboardApi;

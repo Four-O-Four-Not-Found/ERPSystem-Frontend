@@ -21,7 +21,7 @@ export function useFinancePage() {
     summaryData,
     revenueExpenseData: revenueExpense || [],
     profitData: revenueExpense?.map((r: any) => ({ month: r.month, profit: r.revenue * 0.4 })) || [], // Mock profit split for chart
-    transactions: transactionsData || [],
+    transactions: transactionsData?.data || [],
     accountsPayable: [], // Will be connected later
     accountsReceivable: [], // Will be connected later
     loading: summaryLoading || chartLoading || transactionsLoading

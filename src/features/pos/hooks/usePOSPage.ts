@@ -7,6 +7,7 @@ import {
     clearCart,
 } from "../redux/posSlice";
 import { useGetProductsQuery } from "../../inventory/api/inventoryApi";
+import { useGetTransactionHistoryQuery } from "../api/posApi";
 import { Product } from "../../../core/types/inventory";
 import { Order } from "../../../core/types/pos";
 import { toast } from "sonner";
@@ -14,6 +15,7 @@ import { toast } from "sonner";
 export function usePOSPage() {
     const dispatch = useAppDispatch();
     const { data: productsData, isLoading: inventoryLoading } = useGetProductsQuery({ pageNumber: 1, pageSize: 200 });
+    const { data: historyData, isLoading: historyLoading } = useGetTransactionHistoryQuery({ pageNumber: 1, pageSize: 20 });
     const { cart, loading: posLoading } = useAppSelector((state) => state.pos);
     const { taxConfiguration } = useAppSelector((state) => state.finance);
 
@@ -127,7 +129,8 @@ export function usePOSPage() {
         onUpdateQuantity: (id: number, delta: number) => dispatch(updateCartQuantity({ product_id: id, delta })),
         onRemoveItem: (id: number) => dispatch(removeFromCart(id)),
         onClearCart: () => dispatch(clearCart()),
-        loading: inventoryLoading || posLoading,
+        recentHistory: historyData?.data || [],
+        loading: inventoryLoading || posLoading || historyLoading,
         error: null,
     };
 }

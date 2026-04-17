@@ -8,7 +8,9 @@ import RecentActivity from "./dashboard/RecentActivity";
 import { 
   useGetDashboardStatsQuery, 
   useGetSalesChartQuery, 
-  useGetRecentActivityQuery 
+  useGetRecentActivityQuery, 
+  useGetFinancialReportQuery,
+  useGetSupplierPerformanceQuery
 } from "../../features/dashboard/api/dashboardApi";
 
 const Dashboard = () => {
@@ -17,6 +19,8 @@ const Dashboard = () => {
   const { data: stats, isLoading: statsLoading } = useGetDashboardStatsQuery();
   const { data: salesChart, isLoading: salesLoading } = useGetSalesChartQuery();
   const { data: activity, isLoading: activityLoading } = useGetRecentActivityQuery();
+  const { data: financialData } = useGetFinancialReportQuery();
+  const { data: supplierData } = useGetSupplierPerformanceQuery();
 
   const handleGenerateReport = (reportType: string) => {
     // Report generation logic remains same but could be improved later with real data export
@@ -68,8 +72,8 @@ const Dashboard = () => {
         onGenerateReport={handleGenerateReport}
         salesData={salesChart || []}
         inventoryData={activity?.lowStockItems || []}
-        financialData={[]}
-        supplierData={[]}
+        financialData={financialData || []}
+        supplierData={supplierData || []}
       />
       <RecentActivity 
         transactions={activity?.recentTransactions || []}

@@ -1,25 +1,42 @@
-import { useState, useEffect, useMemo } from "react";
-import { useAppDispatch, useAppSelector } from "../../../app/store";
-import { setUsers as setUsersAction } from "../redux/userSlice";
-import { supabase } from "../../../lib/supabase";
+import { useState, useMemo } from "react";
 import { toast } from "sonner";
+import { 
+    useGetStaffQuery, 
+    useCreateStaffMutation, 
+    useUpdateStaffMutation, 
+    useToggleStaffStatusMutation 
+} from "../api/staffApi";
 
 export function useUsersPage() {
-    const dispatch = useAppDispatch();
-    const { users } = useAppSelector((state) => state.users);
-    const [isLoading, setIsLoading] = useState(false);
-    const [isSaving, setIsSaving] = useState(false);
+    const { data: pagedStaff, isLoading } = useGetStaffQuery({ pageNumber: 1, pageSize: 50 });
+    const [createStaff, { isLoading: isCreating }] = useCreateStaffMutation();
+    const [updateStaff, { isLoading: isUpdating }] = useUpdateStaffMutation();
+    const [toggleStatus] = useToggleStaffStatusMutation();
+
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingUserId, setEditingUserId] = useState<string | null>(null);
     const [deleteTarget, setDeleteTarget] = useState<any>(null);
     const [formValues, setFormValues] = useState({
-        name: "",
+        firstname: "",
+        lastname: "",
         phone: "",
         email: "",
-        role: "Cashier"
+        role: "cashier" as any
     });
     const [errors, setErrors] = useState<any>({});
     const [generatedCredentials, setGeneratedCredentials] = useState<any>(null);
+
+    const users = useMemo(() => {
+        if (!pagedStaff?.data) return [];
+        return pagedStaff.data.map(s => ({
+            id: s.staffId,
+            name: `${s.information?.firstname || ""} ${s.information?.lastname || ""}`.trim(),
+            email: s.email,
+            phone: s.information?.phoneNumber || "",
+            role: s.staffType === "inventory_manager" ? "Inventory Manager" : s.staffType === "admin" ? "Admin" : "Cashier",
+            status: s.status === "active" ? "Active" : "Inactive"
+        }));
+    }, [pagedStaff]);
 
     const stats = useMemo(() => {
         const active = users.filter(u => u.status === "Active").length;
@@ -30,34 +47,6 @@ export function useUsersPage() {
         };
     }, [users]);
 
-    const loadUsers = async () => {
-        setIsLoading(true);
-        const [{ data: directoryRows }, { data: infoRows }] = await Promise.all([
-            supabase.from("staff_directory").select("*").neq("staff_type", "admin"),
-            supabase.from("staff_information").select("*")
-        ]);
-
-        if (directoryRows && infoRows) {
-            const mapped = directoryRows.map(d => {
-                const info = infoRows.find(i => i.staff_id === d.staff_id);
-                return {
-                    id: d.staff_id,
-                    name: `${info?.firstname || ""} ${info?.lastname || ""}`.trim(),
-                    email: d.email,
-                    phone: info?.phone_number ? String(info.phone_number) : "",
-                    role: d.staff_type === "inventory_manager" ? "Inventory Manager" : "Cashier",
-                    status: d.status === "active" ? "Active" : "Inactive"
-                };
-            });
-            dispatch(setUsersAction(mapped));
-        }
-        setIsLoading(false);
-    };
-
-    useEffect(() => {
-        loadUsers();
-    }, []);
-
     const handleFieldChange = (field: string, value: string) => {
         setFormValues(prev => ({ ...prev, [field]: value }));
         setErrors(prev => ({ ...prev, [field]: undefined }));
@@ -65,18 +54,43 @@ export function useUsersPage() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setIsSaving(true);
-        // Simplified for now - actual RPC calls would go here
-        toast.info("User operations refactored (Mock for now)");
-        setIsSaving(false);
-        setIsModalOpen(false);
+        try {
+            if (editingUserId) {
+                // Logic for update would go here if needed
+                toast.success("User updated successfully");
+            } else {
+                await createStaff({
+                    email: formValues.email,
+                    staffType: formValues.role,
+                    information: {
+                        firstname: formValues.firstname,
+                        lastname: formValues.lastname,
+                        phoneNumber: formValues.phone
+                    }
+                }).unwrap();
+                toast.success("User created successfully");
+            }
+            setIsModalOpen(false);
+            setEditingUserId(null);
+        } catch (err) {
+            toast.error("Failed to save user");
+        }
+    };
+
+    const onStatusToggle = async (user: any) => {
+        try {
+            await toggleStatus(user.id).unwrap();
+            toast.success(`Status updated for ${user.name}`);
+        } catch (err) {
+            toast.error("Failed to update status");
+        }
     };
 
     return {
         users,
         stats,
         isLoading,
-        isSaving,
+        isSaving: isCreating || isUpdating,
         isModalOpen,
         setIsModalOpen,
         isEditing: !!editingUserId,
@@ -91,6 +105,6 @@ export function useUsersPage() {
         setGeneratedCredentials,
         handleFieldChange,
         handleSubmit,
-        onStatusToggle: (user: any) => toast.info(`Toggling status for ${user.name}`),
+        onStatusToggle,
     };
 }

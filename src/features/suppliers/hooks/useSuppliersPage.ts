@@ -1,14 +1,24 @@
 import { useState, useMemo } from "react";
-import { useAppSelector } from "../../../app/store";
 import { useGetProductsQuery } from "../../inventory/api/inventoryApi";
+import { useGetSuppliersQuery } from "../api/supplierApi";
+import { Supplier } from "../api/supplierApi";
 
 export function useSuppliersPage() {
-    const { suppliers, purchaseOrders, performance } = useAppSelector((state) => state.suppliers);
+    const { data: suppliersData, isLoading: suppliersLoading } = useGetSuppliersQuery({ pageNumber: 1, pageSize: 50 });
     const { data: productsData } = useGetProductsQuery({ pageNumber: 1, pageSize: 200 });
+    
+    const suppliers = suppliersData?.data || [];
     const products = productsData?.data || [];
 
-    const [selectedSupplierId, setSelectedSupplierId] = useState<number | null>(suppliers[0]?.supplier_id ?? null);
+    const [selectedSupplierId, setSelectedSupplierId] = useState<number | null>(null);
     const [searchQuery, setSearchQuery] = useState("");
+
+    // Set initial selection once data loads
+    useMemo(() => {
+        if (!selectedSupplierId && suppliers.length > 0) {
+            setSelectedSupplierId(suppliers[0].supplier_id);
+        }
+    }, [suppliers, selectedSupplierId]);
 
     const filteredSuppliers = useMemo(() => {
         return suppliers.filter((s) => 
