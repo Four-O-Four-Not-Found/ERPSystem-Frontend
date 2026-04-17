@@ -1,23 +1,50 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { TaxConfiguration, TaxHistoryEntry, DeliveryFee } from '../../../core/types/finance';
-import { defaultTaxConfiguration, defaultTaxHistory, defaultDeliveryFees } from '../../../core/constants/mockData';
-import { readStorage, writeStorage } from '../../../core/utils/persistence';
-
-const TAX_CONFIG_KEY = "erp.tax-config.v2";
-const TAX_HISTORY_KEY = "erp.tax-history.v2";
-const DELIVERY_FEES_KEY = "erp.delivery-fees.v2";
+import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
+import { TaxConfiguration, TaxHistoryEntry, DeliveryFee, Expense } from '../../../core/types/finance';
+import { financeService } from '../../../core/services/financeService';
+import { PaginationParams } from '../../../core/api/types';
 
 interface FinanceState {
   taxConfiguration: TaxConfiguration;
   taxHistory: TaxHistoryEntry[];
   deliveryFees: DeliveryFee[];
+  expenses: Expense[];
+  totalRecords: number;
+  totalPages: number;
+  currentPage: number;
+  loading: boolean;
+  error: string | null;
 }
 
 const initialState: FinanceState = {
-  taxConfiguration: readStorage(TAX_CONFIG_KEY, defaultTaxConfiguration),
-  taxHistory: readStorage(TAX_HISTORY_KEY, defaultTaxHistory),
-  deliveryFees: readStorage(DELIVERY_FEES_KEY, defaultDeliveryFees),
+  taxConfiguration: { 
+    tax_configuration_id: 1, 
+    percentage: 12,
+    updated_at: new Date().toISOString(),
+    updated_by: "System"
+  }, 
+  taxHistory: [],
+  deliveryFees: [],
+  expenses: [],
+  totalRecords: 0,
+  totalPages: 0,
+  currentPage: 1,
+  loading: false,
+  error: null,
 };
+
+export const fetchExpenses = createAsyncThunk(
+  'finance/fetchExpenses',
+  async (params: PaginationParams = { pageNumber: 1, pageSize: 50 }) => {
+    return await financeService.getExpenses(params);
+  }
+);
+
+export const addExpenseAction = createAsyncThunk(
+  'finance/addExpense',
+  async (expense: Partial<Expense>) => {
+    return await financeService.createExpense(expense);
+  }
+);
 
 const financeSlice = createSlice({
   name: 'finance',
@@ -25,18 +52,33 @@ const financeSlice = createSlice({
   reducers: {
     setTaxConfiguration: (state, action: PayloadAction<TaxConfiguration>) => {
       state.taxConfiguration = action.payload;
-      writeStorage(TAX_CONFIG_KEY, action.payload);
     },
-    setTaxHistory: (state, action: PayloadAction<TaxHistoryEntry[]>) => {
-      state.taxHistory = action.payload;
-      writeStorage(TAX_HISTORY_KEY, action.payload);
+    setCurrentPage: (state, action: PayloadAction<number>) => {
+      state.currentPage = action.payload;
     },
-    setDeliveryFees: (state, action: PayloadAction<DeliveryFee[]>) => {
-      state.deliveryFees = action.payload;
-      writeStorage(DELIVERY_FEES_KEY, action.payload);
-    },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchExpenses.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(fetchExpenses.fulfilled, (state, action) => {
+        state.loading = false;
+        state.expenses = action.payload.data;
+        state.totalRecords = action.payload.totalRecords;
+        state.totalPages = action.payload.totalPages;
+        state.currentPage = action.payload.pageNumber;
+      })
+      .addCase(fetchExpenses.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || 'Failed to fetch expenses';
+      })
+      .addCase(addExpenseAction.fulfilled, (state, action) => {
+        state.expenses.unshift(action.payload);
+        state.totalRecords += 1;
+      });
   },
 });
 
-export const { setTaxConfiguration, setTaxHistory, setDeliveryFees } = financeSlice.actions;
+export const { setTaxConfiguration, setCurrentPage } = financeSlice.actions;
 export default financeSlice.reducer;

@@ -4,8 +4,9 @@ export type PurchaseOrderStatus = "pending" | "in_transit" | "delivered";
 export interface Supplier {
   supplier_id: number;
   supplier_name: string;
+  contact_person: string;
   categories: string;
-  phone_number: number;
+  phone_number: string;
   email: string;
   status: SupplierStatus;
 }

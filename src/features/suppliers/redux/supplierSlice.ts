@@ -1,42 +1,70 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { Supplier, SupplierPerformance, SupplierPurchaseOrder } from '../../../core/types/supplier';
-import { defaultSuppliers, defaultSupplierPerformance, defaultSupplierPurchaseOrders } from '../../../core/constants/mockData';
-import { readStorage, writeStorage } from '../../../core/utils/persistence';
-
-const SUPPLIERS_STORAGE_KEY = "erp.suppliers.v2";
-const SUPPLIER_PERFORMANCE_STORAGE_KEY = "erp.supplier-performance.v2";
-const SUPPLIER_PO_STORAGE_KEY = "erp.supplier-purchase-orders.v2";
+import { supplierService, RestockRequest } from '../../../core/services/supplierService';
+import { PaginationParams } from '../../../core/api/types';
 
 interface SupplierState {
   suppliers: Supplier[];
+  totalRecords: number;
+  totalPages: number;
+  currentPage: number;
   performance: SupplierPerformance[];
   purchaseOrders: SupplierPurchaseOrder[];
+  loading: boolean;
+  error: string | null;
 }
 
 const initialState: SupplierState = {
-  suppliers: readStorage(SUPPLIERS_STORAGE_KEY, defaultSuppliers),
-  performance: readStorage(SUPPLIER_PERFORMANCE_STORAGE_KEY, defaultSupplierPerformance),
-  purchaseOrders: readStorage(SUPPLIER_PO_STORAGE_KEY, defaultSupplierPurchaseOrders),
+  suppliers: [],
+  totalRecords: 0,
+  totalPages: 0,
+  currentPage: 1,
+  performance: [],
+  purchaseOrders: [],
+  loading: false,
+  error: null,
 };
+
+export const fetchSuppliers = createAsyncThunk(
+  'suppliers/fetchSuppliers',
+  async (params: PaginationParams = { pageNumber: 1, pageSize: 50 }) => {
+    return await supplierService.getSuppliers(params);
+  }
+);
+
+export const restockFromSupplierAction = createAsyncThunk(
+  'suppliers/restock',
+  async ({ supplierId, request }: { supplierId: number; request: RestockRequest }) => {
+    return await supplierService.restock(supplierId, request);
+  }
+);
 
 const supplierSlice = createSlice({
   name: 'suppliers',
   initialState,
   reducers: {
-    setSuppliers: (state, action: PayloadAction<Supplier[]>) => {
-      state.suppliers = action.payload;
-      writeStorage(SUPPLIERS_STORAGE_KEY, action.payload);
+    setCurrentPage: (state, action: PayloadAction<number>) => {
+      state.currentPage = action.payload;
     },
-    setPerformance: (state, action: PayloadAction<SupplierPerformance[]>) => {
-      state.performance = action.payload;
-      writeStorage(SUPPLIER_PERFORMANCE_STORAGE_KEY, action.payload);
-    },
-    setPurchaseOrders: (state, action: PayloadAction<SupplierPurchaseOrder[]>) => {
-      state.purchaseOrders = action.payload;
-      writeStorage(SUPPLIER_PO_STORAGE_KEY, action.payload);
-    },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchSuppliers.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(fetchSuppliers.fulfilled, (state, action) => {
+        state.loading = false;
+        state.suppliers = action.payload.data;
+        state.totalRecords = action.payload.totalRecords;
+        state.totalPages = action.payload.totalPages;
+        state.currentPage = action.payload.pageNumber;
+      })
+      .addCase(fetchSuppliers.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || 'Failed to fetch suppliers';
+      });
   },
 });
 
-export const { setSuppliers, setPerformance, setPurchaseOrders } = supplierSlice.actions;
+export const { setCurrentPage } = supplierSlice.actions;
 export default supplierSlice.reducer;

@@ -1,16 +1,13 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { Product, InventoryHistoryEntry, RestockRequest } from '../../../core/types/inventory';
-import { defaultProducts, defaultInventoryHistory, defaultRestockRequests } from '../../../core/constants/mockData';
-import { readStorage, writeStorage } from '../../../core/utils/persistence';
-import { supabase } from '../../../lib/supabase';
-import { syncArrayTableToSupabase } from '../../../lib/supabaseSync';
-
-const PRODUCTS_STORAGE_KEY = "erp.products.v2";
-const INVENTORY_HISTORY_STORAGE_KEY = "erp.inventory-history.v2";
-const RESTOCK_REQUESTS_STORAGE_KEY = "erp.restock-requests.v1";
+import { inventoryService } from '../../../core/services/inventoryService';
+import { PaginationParams } from '../../../core/api/types';
 
 interface InventoryState {
   products: Product[];
+  totalRecords: number;
+  totalPages: number;
+  currentPage: number;
   history: InventoryHistoryEntry[];
   restockRequests: RestockRequest[];
   loading: boolean;
@@ -18,78 +15,86 @@ interface InventoryState {
 }
 
 const initialState: InventoryState = {
-  products: readStorage(PRODUCTS_STORAGE_KEY, defaultProducts),
-  history: readStorage(INVENTORY_HISTORY_STORAGE_KEY, defaultInventoryHistory),
-  restockRequests: readStorage(RESTOCK_REQUESTS_STORAGE_KEY, defaultRestockRequests),
+  products: [],
+  totalRecords: 0,
+  totalPages: 0,
+  currentPage: 1,
+  history: [],
+  restockRequests: [],
   loading: false,
   error: null,
 };
 
-function normalizeProductRow(row: any): Product {
-  return {
-    product_id: Number(row.product_id),
-    sku: row.sku,
-    product_name: row.product_name,
-    category: row.category,
-    stocks: Number(row.stocks),
-    stock_maximum: Number(row.stock_maximum),
-    status: row.status,
-    price: Number(row.price),
-    added_by: row.added_by,
-    supplier_id: row.supplier_id === null ? null : Number(row.supplier_id),
-  };
-}
+export const fetchProducts = createAsyncThunk(
+  'inventory/fetchProducts',
+  async (params: PaginationParams = { pageNumber: 1, pageSize: 50 }) => {
+    const response = await inventoryService.getProducts(params);
+    return response;
+  }
+);
 
-export const fetchProducts = createAsyncThunk('inventory/fetchProducts', async () => {
-  const { data, error } = await supabase
-    .from("products")
-    .select("*")
-    .order("product_id", { ascending: true });
+export const addProduct = createAsyncThunk(
+  'inventory/addProduct',
+  async (product: Partial<Product>) => {
+    const response = await inventoryService.createProduct(product);
+    return response;
+  }
+);
 
-  if (error) throw error;
-  if (!data || data.length === 0) return defaultProducts;
-  return data.map(normalizeProductRow);
-});
-
-export const saveProducts = createAsyncThunk('inventory/saveProducts', async (products: Product[]) => {
-  await syncArrayTableToSupabase({
-    tableName: "products",
-    primaryKey: "product_id",
-    rows: products,
-    normalizeRow: normalizeProductRow,
-  });
-  return products;
-});
+export const updateProductAction = createAsyncThunk(
+  'inventory/updateProduct',
+  async ({ id, product }: { id: number; product: Partial<Product> }) => {
+    await inventoryService.updateProduct(id, product);
+    return { id, product };
+  }
+);
 
 const inventorySlice = createSlice({
   name: 'inventory',
   initialState,
   reducers: {
-    setProducts: (state, action: PayloadAction<Product[]>) => {
-      state.products = action.payload;
-      writeStorage(PRODUCTS_STORAGE_KEY, action.payload);
-    },
     setHistory: (state, action: PayloadAction<InventoryHistoryEntry[]>) => {
       state.history = action.payload;
-      writeStorage(INVENTORY_HISTORY_STORAGE_KEY, action.payload);
     },
     setRestockRequests: (state, action: PayloadAction<RestockRequest[]>) => {
       state.restockRequests = action.payload;
-      writeStorage(RESTOCK_REQUESTS_STORAGE_KEY, action.payload);
+    },
+    setCurrentPage: (state, action: PayloadAction<number>) => {
+      state.currentPage = action.payload;
     },
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchProducts.fulfilled, (state, action) => {
-        state.products = action.payload;
-        writeStorage(PRODUCTS_STORAGE_KEY, action.payload);
+      // Fetch Products
+      .addCase(fetchProducts.pending, (state) => {
+        state.loading = true;
+        state.error = null;
       })
-      .addCase(saveProducts.fulfilled, (state, action) => {
-        state.products = action.payload;
-        writeStorage(PRODUCTS_STORAGE_KEY, action.payload);
+      .addCase(fetchProducts.fulfilled, (state, action) => {
+        state.loading = false;
+        state.products = action.payload.data;
+        state.totalRecords = action.payload.totalRecords;
+        state.totalPages = action.payload.totalPages;
+        state.currentPage = action.payload.pageNumber;
+      })
+      .addCase(fetchProducts.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || 'Failed to fetch products';
+      })
+      // Add Product
+      .addCase(addProduct.fulfilled, (state, action) => {
+        state.products.unshift(action.payload);
+        state.totalRecords += 1;
+      })
+      // Update Product
+      .addCase(updateProductAction.fulfilled, (state, action) => {
+        const index = state.products.findIndex(p => p.product_id === action.payload.id);
+        if (index !== -1) {
+          state.products[index] = { ...state.products[index], ...action.payload.product };
+        }
       });
   },
 });
 
-export const { setProducts, setHistory, setRestockRequests } = inventorySlice.actions;
+export const { setHistory, setRestockRequests, setCurrentPage } = inventorySlice.actions;
 export default inventorySlice.reducer;

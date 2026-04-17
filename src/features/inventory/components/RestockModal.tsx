@@ -1,0 +1,162 @@
+import React, { useState } from "react";
+import { X, Smartphone, ShoppingBag, Calculator } from "lucide-react";
+import { Product } from "../../../core/types/inventory";
+import { Supplier } from "../../../core/types/supplier";
+
+interface RestockModalProps {
+  product: Product;
+  suppliers: Supplier[];
+  onClose: () => void;
+  onSubmit: (data: { supplierId: number; quantity: number; unitCost: number }) => void;
+}
+
+export default function RestockModal({
+  product,
+  suppliers,
+  onClose,
+  onSubmit,
+}: RestockModalProps) {
+  const [selectedSupplierId, setSelectedSupplierId] = useState<string>(
+    product.supplier_id ? String(product.supplier_id) : ""
+  );
+  const [quantity, setQuantity] = useState<string>("100");
+  const [unitCost, setUnitCost] = useState<string>((product.price / 100).toFixed(2));
+
+  const totalCost = Number(quantity) * Number(unitCost);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedSupplierId || !quantity || !unitCost) return;
+
+    onSubmit({
+      supplierId: Number(selectedSupplierId),
+      quantity: Number(quantity),
+      unitCost: Number(unitCost) * 100, // Convert back to cents
+    });
+  };
+
+  return (
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-300">
+      <div className="w-full max-w-lg rounded-[2.5rem] bg-white p-8 shadow-2xl shadow-slate-200/50 animate-in zoom-in-95 duration-300">
+        <div className="mb-8 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="flex h-12 w-12 items-center justify-center rounded-[1.25rem] bg-blue-50 text-blue-600">
+              <ShoppingBag size={24} />
+            </div>
+            <div>
+              <h2 className="text-xl font-black text-slate-900 leading-none">Restock Product</h2>
+              <p className="mt-1.5 text-xs font-bold text-slate-400 uppercase tracking-widest">Send Order via SMS</p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="rounded-2xl p-2 text-slate-400 transition-colors hover:bg-slate-50 hover:text-slate-900"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="mb-8 rounded-3xl bg-slate-50 p-6 border border-slate-100">
+            <div className="flex items-center justify-between gap-4">
+                <div>
+                    <h3 className="text-sm font-bold text-slate-900">{product.product_name}</h3>
+                    <p className="text-[11px] font-bold text-slate-400 mt-0.5">{product.sku}</p>
+                </div>
+                <div className="text-right">
+                    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Current Stock</p>
+                    <span className={`inline-flex rounded-xl px-2.5 py-1 text-xs font-black ${
+                        product.stocks <= 10 ? 'bg-red-100 text-red-600' : 'bg-blue-100 text-blue-600'
+                    }`}>
+                        {product.stocks} units
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="space-y-2">
+            <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">
+              Select Supplier
+            </label>
+            <select
+              value={selectedSupplierId}
+              onChange={(e) => setSelectedSupplierId(e.target.value)}
+              className="w-full rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-4 focus:ring-blue-400/5"
+              required
+            >
+              <option value="">Choose a supplier...</option>
+              {suppliers.map((s) => (
+                <option key={s.supplier_id} value={s.supplier_id}>
+                  {s.supplier_name} ({s.contact_person})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">
+                Order Quantity
+              </label>
+              <div className="relative">
+                <input
+                  type="number"
+                  value={quantity}
+                  onChange={(e) => setQuantity(e.target.value)}
+                  className="w-full rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-4 focus:ring-blue-400/5 placeholder:text-slate-300"
+                  required
+                  min="1"
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">
+                Unit Cost (Each)
+              </label>
+              <div className="relative">
+                <span className="absolute left-5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">$</span>
+                <input
+                  type="number"
+                  step="0.01"
+                  value={unitCost}
+                  onChange={(e) => setUnitCost(e.target.value)}
+                  className="w-full rounded-2xl border border-slate-200 bg-white pl-10 pr-5 py-4 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-4 focus:ring-blue-400/5 placeholder:text-slate-300"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-3xl bg-blue-600 p-6 text-white shadow-xl shadow-blue-200">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10">
+                    <Calculator size={20} />
+                </div>
+                <div>
+                    <p className="text-[10px] font-bold text-white/60 uppercase tracking-widest">Estimated Total</p>
+                    <p className="text-2xl font-black text-white">${totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
+                </div>
+              </div>
+              <div className="h-10 w-[1px] bg-white/10" />
+              <div className="text-right">
+                <p className="text-[10px] font-bold text-white/60 uppercase tracking-widest">Method</p>
+                <div className="flex items-center gap-1.5 mt-0.5 font-bold">
+                    <Smartphone size={14} />
+                    <span>SMS Order</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            className="w-full rounded-[1.5rem] bg-slate-900 py-5 text-sm font-black text-white shadow-xl shadow-slate-200 transition-all hover:bg-slate-800 hover:-translate-y-0.5 active:translate-y-0"
+          >
+            Confirm & Send SMS Order
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
