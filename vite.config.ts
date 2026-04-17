@@ -36,11 +36,17 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
-            if (id.includes('react') || id.includes('react-dom') || id.includes('react-router')) {
-              return 'vendor-react';
-            }
-            if (id.includes('lucide-react') || id.includes('@mui') || id.includes('@emotion') || id.includes('radix-ui')) {
-              return 'vendor-ui';
+            // Group the core UI framework ecosystem together to avoid circularity (Radix, MUI, Emotion, React)
+            if (
+              id.includes('react') || 
+              id.includes('react-dom') || 
+              id.includes('react-router') ||
+              id.includes('@mui') || 
+              id.includes('@emotion') || 
+              id.includes('radix-ui') ||
+              id.includes('lucide-react')
+            ) {
+              return 'vendor-framework';
             }
             if (id.includes('recharts') || id.includes('leaflet') || id.includes('d3')) {
               return 'vendor-viz';
