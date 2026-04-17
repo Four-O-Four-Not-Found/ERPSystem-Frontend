@@ -27,7 +27,7 @@ export default function LoginScreen() {
   useEffect(() => {
     const timeout = window.setTimeout(() => {
       setPageLoading(false);
-    }, 1100);
+    }, 550);
 
     return () => window.clearTimeout(timeout);
   }, []);

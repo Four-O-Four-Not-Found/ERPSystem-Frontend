@@ -45,33 +45,44 @@ export function LoadingIndicator() {
 }
 
 export default function LoadingScreen() {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, logout } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const mode = searchParams.get("mode");
 
-  if (!isAuthenticated || !user) {
+  const isLogoutMode = mode === "logout";
+
+  if (!isLogoutMode && (!isAuthenticated || !user)) {
     return <Navigate to="/login" replace />;
   }
 
-  const allowedRoutes = roleAllowedRoutes[user.staff_type];
-  const defaultTarget = roleDefaultRoute[user.staff_type];
+  let safeTarget = "/";
+  if (!isLogoutMode && user) {
+    const allowedRoutes = roleAllowedRoutes[user.staff_type];
+    const defaultTarget = roleDefaultRoute[user.staff_type];
 
-  if (!allowedRoutes || !defaultTarget) {
-    return <Navigate to="/login" replace />;
+    if (!allowedRoutes || !defaultTarget) {
+      return <Navigate to="/login" replace />;
+    }
+
+    const requestedPath = searchParams.get("to") || defaultTarget;
+    safeTarget = allowedRoutes.includes(requestedPath)
+      ? requestedPath
+      : defaultTarget;
   }
-
-  const requestedPath = searchParams.get("to") || defaultTarget;
-  const safeTarget = allowedRoutes.includes(requestedPath)
-    ? requestedPath
-    : defaultTarget;
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
-      navigate(safeTarget, { replace: true, state: { fromLoading: true } });
+      if (isLogoutMode) {
+        logout();
+        navigate("/login", { replace: true });
+      } else {
+        navigate(safeTarget, { replace: true, state: { fromLoading: true } });
+      }
     }, 1600);
 
     return () => window.clearTimeout(timeout);
-  }, [navigate, safeTarget]);
+  }, [navigate, safeTarget, isLogoutMode, logout]);
 
   return (
     <div className="flex min-h-screen items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(34,197,94,0.2),_transparent_30%),radial-gradient(circle_at_bottom_right,_rgba(239,68,68,0.16),_transparent_26%),linear-gradient(135deg,_#f4fbf3_0%,_#fffaf6_100%)] px-4 sm:px-6">

@@ -51,7 +51,7 @@ const Sidebar = ({ collapsed, onToggle, navItems }: SidebarProps) => {
 					return (
 						<S.StyledNavLink
 							key={item.path}
-							to={`/loading?to=${encodeURIComponent(item.path)}`}
+							to={item.path}
 							active={isActive}
 						>
 							<Icon size={20} />
@@ -88,7 +88,7 @@ const Sidebar = ({ collapsed, onToggle, navItems }: SidebarProps) => {
 								<S.DropdownMenu>
 									<S.DropdownItem
 										onClick={() => {
-											navigate("/loading?to=%2Fprofile");
+											navigate("/profile");
 											setRoleDropdownOpen(false);
 										}}
 									>
@@ -98,7 +98,7 @@ const Sidebar = ({ collapsed, onToggle, navItems }: SidebarProps) => {
 									<S.DropdownItem
 										variant="danger"
 										onClick={() => {
-											logout();
+											navigate("/loading?mode=logout");
 											setRoleDropdownOpen(false);
 										}}
 									>
