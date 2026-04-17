@@ -1,0 +1,66 @@
+import { X, Trash2, AlertTriangle } from "lucide-react";
+
+interface DeleteUserModalProps {
+  target: {
+    id: string;
+    name: string;
+  } | null;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
+export default function DeleteUserModal({ target, onConfirm, onCancel }: DeleteUserModalProps) {
+  if (!target) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 backdrop-blur-[2px] p-4">
+      <div className="relative w-full max-w-md overflow-hidden rounded-[2.5rem] border border-white/60 bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-slate-100 px-8 py-6">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+                <Trash2 size={20} />
+            </div>
+            <div>
+                <h2 className="text-xl font-black text-slate-900 uppercase tracking-tight">Revoke Access</h2>
+                <p className="mt-0.5 text-sm font-medium text-slate-500">De-provisioning sequence.</p>
+            </div>
+          </div>
+          <button onClick={onCancel} className="rounded-2xl border border-slate-100 p-2 text-slate-400 hover:bg-slate-50 hover:text-slate-600">
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="p-8 space-y-6">
+          <div className="rounded-[1.5rem] bg-rose-50 p-6 flex items-start gap-4">
+            <div className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600">
+                <AlertTriangle size={14} />
+            </div>
+            <div className="text-sm font-bold text-rose-900 leading-relaxed">
+                You are about to permanently delete <span className="font-black underline">{target.name}</span>. This will revoke all system credentials and cannot be undone.
+            </div>
+          </div>
+
+          <div className="rounded-[1.5rem] border border-slate-100 bg-slate-50 p-5">
+            <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Target Personnel ID</div>
+            <div className="font-mono text-sm font-black text-slate-900">{target.id}</div>
+          </div>
+
+          <div className="flex gap-4">
+            <button 
+                onClick={onCancel}
+                className="flex-1 rounded-[1.5rem] border border-slate-200 py-4 text-sm font-bold text-slate-400 hover:bg-slate-50 hover:text-slate-600 transition-colors"
+            >
+              Abort
+            </button>
+            <button 
+                onClick={onConfirm}
+                className="flex-[1.5] rounded-[1.5rem] bg-rose-600 py-4 text-sm font-black text-white shadow-lg shadow-rose-200 hover:bg-rose-700 transition-all active:scale-95"
+            >
+              Confirm Deletion
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

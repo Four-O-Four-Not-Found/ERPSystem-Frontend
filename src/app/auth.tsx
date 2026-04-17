@@ -1,0 +1,209 @@
+import {
+  createContext,
+  ReactNode,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import { supabase } from "../lib/supabase";
+
+export type UserRole = "admin" | "cashier" | "inventory_manager";
+
+export const roleDefaultRoute: Record<UserRole, string> = {
+  admin: "/",
+  cashier: "/pos",
+  inventory_manager: "/inventory",
+};
+
+export const roleAllowedRoutes: Record<UserRole, string[]> = {
+  admin: ["/", "/transactions", "/inventory", "/suppliers", "/finance", "/users", "/profile"],
+  cashier: ["/pos", "/transactions", "/profile"],
+  inventory_manager: ["/inventory", "/suppliers", "/profile"],
+};
+
+type AuthUser = {
+  staff_id: string;
+  staff_type: UserRole;
+  email: string;
+  firstname: string;
+  lastname: string;
+};
+
+type LegacyAuthUser = {
+  username?: string;
+  email?: string;
+  name?: string;
+  role?: UserRole;
+};
+
+type LoginCredentials = {
+  username: string;
+  password: string;
+};
+
+type AuthContextValue = {
+  user: AuthUser | null;
+  isAuthenticated: boolean;
+  login: (credentials: LoginCredentials) => Promise<{
+    success: boolean;
+    message?: string;
+    role?: UserRole;
+  }>;
+  logout: () => void;
+  switchRole: (role: UserRole) => void;
+  updateUserProfile: (profile: Partial<Pick<AuthUser, "firstname" | "lastname">>) => void;
+};
+
+const AUTH_STORAGE_KEY = "hardware-erp-auth";
+
+const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+function isUserRole(value: unknown): value is UserRole {
+  return value === "admin" || value === "cashier" || value === "inventory_manager";
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<AuthUser | null>(null);
+
+  useEffect(() => {
+    const storedUser = window.localStorage.getItem(AUTH_STORAGE_KEY);
+    if (!storedUser) {
+      return;
+    }
+
+    try {
+      const parsedUser = JSON.parse(storedUser) as Partial<AuthUser> & LegacyAuthUser;
+
+      if (
+        typeof parsedUser.staff_id === "string" &&
+        isUserRole(parsedUser.staff_type) &&
+        typeof parsedUser.email === "string" &&
+        typeof parsedUser.firstname === "string" &&
+        typeof parsedUser.lastname === "string"
+      ) {
+        setUser({
+          staff_id: parsedUser.staff_id,
+          staff_type: parsedUser.staff_type,
+          email: parsedUser.email,
+          firstname: parsedUser.firstname,
+          lastname: parsedUser.lastname,
+        });
+        return;
+      }
+
+      if (isUserRole(parsedUser.role)) {
+        window.localStorage.removeItem(AUTH_STORAGE_KEY);
+        return;
+      }
+
+      window.localStorage.removeItem(AUTH_STORAGE_KEY);
+    } catch {
+      window.localStorage.removeItem(AUTH_STORAGE_KEY);
+    }
+  }, []);
+
+  const login = async ({ username, password }: LoginCredentials) => {
+    const normalizedUsername = username.trim().toLowerCase();
+    if (!normalizedUsername || !password) {
+      return {
+        success: false,
+        message: "Enter your staff ID/email and password.",
+      };
+    }
+
+    try {
+      const { data, error } = await supabase.rpc("authenticate_staff", {
+        login_identifier: normalizedUsername,
+        login_password: password,
+      });
+
+      if (error) {
+        throw error;
+      }
+
+      const matchedUser = data?.[0];
+      if (!matchedUser || !isUserRole(matchedUser.staff_type)) {
+        return {
+          success: false,
+          message: "Incorrect staff ID/email or password.",
+        };
+      }
+
+      const nextUser: AuthUser = {
+        staff_id: matchedUser.staff_id,
+        staff_type: matchedUser.staff_type,
+        email: matchedUser.email,
+        firstname: matchedUser.firstname ?? "",
+        lastname: matchedUser.lastname ?? "",
+      };
+
+      setUser(nextUser);
+      window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
+      return { success: true, role: nextUser.staff_type };
+    } catch {
+      return {
+        success: false,
+        message: "Unable to connect to the login database.",
+      };
+    }
+  };
+
+  const logout = () => {
+    setUser(null);
+    window.localStorage.removeItem(AUTH_STORAGE_KEY);
+  };
+
+  const switchRole = (role: UserRole) => {
+    if (!user) {
+      return;
+    }
+
+    const nextUser: AuthUser = {
+      ...user,
+      staff_type: role,
+    };
+
+    setUser(nextUser);
+    window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
+  };
+
+  const updateUserProfile = (profile: Partial<Pick<AuthUser, "firstname" | "lastname">>) => {
+    if (!user) {
+      return;
+    }
+
+    const nextUser: AuthUser = {
+      ...user,
+      firstname: profile.firstname ?? user.firstname,
+      lastname: profile.lastname ?? user.lastname,
+    };
+
+    setUser(nextUser);
+    window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
+  };
+
+  const value = useMemo(
+    () => ({
+      user,
+      isAuthenticated: Boolean(user),
+      login,
+      logout,
+      switchRole,
+      updateUserProfile,
+    }),
+    [user],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext);
+
+  if (!context) {
+    throw new Error("useAuth must be used within an AuthProvider");
+  }
+
+  return context;
+}

@@ -1,0 +1,124 @@
+import { X, LoaderCircle, User, Phone, Mail, Shield } from "lucide-react";
+
+interface UserFormModalProps {
+  isOpen: boolean;
+  isEditing: boolean;
+  formValues: any;
+  errors: any;
+  isSaving: boolean;
+  onClose: () => void;
+  onFieldChange: (field: string, value: string) => void;
+  onSubmit: (e: React.FormEvent) => void;
+}
+
+export default function UserFormModal({
+  isOpen,
+  isEditing,
+  formValues,
+  errors,
+  isSaving,
+  onClose,
+  onFieldChange,
+  onSubmit,
+}: UserFormModalProps) {
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 backdrop-blur-[4px] p-4">
+      <div className="relative w-full max-w-xl overflow-hidden rounded-[2.5rem] border border-white/60 bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-slate-100 px-8 py-6">
+          <div>
+            <h2 className="text-xl font-black text-slate-900">{isEditing ? "Modify Personnel" : "Onboard New Staff"}</h2>
+            <p className="mt-0.5 text-sm font-medium text-slate-500">
+                {isEditing ? "Update credentials and access levels." : "Provision a new secure account."}
+            </p>
+          </div>
+          <button onClick={onClose} className="rounded-2xl border border-slate-100 p-2 text-slate-400 hover:bg-slate-50 hover:text-slate-600">
+            <X size={20} />
+          </button>
+        </div>
+
+        <form onSubmit={onSubmit} className="p-8 space-y-6">
+          <div className="space-y-2">
+            <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">Full Identity</div>
+            <div className="relative">
+                <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                <input
+                    value={formValues.name}
+                    onChange={(e) => onFieldChange("name", e.target.value)}
+                    placeholder="Enter full name..."
+                    className={`w-full rounded-2xl border py-4 pl-12 pr-4 text-sm font-bold outline-none transition-all focus:ring-8 focus:ring-blue-400/5 ${errors.name ? 'border-rose-200 bg-rose-50 focus:border-rose-400' : 'border-slate-100 bg-slate-50/50 focus:border-blue-400 focus:bg-white'}`}
+                />
+            </div>
+            {errors.name && <p className="px-1 text-[11px] font-bold text-rose-500">{errors.name}</p>}
+          </div>
+
+          <div className="grid grid-cols-2 gap-6">
+            <div className="space-y-2">
+                <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">Phone Number</div>
+                <div className="relative">
+                    <Phone className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                    <input
+                        value={formValues.phone}
+                        onChange={(e) => onFieldChange("phone", e.target.value)}
+                        placeholder="09..."
+                        className={`w-full rounded-2xl border py-4 pl-12 pr-4 text-sm font-bold outline-none transition-all focus:ring-8 focus:ring-blue-400/5 ${errors.phone ? 'border-rose-200 bg-rose-50 focus:border-rose-400' : 'border-slate-100 bg-slate-50/50 focus:border-blue-400 focus:bg-white'}`}
+                    />
+                </div>
+                {errors.phone && <p className="px-1 text-[11px] font-bold text-rose-500">{errors.phone}</p>}
+            </div>
+
+            <div className="space-y-2">
+                <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">Clearance Level</div>
+                <div className="relative">
+                    <Shield className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                    <select
+                        value={formValues.role}
+                        onChange={(e) => onFieldChange("role", e.target.value)}
+                        className={`w-full appearance-none rounded-2xl border py-4 pl-12 pr-10 text-sm font-bold outline-none transition-all focus:ring-8 focus:ring-blue-400/5 ${errors.role ? 'border-rose-200 bg-rose-50 focus:border-rose-400' : 'border-slate-100 bg-slate-50/50 focus:border-blue-400 focus:bg-white'}`}
+                    >
+                        <option value="Cashier">Cashier</option>
+                        <option value="Inventory Manager">Inventory Manager</option>
+                    </select>
+                </div>
+                {errors.role && <p className="px-1 text-[11px] font-bold text-rose-500">{errors.role}</p>}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">Digital Address</div>
+            <div className="relative">
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                <input
+                    type="email"
+                    value={formValues.email}
+                    onChange={(e) => onFieldChange("email", e.target.value)}
+                    placeholder="name@company.com"
+                    className={`w-full rounded-2xl border py-4 pl-12 pr-4 text-sm font-bold outline-none transition-all focus:ring-8 focus:ring-blue-400/5 ${errors.email ? 'border-rose-200 bg-rose-50 focus:border-rose-400' : 'border-slate-100 bg-slate-50/50 focus:border-blue-400 focus:bg-white'}`}
+                />
+            </div>
+            {errors.email && <p className="px-1 text-[11px] font-bold text-rose-500">{errors.email}</p>}
+          </div>
+
+          <div className="flex items-center justify-end gap-4 pt-6">
+            <button 
+                type="button" 
+                onClick={onClose} 
+                className="rounded-2xl border border-slate-200 px-8 py-4 text-sm font-bold text-slate-400 hover:bg-slate-50 hover:text-slate-600 transition-colors"
+            >
+                Cancel
+            </button>
+            <button 
+                type="submit" 
+                disabled={isSaving} 
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-blue-600 px-10 py-4 text-sm font-black text-white shadow-lg shadow-blue-200 transition-all hover:bg-blue-700 hover:shadow-blue-300 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+                {isSaving ? <LoaderCircle size={20} className="animate-spin" /> : null}
+                {isEditing ? "Update Personnel" : "Dispatch Account"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
