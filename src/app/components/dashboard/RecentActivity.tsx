@@ -1,11 +1,12 @@
 import { AlertTriangle } from "lucide-react";
 import * as S from "../Dashboard.styles";
 import * as B from "../../../core/styles/BaseComponents.styles";
+import { SkeletonBase } from "../ui/skeleton";
 
 interface Transaction {
   id: string;
   customer: string;
-  amount: string;
+  amount: number;
   status: string;
   time: string;
 }
@@ -21,9 +22,34 @@ interface StockItem {
 interface RecentActivityProps {
   transactions: Transaction[];
   lowStockItems: StockItem[];
+  loading?: boolean;
 }
 
-const RecentActivity = ({ transactions, lowStockItems }: RecentActivityProps) => {
+const RecentActivity = ({ transactions, lowStockItems, loading }: RecentActivityProps) => {
+  if (loading) {
+    return (
+      <B.Grid columns={{ default: 1, lg: 2 }} gap="1.5rem">
+        {[1, 2].map((card) => (
+          <B.Card key={card} padding="0">
+             <S.ReportHeader>
+               <SkeletonBase width="40%" height="20px" />
+             </S.ReportHeader>
+             <div className="p-5">
+               {[1, 2, 3, 4, 5].map((row) => (
+                 <div key={row} className="flex gap-4 mb-4">
+                   <SkeletonBase width="20%" height="16px" />
+                   <SkeletonBase width="40%" height="16px" />
+                   <SkeletonBase width="20%" height="16px" />
+                   <SkeletonBase width="20%" height="16px" />
+                 </div>
+               ))}
+             </div>
+          </B.Card>
+        ))}
+      </B.Grid>
+    );
+  }
+
   return (
     <B.Grid columns={{ default: 1, lg: 2 }} gap="1.5rem">
       <B.Card padding="0">

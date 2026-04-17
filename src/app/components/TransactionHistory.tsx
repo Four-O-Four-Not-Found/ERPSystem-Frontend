@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { DollarSign, FileText, Receipt, Truck } from "lucide-react";
 import { useAppSelector, useAppDispatch } from "../store";
+import { useGetProductsQuery } from "../../features/inventory/api/inventoryApi";
 import { setTaxConfiguration, setTaxHistory } from "../../features/finance/redux/financeSlice";
 import { useAuth } from "../auth";
 import { toast } from "sonner";
@@ -12,6 +13,7 @@ import TransactionTable from "./transactions/TransactionTable";
 import TransactionDetailView from "./transactions/TransactionDetailView";
 import TaxModal from "./transactions/TaxModal";
 import ReportModal from "./transactions/ReportModal";
+import { Product } from "../../core/types/inventory";
 
 type ReportPeriod = "daily" | "weekly" | "monthly" | "yearly";
 
@@ -20,7 +22,8 @@ const TransactionHistory = () => {
   const dispatch = useAppDispatch();
   
   const { orders } = useAppSelector(state => state.pos);
-  const { products } = useAppSelector(state => state.inventory);
+  const { data: productsData } = useGetProductsQuery({ pageNumber: 1, pageSize: 200 });
+  const products = productsData?.data || [];
   const { information: staffInformation } = useAppSelector(state => state.users);
   const { taxConfiguration, taxHistory } = useAppSelector(state => state.finance);
 

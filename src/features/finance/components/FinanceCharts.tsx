@@ -1,12 +1,27 @@
-import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, AreaChart, Area } from "recharts";
+import { BarChart, Bar, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { TrendingUp } from "lucide-react";
+import { SkeletonBase } from "../../../app/components/ui/skeleton";
 
 interface FinanceChartsProps {
   revenueExpenseData: any[];
   profitData: any[];
+  loading?: boolean;
 }
 
-export default function FinanceCharts({ revenueExpenseData, profitData }: FinanceChartsProps) {
+export default function FinanceCharts({ revenueExpenseData, profitData, loading }: FinanceChartsProps) {
+  if (loading) {
+    return (
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {[1, 2].map((i) => (
+          <div key={i} className="rounded-[2.5rem] border border-slate-200 bg-white p-8 shadow-sm">
+            <SkeletonBase width="40%" height="20px" />
+            <SkeletonBase width="100%" height="300px" className="mt-8" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div className="group rounded-[2.5rem] border border-slate-200 bg-white p-8 shadow-sm transition-all hover:border-blue-400 hover:shadow-xl hover:shadow-blue-900/5">

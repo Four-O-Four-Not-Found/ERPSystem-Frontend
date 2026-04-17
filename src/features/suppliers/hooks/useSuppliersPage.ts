@@ -1,9 +1,11 @@
 import { useState, useMemo } from "react";
 import { useAppSelector } from "../../../app/store";
+import { useGetProductsQuery } from "../../inventory/api/inventoryApi";
 
 export function useSuppliersPage() {
     const { suppliers, purchaseOrders, performance } = useAppSelector((state) => state.suppliers);
-    const { products } = useAppSelector((state) => state.inventory);
+    const { data: productsData } = useGetProductsQuery({ pageNumber: 1, pageSize: 200 });
+    const products = productsData?.data || [];
 
     const [selectedSupplierId, setSelectedSupplierId] = useState<number | null>(suppliers[0]?.supplier_id ?? null);
     const [searchQuery, setSearchQuery] = useState("");

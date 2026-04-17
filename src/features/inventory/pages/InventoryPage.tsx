@@ -41,6 +41,7 @@ export default function InventoryPage() {
 		openRestockModal,
 		handleRestock,
 		handleExportPDF,
+		loading,
 	} = useInventoryPage();
 
 	const isAdmin = user?.staff_type === "admin";
@@ -112,12 +113,13 @@ export default function InventoryPage() {
 					onOpenRestockModal={openRestockModal}
 					onOpenEditModal={openEditModal}
 					onDeleteProduct={() => {}}
+					loading={loading}
 				/>
 
 				<InventorySidebar
 					isAdmin={isAdmin}
 					pendingRequests={restockRequests.filter(
-						(r) => r.status === "pending",
+						(r: any) => r.status === "pending",
 					)}
 					recentHistory={history}
 					products={products}
