@@ -7,18 +7,49 @@
       <link rel="icon" type="image/jpeg" href="/logo.jpg" />
       <title>Hardware Tools ERP</title>
       <style>html, body { height: 100%; margin: 0; } #root { height: 100%; }</style>
-      <script type="module" crossorigin src="/assets/index-C7HdfwHv.js"></script>
-      <link rel="modulepreload" crossorigin href="/assets/vendor-rkGbhId9.js">
-      <link rel="modulepreload" crossorigin href="/assets/vendor-framework-BXV7XU8S.js">
-      <link rel="modulepreload" crossorigin href="/assets/vendor-utils-BRTvSGIM.js">
-      <link rel="modulepreload" crossorigin href="/assets/vendor-viz-D0F2Tbh2.js">
+      <script type="module" crossorigin src="/assets/index-N5dBZAQi.js"></script>
+      <link rel="modulepreload" crossorigin href="/assets/vendor-pl9IzHDG.js">
+      <link rel="modulepreload" crossorigin href="/assets/vendor-utils-Dv2UVini.js">
+      <link rel="modulepreload" crossorigin href="/assets/vendor-framework-FMwPZ8F_.js">
+      <link rel="modulepreload" crossorigin href="/assets/vendor-supabase-Dh0Pm8HN.js">
+      <link rel="modulepreload" crossorigin href="/assets/vendor-viz-DQn-ehtr.js">
       <link rel="stylesheet" crossorigin href="/assets/vendor-framework-BuqMdKp-.css">
       <link rel="stylesheet" crossorigin href="/assets/vendor-viz-CIGW-MKW.css">
-      <link rel="stylesheet" crossorigin href="/assets/index-CWieA3Gq.css">
+      <link rel="stylesheet" crossorigin href="/assets/index-Dc0998Kn.css">
     </head>
 
     <body>
-      <div id="root"></div>
+      <script>
+        // Emergency Debugger
+        alert("1. Index HTML Script Loaded");
+        window.onerror = function(message, source, lineno, colno, error) {
+          var el = document.getElementById('debug-box') || document.createElement('div');
+          el.id = 'debug-box';
+          el.style.cssText = 'position:fixed;top:0;left:0;width:100%;background:red;color:white;padding:20px;z-index:99999;font-family:monospace;overflow:auto;max-height:50vh;box-shadow:0 10px 30px rgba(0,0,0,0.5)';
+          el.innerHTML = '<b>FATAL SYSTEM ERROR:</b> ' + message + '<br><small>' + source + ' L:' + lineno + '</small><br><br>Check browser console for full stack trace.';
+          if (!document.getElementById('debug-box')) document.body.appendChild(el);
+        };
+        
+        window.addEventListener('error', function(e) {
+          if (e.target && (e.target.tagName === 'SCRIPT' || e.target.tagName === 'LINK')) {
+             window.onerror('Failed to load asset: ' + (e.target.src || e.target.href), e.target.baseURI, 0, 0);
+          }
+        }, true);
+
+        window.onunhandledrejection = function(event) {
+          var el = document.getElementById('rejection-box') || document.createElement('div');
+          el.id = 'rejection-box';
+          el.style.cssText = 'position:fixed;bottom:0;left:0;width:100%;background:orange;color:black;padding:20px;z-index:99999;font-family:monospace;overflow:auto;max-height:50vh';
+          el.innerHTML = '<b>UNHANDLED PROMISE REJECTION:</b> ' + event.reason;
+          if (!document.getElementById('rejection-box')) document.body.appendChild(el);
+        };
+      </script>
+      <div id="root">
+        <div style="height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:sans-serif; background:#f8fafc; color:#64748b;">
+           <h1 style="margin:0; font-size:1.5rem; letter-spacing:0.1em;">FLOREMI ERP</h1>
+           <p style="margin-top:10px; font-size:0.875rem; animate:pulse 2s infinite;">System Initializing...</p>
+        </div>
+      </div>
     </body>
   </html>
   

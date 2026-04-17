@@ -1,4 +1,5 @@
-import { DollarSign, TrendingUp, TrendingDown, CreditCard, Wallet, LucideIcon } from "lucide-react";
+import { TrendingUp, TrendingDown, LucideIcon } from "lucide-react";
+import { SkeletonBase } from "../../../app/components/ui/skeleton";
 
 interface SummaryItem {
   label: string;
@@ -10,9 +11,24 @@ interface SummaryItem {
 
 interface FinanceSummaryCardsProps {
   data: SummaryItem[];
+  loading?: boolean;
 }
 
-export default function FinanceSummaryCards({ data }: FinanceSummaryCardsProps) {
+export default function FinanceSummaryCards({ data, loading }: FinanceSummaryCardsProps) {
+  if (loading) {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {[1, 2, 3, 4].map((i) => (
+          <div key={i} className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
+            <SkeletonBase width="40%" height="12px" />
+            <SkeletonBase width="80%" height="32px" className="mt-4" />
+            <SkeletonBase width="60%" height="16px" className="mt-4" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
       {data.map((item, index) => {

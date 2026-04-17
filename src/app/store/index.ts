@@ -6,14 +6,20 @@ import userReducer from '../../features/users/redux/userSlice';
 import posReducer from '../../features/pos/redux/posSlice';
 import financeReducer from '../../features/finance/redux/financeSlice';
 
+import { baseApi } from '../../core/api/baseApi';
+
+console.log("Store: Initializing Redux Store...");
 export const store = configureStore({
   reducer: {
+    [baseApi.reducerPath]: baseApi.reducer,
     inventory: inventoryReducer,
     suppliers: supplierReducer,
     users: userReducer,
     pos: posReducer,
     finance: financeReducer,
   },
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware().concat(baseApi.middleware),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

@@ -114,7 +114,7 @@ export default function RestockModal({
                 Unit Cost (Each)
               </label>
               <div className="relative">
-                <span className="absolute left-5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">$</span>
+                <span className="absolute left-5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">₱</span>
                 <input
                   type="number"
                   step="0.01"
@@ -135,7 +135,7 @@ export default function RestockModal({
                 </div>
                 <div>
                     <p className="text-[10px] font-bold text-white/60 uppercase tracking-widest">Estimated Total</p>
-                    <p className="text-2xl font-black text-white">${totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
+                    <p className="text-2xl font-black text-white">₱ {totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
                 </div>
               </div>
               <div className="h-10 w-[1px] bg-white/10" />

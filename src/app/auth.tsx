@@ -65,6 +65,7 @@ function isUserRole(value: unknown): value is UserRole {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
+  console.log("AuthProvider: Current user state:", user);
 
   useEffect(() => {
     const storedUser = window.localStorage.getItem(AUTH_STORAGE_KEY);
@@ -141,7 +142,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(nextUser);
       window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
       return { success: true, role: nextUser.staff_type };
-    } catch {
+    } catch (error) {
+      console.error("Login connection error:", error);
       return {
         success: false,
         message: "Unable to connect to the login database.",

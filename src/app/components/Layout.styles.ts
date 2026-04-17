@@ -8,14 +8,14 @@ export const LayoutWrapper = styled.div`
   background: linear-gradient(to bottom right, ${theme.colors.emerald[50]}, ${theme.colors.white}, ${theme.colors.red[50]});
 `;
 
-export const Sidebar = styled.aside<{ collapsed: boolean }>`
+export const Sidebar = styled.aside<{ $collapsed: boolean }>`
   border-right: 1px solid ${theme.colors.emerald[100]};
   background-color: ${theme.colors.glassBackground};
   backdrop-filter: blur(4px);
   transition: all 0.3s ease;
   display: flex;
   flex-direction: column;
-  width: ${props => props.collapsed ? '4rem' : '16rem'};
+  width: ${props => props.$collapsed ? '4rem' : '16rem'};
 `;
 
 export const SidebarHeader = styled.div`
@@ -53,7 +53,9 @@ export const NavContainer = styled.nav`
   gap: 0.25rem;
 `;
 
-export const StyledNavLink = styled(Link)<{ active: boolean }>`
+export const StyledNavLink = styled(Link, {
+  shouldForwardProp: (prop) => prop !== '$active'
+})<{ $active: boolean }>`
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -62,7 +64,7 @@ export const StyledNavLink = styled(Link)<{ active: boolean }>`
   transition: background-color 0.2s ease;
   text-decoration: none;
   
-  ${props => props.active ? `
+  ${props => props.$active ? `
     background-color: ${theme.colors.emerald[50]};
     color: ${theme.colors.emerald[700]};
   ` : `
@@ -133,9 +135,9 @@ export const Header = styled.header`
   }
 `;
 
-export const DropdownMenu = styled.div<{ alignment?: 'left' | 'right' }>`
+export const DropdownMenu = styled.div<{ $alignment?: 'left' | 'right' }>`
   position: absolute;
-  ${props => props.alignment === 'right' ? 'right: 0;' : 'left: 0;'}
+  ${props => props.$alignment === 'right' ? 'right: 0;' : 'left: 0;'}
   z-index: 20;
   margin-top: 0.5rem;
   width: 13rem;
@@ -146,7 +148,7 @@ export const DropdownMenu = styled.div<{ alignment?: 'left' | 'right' }>`
   box-shadow: ${theme.shadows.lg};
 `;
 
-export const DropdownItem = styled.button<{ variant?: 'danger' | 'default' }>`
+export const DropdownItem = styled.button<{ $variant?: 'danger' | 'default' }>`
   display: flex;
   width: 100%;
   align-items: center;
@@ -159,7 +161,7 @@ export const DropdownItem = styled.button<{ variant?: 'danger' | 'default' }>`
   border: none;
   cursor: pointer;
   
-  ${props => props.variant === 'danger' ? `
+  ${props => props.$variant === 'danger' ? `
     color: ${theme.colors.red[700]};
     &:hover { background-color: ${theme.colors.red[50]}; }
   ` : `

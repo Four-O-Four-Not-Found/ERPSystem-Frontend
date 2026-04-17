@@ -9,7 +9,10 @@ interface InventoryTableProps {
   onOpenRestockModal: (product: Product) => void;
   onOpenEditModal: (product: Product) => void;
   onDeleteProduct: (product: Product) => void;
+  loading?: boolean;
 }
+
+import { SkeletonBase } from "../../../app/components/ui/skeleton";
 
 const getStatusColor = (s: ProductStatus) =>
   s === "out" ? "bg-red-50 text-red-700 border-red-200" :
@@ -28,28 +31,43 @@ export default function InventoryTable({
   onOpenRestockModal,
   onOpenEditModal,
   onDeleteProduct,
+  loading,
 }: InventoryTableProps) {
   return (
-    <div className="min-h-0 overflow-auto rounded-lg border border-gray-200 bg-white">
+    <div className="min-h-0 overflow-auto rounded-lg border border-gray-200 bg-white shadow-sm">
       <table className="w-full">
-        <thead className="sticky top-0 z-10 bg-gray-50">
-          <tr className="border-b border-gray-200">
-            {["product_name", "category", "stocks", "status"].map((l) => (
+        <thead className="sticky top-0 z-10 bg-gray-50 border-b border-gray-200">
+          <tr>
+            {["product_name", "category", "unit_of_measure", "location_aisle", "stocks", "status"].map((l: string) => (
               <th key={l} className="px-5 py-3 text-left">
-                <button className="flex items-center gap-1 whitespace-nowrap text-xs font-medium text-gray-600 hover:text-gray-900">
-                  {l.split('_').join(' ').toUpperCase()}
-                  <ArrowUpDown size={14} />
+                <button className="flex items-center gap-1 whitespace-nowrap text-xs font-bold text-slate-500 hover:text-slate-900 uppercase tracking-wider">
+                  {l === "unit_of_measure" ? "UOM" : l === "location_aisle" ? "LOCATION" : l.split('_').join(' ').toUpperCase()}
+                  <ArrowUpDown size={14} className="opacity-30" />
                 </button>
               </th>
             ))}
-            <th className="px-5 py-3 text-left text-xs font-medium text-gray-600">
+            <th className="px-5 py-3 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">
               Actions
             </th>
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-200">
-          {products.map((product) => (
-            <tr key={product.product_id} className="hover:bg-gray-50">
+          {loading ? (
+            [1, 2, 3, 4, 5, 6, 7, 8].map((i: number) => (
+              <tr key={i}>
+                {[1, 2, 3, 4, 5, 6, 7].map((j: number) => (
+                  <td key={j} className="px-5 py-4">
+                    <SkeletonBase width="80%" height="16px" borderRadius="4px" />
+                  </td>
+                ))}
+              </tr>
+            ))
+          ) : (
+            products.map((product: Product) => {
+              const pid = product.product_id || (product as any).productId;
+              return (
+                <tr key={pid} className="hover:bg-gray-50 group">
+
               <td className="px-5 py-4">
                 <div className="flex items-center gap-3">
                   <div className="flex h-8 w-8 items-center justify-center rounded bg-gray-100">
@@ -65,6 +83,12 @@ export default function InventoryTable({
               </td>
               <td className="px-5 py-4 text-xs font-bold text-slate-500">
                 {product.category}
+              </td>
+              <td className="px-5 py-4 text-xs font-bold text-slate-500 uppercase">
+                {product.unit_of_measure}
+              </td>
+              <td className="px-5 py-4 text-xs font-medium text-slate-400">
+                {product.location_aisle}
               </td>
               <td className="px-5 py-4 text-sm font-black text-slate-900">
                 {product.stocks} <span className="text-slate-300 font-medium">/ {product.stock_maximum}</span>
@@ -106,7 +130,7 @@ export default function InventoryTable({
                 </div>
               </td>
             </tr>
-          ))}
+          )))}
         </tbody>
       </table>
     </div>

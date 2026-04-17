@@ -5,14 +5,16 @@ import { store } from "./store";
 import { router } from "./routes";
 import { Toaster } from "./components/ui/sonner";
 import { theme } from "../core/styles/theme";
+import AppErrorBoundary from "./components/AppErrorBoundary";
 
 export default function App() {
-  return (
-    <Provider store={store}>
-      <ThemeProvider theme={theme}>
-        <RouterProvider router={router} />
-        <Toaster position="top-right" richColors />
-      </ThemeProvider>
-    </Provider>
-  );
+	return (
+		<AppErrorBoundary>
+			<Provider store={store}>
+				<ThemeProvider theme={theme}>
+					<RouterProvider router={router} />
+				</ThemeProvider>
+			</Provider>
+		</AppErrorBoundary>
+	);
 }

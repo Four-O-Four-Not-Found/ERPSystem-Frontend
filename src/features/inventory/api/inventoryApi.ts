@@ -1,0 +1,68 @@
+import { baseApi } from "../../../core/api/baseApi";
+import { Product, InventoryHistoryEntry, RestockRequest } from "../../../core/types/inventory";
+import { PaginatedResponse, PaginationParams } from "../../../core/api/types";
+
+export const inventoryApi = baseApi.injectEndpoints({
+  endpoints: (builder) => ({
+    getProducts: builder.query<PaginatedResponse<Product>, PaginationParams>({
+      query: (params: PaginationParams) => ({
+        url: '/inventory',
+        params,
+      }),
+      providesTags: (result: PaginatedResponse<Product> | undefined) =>
+        result
+          ? [
+              ...result.data.map(({ product_id }: { product_id: number }) => ({ type: 'Inventory' as const, id: product_id })),
+              { type: 'Inventory', id: 'LIST' },
+            ]
+          : [{ type: 'Inventory', id: 'LIST' }],
+    }),
+    createProduct: builder.mutation<Product, Partial<Product>>({
+      query: (product: Partial<Product>) => ({
+        url: '/inventory',
+        method: 'POST',
+        body: product,
+      }),
+      invalidatesTags: [{ type: 'Inventory', id: 'LIST' }],
+    }),
+    updateProduct: builder.mutation<void, { id: number; product: Partial<Product> }>({
+      query: ({ id, product }: { id: number; product: Partial<Product> }) => ({
+        url: `/inventory/${id}`,
+        method: 'PUT',
+        body: product,
+      }),
+      async onQueryStarted({ id, product }: { id: number; product: Partial<Product> }, { dispatch, queryFulfilled }: { dispatch: any; queryFulfilled: any }) {
+        const patchResult = dispatch(
+          inventoryApi.util.updateQueryData('getProducts', { pageNumber: 1, pageSize: 50 }, (draft: PaginatedResponse<Product>) => {
+            const index = draft.data.findIndex((p: Product) => p.product_id === id);
+            if (index !== -1) {
+              draft.data[index] = { ...draft.data[index], ...product };
+            }
+          })
+        );
+        try {
+          await queryFulfilled;
+        } catch {
+          patchResult.undo();
+        }
+      },
+      invalidatesTags: (result: any, error: any, { id }: { id: number }) => [{ type: 'Inventory', id }],
+    }),
+    getInventoryHistory: builder.query<InventoryHistoryEntry[], void>({
+      query: () => '/inventory/history',
+      providesTags: ['Inventory'],
+    }),
+    getRestockRequests: builder.query<RestockRequest[], void>({
+      query: () => '/inventory/restock-requests',
+      providesTags: ['Inventory'],
+    }),
+  }),
+});
+
+export const {
+  useGetProductsQuery,
+  useCreateProductMutation,
+  useUpdateProductMutation,
+  useGetInventoryHistoryQuery,
+  useGetRestockRequestsQuery,
+} = inventoryApi;

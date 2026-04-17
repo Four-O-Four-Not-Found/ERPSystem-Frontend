@@ -3,7 +3,9 @@ import { createBrowserRouter, Outlet } from "react-router";
 import Layout from "./components/Layout";
 import Dashboard from "./components/Dashboard";
 import { AuthProvider } from "./auth";
+import LoadingBar from "./components/LoadingBar";
 import LoadingScreen from "./components/LoadingScreen";
+import ErrorScreen from "./components/ErrorScreen";
 
 // Lazy loaded feature pages
 const POSPage = lazy(() => import("../features/pos/pages/POSPage"));
@@ -17,13 +19,14 @@ const ProfileScreen = lazy(() => import("./components/ProfileScreen"));
 
 function SuspenseLayout() {
   return (
-    <Suspense fallback={<LoadingScreen />}>
+    <Suspense fallback={<LoadingBar />}>
       <Outlet />
     </Suspense>
   );
 }
 
 function AuthProviderLayout() {
+  console.log("AuthProviderLayout: Rendering root wrapper");
   return (
     <AuthProvider>
        <SuspenseLayout />
@@ -34,6 +37,7 @@ function AuthProviderLayout() {
 export const router = createBrowserRouter([
   {
     Component: AuthProviderLayout,
+    errorElement: <ErrorScreen />,
     children: [
       {
         path: "/login",
@@ -46,6 +50,7 @@ export const router = createBrowserRouter([
       {
         path: "/",
         Component: Layout,
+        errorElement: <ErrorScreen />,
         children: [
           { index: true, Component: Dashboard },
           { path: "pos", Component: POSPage },

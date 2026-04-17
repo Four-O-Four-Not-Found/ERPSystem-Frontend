@@ -13,6 +13,7 @@ export default function FinancePage() {
     transactions,
     accountsPayable,
     accountsReceivable,
+    loading,
   } = useFinancePage();
 
   return (

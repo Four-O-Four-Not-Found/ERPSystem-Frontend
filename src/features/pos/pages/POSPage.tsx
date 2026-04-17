@@ -45,6 +45,7 @@ export default function POSPage() {
     onUpdateQuantity,
     onRemoveItem,
     onClearCart,
+    recentHistory,
   } = usePOSPage();
 
   return (
@@ -151,7 +152,7 @@ export default function POSPage() {
           onSearchChange={() => {}}
           onSearch={() => {}}
           error=""
-          recentReceipts={[]}
+          recentReceipts={recentHistory}
           editData={null}
           onSetEditData={() => {}}
           showInsertSearch={false}

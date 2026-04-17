@@ -60,17 +60,23 @@ The project is organized by features (e.g., `inventory`, `pos`, `finance`), each
 
 ## 🏁 Getting Started
 
-1. **Environment Setup**: Create a `.env` file:
-   ```env
-   VITE_API_URL=http://localhost:5257
-   ```
+### 1. Environment Setup
+Create a `.env` file in the root directory. This project requires two main variables to function correctly:
 
-2. **Installation**:
-   ```bash
-   npm install
-   ```
+```env
+# The URL of your running ASP.NET Core API (include the /api prefix)
+VITE_API_URL=https://localhost:7149/api
 
-3. **Development**:
-   ```bash
-   npm run dev
-   ```
+# The URL of your Supabase project dashboard
+VITE_SUPABASE_URL=https://rdrgznhuctlcrhnkfmwq.supabase.co
+```
+
+### 2. Installation
+```bash
+npm install
+```
+
+### 3. Development
+```bash
+npm run dev
+```

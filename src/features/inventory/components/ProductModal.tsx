@@ -128,8 +128,8 @@ export default function ProductModal({
                     <span>Price</span>
                     <span className="font-semibold">
                       {productForm.price
-                        ? `${(Number(productForm.price) / 100).toFixed(2)}`
-                        : "0.00"}
+                        ? `₱ ${(Number(productForm.price) / 100).toFixed(2)}`
+                        : "₱ 0.00"}
                     </span>
                   </div>
                 </div>
@@ -221,18 +221,21 @@ export default function ProductModal({
                     <span className="text-sm font-medium text-slate-700">
                       Price
                     </span>
-                    <input
-                      type="number"
-                      value={productForm.price}
-                      onChange={(e) =>
-                        onSetProductForm({
-                          ...productForm,
-                          price: e.target.value,
-                        })
-                      }
-                      placeholder="8999"
-                      className="w-full rounded-2xl border border-slate-200 px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-300 focus:ring-4 focus:ring-emerald-100"
-                    />
+                    <div className="relative">
+                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">₱</span>
+                      <input
+                        type="number"
+                        value={productForm.price}
+                        onChange={(e) =>
+                          onSetProductForm({
+                            ...productForm,
+                            price: e.target.value,
+                          })
+                        }
+                        placeholder="8999"
+                        className="w-full rounded-2xl border border-slate-200 pl-10 pr-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-300 focus:ring-4 focus:ring-emerald-100"
+                      />
+                    </div>
                   </label>
                 </div>
                 <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-4">

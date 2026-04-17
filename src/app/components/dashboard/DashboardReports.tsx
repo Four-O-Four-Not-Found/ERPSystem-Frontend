@@ -58,9 +58,9 @@ const DashboardReports = ({
                 </thead>
                 <tbody>
                   {salesData.map((item) => (
-                    <tr key={item.id}>
+                    <tr key={item.month}>
                       <td>{item.month}</td>
-                      <td className="text-right font-medium">${item.revenue.toLocaleString()}</td>
+                      <td className="text-right font-medium">₱{(item.revenue || 0).toLocaleString()}</td>
                       <td className="text-right">{item.orders}</td>
                     </tr>
                   ))}
@@ -159,11 +159,11 @@ const DashboardReports = ({
                 </thead>
                 <tbody>
                   {financialData.map((item) => (
-                    <tr key={item.id}>
+                    <tr key={item.month || item.id}>
                       <td>{item.month}</td>
-                      <td className="text-right font-medium text-green-600">${item.revenue.toLocaleString()}</td>
-                      <td className="text-right font-medium text-red-600">${item.expenses.toLocaleString()}</td>
-                      <td className="text-right font-semibold">${item.profit.toLocaleString()}</td>
+                      <td className="text-right font-medium text-green-600">₱{(item.revenue || 0).toLocaleString()}</td>
+                      <td className="text-right font-medium text-red-600">₱{(item.expenses || 0).toLocaleString()}</td>
+                      <td className="text-right font-semibold">₱{(item.profit || 0).toLocaleString()}</td>
                     </tr>
                   ))}
                 </tbody>

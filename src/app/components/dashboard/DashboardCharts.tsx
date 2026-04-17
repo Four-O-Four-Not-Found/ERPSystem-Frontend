@@ -11,9 +11,9 @@ import {
 } from "recharts";
 import * as S from "../Dashboard.styles";
 import * as B from "../../../core/styles/BaseComponents.styles";
+import { SkeletonBase } from "../ui/skeleton";
 
 interface ChartData {
-  id: string;
   month: string;
   revenue: number;
   orders: number;
@@ -21,9 +21,23 @@ interface ChartData {
 
 interface DashboardChartsProps {
   data: ChartData[];
+  loading?: boolean;
 }
 
-const DashboardCharts = ({ data }: DashboardChartsProps) => {
+const DashboardCharts = ({ data, loading }: DashboardChartsProps) => {
+  if (loading) {
+    return (
+      <B.Grid columns={{ default: 1, lg: 2 }} gap="1.5rem">
+        {[1, 2].map((i) => (
+          <S.ChartCard key={i}>
+            <SkeletonBase width="40%" height="20px" />
+            <SkeletonBase width="100%" height="250px" className="mt-4" />
+          </S.ChartCard>
+        ))}
+      </B.Grid>
+    );
+  }
+
   return (
     <B.Grid columns={{ default: 1, lg: 2 }} gap="1.5rem">
       <S.ChartCard>

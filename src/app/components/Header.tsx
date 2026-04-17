@@ -60,10 +60,10 @@ const Header = ({ title, subtitle, showNotifications, showProfile }: HeaderProps
 									className="fixed inset-0 z-10"
 									onClick={() => setRoleDropdownOpen(false)}
 								/>
-								<S.DropdownMenu alignment="right">
+								<S.DropdownMenu $alignment="right">
 									<S.DropdownItem
 										onClick={() => {
-											navigate("/loading?to=%2Fprofile");
+											navigate("/profile");
 											setRoleDropdownOpen(false);
 										}}
 									>
@@ -71,9 +71,9 @@ const Header = ({ title, subtitle, showNotifications, showProfile }: HeaderProps
 										View Profile
 									</S.DropdownItem>
 									<S.DropdownItem
-										variant="danger"
+										$variant="danger"
 										onClick={() => {
-											logout();
+											navigate("/loading?mode=logout");
 											setRoleDropdownOpen(false);
 										}}
 									>
