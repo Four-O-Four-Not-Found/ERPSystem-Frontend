@@ -6,9 +6,11 @@ import {
 	Download,
 	Box,
 	ClipboardList,
+	Building2
 } from "lucide-react";
 import InventoryTable from "../components/InventoryTable";
 import InventoryHistoryTable from "../components/InventoryHistoryTable";
+import WarehouseTable from "../components/WarehouseTable";
 import InventorySidebar from "../components/InventorySidebar";
 import ProductModal from "../components/ProductModal";
 import RestockModal from "../components/RestockModal";
@@ -47,6 +49,7 @@ export default function InventoryPage() {
 		handleRestock,
 		handleExportPDF,
 		setHistoryPage,
+		warehouses,
 		loading,
 	} = useInventoryPage();
 
@@ -116,6 +119,10 @@ export default function InventoryPage() {
 							<ClipboardList size={16} />
 							<span>Transaction Logs</span>
 						</TabsTrigger>
+						<TabsTrigger value="warehouses">
+							<Building2 size={16} />
+							<span>Warehouses</span>
+						</TabsTrigger>
 					</TabsList>
 				</div>
 
@@ -157,6 +164,13 @@ export default function InventoryPage() {
 							loading={loading}
 						/>
 					</div>
+				</TabsContent>
+
+				<TabsContent value="warehouses">
+					<WarehouseTable 
+						warehouses={warehouses}
+						loading={loading}
+					/>
 				</TabsContent>
 			</Tabs>
 

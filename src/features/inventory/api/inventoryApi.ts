@@ -1,5 +1,5 @@
 import { baseApi } from "../../../core/api/baseApi";
-import { Product, InventoryHistoryEntry, RestockRequest } from "../../../core/types/inventory";
+import { Product, InventoryHistoryEntry, RestockRequest, Warehouse } from "../../../core/types/inventory";
 import { PaginatedResponse, PaginationParams } from "../../../core/api/types";
 
 export const inventoryApi = baseApi.injectEndpoints({
@@ -62,6 +62,26 @@ export const inventoryApi = baseApi.injectEndpoints({
       }),
       providesTags: ['Inventory'],
     }),
+    getWarehouses: builder.query<Warehouse[], void>({
+      query: () => '/inventory/warehouses',
+      providesTags: ['Inventory'],
+    }),
+    createWarehouse: builder.mutation<Warehouse, Partial<Warehouse>>({
+      query: (warehouse) => ({
+        url: '/inventory/warehouses',
+        method: 'POST',
+        body: warehouse,
+      }),
+      invalidatesTags: ['Inventory'],
+    }),
+    updateWarehouse: builder.mutation<void, { id: number; warehouse: Partial<Warehouse> }>({
+      query: ({ id, warehouse }) => ({
+        url: `/inventory/warehouses/${id}`,
+        method: 'PUT',
+        body: warehouse,
+      }),
+      invalidatesTags: ['Inventory'],
+    }),
   }),
 });
 
@@ -71,4 +91,7 @@ export const {
   useUpdateProductMutation,
   useGetInventoryHistoryQuery,
   useGetRestockRequestsQuery,
+  useGetWarehousesQuery,
+  useCreateWarehouseMutation,
+  useUpdateWarehouseMutation,
 } = inventoryApi;

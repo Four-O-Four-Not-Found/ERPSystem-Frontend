@@ -27,4 +27,6 @@ export interface Expense {
   amount: number;
   expense_date: string;
   category: string;
+  reference_po_id: string | null;
+  logged_by: string | null;
 }

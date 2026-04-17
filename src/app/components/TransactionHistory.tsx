@@ -1,8 +1,7 @@
-import { useMemo, useState } from "react";
+import { useState, useMemo } from "react";
 import { DollarSign, FileText, Receipt, Truck } from "lucide-react";
 import { useAppSelector, useAppDispatch } from "../store";
-import { useGetProductsQuery } from "../../features/inventory/api/inventoryApi";
-import { setTaxConfiguration, setTaxHistory } from "../../features/finance/redux/financeSlice";
+import { useGetTransactionHistoryQuery } from "../../features/pos/api/posApi";
 import { useAuth } from "../auth";
 import { toast } from "sonner";
 import { exportService } from "../../core/services/exportService";
@@ -13,7 +12,6 @@ import TransactionTable from "./transactions/TransactionTable";
 import TransactionDetailView from "./transactions/TransactionDetailView";
 import TaxModal from "./transactions/TaxModal";
 import ReportModal from "./transactions/ReportModal";
-import { Product } from "../../core/types/inventory";
 
 type ReportPeriod = "daily" | "weekly" | "monthly" | "yearly";
 
@@ -21,10 +19,13 @@ const TransactionHistory = () => {
   const { user } = useAuth();
   const dispatch = useAppDispatch();
   
-  const { orders } = useAppSelector(state => state.pos);
+  const [currentPage, setCurrentPage] = useState(1);
+  const { data: historyData, isLoading } = useGetTransactionHistoryQuery({ pageNumber: currentPage, pageSize: 50 });
+  const orders = historyData?.data || [];
+  
   const { data: productsData } = useGetProductsQuery({ pageNumber: 1, pageSize: 200 });
   const products = productsData?.data || [];
-  const { information: staffInformation } = useAppSelector(state => state.users);
+  const { users: staffInformation } = useAppSelector(state => state.users);
   const { taxConfiguration, taxHistory } = useAppSelector(state => state.finance);
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -32,6 +33,7 @@ const TransactionHistory = () => {
   const [showReportModal, setShowReportModal] = useState(false);
   const [showTaxModal, setShowTaxModal] = useState(false);
   const [taxInput, setTaxInput] = useState(String(taxConfiguration.percentage));
+
   const [reportFilterVoided, setReportFilterVoided] = useState<"all" | "voided" | "active">("all");
   const [reportFilterDelivery, setReportFilterDelivery] = useState(true);
   const [reportFilterInStore, setReportFilterInStore] = useState(true);
@@ -52,7 +54,10 @@ const TransactionHistory = () => {
   }, [orders]);
 
   const [selectedTransactionId, setSelectedTransactionId] = useState<string | null>(transactions[0]?.id || null);
-  const selectedTransaction = transactions.find((item) => item.id === selectedTransactionId) ?? null;
+
+  const selectedTransaction = useMemo(() => {
+    return transactions.find((item) => item.id === selectedTransactionId) ?? null;
+  }, [transactions, selectedTransactionId]);
 
   const filteredTransactions = useMemo(() => transactions.filter((txn) => {
     const cashier = staffInformation.find((info) => info.staff_id === txn.cashier_id);
@@ -177,6 +182,7 @@ const TransactionHistory = () => {
       </B.Grid>
 
       <TransactionFilters 
+        activeTab="sales"
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         filterType={filterType}
@@ -184,7 +190,7 @@ const TransactionHistory = () => {
         onOpenTaxModal={() => { setTaxInput(String(taxConfiguration.percentage)); setShowTaxModal(true); }}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_24rem] xl:grid-cols-[1fr_28rem] gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_24rem] xl:grid-cols-[1fr_28rem] gap-6 mt-6">
         <TransactionTable 
           transactions={filteredTransactions}
           selectedId={selectedTransactionId}

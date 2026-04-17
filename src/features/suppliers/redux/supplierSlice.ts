@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import { Supplier, SupplierPerformance, SupplierPurchaseOrder } from '../../../core/types/supplier';
+import { Supplier, SupplierPerformance, PurchaseOrder } from '../../../core/types/supplier';
 import { supplierService, RestockRequest } from '../../../core/services/supplierService';
 import { PaginationParams } from '../../../core/api/types';
 
@@ -9,7 +9,7 @@ interface SupplierState {
   totalPages: number;
   currentPage: number;
   performance: SupplierPerformance[];
-  purchaseOrders: SupplierPurchaseOrder[];
+  purchaseOrders: PurchaseOrder[];
   loading: boolean;
   error: string | null;
 }

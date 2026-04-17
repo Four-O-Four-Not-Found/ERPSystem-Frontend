@@ -1,4 +1,4 @@
-export type StaffType = "admin" | "cashier" | "inventory_manager";
+export type StaffType = "admin" | "cashier" | "inventory_manager" | "warehouse_staff";
 
 export interface Staff {
   staff_id: string;

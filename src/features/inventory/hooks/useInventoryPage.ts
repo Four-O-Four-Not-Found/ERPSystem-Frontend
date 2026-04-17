@@ -5,10 +5,11 @@ import {
   useCreateProductMutation, 
   useUpdateProductMutation,
   useGetInventoryHistoryQuery,
-  useGetRestockRequestsQuery
+  useGetRestockRequestsQuery,
+  useGetWarehousesQuery
 } from "../api/inventoryApi";
 import { useAppSelector } from "../../../app/store";
-import { Product, ProductStatus } from "../../../core/types/inventory";
+import { Product, ProductStatus, ProductView } from "../../../core/types/inventory";
 import { toast } from "sonner";
 import { exportService } from "../../../core/services/exportService";
 
@@ -23,6 +24,8 @@ const defaultProductForm = {
   price: "",
   added_by: "",
   supplier_id: "",
+  unit_of_measure: "piece",
+  weight_kg: "0",
 };
 
 export function useInventoryPage() {
@@ -44,6 +47,7 @@ export function useInventoryPage() {
   });
   
   const { data: restockData } = useGetRestockRequestsQuery({ pageNumber: 1, pageSize: 50 });
+  const { data: warehousesData, isLoading: warehousesLoading } = useGetWarehousesQuery();
   
   const [createProduct] = useCreateProductMutation();
   const [updateProduct] = useUpdateProductMutation();
@@ -63,8 +67,20 @@ export function useInventoryPage() {
   const products = productsData?.data || [];
   const history = historyData?.data || [];
 
-  const filteredProducts = useMemo(() => {
-    return products.filter((p) => {
+  const filteredProducts = useMemo((): ProductView[] => {
+    return products.map(p => {
+      const totalStocks = p.inventory_levels?.reduce((sum, level) => sum + level.quantity, 0) || 0;
+      const mainLevel = p.inventory_levels?.[0];
+      
+      return {
+        ...p,
+        stocks: totalStocks,
+        stock_maximum: mainLevel?.stock_maximum || 100,
+        stock_minimum: mainLevel?.stock_minimum || 5,
+        location_aisle: mainLevel?.location_aisle || "TBD",
+        status: totalStocks === 0 ? "out" : totalStocks <= (mainLevel?.stock_minimum || 5) ? "low" : "in_stock" as ProductStatus
+      };
+    }).filter((p) => {
       const productName = (p.product_name || "").toLowerCase();
       const sku = (p.sku || "").toLowerCase();
       const search = searchQuery.toLowerCase();
@@ -81,16 +97,18 @@ export function useInventoryPage() {
         return;
     }
 
-    const productPayload: Partial<Product> = {
+    const productPayload: any = {
       sku: productForm.sku.trim().toUpperCase(),
       product_name: productForm.product_name.trim(),
       category: productForm.category.trim(),
-      stocks: Number(productForm.stocks),
+      stock_initial: Number(productForm.stocks),
       stock_maximum: Number(productForm.stock_maximum),
-      status: productForm.status,
       price: Number(productForm.price),
       added_by: user?.staff_id || productForm.added_by,
       supplier_id: productForm.supplier_id ? Number(productForm.supplier_id) : null,
+      unit_of_measure: productForm.unit_of_measure,
+      weight_kg: Number(productForm.weight_kg),
+      warehouse_id: 1, // Defaulting to Main Warehouse
     };
 
     try {
@@ -99,7 +117,7 @@ export function useInventoryPage() {
                 id: editingTarget.product_id, 
                 product: productPayload 
             }).unwrap();
-            toast.success("Product updated (Optimistic)");
+            toast.success("Product updated");
         } else {
             await createProduct(productPayload).unwrap();
             toast.success("Product added");
@@ -115,9 +133,8 @@ export function useInventoryPage() {
 
   const handleRestock = async (data: { supplierId: number; quantity: number; unitCost: number }) => {
     if (!restockTarget) return;
-
     try {
-        toast.info("Sending restock request via API...");
+        toast.info("Sending restock request...");
         setIsRestockModalOpen(false);
         setRestockTarget(null);
         toast.success("Restock order sent!");
@@ -129,9 +146,9 @@ export function useInventoryPage() {
   const handleExportPDF = async () => {
     try {
         await exportService.exportInventoryToPDF(filteredProducts);
-        toast.success("Inventory report exported successfully");
+        toast.success("Inventory report exported");
     } catch (err: any) {
-        toast.error("Failed to export inventory report");
+        toast.error("Failed to export report");
     }
   };
 
@@ -141,7 +158,7 @@ export function useInventoryPage() {
     setIsProductModalOpen(true);
   };
 
-  const openEditModal = (p: Product) => {
+  const openEditModal = (p: ProductView) => {
     setEditingTarget(p);
     setProductForm({
       product_id: String(p.product_id),
@@ -154,6 +171,8 @@ export function useInventoryPage() {
       price: String(p.price),
       added_by: p.added_by,
       supplier_id: p.supplier_id ? String(p.supplier_id) : "",
+      unit_of_measure: p.unit_of_measure || "piece",
+      weight_kg: String(p.weight_kg || 0),
     });
     setIsProductModalOpen(true);
   };
@@ -194,7 +213,8 @@ export function useInventoryPage() {
     handleRestock,
     handleExportPDF,
     setHistoryPage,
-    loading: productsLoading || historyLoading,
+    warehouses: warehousesData || [],
+    loading: productsLoading || historyLoading || warehousesLoading,
     error: null,
   };
 }

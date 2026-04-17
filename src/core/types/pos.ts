@@ -1,43 +1,3 @@
-export interface OrdersInstore {
-  order_instore_id: string;
-  date_time: string;
-  cashier_id: string;
-  total: number;
-  is_void: boolean;
-}
-
-export interface OrdersInstoreItem {
-  item_id: number;
-  order_id: string;
-  product_id: number;
-}
-
-export interface OrdersDelivery {
-  order_delivery_id: string;
-  date_time: string;
-  cashier_id: string;
-  total: number;
-  is_void: boolean;
-}
-
-export interface OrdersDeliveryInformation {
-  orders_delivery_information_id: number;
-  order_delivery_id: string;
-  recipient: string;
-  phone: number;
-  location: string;
-  distance: string;
-  delivery_fee: number;
-  driver: string;
-  preferred_time: string;
-}
-
-export interface OrdersDeliveryItem {
-  item_id: number;
-  order_id: string;
-  product_id: number;
-}
-
 // Unified types to match backend models
 export interface OrderItem {
   item_id?: number;
@@ -45,6 +5,7 @@ export interface OrderItem {
   product_id: number;
   quantity: number;
   unit_price: number;
+  line_total?: number;
 }
 
 export interface DeliveryInformation {
@@ -58,11 +19,14 @@ export interface DeliveryInformation {
   gas_price_at_time: number;
   driver?: string;
   preferred_time?: string;
+  delivery_status?: "pending" | "in_transit" | "delivered" | "failed";
 }
 
 export interface Order {
   order_id?: string;
   order_type: "instore" | "delivery";
+  payment_status: "pending" | "paid" | "refunded";
+  fulfillment_warehouse_id: number;
   date_time: string;
   cashier_id: string;
   subtotal: number;

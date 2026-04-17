@@ -1,14 +1,13 @@
 import { Package, RotateCcw, Pencil, Trash2, ArrowUpDown } from "lucide-react";
-import { Product } from "../../../core/types/inventory";
-import { ProductStatus } from "../../../core/types/inventory";
+import { Product, ProductView, ProductStatus } from "../../../core/types/inventory";
 
 interface InventoryTableProps {
-  products: Product[];
+  products: ProductView[];
   isAdmin: boolean;
   isInventoryManager: boolean;
-  onOpenRestockModal: (product: Product) => void;
-  onOpenEditModal: (product: Product) => void;
-  onDeleteProduct: (product: Product) => void;
+  onOpenRestockModal: (product: ProductView) => void;
+  onOpenEditModal: (product: ProductView) => void;
+  onDeleteProduct: (product: ProductView) => void;
   loading?: boolean;
 }
 
@@ -63,7 +62,7 @@ export default function InventoryTable({
               </tr>
             ))
           ) : (
-            products.map((product: Product) => {
+            products.map((product: ProductView) => {
               return (
                 <tr key={product.product_id} className="hover:bg-gray-50 group">
 

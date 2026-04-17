@@ -16,6 +16,8 @@ interface ProductModalProps {
     price: string;
     added_by: string;
     supplier_id: string;
+    unit_of_measure: string;
+    weight_kg: string;
   };
   suppliers: Supplier[];
   users: Staff[];
@@ -236,6 +238,47 @@ export default function ProductModal({
                         className="w-full rounded-2xl border border-slate-200 pl-10 pr-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-300 focus:ring-4 focus:ring-emerald-100"
                       />
                     </div>
+                  </label>
+                </div>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <label className="space-y-2">
+                    <span className="text-sm font-medium text-slate-700">
+                      Unit of Measure
+                    </span>
+                    <select
+                      value={productForm.unit_of_measure}
+                      onChange={(e) =>
+                        onSetProductForm({
+                          ...productForm,
+                          unit_of_measure: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-2xl border border-slate-200 px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-300 focus:ring-4 focus:ring-emerald-100"
+                    >
+                      <option value="piece">Piece</option>
+                      <option value="kg">Kilogram (kg)</option>
+                      <option value="meter">Meter (m)</option>
+                      <option value="box">Box</option>
+                      <option value="liter">Liter (L)</option>
+                    </select>
+                  </label>
+                  <label className="space-y-2">
+                    <span className="text-sm font-medium text-slate-700">
+                      Weight (kg)
+                    </span>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={productForm.weight_kg}
+                      onChange={(e) =>
+                        onSetProductForm({
+                          ...productForm,
+                          weight_kg: e.target.value,
+                        })
+                      }
+                      placeholder="0.00"
+                      className="w-full rounded-2xl border border-slate-200 px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-300 focus:ring-4 focus:ring-emerald-100"
+                    />
                   </label>
                 </div>
                 <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-4">

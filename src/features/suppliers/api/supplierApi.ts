@@ -1,8 +1,8 @@
 import { baseApi } from "../../../core/api/baseApi";
 import { PaginatedResponse, PaginationParams } from "../../../core/api/types";
-import { Supplier, SupplierPurchaseOrder } from "../../../core/types/supplier";
+import { Supplier, PurchaseOrder } from "../../../core/types/supplier";
 
-export type { Supplier, SupplierPurchaseOrder };
+export type { Supplier, PurchaseOrder };
 
 export const supplierApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
