@@ -16,7 +16,10 @@ export const PageContainer = styled.div`
     padding-left: 1.5rem;
     padding-right: 1.5rem;
   }
+`;export const PageHeader = styled.div`
+  margin-bottom: 2rem;
 `;
+
 
 export const Card = styled.div<{ padding?: string }>`
   background-color: ${theme.colors.card};
@@ -94,17 +97,18 @@ export const Badge = styled.span<{ variant?: 'success' | 'warning' | 'danger' | 
   }}
 `;
 
-export const Button = styled.button<{ variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'success' }>`
+export const Button = styled.button<{ variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'success', size?: 'sm' | 'md' | 'lg' }>`
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  font-size: 0.875rem;
-  font-weight: ${theme.typography.fontWeight.medium};
-  border-radius: ${theme.borderRadius.lg};
-  transition: ${theme.transitions.fast};
-  cursor: pointer;
+  ${props => {
+    switch (props.size) {
+      case 'sm': return 'padding: 0.375rem 0.75rem; font-size: 0.75rem;';
+      case 'lg': return 'padding: 0.75rem 1.5rem; font-size: 1rem;';
+      default: return 'padding: 0.5rem 1rem; font-size: 0.875rem;';
+    }
+  }}
   border: 1px solid transparent;
 
   ${props => {

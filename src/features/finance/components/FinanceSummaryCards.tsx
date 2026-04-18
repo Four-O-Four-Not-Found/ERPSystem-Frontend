@@ -17,7 +17,7 @@ interface FinanceSummaryCardsProps {
 export default function FinanceSummaryCards({ data, loading }: FinanceSummaryCardsProps) {
   if (loading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="flex flex-col gap-4">
         {[1, 2, 3, 4].map((i) => (
           <div key={i} className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
             <SkeletonBase width="40%" height="12px" />
@@ -30,7 +30,7 @@ export default function FinanceSummaryCards({ data, loading }: FinanceSummaryCar
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div className="flex flex-col gap-4">
       {data.map((item, index) => {
         const Icon = item.icon;
         const isExpense = item.label.toLowerCase().includes("expense");

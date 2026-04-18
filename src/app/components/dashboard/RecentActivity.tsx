@@ -3,7 +3,6 @@ import * as S from "../Dashboard.styles";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { SkeletonBase } from "../ui/skeleton";
 
-import { SkeletonBase } from "../ui/skeleton";
 import { RecentTransactionPreview, LowStockAlert } from "../../../core/types/dashboard";
 
 interface RecentActivityProps {

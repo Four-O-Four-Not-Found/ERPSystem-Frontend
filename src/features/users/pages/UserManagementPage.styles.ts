@@ -2,37 +2,37 @@ import styled from '@emotion/styled';
 import { theme } from '../../../core/styles/theme';
 
 export const UsersContainer = styled.div`
-  display: flex;
-  height: 100%;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr;
+  height: calc(100vh - 64px);
+  max-height: calc(100vh - 64px);
   background-color: ${theme.colors.gray[50]};
-  padding: 2rem 1.5rem;
-  gap: 2rem;
+  padding: 1.5rem;
+  gap: 1.5rem;
+  overflow: hidden;
   
-  @media (min-width: 768px) {
-    padding: 2.5rem 2rem;
+  @media (min-width: 1024px) {
+    grid-template-columns: minmax(0, 1fr) 350px;
+    padding: 1.5rem 2rem;
   }
 `;
 
 export const GovernanceCard = styled.section`
-  border-radius: 2.5rem;
+  border-radius: 1.5rem;
   border: 1px solid ${theme.colors.gray[200]};
   background-color: ${theme.colors.glassBackground};
-  padding: 2rem;
+  padding: 1.5rem;
   box-shadow: ${theme.shadows.sm};
   backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
 `;
 
 export const GovernanceHeader = styled.div`
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  
-  @media (min-width: 1024px) {
-    flex-direction: row;
-    align-items: flex-start;
-    justify-content: space-between;
-  }
 `;
 
 export const TitleSection = styled.div`

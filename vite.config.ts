@@ -36,7 +36,7 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
-            // Group the core UI framework ecosystem
+            // Group the core UI framework ecosystem and common utilities
             if (
               id.includes('react') || 
               id.includes('react-dom') || 
@@ -44,7 +44,13 @@ export default defineConfig({
               id.includes('@mui') || 
               id.includes('@emotion') || 
               id.includes('radix-ui') ||
-              id.includes('lucide-react')
+              id.includes('lucide-react') ||
+              id.includes('date-fns') || 
+              id.includes('redux') || 
+              id.includes('datepicker') || 
+              id.includes('day-picker') ||
+              id.includes('clsx') ||
+              id.includes('tailwind-merge')
             ) {
               return 'vendor-framework';
             }
@@ -59,15 +65,6 @@ export default defineConfig({
             // Isolate Supabase client
             if (id.includes('supabase')) {
               return 'vendor-supabase';
-            }
-            // Group utilities and pickers
-            if (
-              id.includes('date-fns') || 
-              id.includes('redux') || 
-              id.includes('datepicker') || 
-              id.includes('day-picker')
-            ) {
-              return 'vendor-utils';
             }
             return 'vendor';
           }

@@ -45,10 +45,23 @@ export const TransactionCard = styled.button<{ selected: boolean }>`
   }
 `;
 
+export const HistoryGrid = styled.div`
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  height: calc(100vh - 400px); /* Adjust based on stats + filter height */
+  min-height: 0;
+  margin-top: 1.5rem;
+  
+  @media (min-width: 1024px) {
+    grid-template-columns: 1fr 380px;
+  }
+`;
+
 export const StickySidebar = styled.div`
   @media (min-width: 1024px) {
-    position: sticky;
-    top: 1.5rem;
+    height: 100%;
+    overflow-y: auto;
   }
 `;
 

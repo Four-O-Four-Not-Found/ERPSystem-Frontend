@@ -1,52 +1,36 @@
+import { useState, useMemo } from "react";
 import {
 	Search,
 	Filter,
-	Plus,
-	RotateCcw,
 	Download,
 	Box,
 	ClipboardList,
-	Building2
+	Building2,
+	ChevronRight,
+	History,
+	Warehouse as WarehouseIcon
 } from "lucide-react";
 import InventoryTable from "../components/InventoryTable";
 import InventoryHistoryTable from "../components/InventoryHistoryTable";
 import WarehouseTable from "../components/WarehouseTable";
-import InventorySidebar from "../components/InventorySidebar";
-import ProductModal from "../components/ProductModal";
-import RestockModal from "../components/RestockModal";
 import { useInventoryPage } from "../hooks/useInventoryPage";
 import { useAuth } from "../../../app/auth";
 import * as S from "./InventoryPage.styles";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../../app/components/ui/tabs";
 
-export default function InventoryPage() {
+export default function GlobalInventoryHub() {
 	const { user } = useAuth();
+	const [activeWarehouse, setActiveWarehouse] = useState<string>("all");
 	const {
-		products,
 		filteredProducts,
 		history,
 		historyPagination,
-		restockRequests,
-		suppliers,
-		users,
 		searchQuery,
 		setSearchQuery,
 		statusFilter,
 		setStatusFilter,
-		isProductModalOpen,
-		setIsProductModalOpen,
-		productForm,
-		setProductForm,
-		editingTarget,
-		handleSaveProduct,
-		openAddModal,
-		openEditModal,
-		isRestockModalOpen,
-		setIsRestockModalOpen,
-		restockTarget,
 		openRestockModal,
-		handleRestock,
 		handleExportPDF,
 		setHistoryPage,
 		warehouses,
@@ -57,104 +41,109 @@ export default function InventoryPage() {
 	const isInventoryManager = user?.staff_type === "inventory_manager";
 
 	return (
-		<S.InventoryContainer>
-			<S.ControlCard>
-				<S.SearchBarRow>
-					<S.SearchWrapper>
-						<Search size={20} />
-						<B.Input
-							type="text"
-							placeholder="Search products, SKUs, or categories..."
-							value={searchQuery}
-							onChange={(e) => setSearchQuery(e.target.value)}
-							style={{ 
-								borderRadius: '1.25rem', 
-								paddingLeft: '3.5rem', 
-								backgroundColor: 'var(--muted)',
-								fontWeight: 'bold'
-							}}
-						/>
-					</S.SearchWrapper>
-					<S.FilterWrapper>
-						<div className="icon-box">
-							<Filter size={20} />
-						</div>
-						<select
-							value={statusFilter}
-							onChange={(e) => setStatusFilter(e.target.value)}
+		<B.PageContainer>
+			<div className="flex items-center justify-between mb-8">
+				<B.PageHeader>
+					<h1 className="text-3xl font-black text-slate-900 tracking-tight flex items-center gap-3 uppercase">
+						<Box className="text-emerald-600" size={32} />
+						Global Inventory Hub
+					</h1>
+					<p className="text-slate-500 font-medium mt-1">Institutional oversight of asset levels across all nodes.</p>
+				</B.PageHeader>
+				
+				<div className="flex items-center gap-3">
+					<div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+						<button 
+							onClick={() => setActiveWarehouse("all")}
+							className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${
+								activeWarehouse === "all" ? "bg-white text-slate-900 shadow-sm" : "text-slate-400 hover:text-slate-600"
+							}`}
 						>
-							<option value="all">All Status</option>
-							<option value="in_stock">In Stock</option>
-							<option value="low">Low Stock</option>
-							<option value="out">Out of Stock</option>
-						</select>
-					</S.FilterWrapper>
-				</S.SearchBarRow>
-
-				<S.ActionRow>
-					<div className="flex-1">
-						{!isAdmin && (
-							<S.NewProductButton onClick={openAddModal}>
-								<Plus size={18} />
-								New Product
-							</S.NewProductButton>
-						)}
+							Universal
+						</button>
+						<button 
+							onClick={() => setActiveWarehouse("Main")}
+							className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${
+								activeWarehouse === "Main" ? "bg-white text-slate-900 shadow-sm" : "text-slate-400 hover:text-slate-600"
+							}`}
+						>
+							Storefront
+						</button>
+						<button 
+							onClick={() => setActiveWarehouse("Depot")}
+							className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${
+								activeWarehouse === "Depot" ? "bg-white text-slate-900 shadow-sm" : "text-slate-400 hover:text-slate-600"
+							}`}
+						>
+							Depot
+						</button>
 					</div>
-					<div className="flex items-center gap-4">
-						<S.ExportPDFButton onClick={handleExportPDF}>
-							<Download size={20} />
-						</S.ExportPDFButton>
-					</div>
-				</S.ActionRow>
-			</S.ControlCard>
-
-			<Tabs defaultValue="stocks" className="w-full">
-				<div className="flex items-center justify-between mb-2">
-					<TabsList>
-						<TabsTrigger value="stocks">
-							<Box size={16} />
-							<span>Real-time Stocks</span>
-						</TabsTrigger>
-						<TabsTrigger value="history">
-							<ClipboardList size={16} />
-							<span>Transaction Logs</span>
-						</TabsTrigger>
-						<TabsTrigger value="warehouses">
-							<Building2 size={16} />
-							<span>Warehouses</span>
-						</TabsTrigger>
-					</TabsList>
+					<B.Button variant="outline" size="sm" onClick={handleExportPDF} className="gap-2">
+						<Download size={16} />
+						Audit Export
+					</B.Button>
 				</div>
+			</div>
 
-				<TabsContent value="stocks">
-					<S.ContentGrid>
-						<InventoryTable
-							products={filteredProducts}
-							isAdmin={isAdmin}
-							isInventoryManager={isInventoryManager}
-							onOpenRestockModal={openRestockModal}
-							onOpenEditModal={openEditModal}
-							onDeleteProduct={() => {}}
-							loading={loading}
-						/>
+			<Tabs defaultValue="stocks" className="flex flex-col h-[700px]">
+				<TabsList className="bg-transparent border-b border-slate-200 w-full justify-start rounded-none h-auto p-0 mb-8 gap-8">
+					<TabsTrigger 
+						value="stocks" 
+						className="bg-transparent border-none p-0 pb-4 rounded-none text-xs font-black uppercase tracking-widest data-[state=active]:text-emerald-600 data-[state=active]:border-b-2 data-[state=active]:border-emerald-600 data-[state=active]:shadow-none text-slate-400"
+					>
+						Master Stock Levels
+					</TabsTrigger>
+					<TabsTrigger 
+						value="history" 
+						className="bg-transparent border-none p-0 pb-4 rounded-none text-xs font-black uppercase tracking-widest data-[state=active]:text-emerald-600 data-[state=active]:border-b-2 data-[state=active]:border-emerald-600 data-[state=active]:shadow-none text-slate-400"
+					>
+						Audit Ledger
+					</TabsTrigger>
+					<TabsTrigger 
+						value="warehouses" 
+						className="bg-transparent border-none p-0 pb-4 rounded-none text-xs font-black uppercase tracking-widest data-[state=active]:text-emerald-600 data-[state=active]:border-b-2 data-[state=active]:border-emerald-600 data-[state=active]:shadow-none text-slate-400"
+					>
+						Warehouse Nodes
+					</TabsTrigger>
+				</TabsList>
 
-						<InventorySidebar
-							isAdmin={isAdmin}
-							pendingRequests={restockRequests.filter(
-								(r: any) => r.status === "pending",
-							)}
-							recentHistory={history.slice(0, 5)}
-							products={products}
-							suppliers={suppliers}
-							users={users}
-							onSetRequestDecisionTarget={() => {}}
-							onSetSelectedHistoryEntry={() => {}}
-						/>
-					</S.ContentGrid>
+				<TabsContent value="stocks" className="flex-1 min-h-0 flex flex-col gap-6 m-0">
+					<div className="flex items-center justify-between mb-4">
+						<div className="relative w-96">
+							<Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+							<B.Input 
+								placeholder="Quick filter SKU or Item Name..." 
+								value={searchQuery}
+								onChange={(e) => setSearchQuery(e.target.value)}
+								className="pl-10 h-11 border-slate-200 rounded-xl bg-slate-50/50"
+							/>
+						</div>
+						<div className="flex items-center gap-4">
+							<S.FilterWrapper className="h-11">
+								<Filter size={18} />
+								<select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+									<option value="all">All Pulse Status</option>
+									<option value="in_stock">Healthy (In Stock)</option>
+									<option value="low">Warning (Low)</option>
+									<option value="out">Critical (Out)</option>
+								</select>
+							</S.FilterWrapper>
+						</div>
+					</div>
+
+					<InventoryTable
+						products={filteredProducts}
+						isAdmin={isAdmin}
+						isInventoryManager={isInventoryManager}
+						onOpenRestockModal={openRestockModal}
+						onOpenEditModal={(p) => console.log("Edit via catalog node", p)}
+						onDeleteProduct={() => {}}
+						loading={loading}
+					/>
 				</TabsContent>
 
-				<TabsContent value="history">
-					<div className="h-[70vh]">
+				<TabsContent value="history" className="flex-1 min-h-0 m-0">
+					<div className="h-full">
 						<InventoryHistoryTable 
 							data={history}
 							page_number={historyPagination.page_number}
@@ -166,36 +155,15 @@ export default function InventoryPage() {
 					</div>
 				</TabsContent>
 
-				<TabsContent value="warehouses">
-					<WarehouseTable 
-						warehouses={warehouses}
-						loading={loading}
-					/>
+				<TabsContent value="warehouses" className="flex-1 min-h-0 m-0">
+					<div className="h-full">
+						<WarehouseTable 
+							warehouses={warehouses}
+							loading={loading}
+						/>
+					</div>
 				</TabsContent>
 			</Tabs>
-
-			{isProductModalOpen && (
-				<ProductModal
-					editingTarget={editingTarget}
-					productForm={productForm}
-					suppliers={suppliers}
-					users={users}
-					onSetProductForm={setProductForm}
-					onStocksChange={() => {}}
-					onStockMaximumChange={() => {}}
-					onSave={handleSaveProduct}
-					onClose={() => setIsProductModalOpen(false)}
-				/>
-			)}
-
-			{isRestockModalOpen && restockTarget && (
-				<RestockModal
-					product={restockTarget}
-					suppliers={suppliers}
-					onClose={() => setIsRestockModalOpen(false)}
-					onSubmit={handleRestock}
-				/>
-			)}
-		</S.InventoryContainer>
+		</B.PageContainer>
 	);
 }

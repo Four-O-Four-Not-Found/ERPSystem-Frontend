@@ -74,15 +74,15 @@ export default function LoginScreen() {
               <div className="inline-flex w-fit max-w-full items-center gap-3 rounded-full border border-white/25 bg-white/10 px-4 py-2 backdrop-blur">
                 <img
                   src="/logo.jpg"
-                  alt="Hardware ERP logo"
+                  alt="OptiCore logo"
                   className="h-10 w-10 rounded-full border border-white/30 object-cover"
                 />
                 <div>
                   <p className="text-sm font-semibold tracking-[0.25em] text-white/80 uppercase">
-                    FLOREMI ERP
+                    OptiCore System
                   </p>
                   <p className="text-xs text-white/70">
-                    Hardware tools operations suite
+                    Optimized ERP core suite
                   </p>
                 </div>
               </div>
@@ -118,7 +118,7 @@ export default function LoginScreen() {
               <div className="relative mb-6 flex items-center gap-3 sm:mb-8 sm:gap-4">
                 <img
                   src="/logo.jpg"
-                  alt="Hardware ERP logo"
+                  alt="OptiCore logo"
                   className="h-14 w-14 rounded-2xl border border-emerald-200 object-cover shadow-sm sm:h-16 sm:w-16"
                 />
                 <div>
@@ -126,7 +126,7 @@ export default function LoginScreen() {
                     Secure Access
                   </p>
                   <h2 className="text-2xl font-semibold text-slate-900 sm:text-3xl">
-                    Sign in to FLOREMI
+                    Sign in to OptiCore
                   </h2>
                 </div>
               </div>

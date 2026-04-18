@@ -31,14 +31,22 @@ export default function UserManagementPage() {
 
   const handleOpenAddModal = () => {
     setEditingUserId(null);
-    setFormValues({ name: "", phone: "", email: "", role: "Cashier" });
+    setFormValues({ 
+      firstname: "", 
+      lastname: "", 
+      phone: "", 
+      email: "", 
+      role: "cashier" 
+    });
     setIsModalOpen(true);
   };
 
   const handleOpenEditModal = (user: any) => {
     setEditingUserId(user.id);
+    const [firstname, ...lastnameParts] = (user.name || "").split(" ");
     setFormValues({
-      name: user.name,
+      firstname: firstname || "",
+      lastname: lastnameParts.join(" "),
       phone: user.phone,
       email: user.email,
       role: user.role
@@ -48,6 +56,16 @@ export default function UserManagementPage() {
 
   return (
     <S.UsersContainer>
+      <div className="main-content">
+        <UsersTable 
+          users={users}
+          isLoading={isLoading}
+          onEdit={handleOpenEditModal}
+          onStatusToggle={onStatusToggle}
+          onDelete={(user) => setDeleteTarget(user)}
+        />
+      </div>
+
       <S.GovernanceCard>
         <S.GovernanceHeader>
           <S.TitleSection>
@@ -70,14 +88,6 @@ export default function UserManagementPage() {
             <UserStats stats={stats} />
         </S.StatsWrapper>
       </S.GovernanceCard>
-
-      <UsersTable 
-        users={users}
-        isLoading={isLoading}
-        onEdit={handleOpenEditModal}
-        onStatusToggle={onStatusToggle}
-        onDelete={(user) => setDeleteTarget(user)}
-      />
 
       <UserFormModal 
         isOpen={isModalOpen}

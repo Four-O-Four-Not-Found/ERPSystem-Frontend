@@ -2,7 +2,6 @@ import { TrendingUp, TrendingDown } from "lucide-react";
 import * as S from "../Dashboard.styles";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { SkeletonBase } from "../ui/skeleton";
-import { SkeletonBase } from "../ui/skeleton";
 import { KPIItem } from "../../../core/types/dashboard";
 
 interface KPISectionProps {

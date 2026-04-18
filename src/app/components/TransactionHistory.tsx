@@ -204,7 +204,7 @@ const TransactionHistory = () => {
         onOpenTaxModal={() => { setTaxInput(String(taxConfiguration.percentage)); setShowTaxModal(true); }}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_24rem] xl:grid-cols-[1fr_28rem] gap-6 mt-6">
+      <S.HistoryGrid>
         <TransactionTable 
           transactions={filteredTransactions}
           selectedId={selectedTransactionId}
@@ -217,7 +217,7 @@ const TransactionHistory = () => {
             products={products}
           />
         </S.StickySidebar>
-      </div>
+      </S.HistoryGrid>
 
       <S.FloatingButton onClick={() => setShowReportModal(true)}>
         <FileText size={20} />

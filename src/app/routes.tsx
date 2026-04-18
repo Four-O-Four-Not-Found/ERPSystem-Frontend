@@ -7,12 +7,18 @@ import LoadingBar from "./components/LoadingBar";
 import LoadingScreen from "./components/LoadingScreen";
 import ErrorScreen from "./components/ErrorScreen";
 
+import DeviceGuard from "./components/layout/DeviceGuard";
+
+
 // Lazy loaded feature pages
 const POSPage = lazy(() => import("../features/pos/pages/POSPage"));
 const InventoryPage = lazy(() => import("../features/inventory/pages/InventoryPage"));
+const MobileInventoryView = lazy(() => import("../features/inventory/pages/MobileInventoryView"));
+const DeliveryBoard = lazy(() => import("../features/delivery/pages/DeliveryBoard"));
 const SupplierPage = lazy(() => import("../features/suppliers/pages/SupplierPage"));
 const FinancePage = lazy(() => import("../features/finance/pages/FinancePage"));
 const UserManagementPage = lazy(() => import("../features/users/pages/UserManagementPage"));
+const SystemSettings = lazy(() => import("../features/settings/pages/SystemSettings"));
 const TransactionHistory = lazy(() => import("./components/TransactionHistory"));
 const LoginScreen = lazy(() => import("./components/LoginScreen"));
 const ProfileScreen = lazy(() => import("./components/ProfileScreen"));
@@ -49,12 +55,36 @@ export const router = createBrowserRouter([
         errorElement: <ErrorScreen />,
         children: [
           { index: true, Component: Dashboard },
-          { path: "pos", Component: POSPage },
+          { 
+            path: "pos", 
+            element: (
+              <DeviceGuard allowed="desktop">
+                <POSPage />
+              </DeviceGuard>
+            )
+          },
+          { 
+            path: "inventory/ops", 
+            element: (
+              <DeviceGuard allowed="mobile">
+                <MobileInventoryView />
+              </DeviceGuard>
+            )
+          },
+          { 
+            path: "delivery", 
+            element: (
+              <DeviceGuard allowed="mobile">
+                <DeliveryBoard />
+              </DeviceGuard>
+            )
+          },
           { path: "transactions", Component: TransactionHistory },
           { path: "inventory", Component: InventoryPage },
           { path: "suppliers", Component: SupplierPage },
           { path: "finance", Component: FinancePage },
           { path: "users", Component: UserManagementPage },
+          { path: "settings", Component: SystemSettings },
           { path: "profile", Component: ProfileScreen },
         ],
       },

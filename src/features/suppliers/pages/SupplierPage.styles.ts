@@ -3,9 +3,10 @@ import { theme } from '../../../core/styles/theme';
 
 export const SupplierContainer = styled.div`
   display: flex;
-  height: 100%;
+  height: calc(100vh - 64px);
   flex-direction: column;
   background-color: ${theme.colors.gray[50]};
+  overflow: hidden;
 `;
 
 export const SupplyHeader = styled.div`
@@ -121,18 +122,20 @@ export const MainGrid = styled.div`
   display: grid;
   flex: 1;
   overflow: hidden;
+  grid-template-columns: 1fr;
+  gap: 0; /* Removing gap for a cleaner edge-to-edge sidebar look */
   
   @media (min-width: 1024px) {
-    grid-template-columns: 22rem minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 22rem;
   }
   
   @media (min-width: 1280px) {
-    grid-template-columns: 24rem minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 24rem;
   }
 `;
 
 export const SidebarArea = styled.aside`
-  border-right: 1px solid ${theme.colors.gray[200]};
+  border-left: 1px solid ${theme.colors.gray[200]};
   background-color: ${theme.colors.white};
   padding: 1.5rem;
   

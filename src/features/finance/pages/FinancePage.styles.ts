@@ -2,14 +2,15 @@ import styled from '@emotion/styled';
 import { theme } from '../../../core/styles/theme';
 
 export const FinanceContainer = styled.div`
-  display: flex;
-  height: 100%;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr;
   background-color: ${theme.colors.gray[50]};
-  padding: 2rem 1.5rem;
+  padding: 1.5rem;
   gap: 2rem;
+  align-items: start;
   
-  @media (min-width: 768px) {
+  @media (min-width: 1024px) {
+    grid-template-columns: 1fr 380px;
     padding: 2.5rem 2rem;
   }
 `;

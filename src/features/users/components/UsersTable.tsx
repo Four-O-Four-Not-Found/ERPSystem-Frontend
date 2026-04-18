@@ -1,13 +1,7 @@
-import { Pencil, Trash2, UserX, UserCog } from "lucide-react";
-import { Staff } from "../../../core/types/auth";
+import { useState, useMemo } from "react";
+import { Pencil, Trash2, UserX, UserCog, Search, ArrowUpDown } from "lucide-react";
 
-interface UsersTableProps {
-  users: any[];
-  isLoading: boolean;
-  onEdit: (user: any) => void;
-  onStatusToggle: (user: any) => void;
-  onDelete: (user: any) => void;
-}
+import { UsersTableProps } from "./UsersTable.types";
 
 export default function UsersTable({
   users,
@@ -16,43 +10,96 @@ export default function UsersTable({
   onStatusToggle,
   onDelete,
 }: UsersTableProps) {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortConfig, setSortConfig] = useState<{ key: string; direction: "asc" | "desc" } | null>(null);
+
+  const handleSort = (key: string) => {
+    let direction: "asc" | "desc" = "asc";
+    if (sortConfig && sortConfig.key === key && sortConfig.direction === "asc") {
+      direction = "desc";
+    }
+    setSortConfig({ key, direction });
+  };
+
+  const processedUsers = useMemo(() => {
+    let filtered = users.filter((u) => 
+      u.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      u.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      u.id.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    if (sortConfig) {
+      filtered.sort((a: any, b: any) => {
+        const aValue = a[sortConfig.key];
+        const bValue = b[sortConfig.key];
+        if (aValue < bValue) return sortConfig.direction === "asc" ? -1 : 1;
+        if (aValue > bValue) return sortConfig.direction === "asc" ? 1 : -1;
+        return 0;
+      });
+    }
+    return filtered;
+  }, [users, searchTerm, sortConfig]);
+
   return (
-    <div className="overflow-hidden rounded-[2.5rem] border border-slate-200 bg-white shadow-sm transition-all hover:border-blue-400">
-      <div className="border-b border-slate-100 p-8 bg-slate-50/30">
-        <h2 className="text-xl font-black text-slate-900 uppercase tracking-tight">Staff Directory</h2>
-        <p className="text-sm font-medium text-slate-500">Search and manage system access for all personnel.</p>
+    <div className="flex-1 flex flex-col min-h-0 rounded-[1.5rem] border border-slate-200 bg-white shadow-sm overflow-hidden border-t-4 border-t-blue-600">
+      <div className="border-b border-slate-100 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/30">
+        <div>
+          <h2 className="text-lg font-black text-slate-900 uppercase tracking-tight">Staff Directory</h2>
+          <p className="text-xs font-medium text-slate-500">Search and manage system access.</p>
+        </div>
+        <div className="relative">
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input 
+            type="text"
+            placeholder="Search directory..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-900 outline-none focus:border-blue-400 transition-all w-full sm:w-64"
+          />
+        </div>
       </div>
 
-      <div className="max-h-[60vh] overflow-auto scrollbar-thin scrollbar-thumb-slate-200">
+      <div className="flex-1 overflow-auto scrollbar-thin scrollbar-thumb-slate-200">
         <table className="min-w-full border-separate border-spacing-0">
           <thead className="sticky top-0 z-20 bg-slate-50/95 backdrop-blur-sm shadow-[0_1px_0_0_rgba(226,232,240,1)]">
             <tr className="text-left">
-              <th className="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Identity</th>
-              <th className="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Email</th>
-              <th className="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Phone</th>
-              <th className="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Role</th>
-              <th className="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Status</th>
-              <th className="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 text-right">Actions</th>
+              {[
+                { label: "Identity", key: "name" },
+                { label: "Email", key: "email" },
+                { label: "Role", key: "role" },
+                { label: "Status", key: "status" }
+              ].map((col) => (
+                <th key={col.key} className="px-8 py-4">
+                  <button 
+                    onClick={() => handleSort(col.key)}
+                    className="group flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-slate-900 transition-colors"
+                  >
+                    {col.label}
+                    <ArrowUpDown size={12} className={`transition-opacity ${sortConfig?.key === col.key ? "opacity-100" : "opacity-30 group-hover:opacity-60"}`} />
+                  </button>
+                </th>
+              ))}
+              <th className="px-8 py-4 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {isLoading ? (
               <tr>
-                <td colSpan={6} className="px-8 py-20 text-center">
+                <td colSpan={5} className="px-8 py-20 text-center">
                   <div className="flex flex-col items-center gap-3">
                     <div className="h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
                     <span className="text-sm font-bold text-slate-400 uppercase tracking-widest">Fetching Staff...</span>
                   </div>
                 </td>
               </tr>
-            ) : users.length === 0 ? (
+            ) : processedUsers.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-8 py-20 text-center text-sm font-bold text-slate-400 uppercase tracking-widest">
-                  No personnel found in directory.
+                <td colSpan={5} className="px-8 py-20 text-center text-sm font-bold text-slate-400 uppercase tracking-widest">
+                  No personnel found.
                 </td>
               </tr>
             ) : (
-              users.map((user) => {
+              processedUsers.map((user) => {
                 const isActive = user.status === "Active";
                 
                 return (
@@ -62,9 +109,8 @@ export default function UsersTable({
                       <div className="font-mono text-[10px] font-black text-slate-400 uppercase tracking-tighter mt-0.5">{user.id}</div>
                     </td>
                     <td className="px-8 py-5 text-sm font-bold text-slate-600">{user.email}</td>
-                    <td className="px-8 py-5 text-sm font-bold text-slate-600">{user.phone || "-"}</td>
                     <td className="px-8 py-5">
-                        <span className="inline-flex rounded-xl bg-slate-100 px-3 py-1.5 text-[11px] font-black uppercase tracking-wider text-slate-700">
+                        <span className="inline-flex rounded-xl bg-slate-100 px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-700">
                             {user.role}
                         </span>
                     </td>
@@ -74,7 +120,7 @@ export default function UsersTable({
                       </span>
                     </td>
                     <td className="px-8 py-5">
-                      <div className="flex gap-2">
+                      <div className="flex justify-end gap-2">
                         <button
                           onClick={() => onEdit(user)}
                           className="flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-400 transition-all hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 active:scale-95"
@@ -89,7 +135,7 @@ export default function UsersTable({
                         </button>
                         <button
                           onClick={() => onDelete(user)}
-                          className="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-50 text-rose-400 transition-all hover:bg-rose-600 hover:text-white shadow-sm hover:shadow-rose-200 active:scale-95"
+                          className="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-50 text-rose-400 transition-all hover:bg-rose-600 hover:text-white active:scale-95"
                         >
                           <Trash2 size={18} />
                         </button>
