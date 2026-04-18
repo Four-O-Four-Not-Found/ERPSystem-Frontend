@@ -82,7 +82,7 @@ export default function POSTerminal() {
                        </div>
                        <div className="flex flex-col">
                          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-400">Terminal Node-01</span>
-                         <span className="text-xs font-bold text-slate-500">{user?.role?.toUpperCase()} ACTIVE</span>
+                         <span className="text-xs font-bold text-slate-500">{user?.staff_type?.toUpperCase()} ACTIVE</span>
                        </div>
                   </div>
                   <div className="flex items-center gap-2">

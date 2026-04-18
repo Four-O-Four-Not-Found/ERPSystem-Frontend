@@ -47,7 +47,7 @@ const KPISection = ({ data, loading }: KPISectionProps) => {
                  <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Growth vs Prev</span>
               </div>
             </div>
-            <S.KPIIconWrapper>
+            <S.KPIIconWrapper className="kpi-icon-row">
               <Icon size={24} />
             </S.KPIIconWrapper>
           </S.KPICard>

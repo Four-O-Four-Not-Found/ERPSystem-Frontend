@@ -27,6 +27,11 @@ export const KPICard = styled.div`
     transform: translateY(-4px);
     border-color: ${theme.colors.blue[500]}20;
     box-shadow: 0 20px 40px -12px rgba(0,0,0,0.08);
+
+    .kpi-icon-row {
+      background-color: ${theme.colors.blue[600]};
+      color: white;
+    }
   }
 `;
 
@@ -40,11 +45,6 @@ export const KPIIconWrapper = styled.div`
   align-items: center;
   justify-content: center;
   transition: all 0.2s ease;
-
-  ${KPICard}:hover & {
-    background-color: ${theme.colors.blue[600]};
-    color: white;
-  }
 `;
 
 export const ChartCard = styled(Card)`
