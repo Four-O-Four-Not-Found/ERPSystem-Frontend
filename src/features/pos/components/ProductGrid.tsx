@@ -1,5 +1,7 @@
-import { Package } from "lucide-react";
+import { Package, Plus } from "lucide-react";
 import { Product } from "../../../core/types/inventory";
+import { useEffect, useState } from "react";
+import { cn } from "../../../app/components/ui/utils";
 
 interface ProductGridProps {
   products: Product[];
@@ -12,49 +14,70 @@ export default function ProductGrid({
   onAddToCart,
   getAvailableStocks,
 }: ProductGridProps) {
-  return (
-    <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-      {products.map((product) => {
-        const available = getAvailableStocks(product.product_id);
-        const isOutOfStock = available <= 0;
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 1024);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
-        return (
-          <button
-            key={product.product_id}
-            onClick={() => onAddToCart(product)}
-            disabled={isOutOfStock}
-            className="group relative flex flex-col overflow-hidden rounded-[2rem] border border-slate-800 bg-slate-900/40 p-5 transition-all hover:bg-slate-800 hover:border-blue-500/50 hover:shadow-[0_20px_40px_rgba(0,0,0,0.4)] disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <div className="mb-4 flex items-start justify-between">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-800 text-slate-500 transition-colors group-hover:bg-blue-600/20 group-hover:text-blue-400">
-                <Package size={22} />
-              </div>
-              <div className="text-right">
-                <div className={`text-[9px] font-black uppercase tracking-widest ${isOutOfStock ? "text-red-500" : "text-slate-600"}`}>
-                  Stock
-                </div>
-                <div className={`text-xs font-black ${isOutOfStock ? "text-red-400" : "text-slate-200"}`}>
-                  {available} {product.unit_of_measure}
-                </div>
-              </div>
-            </div>
-            <div className="mb-1 line-clamp-2 min-h-[2.5rem] text-sm font-bold text-slate-200 tracking-tight leading-snug">
-              {product.product_name}
-            </div>
-            <div className="mb-4 text-[10px] font-black uppercase tracking-widest text-slate-600">
-              {product.category}
-            </div>
-            <div className="mt-auto flex items-center justify-between pt-4 border-t border-slate-800">
-              <div className="text-lg font-black text-white tracking-tighter">
-                ₱{(product.price / 100).toFixed(2)}
-              </div>
-              <div className="rounded-full bg-blue-600/20 px-3 py-1 text-[9px] font-black uppercase tracking-widest text-blue-400 opacity-0 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0">
-                + Add
-              </div>
-            </div>
-          </button>
-        );
-      })}
+  return (
+    <div className="bg-slate-900 border border-slate-800 rounded-[2rem] overflow-hidden">
+      <table className="w-full text-left table-fixed">
+        <thead className="bg-slate-800/50 border-b border-slate-800">
+          <tr>
+            <th className="px-5 py-4 text-[9px] font-black uppercase tracking-widest text-slate-500 w-[15%]">SKU</th>
+            <th className="px-5 py-4 text-[9px] font-black uppercase tracking-widest text-slate-500">Product Name</th>
+            <th className="px-5 py-4 text-[9px] font-black uppercase tracking-widest text-slate-500 w-[20%] text-right">Unit Price</th>
+            <th className="px-5 py-4 text-[9px] font-black uppercase tracking-widest text-slate-500 w-[15%] text-right">Stock</th>
+            <th className="px-5 py-4 text-[9px] font-black uppercase tracking-widest text-slate-500 w-[10%] text-center">Action</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-800/50">
+          {products.map(product => {
+            const available = getAvailableStocks(product.product_id);
+            const isOutOfStock = available <= 0;
+            return (
+              <tr 
+                key={product.product_id} 
+                className={cn(
+                    "hover:bg-slate-800/30 transition-colors border-b border-slate-800/30 last:border-0",
+                    isOutOfStock && "opacity-40"
+                )}
+              >
+                  <td className="px-5 py-4">
+                      <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest">{product.sku}</div>
+                  </td>
+                  <td className="px-5 py-4">
+                      <div className="text-[11px] font-bold text-slate-200 uppercase line-clamp-1">{product.product_name}</div>
+                      <div className="text-[9px] font-black text-slate-600 uppercase mt-1">{product.category}</div>
+                  </td>
+                  <td className="px-5 py-4 text-right">
+                      <div className="text-[11px] font-black text-blue-400">₱{(product.price / 100).toFixed(2)}</div>
+                  </td>
+                  <td className="px-5 py-4 text-right">
+                      <div className={cn(
+                          "text-[10px] font-bold uppercase",
+                          isOutOfStock ? "text-red-500" : "text-slate-500"
+                      )}>
+                          {available} {product.unit_of_measure}
+                      </div>
+                  </td>
+                  <td className="px-5 py-4 text-center">
+                      <button 
+                        disabled={isOutOfStock}
+                        onClick={() => onAddToCart(product)}
+                        className="h-9 w-9 rounded-xl bg-blue-600 border border-blue-500/50 text-white flex items-center justify-center active:scale-95 hover:bg-blue-500 transition-all mx-auto shadow-lg shadow-blue-900/20"
+                      >
+                          <Plus size={16} />
+                      </button>
+                  </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 }

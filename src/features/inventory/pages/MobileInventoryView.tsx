@@ -20,6 +20,7 @@ import DeviceGuard from "../../../app/components/layout/DeviceGuard";
 import { WarehouseCardSkeleton } from "../../../app/components/ui/SkeletonLoaders";
 import FloatingActionButton from "../../../app/components/ui/FloatingActionButton";
 import { cn } from "../../../app/components/ui/utils";
+import { DataTable } from "../../../app/components/ui/DataTable";
 
 interface InventoryItem {
   id: number;
@@ -56,37 +57,27 @@ export default function MobileInventoryView() {
          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Current Stock Levels</span>
          <History size={16} className="text-slate-400" />
       </div>
-      {loading ? (
-         <WarehouseCardSkeleton />
-      ) : (
-        items.filter(i => i.name.toLowerCase().includes(search.toLowerCase())).map((item) => (
-          <div key={item.id} className="bg-white rounded-3xl border border-slate-100 p-5 shadow-sm active:scale-[0.98] transition-all">
-            <div className="flex justify-between items-start mb-3">
-               <div className="min-w-0 pr-4">
-                  <h3 className="text-xs font-black text-slate-900 leading-tight uppercase truncate">{item.name}</h3>
-                  <p className="text-[9px] font-bold text-slate-400 mt-1 uppercase tracking-widest">{item.sku}</p>
-               </div>
-               <div className={cn(
-                  "h-8 w-8 rounded-xl flex items-center justify-center shrink-0",
-                  item.status === 'healthy' ? 'bg-emerald-50 text-emerald-600' : 
-                  item.status === 'low' ? 'bg-amber-50 text-amber-600' : 'bg-rose-50 text-rose-600'
-               )}>
-                  {item.status === 'healthy' ? <Check size={16} /> : <AlertTriangle size={16} />}
-               </div>
-            </div>
-
-            <div className="flex items-center justify-between pt-4 border-t border-slate-50">
-                <div className="flex flex-col">
-                   <span className="text-[8px] font-black uppercase tracking-widest text-slate-400 mb-0.5">Quantity</span>
-                   <span className="text-xl font-black text-slate-900 tracking-tighter">{item.quantity} units</span>
-                </div>
-                <button className="flex items-center gap-1 text-[9px] font-black text-blue-600 uppercase tracking-widest">
-                   Adjust <ChevronRight size={14} />
-                </button>
-            </div>
-          </div>
-        ))
-      )}
+      <div className="h-[500px]">
+        <DataTable 
+            data={items}
+            isLoading={loading}
+            searchQuery={search}
+            onSearchChange={setSearch}
+            columns={[
+                { header: "SKU", accessorKey: "sku" },
+                { header: "Item Name", accessorKey: "name" },
+                { header: "Qty", accessorKey: "quantity" },
+                { header: "Status", accessorKey: "status", cell: ({row}) => (
+                    <span className={cn(
+                        "text-[10px] font-black uppercase",
+                        row.status === "healthy" ? "text-emerald-500" : row.status === "low" ? "text-amber-500" : "text-rose-500"
+                    )}>
+                        {row.status}
+                    </span>
+                )}
+            ]}
+        />
+      </div>
     </div>
   );
 
@@ -97,47 +88,54 @@ export default function MobileInventoryView() {
           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Select a task to begin</p>
        </div>
        
-       <button 
-         onClick={() => setView('catalog')}
-         className="w-full bg-blue-600 p-6 rounded-[2rem] flex items-center justify-between text-white shadow-xl shadow-blue-900/20 active:scale-95 transition-all"
-       >
-          <div className="flex items-center gap-4">
-             <div className="h-12 w-12 bg-white/20 rounded-2xl flex items-center justify-center">
-                <PackagePlus size={24} />
-             </div>
-             <div className="text-left">
-                <p className="font-black text-sm uppercase tracking-widest">Restock Items</p>
-                <p className="text-[10px] opacity-70 font-bold uppercase">Add stock from P.O.</p>
-             </div>
-          </div>
-          <ChevronRight size={20} />
-       </button>
-
-       <button className="w-full bg-white p-6 rounded-[2rem] border border-slate-100 flex items-center justify-between text-slate-900 shadow-sm active:scale-95 transition-all">
-          <div className="flex items-center gap-4">
-             <div className="h-12 w-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-600">
-                <ArrowRightLeft size={24} />
-             </div>
-             <div className="text-left">
-                <p className="font-black text-sm uppercase tracking-widest">Stock Transfer</p>
-                <p className="text-[10px] text-slate-400 font-bold uppercase">Move between nodes</p>
-             </div>
-          </div>
-          <ChevronRight size={20} />
-       </button>
-
-       <button className="w-full bg-white p-6 rounded-[2rem] border border-slate-100 flex items-center justify-between text-slate-900 shadow-sm active:scale-95 transition-all">
-          <div className="flex items-center gap-4">
-             <div className="h-12 w-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-600">
-                <ClipboardCheck size={24} />
-             </div>
-             <div className="text-left">
-                <p className="font-black text-sm uppercase tracking-widest">Manual Audit</p>
-                <p className="text-[10px] text-slate-400 font-bold uppercase">Verify physical stock</p>
-             </div>
-          </div>
-          <ChevronRight size={20} />
-       </button>
+       <div className="bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-sm">
+            <table className="w-full">
+                <tbody className="divide-y divide-slate-100">
+                    <tr onClick={() => setView('catalog')} className="active:bg-slate-50 transition-colors cursor-pointer">
+                        <td className="p-5 flex items-center justify-between">
+                            <div className="flex items-center gap-4">
+                                <div className="h-10 w-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center">
+                                    <PackagePlus size={20} />
+                                </div>
+                                <div className="text-left">
+                                    <p className="font-black text-[11px] uppercase tracking-widest text-slate-900">Restock Items</p>
+                                    <p className="text-[9px] text-slate-400 font-bold uppercase tracking-tight">Add stock from P.O.</p>
+                                </div>
+                            </div>
+                            <ChevronRight size={16} className="text-slate-300" />
+                        </td>
+                    </tr>
+                    <tr className="active:bg-slate-50 transition-colors cursor-pointer">
+                        <td className="p-5 flex items-center justify-between">
+                            <div className="flex items-center gap-4">
+                                <div className="h-10 w-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center">
+                                    <ArrowRightLeft size={20} />
+                                </div>
+                                <div className="text-left">
+                                    <p className="font-black text-[11px] uppercase tracking-widest text-slate-900">Stock Transfer</p>
+                                    <p className="text-[9px] text-slate-400 font-bold uppercase tracking-tight">Move between nodes</p>
+                                </div>
+                            </div>
+                            <ChevronRight size={16} className="text-slate-300" />
+                        </td>
+                    </tr>
+                    <tr className="active:bg-slate-50 transition-colors cursor-pointer">
+                        <td className="p-5 flex items-center justify-between">
+                            <div className="flex items-center gap-4">
+                                <div className="h-10 w-10 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center">
+                                    <ClipboardCheck size={20} />
+                                </div>
+                                <div className="text-left">
+                                    <p className="font-black text-[11px] uppercase tracking-widest text-slate-900">Manual Audit</p>
+                                    <p className="text-[9px] text-slate-400 font-bold uppercase tracking-tight">Verify physical stock</p>
+                                </div>
+                            </div>
+                            <ChevronRight size={16} className="text-slate-300" />
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+       </div>
     </div>
   );
 

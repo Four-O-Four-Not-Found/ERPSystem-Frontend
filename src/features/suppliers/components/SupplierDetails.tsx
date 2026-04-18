@@ -15,7 +15,7 @@ export default function SupplierDetails({
 
   return (
     <div className="space-y-8">
-      <div className="group relative overflow-hidden rounded-[2.5rem] border border-slate-200 bg-white p-10 shadow-sm transition-all hover:border-blue-400">
+      <div className="group relative overflow-hidden border-b border-slate-200 bg-white pb-10 transition-all">
         <div className="relative z-10 flex items-start justify-between">
           <div className="space-y-4">
             <div className="flex items-center gap-3">
@@ -70,7 +70,7 @@ export default function SupplierDetails({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="group rounded-[2rem] border border-slate-200 bg-white p-8 shadow-sm transition-all hover:border-blue-400">
+        <div className="group border border-slate-200 bg-white p-8 transition-all hover:border-blue-400">
           <div className="flex items-start justify-between mb-2">
             <div>
               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">Response Latency</p>
@@ -85,7 +85,7 @@ export default function SupplierDetails({
           </div>
         </div>
 
-        <div className="group rounded-[2rem] border border-slate-200 bg-white p-8 shadow-sm transition-all hover:border-emerald-400">
+        <div className="group border border-slate-200 bg-white p-8 transition-all hover:border-emerald-400">
           <div className="flex items-start justify-between mb-2">
             <div>
               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">Consistency Score</p>

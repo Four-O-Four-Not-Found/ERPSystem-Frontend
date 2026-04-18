@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
 	Box,
 	History,
@@ -39,6 +39,13 @@ export default function GlobalInventoryHub() {
 		loading,
 	} = useInventoryPage();
 
+    const [isMobile, setIsMobile] = useState(false);
+    useEffect(() => {
+        const checkMobile = () => window.innerWidth < 1024;
+        setIsMobile(checkMobile());
+        window.addEventListener('resize', () => setIsMobile(checkMobile()));
+    }, []);
+
 	const isAdmin = user?.staff_type === "admin";
 	const isInventoryManager = user?.staff_type === "inventory_manager";
 
@@ -49,48 +56,66 @@ export default function GlobalInventoryHub() {
     ], [filteredProducts]);
 
     const tableSlot = (
-        <Tabs defaultValue="stocks" className="flex-1 min-h-0 flex flex-col">
-            <TabsList className="bg-transparent border-b border-slate-200 w-full justify-start rounded-none h-auto p-0 mb-6 gap-8 shrink-0">
-                <TabsTrigger
-                    value="stocks"
-                    className="bg-transparent border-none p-0 pb-3 rounded-none text-[11px] font-black uppercase tracking-widest data-[state=active]:text-emerald-600 data-[state=active]:border-b-2 data-[state=active]:border-emerald-600 data-[state=active]:shadow-none text-slate-400"
-                >
-                    Master Stock Levels
-                </TabsTrigger>
-                <TabsTrigger
-                    value="history"
-                    className="bg-transparent border-none p-0 pb-3 rounded-none text-[11px] font-black uppercase tracking-widest data-[state=active]:text-emerald-600 data-[state=active]:border-b-2 data-[state=active]:border-emerald-600 data-[state=active]:shadow-none text-slate-400"
-                >
-                    Audit Ledger
-                </TabsTrigger>
-            </TabsList>
+        <Tabs defaultValue="stocks" className="flex-1 min-h-0 flex flex-col bg-white rounded-[2.5rem] border border-slate-100 overflow-hidden shadow-sm m-0">
+            <div className="p-8 border-b border-slate-50 flex items-center justify-between shrink-0">
+                <div className="flex items-center gap-12">
+                    <div>
+                        <h2 className="text-xl font-black text-slate-900 uppercase tracking-tight">Inventory Hub</h2>
+                        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-1">Institutional Material Resource Governance</p>
+                    </div>
+                    <TabsList className="bg-slate-50 p-1 rounded-xl">
+                        <TabsTrigger 
+                            value="stocks" 
+                            className="px-6 py-2 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                        >
+                            Master Stock
+                        </TabsTrigger>
+                        <TabsTrigger 
+                            value="history" 
+                            className="px-6 py-2 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                        >
+                            Audit Ledger
+                        </TabsTrigger>
+                        <TabsTrigger 
+                            value="intelligence" 
+                            className="px-6 py-2 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                        >
+                            Intelligence
+                        </TabsTrigger>
+                    </TabsList>
+                </div>
+            </div>
 
             <TabsContent
                 value="stocks"
-                className="flex-1 min-h-0 flex flex-col gap-6 m-0"
+                className="flex-1 min-h-0 flex flex-col p-6 m-0"
             >
-                <UniversalTableHeader 
-                    searchTerm={searchQuery}
-                    onSearchChange={setSearchQuery}
-                    onExportClick={handleExportPDF}
-                    onAddClick={() => setIsAddingProduct(true)}
-                    searchPlaceholder="Filter SKU or Item Name..."
-                />
+                <div className="flex flex-col h-full">
+                    <UniversalTableHeader 
+                        searchTerm={searchQuery}
+                        onSearchChange={setSearchQuery}
+                        onExportClick={handleExportPDF}
+                        onAddClick={() => setIsAddingProduct(true)}
+                        searchPlaceholder="Filter SKU or Item Name..."
+                    />
 
-                <InventoryTable
-                    products={filteredProducts}
-                    isAdmin={isAdmin}
-                    isInventoryManager={isInventoryManager}
-                    onOpenRestockModal={() => {}}
-                    onOpenEditModal={(p) => setSelectedProduct(p)}
-                    onDeleteProduct={() => {}}
-                    onOpenAddModal={() => setIsAddingProduct(true)}
-                    onSelect={(p) => setSelectedProduct(p)}
-                    loading={loading}
-                />
+                    <div className="flex-1 min-h-0 mt-6">
+                        <InventoryTable
+                            products={filteredProducts}
+                            isAdmin={isAdmin}
+                            isInventoryManager={isInventoryManager}
+                            onOpenRestockModal={() => {}}
+                            onOpenEditModal={(p) => setSelectedProduct(p)}
+                            onDeleteProduct={() => {}}
+                            onOpenAddModal={() => setIsAddingProduct(true)}
+                            onSelect={(p) => setSelectedProduct(p)}
+                            loading={loading}
+                        />
+                    </div>
+                </div>
             </TabsContent>
 
-            <TabsContent value="history" className="flex-1 min-h-0 m-0">
+            <TabsContent value="history" className="flex-1 min-h-0 m-0 p-6">
                 <div className="h-full">
                     <InventoryHistoryTable
                         data={history}
@@ -100,6 +125,45 @@ export default function GlobalInventoryHub() {
                         onPageChange={setHistoryPage}
                         loading={loading}
                     />
+                </div>
+            </TabsContent>
+
+            <TabsContent value="intelligence" className="flex-1 min-h-0 m-0 p-8 overflow-auto custom-scrollbar">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div className="space-y-8">
+                        <div>
+                            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400 mb-6">Warehouse Network Visualization</h3>
+                            <div className="p-8 bg-slate-900 rounded-[2.5rem] text-white shadow-xl shadow-slate-200">
+                                <WarehouseNodes warehouses={warehouses} loading={loading} />
+                            </div>
+                        </div>
+                        <div>
+                            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400 mb-6">Network Metadata</h3>
+                            <WarehouseTable warehouses={warehouses} loading={loading} />
+                        </div>
+                    </div>
+                    <div className="space-y-8">
+                        <div>
+                            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400 mb-6">Stock Health Metrics</h3>
+                            <div className="grid grid-cols-1 gap-4">
+                                {stockStats.map((stat, i) => (
+                                    <div key={i} className="p-6 bg-white border border-slate-100 rounded-3xl flex items-center justify-between">
+                                        <div>
+                                            <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">{stat.label}</span>
+                                            <p className="text-xl font-black text-slate-900 mt-1">{stat.value}</p>
+                                        </div>
+                                        <div className={`h-12 w-12 rounded-2xl ${stat.bg} ${stat.color} flex items-center justify-center`}>
+                                            <stat.icon size={20} />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                         <div className="p-8 bg-slate-50 border border-slate-100 rounded-[2.5rem]">
+                            <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Automated Node Alert</h4>
+                            <p className="text-xs text-slate-500 italic">Personnel nodes operating within baseline parameters.</p>
+                        </div>
+                    </div>
                 </div>
             </TabsContent>
         </Tabs>
@@ -139,10 +203,9 @@ export default function GlobalInventoryHub() {
 
 	return (
     <B.PageContainer className="overflow-hidden">
-      <PageLayout7030 
-        tableContent={tableSlot}
-        cardContent={cardsSlot}
-      />
+      <div className="flex-1 min-h-0 overflow-hidden">
+        {tableSlot}
+      </div>
 
       {/* Details Side Panel */}
       <RightDrawer
@@ -187,13 +250,13 @@ export default function GlobalInventoryHub() {
                </div>
             </div>
 
-            <div className="space-y-3">
-               <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Transaction History</h4>
-               <div className="p-6 bg-slate-50 border border-slate-100 rounded-[2rem] flex items-center gap-4 text-slate-400 italic text-xs">
-                  <History size={16} />
-                  Historical movements for this SKU are currently being indexed.
-               </div>
-            </div>
+             <div className="space-y-4">
+                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Transaction History</h4>
+                <div className="flex items-center gap-4 pl-2 text-slate-400 italic text-xs border-l-2 border-slate-100">
+                   <History size={16} />
+                   Historical movements for this SKU are currently being indexed.
+                </div>
+             </div>
           </div>
         )}
       </RightDrawer>

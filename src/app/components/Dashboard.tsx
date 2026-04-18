@@ -13,6 +13,8 @@ import {
 import * as B from "../../core/styles/BaseComponents.styles";
 import MessageDrawer from "./ui/MessageDrawer";
 import RightDrawer from "./ui/RightDrawer";
+import { DataTable } from "./ui/DataTable";
+import { cn } from "./ui/utils";
 
 const Dashboard = () => {
   const [isMessagesOpen, setIsMessagesOpen] = useState(false);
@@ -57,6 +59,14 @@ const Dashboard = () => {
 
   const recentTransactions = activity?.recentTransactions || [];
 
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 1024);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
   return (
     <B.PageContainer className="overflow-hidden">
       <div className="flex items-center justify-end mb-6 shrink-0 gap-3">
@@ -75,23 +85,46 @@ const Dashboard = () => {
 
       <div className="flex-1 overflow-auto no-scrollbar space-y-8 pr-2 pb-10">
         <section>
-          <KPISection data={kpiData} loading={statsLoading} />
+          {isMobile ? (
+            <div className="bg-white rounded-[2rem] border border-slate-100 p-6 shadow-sm overflow-hidden">
+                <table className="w-full">
+                    <thead className="border-b border-slate-100">
+                        <tr>
+                            <th className="text-left py-3 text-[10px] font-black uppercase tracking-widest text-slate-400">Metric</th>
+                            <th className="text-right py-3 text-[10px] font-black uppercase tracking-widest text-slate-400">Value</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-50">
+                        {kpiData.map(stat => (
+                            <tr key={stat.id}>
+                                <td className="py-4 text-[10px] font-black uppercase text-slate-900 tracking-tight">{stat.label}</td>
+                                <td className="py-4 text-right text-xs font-black text-blue-600">{stat.value}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+          ) : (
+            <KPISection data={kpiData} loading={statsLoading} />
+          )}
         </section>
 
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-            <section className="xl:col-span-2 bg-white rounded-[2.5rem] border border-slate-100 p-8 shadow-sm">
-                <div className="flex items-center justify-between mb-8">
-                    <div>
-                        <h2 className="text-sm font-black text-slate-900 uppercase tracking-widest">Revenue Velocity</h2>
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Institutional Growth Index</p>
+            {!isMobile && (
+                <section className="xl:col-span-2 bg-white rounded-[2.5rem] border border-slate-100 p-8 shadow-sm">
+                    <div className="flex items-center justify-between mb-8">
+                        <div>
+                            <h2 className="text-sm font-black text-slate-900 uppercase tracking-widest">Revenue Velocity</h2>
+                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Institutional Growth Index</p>
+                        </div>
                     </div>
-                </div>
-                <div className="h-[400px]">
-                    <DashboardCharts data={salesChart || []} loading={salesLoading} layout="grid" />
-                </div>
-            </section>
+                    <div className="h-[400px]">
+                        <DashboardCharts data={salesChart || []} loading={salesLoading} layout="grid" />
+                    </div>
+                </section>
+            )}
 
-            <section className="bg-white rounded-[2.5rem] border border-slate-100 p-8 shadow-sm flex flex-col">
+            <section className={cn("bg-white rounded-[2.5rem] border border-slate-100 p-8 shadow-sm flex flex-col", isMobile && "col-span-1")}>
                 <div className="flex items-center justify-between mb-8">
                     <div>
                         <h2 className="text-sm font-black text-slate-900 uppercase tracking-widest">Recent Activity</h2>
@@ -99,44 +132,35 @@ const Dashboard = () => {
                     </div>
                     <History size={18} className="text-slate-300" />
                 </div>
-                <div className="flex-1 space-y-4 overflow-auto custom-scrollbar pr-2">
-                    {recentTransactions.map((txn: any) => (
-                        <div 
-                            key={txn.id} 
-                            onClick={() => setSelectedActivity(txn)}
-                            className="p-4 rounded-2xl bg-slate-50 border border-transparent hover:border-blue-100 hover:bg-white transition-all cursor-pointer group"
-                        >
-                            <div className="flex items-center justify-between mb-2">
-                                <span className="text-[9px] font-black uppercase text-blue-500 tracking-widest">{txn.id}</span>
-                                <span className="text-[9px] font-black text-slate-400 uppercase">{txn.time}</span>
-                            </div>
-                            <h4 className="text-xs font-black text-slate-900 uppercase tracking-tight">{txn.customer || "Walking Customer"}</h4>
-                            <div className="flex items-center justify-between mt-3">
-                                <p className="text-[10px] font-medium text-slate-500">Amount: ₱{txn.amount.toLocaleString()}</p>
-                                <ArrowRight size={14} className="text-slate-300 group-hover:text-blue-500 transition-colors" />
-                            </div>
-                        </div>
-                    ))}
-                    {recentTransactions.length === 0 && (
-                        <div className="flex flex-col items-center justify-center py-10 text-slate-300 italic text-xs">
-                            Synthesizing live logs...
-                        </div>
-                    )}
+                
+                <div className="flex-1 min-h-[300px]">
+                    <DataTable 
+                        data={recentTransactions}
+                        columns={[
+                            { header: "ID", accessorKey: "id" },
+                            { header: "Customer", accessorKey: "customer" },
+                            { header: "Amount", accessorKey: "amount", cell: ({row}) => `₱${row.amount.toLocaleString()}` }
+                        ]}
+                        onRowClick={(row) => setSelectedActivity(row)}
+                        className="border-none shadow-none"
+                    />
                 </div>
             </section>
         </div>
 
-        <section>
-          <DashboardReports 
-            expandedReports={[]}
-            toggleReport={() => {}}
-            onGenerateReport={handleGenerateReport}
-            salesData={salesChart || []}
-            inventoryData={activity?.lowStockItems || []}
-            financialData={financialData || []}
-            supplierData={supplierData || []}
-          />
-        </section>
+        {!isMobile && (
+            <section>
+            <DashboardReports 
+                expandedReports={[]}
+                toggleReport={() => {}}
+                onGenerateReport={handleGenerateReport}
+                salesData={salesChart || []}
+                inventoryData={activity?.lowStockItems || []}
+                financialData={financialData || []}
+                supplierData={supplierData || []}
+            />
+            </section>
+        )}
       </div>
 
       <MessageDrawer isOpen={isMessagesOpen} onClose={() => setIsMessagesOpen(false)} />
