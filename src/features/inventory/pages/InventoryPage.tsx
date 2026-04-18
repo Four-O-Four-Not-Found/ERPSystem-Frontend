@@ -22,11 +22,18 @@ import {
 	TabsList,
 	TabsTrigger,
 } from "../../../app/components/ui/tabs";
+import CSVImporter from "../../../app/components/ui/CSVImporter";
+import { useUploadProductsCsvMutation, useUploadWarehousesCsvMutation } from "../api/inventoryApi";
 
 export default function GlobalInventoryHub() {
 	const { user } = useAuth();
     const [selectedProduct, setSelectedProduct] = useState<ProductView | null>(null);
     const [isAddingProduct, setIsAddingProduct] = useState(false);
+    const [isProductImportOpen, setIsProductImportOpen] = useState(false);
+    const [isWarehouseImportOpen, setIsWarehouseImportOpen] = useState(false);
+    
+    const [uploadProductsCsv, { isLoading: isUploadingProducts }] = useUploadProductsCsvMutation();
+    const [uploadWarehousesCsv, { isLoading: isUploadingWarehouses }] = useUploadWarehousesCsvMutation();
 	const {
 		filteredProducts,
 		history,
@@ -95,6 +102,7 @@ export default function GlobalInventoryHub() {
                         searchTerm={searchQuery}
                         onSearchChange={setSearchQuery}
                         onExportClick={handleExportPDF}
+                        onImportClick={() => setIsProductImportOpen(true)}
                         onAddClick={() => setIsAddingProduct(true)}
                         searchPlaceholder="Filter SKU or Item Name..."
                     />
@@ -152,7 +160,13 @@ export default function GlobalInventoryHub() {
                             ))}
                         </div>
                          <div className="p-8 bg-slate-50 border border-slate-100 rounded-xl">
-                            <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Network Status Registry</h4>
+                            <div className="flex items-center justify-between mb-6">
+                                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Network Status Registry</h4>
+                                <div className="flex gap-2">
+                                     <B.Button variant="outline" size="sm" onClick={() => setIsWarehouseImportOpen(true)} className="h-8 text-[9px]">Import CSV</B.Button>
+                                     <B.Button variant="primary" size="sm" className="h-8 text-[9px]">Add Node</B.Button>
+                                </div>
+                            </div>
                             <WarehouseTable warehouses={warehouses} loading={loading} />
                         </div>
                     </div>
@@ -258,6 +272,28 @@ export default function GlobalInventoryHub() {
               </div>
           </div>
       </RightDrawer>
+
+      <CSVImporter 
+        isOpen={isProductImportOpen}
+        onClose={() => setIsProductImportOpen(false)}
+        title="Import Products"
+        templateUrl="/templates/products_template.csv"
+        isUploading={isUploadingProducts}
+        onUpload={async (file) => {
+            await uploadProductsCsv(file).unwrap();
+        }}
+      />
+
+      <CSVImporter 
+        isOpen={isWarehouseImportOpen}
+        onClose={() => setIsWarehouseImportOpen(false)}
+        title="Import Warehouses"
+        templateUrl="/templates/warehouses_template.csv"
+        isUploading={isUploadingWarehouses}
+        onUpload={async (file) => {
+            await uploadWarehousesCsv(file).unwrap();
+        }}
+      />
     </B.PageContainer>
 	);
 }

@@ -16,7 +16,13 @@ import { useSuppliersPage } from "../../suppliers/hooks/useSuppliersPage";
 import { useUpdatePurchaseOrderStatusMutation } from "../../suppliers/api/supplierApi";
 import { Transaction as FinanceTransaction } from "../api/financeApi";
 
-export default function ExpensesPage() {
+interface ExpensesPageProps {
+	isAdmin: boolean;
+	onUpdateStatus: (id: string | number, status: string) => void;
+	onCreateExpense: (expense: any) => void;
+}
+
+export default function ExpensesPage({ isAdmin, onUpdateStatus, onCreateExpense }: ExpensesPageProps) {
 	// -- DATA --
 	const { transactions: expenseTransactions, loading: financeLoading } =
 		useFinancePage();
@@ -109,6 +115,8 @@ export default function ExpensesPage() {
 						<ExpenseLedger
 							expenses={expenseTransactions}
 							loading={financeLoading}
+							isAdmin={isAdmin}
+							onUpdateStatus={onUpdateStatus}
 							onSelect={(exp) => setSelectedExpense(exp)}
 						/>
 					</Tabs.Content>

@@ -1,12 +1,13 @@
 import { useState, useMemo } from "react";
 import { useAppSelector } from "../../../app/store";
 import { useGetProductsQuery } from "../../inventory/api/inventoryApi";
-import { useGetSuppliersQuery, Supplier } from "../api/supplierApi";
+import { useGetSuppliersQuery, Supplier, useGetPurchaseOrdersQuery } from "../api/supplierApi";
 
 export function useSuppliersPage() {
     const { purchaseOrders, performance } = useAppSelector((state) => state.suppliers);
     const { data: suppliersData, isLoading: suppliersLoading } = useGetSuppliersQuery({ pageNumber: 1, pageSize: 50 });
     const { data: productsData } = useGetProductsQuery({ pageNumber: 1, pageSize: 200 });
+    const { data: allPOsData, isLoading: posLoading } = useGetPurchaseOrdersQuery();
     
     const suppliers = suppliersData?.data || [];
     const products = productsData?.data || [];
@@ -51,10 +52,12 @@ export function useSuppliersPage() {
         selectedPerformance,
         linkedProductsCount,
         purchaseOrders: supplierPurchaseOrders,
+        allPurchaseOrders: allPOsData || [],
         selectedSupplierId,
         setSelectedSupplierId,
         searchQuery,
         setSearchQuery,
-        getLeadTime: (id: number) => performance.find(p => p.supplier_id === id)?.lead_time ?? 0
+        getLeadTime: (id: number) => performance.find(p => p.supplier_id === id)?.lead_time ?? 0,
+        loading: suppliersLoading || posLoading
     };
 }

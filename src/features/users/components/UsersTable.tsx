@@ -10,8 +10,9 @@ export default function UsersTable({
   onStatusToggle,
   onDelete,
   onAdd,
+  onImport,
   onSelect,
-}: UsersTableProps & { onAdd: () => void }) {
+}: UsersTableProps & { onAdd: () => void; onImport: () => void }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: "asc" | "desc" } | null>(null);
 
@@ -90,13 +91,22 @@ export default function UsersTable({
           </div>
         </div>
 
-        <button 
-          onClick={onAdd}
-          className="flex items-center gap-2 px-6 py-2 rounded-xl bg-slate-900 text-white text-[11px] font-black uppercase tracking-widest shadow-lg shadow-slate-100 active:scale-95 transition-all h-9 whitespace-nowrap"
-        >
-          <Plus size={14} />
-          Add Staff
-        </button>
+        <div className="flex items-center gap-2">
+            <button 
+                onClick={onImport}
+                className="flex items-center justify-center p-2 rounded-xl bg-white border border-slate-200 text-slate-400 hover:text-blue-600 hover:border-blue-200 transition-all h-9 w-9"
+                title="Import CSV"
+            >
+                <Plus size={14} className="rotate-45" />
+            </button>
+            <button 
+                onClick={onAdd}
+                className="flex items-center gap-2 px-6 py-2 rounded-xl bg-slate-900 text-white text-[11px] font-black uppercase tracking-widest shadow-lg shadow-slate-100 active:scale-95 transition-all h-9 whitespace-nowrap"
+            >
+                <Plus size={14} />
+                Add Staff
+            </button>
+        </div>
       </div>
 
       <div className="flex-1 overflow-auto scrollbar-thin scrollbar-thumb-slate-200">

@@ -40,6 +40,18 @@ export const staffApi = baseApi.injectEndpoints({
 			}),
 			invalidatesTags: ["Staff"],
 		}),
+		uploadStaffCsv: builder.mutation<any, File>({
+			query: (file: File) => {
+				const formData = new FormData();
+				formData.append('file', file);
+				return {
+					url: 'staff/bulk-upload',
+					method: 'POST',
+					body: formData,
+				};
+			},
+			invalidatesTags: ["Staff"],
+		}),
 	}),
 });
 
@@ -48,4 +60,5 @@ export const {
 	useCreateStaffMutation,
 	useUpdateStaffMutation,
 	useToggleStaffStatusMutation,
+	useUploadStaffCsvMutation,
 } = staffApi;

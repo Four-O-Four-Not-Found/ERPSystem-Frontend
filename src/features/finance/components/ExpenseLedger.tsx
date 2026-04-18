@@ -13,10 +13,12 @@ import { Transaction as FinanceTransaction } from "../api/financeApi";
 export interface IExpenseLedgerProps {
   expenses: FinanceTransaction[];
   loading: boolean;
+  isAdmin: boolean;
+  onUpdateStatus?: (id: string | number, status: string) => void;
   onSelect?: (expense: FinanceTransaction) => void;
 }
 
-export default function ExpenseLedger({ expenses, loading, onSelect }: IExpenseLedgerProps) {
+export default function ExpenseLedger({ expenses, loading, isAdmin, onUpdateStatus, onSelect }: IExpenseLedgerProps) {
   return (
     <div className="flex flex-col h-full bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
       {/* Table Header / Actions */}
@@ -103,9 +105,27 @@ export default function ExpenseLedger({ expenses, loading, onSelect }: IExpenseL
                   </div>
                 </td>
                 <td className="px-6 py-4 text-right">
-                  <button className="p-2 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors">
-                    <MoreHorizontal size={16} />
-                  </button>
+                  <div className="flex items-center justify-end gap-2">
+                    {isAdmin && expense.status === 'pending' && (
+                      <>
+                        <button 
+                          onClick={(e) => { e.stopPropagation(); onUpdateStatus?.(expense.id, 'approved'); }}
+                          className="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase tracking-widest hover:bg-emerald-100 transition-all"
+                        >
+                          Approve
+                        </button>
+                        <button 
+                          onClick={(e) => { e.stopPropagation(); onUpdateStatus?.(expense.id, 'rejected'); }}
+                          className="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-black uppercase tracking-widest hover:bg-rose-100 transition-all"
+                        >
+                          Reject
+                        </button>
+                      </>
+                    )}
+                    <button className="p-2 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors">
+                      <MoreHorizontal size={16} />
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}

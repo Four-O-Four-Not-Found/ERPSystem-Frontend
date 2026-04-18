@@ -18,6 +18,8 @@ import {
 } from "../../../app/components/ui/tabs";
 import { DataTable } from "../../../app/components/ui/DataTable";
 import { cn } from "../../../app/components/ui/utils";
+import CSVImporter from "../../../app/components/ui/CSVImporter";
+import { useUploadStaffCsvMutation } from "../api/staffApi";
 
 export default function UserManagementPage() {
   const [activeView, setActiveView] = useState("registry");
@@ -43,6 +45,8 @@ export default function UserManagementPage() {
   } = useUsersPage();
 
   const [selectedUser, setSelectedUser] = useState<any>(null);
+  const [isImportOpen, setIsImportOpen] = useState(false);
+  const [uploadStaffCsv, { isLoading: isUploadingStaff }] = useUploadStaffCsvMutation();
 
   const handleOpenAddModal = () => {
     setEditingUserId(null);
@@ -93,6 +97,7 @@ export default function UserManagementPage() {
                     onStatusToggle={onStatusToggle}
                     onDelete={(user) => setDeleteTarget(user)}
                     onAdd={handleOpenAddModal}
+                    onImport={() => setIsImportOpen(true)}
                     onSelect={(user) => setSelectedUser(user)}
                 />
             </TabsContent>
@@ -147,18 +152,6 @@ export default function UserManagementPage() {
 
   return (
     <B.PageContainer className="overflow-hidden">
-      <div className="flex items-center justify-end mb-6 shrink-0">
-        <B.Button 
-            variant="primary"
-            size="sm"
-            onClick={handleOpenAddModal}
-            className="h-10"
-          >
-            <Plus size={14} />
-            Onboard Staff
-        </B.Button>
-      </div>
-
       <div className="flex-1 min-h-0 overflow-hidden">
         {tableSlot}
       </div>
@@ -254,6 +247,17 @@ export default function UserManagementPage() {
           </div>
         )}
       </RightDrawer>
+
+      <CSVImporter 
+        isOpen={isImportOpen}
+        onClose={() => setIsImportOpen(false)}
+        title="Import Staff Registry"
+        templateUrl="/templates/staff_template.csv"
+        isUploading={isUploadingStaff}
+        onUpload={async (file) => {
+            await uploadStaffCsv(file).unwrap();
+        }}
+      />
     </B.PageContainer>
   );
 }

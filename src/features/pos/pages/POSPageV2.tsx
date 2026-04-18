@@ -73,6 +73,7 @@ export default function POSTerminalV2() {
     onUpdateQuantity,
     onRemoveItem,
     onClearCart,
+    handleVoidReceipt,
     recentHistory,
   } = usePOSPage();
 
@@ -320,7 +321,7 @@ export default function POSTerminalV2() {
             error={receiptError} recentReceipts={recentHistory} editData={editReceiptData} onSetEditData={setEditReceiptData}
             showInsertSearch={showInsertSearch} onToggleInsertSearch={() => setShowInsertSearch(!showInsertSearch)}
             insertQuery={insertQuery} onInsertQueryChange={setInsertQuery} filteredInsertItems={filteredInsertItems}
-            onInsertItem={handleInsertItem} onVoid={() => setShowVoidModal(false)} onClose={() => setShowVoidModal(false)}
+            onInsertItem={handleInsertItem} onVoid={() => handleVoidReceipt(receiptSearchId)} onClose={() => setShowVoidModal(false)}
             taxPercentage={taxPercentage}
           />
         )}

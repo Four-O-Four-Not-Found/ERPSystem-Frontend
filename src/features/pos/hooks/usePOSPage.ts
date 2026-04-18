@@ -9,7 +9,8 @@ import {
 import { useGetProductsQuery } from "../../inventory/api/inventoryApi";
 import { 
     useGetTransactionHistoryQuery, 
-    useCreateTransactionMutation 
+    useCreateTransactionMutation,
+    useVoidTransactionMutation
 } from "../api/posApi";
 import { Product } from "../../../core/types/inventory";
 import { Order, OrderItem } from "../../../core/types/pos";
@@ -97,6 +98,17 @@ export function usePOSPage() {
     };
 
     const [createTransaction, { isLoading: isCreating }] = useCreateTransactionMutation();
+    const [voidTransaction] = useVoidTransactionMutation();
+
+    const handleVoidReceipt = async (id: string | number) => {
+        try {
+            await voidTransaction(String(id)).unwrap();
+            toast.success("Transaction voided successfully");
+            setShowVoidModal(false);
+        } catch (err: any) {
+            toast.error(err.data?.message || "Failed to void transaction");
+        }
+    };
 
     const handleFinalizeOrder = async (cashierId: string) => {
         if (!pendingOrderType) return;
@@ -165,6 +177,7 @@ export function usePOSPage() {
         onUpdateQuantity: (id: number, delta: number) => dispatch(updateCartQuantity({ product_id: id, delta })),
         onRemoveItem: (id: number) => dispatch(removeFromCart(id)),
         onClearCart: () => dispatch(clearCart()),
+        handleVoidReceipt,
         recentHistory: historyData?.data.map((o: any) => ({ ...o, id: o.order_id })) || [],
         loading: inventoryLoading || posLoading || historyLoading,
         error: null,

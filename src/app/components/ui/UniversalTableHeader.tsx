@@ -7,6 +7,7 @@ interface UniversalTableHeaderProps {
   onSearchChange: (value: string) => void;
   onFilterClick?: () => void;
   onExportClick?: () => void;
+  onImportClick?: () => void;
   onAddClick?: () => void;
   searchPlaceholder?: string;
   showAdd?: boolean;
@@ -17,6 +18,7 @@ const UniversalTableHeader: React.FC<UniversalTableHeaderProps> = ({
   onSearchChange,
   onFilterClick,
   onExportClick,
+  onImportClick,
   onAddClick,
   searchPlaceholder = "Search records...",
   showAdd = true
@@ -60,6 +62,12 @@ const UniversalTableHeader: React.FC<UniversalTableHeaderProps> = ({
         <S.IconButton onClick={onExportClick} title="Export as PDF">
           <Download size={18} />
         </S.IconButton>
+
+        {onImportClick && (
+          <S.IconButton onClick={onImportClick} title="Import CSV">
+            <Plus size={18} className="rotate-45" />
+          </S.IconButton>
+        )}
 
         {showAdd && (
           <S.Button variant="primary" size="md" onClick={onAddClick}>

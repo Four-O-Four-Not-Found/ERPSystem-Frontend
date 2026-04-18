@@ -82,6 +82,34 @@ export const inventoryApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['Inventory'],
     }),
+    uploadProductsCsv: builder.mutation<any, File>({
+      query: (file: File) => {
+        const formData = new FormData();
+        formData.append('file', file);
+        return {
+          url: '/inventory/products/bulk-upload',
+          method: 'POST',
+          body: formData,
+        };
+      },
+      invalidatesTags: [{ type: 'Inventory', id: 'LIST' }],
+    }),
+    uploadWarehousesCsv: builder.mutation<any, File>({
+      query: (file: File) => {
+        const formData = new FormData();
+        formData.append('file', file);
+        return {
+          url: '/inventory/warehouses/bulk-upload',
+          method: 'POST',
+          body: formData,
+        };
+      },
+      invalidatesTags: ['Inventory'],
+    }),
+    getProductBySku: builder.query<Product, string>({
+      query: (sku) => `/inventory/sku/${sku}`,
+      providesTags: (result, error, sku) => [{ type: 'Inventory', id: `SKU-${sku}` }],
+    }),
   }),
 });
 
@@ -94,4 +122,7 @@ export const {
   useGetWarehousesQuery,
   useCreateWarehouseMutation,
   useUpdateWarehouseMutation,
+  useUploadProductsCsvMutation,
+  useUploadWarehousesCsvMutation,
+  useGetProductBySkuQuery,
 } = inventoryApi;

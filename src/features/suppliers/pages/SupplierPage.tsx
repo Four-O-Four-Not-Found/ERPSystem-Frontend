@@ -44,6 +44,7 @@ export default function ProcurementPage() {
     setSelectedSupplierId,
     searchQuery,
     setSearchQuery,
+    allPurchaseOrders,
   } = useSuppliersPage();
 
   const handleViewDetails = (supplier: any) => {
@@ -62,8 +63,8 @@ export default function ProcurementPage() {
   }, [purchaseOrders]);
 
   const selectedPO = useMemo(() => 
-    (mockAllPOsForKanban as any[]).find(po => po.po_id === selectedPOId || po.id === selectedPOId) || null
-  , [mockAllPOsForKanban, selectedPOId]);
+    (allPurchaseOrders as any[]).find(po => po.po_id === selectedPOId || po.id === selectedPOId) || null
+  , [allPurchaseOrders, selectedPOId]);
 
   const supplierStats = [
       { label: "Active Vendors", value: suppliers.length.toString(), icon: Users, color: "text-blue-500", bg: "bg-blue-50" },
@@ -82,6 +83,7 @@ export default function ProcurementPage() {
                 <TabsList className="bg-slate-50 p-1 rounded-lg">
                     <TabsTrigger value="registry" className="px-6 py-2 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm">Vendor Registry</TabsTrigger>
                     <TabsTrigger value="performance" className="px-6 py-2 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm">Performance Analysis</TabsTrigger>
+                    <TabsTrigger value="kanban" className="px-6 py-2 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm">PO Kanban Board</TabsTrigger>
                 </TabsList>
             </div>
         </div>
@@ -142,6 +144,12 @@ export default function ProcurementPage() {
                         </div>
                     </div>
                 </div>
+            </TabsContent>
+            <TabsContent value="kanban" className="h-full m-0 p-8 overflow-auto custom-scrollbar">
+                <POKanbanBoard 
+                    orders={allPurchaseOrders.map((o: any) => ({ ...o, id: o.po_id || o.id, date: o.date_time }))} 
+                    onOrderClick={setSelectedPOId} 
+                />
             </TabsContent>
         </div>
     </Tabs>

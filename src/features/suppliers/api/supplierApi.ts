@@ -37,11 +37,19 @@ export const supplierApi = baseApi.injectEndpoints({
         }),
         updatePurchaseOrderStatus: builder.mutation<any, { id: string | number; status: string }>({
             query: ({ id, status }) => ({
-                url: `/suppliers/purchase-orders/${id}/status`,
+                url: `/purchase-orders/${id}/status`,
                 method: 'PATCH',
                 body: { status },
             }),
-            invalidatesTags: ['Suppliers'],
+            invalidatesTags: ['Suppliers', 'Inventory'],
+        }),
+        getPurchaseOrders: builder.query<PurchaseOrder[], void>({
+            query: () => '/purchase-orders',
+            providesTags: ['Suppliers'],
+        }),
+        getPurchaseOrderById: builder.query<PurchaseOrder, string | number>({
+            query: (id) => `/purchase-orders/${id}`,
+            providesTags: (result, error, id) => [{ type: 'Suppliers', id: `PO-${id}` }],
         }),
     }),
 });
@@ -52,4 +60,6 @@ export const {
     useRestockMutation,
     useGetSupplierMessagesQuery,
     useUpdatePurchaseOrderStatusMutation,
+    useGetPurchaseOrdersQuery,
+    useGetPurchaseOrderByIdQuery,
 } = supplierApi;

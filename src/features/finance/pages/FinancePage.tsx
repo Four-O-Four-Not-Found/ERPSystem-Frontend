@@ -10,6 +10,7 @@ import {
 import * as Tabs from "@radix-ui/react-tabs";
 import { DataTable } from "../../../app/components/ui/DataTable";
 import { cn } from "../../../app/components/ui/utils";
+import { useAuth } from "../../../app/auth";
 
 // Components
 import PageLayout7030 from "../../../app/components/layout/PageLayout7030";
@@ -26,11 +27,16 @@ import * as B from "../../../core/styles/BaseComponents.styles";
 export default function FinancePage() {
 	const [activeTab, setActiveTab] = useState("intelligence");
 
+	const { user } = useAuth();
+	const isAdmin = user?.staff_type === "admin";
+
 	const {
 		summaryData,
 		accountsPayable,
 		accountsReceivable,
 		liquidityForecast,
+		handleUpdateStatus,
+		handleCreateExpense,
 	} = useFinancePage();
 
     const tabs = [
@@ -180,7 +186,13 @@ export default function FinancePage() {
                         </div>
                     )}
 					{activeTab === "sales" && <SalesPage />}
-					{activeTab === "expenses" && <ExpensesPage />}
+					{activeTab === "expenses" && (
+						<ExpensesPage 
+							isAdmin={isAdmin} 
+							onUpdateStatus={handleUpdateStatus} 
+							onCreateExpense={handleCreateExpense} 
+						/>
+					)}
 				</div>
 			</div>
 		</B.PageContainer>
