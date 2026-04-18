@@ -6,6 +6,7 @@ import {
   SheetTitle, 
   SheetDescription 
 } from "./sheet";
+import { cn } from "./utils";
 
 interface RightDrawerProps {
   isOpen: boolean;

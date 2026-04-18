@@ -1,7 +1,7 @@
 import React from "react";
 import styled from "@emotion/styled";
 import { Plus } from "lucide-react";
-import { theme } from "../../core/styles/theme";
+import { theme } from "../../../core/styles/theme";
 
 const FABContainer = styled.button`
   position: fixed;

@@ -11,7 +11,7 @@ import DeviceGuard from "./components/layout/DeviceGuard";
 
 
 // Lazy loaded feature pages
-const POSPage = lazy(() => import("../features/pos/pages/POSPage"));
+const POSPage = lazy(() => import("../features/pos/pages/POSPageV2"));
 const InventoryPage = lazy(() => import("../features/inventory/pages/InventoryPage"));
 const MobileInventoryView = lazy(() => import("../features/inventory/pages/MobileInventoryView"));
 const DeliveryBoard = lazy(() => import("../features/delivery/pages/DeliveryBoard"));
@@ -57,7 +57,7 @@ export const router = createBrowserRouter([
           { 
             path: "pos", 
             element: (
-              <DeviceGuard allowed="desktop">
+              <DeviceGuard allowed="any">
                 <POSPage />
               </DeviceGuard>
             )
@@ -65,7 +65,7 @@ export const router = createBrowserRouter([
           { 
             path: "warehouse", 
             element: (
-              <DeviceGuard allowed="mobile">
+              <DeviceGuard allowed="any">
                 <MobileInventoryView />
               </DeviceGuard>
             )
@@ -73,7 +73,7 @@ export const router = createBrowserRouter([
           { 
             path: "dispatch", 
             element: (
-              <DeviceGuard allowed="mobile">
+              <DeviceGuard allowed="any">
                 <DeliveryBoard />
               </DeviceGuard>
             )

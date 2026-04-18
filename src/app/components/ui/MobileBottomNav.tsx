@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigate, useLocation } from "react-router";
 import styled from "@emotion/styled";
-import { theme } from "../../core/styles/theme";
+import { theme } from "../../../core/styles/theme";
 import { navItems } from "../layout/layoutConfig";
 
 const BottomNavContainer = styled.nav`
