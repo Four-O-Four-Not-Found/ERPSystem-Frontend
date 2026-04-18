@@ -126,7 +126,7 @@ export function DataTable<T>({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-slate-100 hidden lg:table-row-group">
             {isLoading ? (
               [...Array(5)].map((_, i) => (
                 <tr key={i} className="animate-pulse">
@@ -176,6 +176,50 @@ export function DataTable<T>({
             )}
           </tbody>
         </table>
+
+        {/* Mobile Card View */}
+        <div className="lg:hidden flex flex-col divide-y divide-slate-100">
+          {isLoading ? (
+            [...Array(5)].map((_, i) => (
+              <div key={i} className="p-4 animate-pulse">
+                <div className="h-4 bg-slate-100 rounded w-3/4 mb-2" />
+                <div className="h-3 bg-slate-100 rounded w-1/2" />
+              </div>
+            ))
+          ) : sortedData.length === 0 ? (
+            <div className="p-10 text-center">
+               <p className="text-xs font-black uppercase tracking-widest text-slate-400">No records found</p>
+            </div>
+          ) : (
+            sortedData.map((row, idx) => {
+              const isSelected = selectedId !== undefined && (row as any)[rowIdAccessor] === selectedId;
+              const id = (row as any)[rowIdAccessor] || (row as any).id || (row as any).staffId || (row as any).supplierId;
+              const primaryName = (row as any).name || (row as any).productName || (row as any).firstname || (row as any).supplierName;
+              const amount = (row as any).totalAmount || (row as any).grandTotal || (row as any).role || (row as any).status;
+
+              return (
+                <div 
+                  key={idx} 
+                  onClick={() => onRowClick?.(row)}
+                  className={cn(
+                    "p-4 flex items-center justify-between active:bg-slate-50 transition-colors",
+                    isSelected && "bg-blue-50/50"
+                  )}
+                >
+                  <div className="flex flex-col gap-1 min-w-0">
+                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">#{id}</span>
+                    <span className="text-sm font-black text-slate-900 truncate">{primaryName}</span>
+                  </div>
+                  {amount && (
+                    <div className="text-right">
+                      <span className="text-xs font-black text-blue-600 uppercase tracking-tight">{amount}</span>
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
       </div>
     </div>
   );

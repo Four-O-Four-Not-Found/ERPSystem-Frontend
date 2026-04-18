@@ -8,8 +8,8 @@ export const POSLayout = styled.div`
   color: ${theme.colors.dark.foreground};
   
   @media (min-width: 1024px) {
-    /* 60/40 Split approx */
-    grid-template-columns: 60% 40%;
+    /* 70/30 Split for expert high-density usage */
+    grid-template-columns: 70% 30%;
   }
 `;
 

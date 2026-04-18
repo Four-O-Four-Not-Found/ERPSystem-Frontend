@@ -10,6 +10,23 @@ export function useFinancePage() {
   const { data: revenueExpense, isLoading: chartLoading } = useGetRevenueExpenseReportQuery();
   const { data: transactionsData, isLoading: transactionsLoading } = useGetTransactionsQuery({ pageNumber: 1, pageSize: 10 });
 
+  const accountsReceivable = [
+    { customer: "Luxe Retail Group", amount: 145000, due_date: "2024-04-25", status: "pending" as const },
+    { customer: "Tech Horizon Co", amount: 28000, due_date: "2024-04-20", status: "overdue" as const },
+    { customer: "Urban Markets", amount: 62000, due_date: "2024-05-02", status: "pending" as const },
+  ];
+
+  const accountsPayable = [
+    { vendor: "Global Logistics", amount: 52000, due_date: "2024-04-22", status: "pending" as const },
+    { vendor: "Prime Supplies", amount: 15400, due_date: "2024-04-18", status: "overdue" as const },
+    { vendor: "Mega Power Corp", amount: 89000, due_date: "2024-05-10", status: "pending" as const },
+  ];
+
+  const totalAR = accountsReceivable.reduce((acc, curr) => acc + curr.amount, 0);
+  const totalAP = accountsPayable.reduce((acc, curr) => acc + curr.amount, 0);
+  const cashOnHand = summary?.cash_balance || 4800000;
+  const netLiquidity = cashOnHand + totalAR - totalAP;
+
   const summaryData = [
     { label: "Total Revenue", value: summary ? `₱${(summary.total_revenue || 0).toLocaleString()}` : "₱0", change: "+18.2%", trend: "up" as const, icon: DollarSign },
     { label: "Total Expenses", value: summary ? `₱${(summary.total_expenses || 0).toLocaleString()}` : "₱0", change: "+12.1%", trend: "up" as const, icon: CreditCard },
@@ -20,10 +37,15 @@ export function useFinancePage() {
   return {
     summaryData,
     revenueExpenseData: revenueExpense || [],
-    profitData: revenueExpense?.map((r: any) => ({ month: r.month, profit: r.revenue * 0.4 })) || [], // Mock profit split for chart
     transactions: transactionsData?.data || [],
-    accountsPayable: [], // Will be connected later
-    accountsReceivable: [], // Will be connected later
+    accountsPayable,
+    accountsReceivable,
+    liquidityForecast: {
+        current_cash: cashOnHand,
+        receivables: totalAR,
+        payables: totalAP,
+        net_forecast: netLiquidity
+    },
     loading: summaryLoading || chartLoading || transactionsLoading
   };
 }

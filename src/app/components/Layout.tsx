@@ -11,14 +11,21 @@ import Sidebar from "./Sidebar";
 import Header from "./Header";
 import MessageDrawer from "./ui/MessageDrawer";
 import CommandPalette from "./ui/CommandPalette";
+import MobileBottomNav from "./ui/MobileBottomNav";
 
 const Layout = () => {
 	const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+	const [mobileOpen, setMobileOpen] = useState(false);
 	const [isMessagesOpen, setIsMessagesOpen] = useState(false);
 	const [isPaletteOpen, setIsPaletteOpen] = useState(false);
 	
 	const location = useLocation();
 	const { user, isAuthenticated } = useAuth();
+
+	// Close mobile menu on route change
+	useEffect(() => {
+		setMobileOpen(false);
+	}, [location.pathname]);
 
 	// Global Keyboard Shortcuts
 	useEffect(() => {
@@ -55,7 +62,6 @@ const Layout = () => {
 		item.roles.includes(user.staff_type),
 	);
 	
-	// Check if any allowed route matches current path (or parent path)
 	const allowedRoutes = roleAllowedRoutes[user.staff_type];
 	const isRouteAllowed = allowedRoutes.some(route => 
 		location.pathname === route || location.pathname.startsWith(route + "/")
@@ -65,7 +71,7 @@ const Layout = () => {
 	
 	const showTopProfile = true;
 	const showTopNotifications = user.staff_type !== "cashier";
-	const hideTopHeader =
+	const hideShell =
 		user.staff_type === "cashier" && location.pathname === "/pos";
 
 	if (!isRouteAllowed && location.pathname !== "/") {
@@ -74,26 +80,34 @@ const Layout = () => {
 
 	return (
 		<S.LayoutWrapper>
-			<Sidebar 
-				collapsed={sidebarCollapsed} 
-				onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
-				navItems={filteredNavItems}
-			/>
+			<S.SidebarOverlay $show={mobileOpen} onClick={() => setMobileOpen(false)} />
+			
+			{!hideShell && (
+				<Sidebar 
+					collapsed={sidebarCollapsed} 
+					mobileOpen={mobileOpen}
+					onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
+					navItems={filteredNavItems}
+				/>
+			)}
 
-			<S.MainContent>
-				{!hideTopHeader && (
+			<S.MainContent style={{ paddingLeft: hideShell ? 0 : undefined }}>
+				{!hideShell && (
 					<Header 
 						title={currentPage.title}
 						subtitle={currentPage.subtitle}
 						showNotifications={showTopNotifications}
 						showProfile={showTopProfile}
 						onOpenMessages={() => setIsMessagesOpen(true)}
+						onMenuClick={() => setMobileOpen(!mobileOpen)}
 					/>
 				)}
 
-				<main className="flex-1 overflow-auto">
+				<main className={`flex-1 overflow-auto ${hideShell ? 'h-screen w-screen' : ''}`}>
 					<Outlet />
 				</main>
+
+				{!hideShell && <MobileBottomNav role={user.staff_type} />}
 			</S.MainContent>
 
 			<MessageDrawer 

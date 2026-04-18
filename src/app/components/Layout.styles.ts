@@ -10,15 +10,40 @@ export const LayoutWrapper = styled.div`
   overflow: hidden;
 `;
 
-export const Sidebar = styled.aside<{ $collapsed: boolean }>`
+export const Sidebar = styled.aside<{ $collapsed: boolean; $mobileOpen?: boolean }>`
   border-right: 1px solid ${theme.colors.gray[100]};
   background-color: white;
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   flex-direction: column;
   width: ${props => props.$collapsed ? '5rem' : '18rem'};
-  z-index: 50;
+  z-index: 1001;
   box-shadow: 10px 0 30px -15px rgba(0,0,0,0.05);
+
+  @media (max-width: 1023px) {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 80% !important;
+    max-width: 300px;
+    transform: ${props => props.$mobileOpen ? 'translateX(0)' : 'translateX(-100%)'};
+    box-shadow: 20px 0 50px rgba(0,0,0,0.2);
+  }
+`;
+
+export const SidebarOverlay = styled.div<{ $show: boolean }>`
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: ${props => props.$show ? 'block' : 'none'};
+  transition: opacity 0.3s ease;
+  
+  @media (min-width: 1024px) {
+    display: none;
+  }
 `;
 
 export const SidebarHeader = styled.div`
@@ -118,6 +143,10 @@ export const MainContent = styled.div`
   flex-direction: column;
   overflow: hidden;
   height: 100vh;
+
+  @media (max-width: 1023px) {
+    padding-bottom: 64px; /* Space for BottomNav */
+  }
 `;
 
 export const Header = styled.header`
@@ -129,8 +158,29 @@ export const Header = styled.header`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 1.5rem;
+  padding: 0 1rem;
   z-index: 40;
+
+  @media (min-width: 1024px) {
+    padding: 0 1.5rem;
+  }
+`;
+
+export const MobileHamburger = styled.button`
+  padding: 0.5rem;
+  margin-right: 0.5rem;
+  border-radius: ${theme.borderRadius.lg};
+  color: ${theme.colors.slate[600]};
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  @media (min-width: 1024px) {
+    display: none;
+  }
 `;
 
 export const DropdownMenu = styled.div<{ $alignment?: 'left' | 'right' }>`

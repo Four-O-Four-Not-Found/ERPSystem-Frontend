@@ -1,29 +1,21 @@
 import { useState, useMemo } from "react";
 import {
-	Search,
-	Filter,
-	Download,
 	Box,
-	ClipboardList,
-	Building2,
-	ChevronRight,
 	History,
-	Warehouse as WarehouseIcon,
-    AlertTriangle,
-    CheckCircle2
+	CheckCircle2,
+	AlertTriangle
 } from "lucide-react";
-import { MapPin } from "lucide-react";
 import InventoryTable from "../components/InventoryTable";
 import InventoryHistoryTable from "../components/InventoryHistoryTable";
-import WarehouseTable from "../components/WarehouseTable";
 import WarehouseNodes from "../components/WarehouseNodes";
+import WarehouseTable from "../components/WarehouseTable";
 import { useInventoryPage } from "../hooks/useInventoryPage";
-import { Warehouse, Product, ProductView } from "../../../core/types/inventory";
+import { ProductView } from "../../../core/types/inventory";
 import { useAuth } from "../../../app/auth";
-import * as S from "./InventoryPage.styles";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import PageLayout7030 from "../../../app/components/layout/PageLayout7030";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
+import UniversalTableHeader from "../../../app/components/ui/UniversalTableHeader";
 import {
 	Tabs,
 	TabsContent,
@@ -33,17 +25,14 @@ import {
 
 export default function GlobalInventoryHub() {
 	const { user } = useAuth();
-	const [activeWarehouse, setActiveWarehouse] = useState<string>("all");
     const [selectedProduct, setSelectedProduct] = useState<ProductView | null>(null);
+    const [isAddingProduct, setIsAddingProduct] = useState(false);
 	const {
 		filteredProducts,
 		history,
 		historyPagination,
 		searchQuery,
 		setSearchQuery,
-		statusFilter,
-		setStatusFilter,
-		openRestockModal,
 		handleExportPDF,
 		setHistoryPage,
 		warehouses,
@@ -80,43 +69,22 @@ export default function GlobalInventoryHub() {
                 value="stocks"
                 className="flex-1 min-h-0 flex flex-col gap-6 m-0"
             >
-                <div className="flex items-center justify-between mb-4">
-                    <div className="relative w-96">
-                        <Search
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                            size={18}
-                        />
-                        <B.Input
-                            placeholder="Quick filter SKU or Item Name..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="pl-10 h-11 border-slate-200 rounded-xl bg-slate-50/50"
-                        />
-                    </div>
-                    <div className="flex items-center gap-4">
-                        <S.FilterWrapper className="h-11">
-                            <Filter size={18} />
-                            <select
-                                value={statusFilter}
-                                onChange={(e) => setStatusFilter(e.target.value)}
-                            >
-                                <option value="all">All Pulse Status</option>
-                                <option value="in_stock">Healthy (In Stock)</option>
-                                <option value="low">Warning (Low)</option>
-                                <option value="out">Critical (Out)</option>
-                            </select>
-                        </S.FilterWrapper>
-                    </div>
-                </div>
+                <UniversalTableHeader 
+                    searchTerm={searchQuery}
+                    onSearchChange={setSearchQuery}
+                    onExportClick={handleExportPDF}
+                    onAddClick={() => setIsAddingProduct(true)}
+                    searchPlaceholder="Filter SKU or Item Name..."
+                />
 
                 <InventoryTable
                     products={filteredProducts}
                     isAdmin={isAdmin}
                     isInventoryManager={isInventoryManager}
-                    onOpenRestockModal={openRestockModal}
-                    onOpenEditModal={(p) => console.log("Edit via catalog node", p)}
+                    onOpenRestockModal={() => {}}
+                    onOpenEditModal={(p) => setSelectedProduct(p)}
                     onDeleteProduct={() => {}}
-                    onOpenAddModal={() => console.log("Add Product")}
+                    onOpenAddModal={() => setIsAddingProduct(true)}
                     onSelect={(p) => setSelectedProduct(p)}
                     loading={loading}
                 />
@@ -171,30 +139,23 @@ export default function GlobalInventoryHub() {
 
 	return (
     <B.PageContainer className="overflow-hidden">
-      <div className="flex items-center justify-end mb-6 shrink-0">
-        <div className="flex items-center gap-3">
-          <B.Button
-            variant="outline"
-            size="sm"
-            onClick={handleExportPDF}
-            className="gap-2 h-9 text-[10px] font-black uppercase tracking-widest bg-white"
-          >
-            <Download size={14} />
-            Audit Export
-          </B.Button>
-        </div>
-      </div>
-
       <PageLayout7030 
         tableContent={tableSlot}
         cardContent={cardsSlot}
       />
 
+      {/* Details Side Panel */}
       <RightDrawer
         isOpen={!!selectedProduct}
         onClose={() => setSelectedProduct(null)}
         title="Inventory Item Detail"
         description={`${selectedProduct?.product_name || 'Item'} SKU: ${selectedProduct?.sku || 'N/A'}`}
+        footer={
+            <div className="flex gap-3">
+                <B.Button variant="outline" size="md" className="flex-1">Edit Metadata</B.Button>
+                <B.Button variant="primary" size="md" className="flex-1">Stock Adjustment</B.Button>
+            </div>
+        }
       >
         {selectedProduct && (
           <div className="space-y-8">
@@ -235,6 +196,45 @@ export default function GlobalInventoryHub() {
             </div>
           </div>
         )}
+      </RightDrawer>
+
+      {/* Add Product Side Panel */}
+      <RightDrawer
+        isOpen={isAddingProduct}
+        onClose={() => setIsAddingProduct(false)}
+        title="Add New Inventory Item"
+        description="Register a new SKU into the global catalog"
+        footer={
+            <div className="flex gap-3">
+                 <B.Button variant="secondary" onClick={() => setIsAddingProduct(false)} className="flex-1">Cancel</B.Button>
+                 <B.Button variant="primary" className="flex-1">Confirm Registration</B.Button>
+            </div>
+        }
+      >
+          <div className="space-y-6">
+              <div className="space-y-2">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Product Name</label>
+                  <B.Input placeholder="e.g. Premium Cement 40kg" />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">SKU Code</label>
+                        <B.Input placeholder="SKU-XXX-000" />
+                  </div>
+                  <div className="space-y-2">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Initial Stock</label>
+                        <B.Input type="number" placeholder="0" />
+                  </div>
+              </div>
+              <div className="space-y-2">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Target Warehouse</label>
+                  <select className="w-full p-4 border border-slate-100 rounded-2xl bg-slate-50 text-xs font-bold uppercase">
+                      {warehouses.map(w => (
+                          <option key={w.warehouse_id} value={w.warehouse_id}>{w.warehouse_name}</option>
+                      ))}
+                  </select>
+              </div>
+          </div>
       </RightDrawer>
     </B.PageContainer>
 	);
