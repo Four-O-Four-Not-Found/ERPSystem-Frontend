@@ -73,43 +73,57 @@ export default function POSTerminal() {
     <DeviceGuard allowed="desktop">
       <S.POSLayout className="h-full overflow-hidden">
         {/* Left Pane: Catalog & Entry */}
-        <S.MainArea className="border-r border-slate-200 flex flex-col min-h-0">
-          <S.POSHeader className="shrink-0 h-40 flex flex-col justify-center">
-              <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2">
-                       <Keyboard size={20} className="text-slate-400" />
-                       <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Terminal Active: Storefront Node-01</span>
+        <S.MainArea className="flex flex-col min-h-0">
+          <S.POSHeader className="shrink-0 flex flex-col justify-center">
+              <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center gap-3">
+                       <div className="h-10 w-10 rounded-xl bg-blue-600/20 text-blue-400 flex items-center justify-center">
+                          <Keyboard size={20} />
+                       </div>
+                       <div className="flex flex-col">
+                         <span className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-400">Terminal Node-01</span>
+                         <span className="text-xs font-bold text-slate-500">{user?.role?.toUpperCase()} ACTIVE</span>
+                       </div>
                   </div>
                   <div className="flex items-center gap-2">
-                      <S.VoidButton onClick={() => setShowVoidModal(true)} className="h-9 py-0">
+                      <S.VoidButton onClick={() => setShowVoidModal(true)}>
                           <RotateCcw size={14} />
-                          Void
+                          Void / History
                       </S.VoidButton>
                   </div>
               </div>
               <S.HeaderContent>
                   <S.SearchBox className="relative">
-                      <Search size={24} className="absolute left-6 text-slate-400" />
-                      <B.Input 
+                      <Search size={28} />
+                      <input 
                           ref={searchInputRef}
                           type="text" 
-                          placeholder="Scan Barcode or Search (F2)" 
+                          placeholder="SCAN BARCODE OR SEARCH ITEM (F2)..." 
                           value={searchQuery}
                           onChange={(e) => setSearchQuery(e.target.value)}
-                          className="h-16 pl-16 text-xl font-black border-2 border-slate-200 rounded-3xl focus:border-blue-500 shadow-sm lowercase tracking-tight"
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' && searchQuery) {
+                              // Simulate successful scan if exactly one product matches
+                              // For now just keep it focused
+                              setTimeout(() => {
+                                setSearchQuery("");
+                                searchInputRef.current?.focus();
+                              }, 100);
+                            }
+                          }}
+                          className="w-full"
                       />
                   </S.SearchBox>
               </S.HeaderContent>
           </S.POSHeader>
 
-          <S.CategoryNav className="bg-slate-50 border-b border-slate-200 shrink-0">
+          <S.CategoryNav>
               <S.CategoryList>
-                  {categories.map((cat) => (
+                  {["All Items", ...categories].map((cat) => (
                       <S.CategoryButton 
                           key={cat} 
-                          active={selectedCategory === cat.toLowerCase()}
-                          onClick={() => setSelectedCategory(cat.toLowerCase())}
-                          className="px-6 py-2 rounded-2xl border border-slate-200 shadow-sm"
+                          active={selectedCategory === cat.toLowerCase() || (cat === "All Items" && !selectedCategory)}
+                          onClick={() => setSelectedCategory(cat === "All Items" ? "" : cat.toLowerCase())}
                       >
                           {cat}
                       </S.CategoryButton>
@@ -117,69 +131,92 @@ export default function POSTerminal() {
               </S.CategoryList>
           </S.CategoryNav>
 
-          <S.ProductArea className="flex-1 overflow-auto custom-scrollbar bg-slate-50/30">
-              <ProductGrid 
-                products={products}
-                onAddToCart={handleAddToCart}
-                getAvailableStocks={getAvailableStocks}
-              />
+          <S.ProductArea className="flex-1 overflow-auto custom-scrollbar">
+              {searchQuery || selectedCategory ? (
+                <ProductGrid 
+                  products={products}
+                  onAddToCart={handleAddToCart}
+                  getAvailableStocks={getAvailableStocks}
+                />
+              ) : (
+                <div className="h-full flex flex-col items-center justify-center text-center opacity-40 grayscale">
+                   <div className="h-40 w-40 bg-slate-800 rounded-full flex items-center justify-center mb-8 border-4 border-slate-700">
+                      <Search size={64} className="text-slate-600" />
+                   </div>
+                   <h3 className="text-2xl font-black uppercase tracking-widest text-slate-500">Awaiting Entry</h3>
+                   <p className="text-xs font-bold text-slate-600 mt-2">SCAN BARCODE OR USE HOTKEYS TO BEGIN BILLING</p>
+                </div>
+              )}
           </S.ProductArea>
         </S.MainArea>
 
-        {/* Right Pane: Active Cart */}
-        <div className="flex flex-col h-full bg-white shadow-[-4px_0_24px_rgba(0,0,0,0.02)] min-w-[450px]">
-            <div className="flex-1 overflow-hidden flex flex-col">
-                <div className="p-6 border-b border-slate-100 flex items-center justify-between">
-                    <h2 className="text-lg font-black text-slate-900 uppercase tracking-tighter">Current Register</h2>
-                    <div className="flex gap-2">
-                        <button className="p-2 rounded-xl bg-slate-100 text-slate-400 hover:bg-slate-200 transition-colors">
-                            <Store size={18} />
+        {/* Right Pane: Active Cart (40%) */}
+        <S.CartArea>
+            <S.CartHeader>
+                <div className="flex items-center gap-3">
+                  <div className="h-10 w-10 bg-slate-800 rounded-xl flex items-center justify-center text-blue-400">
+                    <Store size={20} />
+                  </div>
+                  <div>
+                    <h2 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Register Active</h2>
+                    <p className="text-[10px] font-bold text-blue-500/80">CORE-STATION-01</p>
+                  </div>
+                </div>
+                <div className="p-2 rounded-xl bg-slate-800 text-slate-500">
+                    <Keyboard size={18} />
+                </div>
+            </S.CartHeader>
+
+            <div className="flex-1 overflow-hidden">
+                <CartSidebar 
+                  cart={cart}
+                  subtotal={subtotal}
+                  tax={tax}
+                  taxPercentage={taxPercentage}
+                  onUpdateQuantity={onUpdateQuantity}
+                  onRemoveItem={onRemoveItem}
+                  onClearCart={onClearCart}
+                  onCheckout={handleCheckout}
+                />
+            </div>
+
+            <S.CartFooter>
+                <div className="flex items-center justify-between px-2">
+                    <div className="flex items-center gap-2">
+                        <Truck size={16} className="text-slate-500" />
+                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Order Method:</span>
+                    </div>
+                    <div className="flex items-center gap-4">
+                        <button 
+                          onClick={() => setShowOrderTypeModal(true)}
+                          className="text-[10px] font-black uppercase tracking-widest text-blue-400 hover:text-blue-300"
+                        >
+                          {pendingOrderType || "In-Store"}
                         </button>
                     </div>
                 </div>
 
-                <div className="flex-1 overflow-hidden">
-                    <CartSidebar 
-                      cart={cart}
-                      subtotal={subtotal}
-                      tax={tax}
-                      taxPercentage={taxPercentage}
-                      onUpdateQuantity={onUpdateQuantity}
-                      onRemoveItem={onRemoveItem}
-                      onClearCart={onClearCart}
-                      onCheckout={handleCheckout}
-                    />
-                </div>
-            </div>
-
-            {/* Massive Footer / Checkout */}
-            <div className="p-8 bg-white border-t border-slate-100 space-y-4">
-                <div className="flex items-center justify-between mb-4 px-2">
-                    <div className="flex items-center gap-2">
-                        <MapPin size={16} className="text-slate-400" />
-                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Fulfillment:</span>
+                <div className="flex flex-col gap-4">
+                    <div className="flex justify-between items-end bg-slate-800/50 p-6 rounded-3xl border border-slate-700/50">
+                        <div className="flex flex-col">
+                           <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 mb-1">Grand Total</span>
+                           <span className="text-4xl font-black tracking-tighter text-white">₱{((subtotal + tax) / 100).toFixed(2)}</span>
+                        </div>
+                        <div className="text-right">
+                           <span className="text-[9px] font-black uppercase tracking-widest text-slate-500">Items: {cart.length}</span>
+                        </div>
                     </div>
-                    <select className="bg-slate-50 border-none text-[10px] font-black uppercase tracking-widest text-slate-900 focus:ring-0 cursor-pointer">
-                        <option>Main Storefront</option>
-                        <option>Bypass Depot</option>
-                    </select>
-                </div>
-
-                <div className="flex flex-col gap-2">
-                    <div className="flex justify-between items-end">
-                        <span className="text-xs font-black uppercase tracking-widest text-slate-400">Total Payable</span>
-                        <span className="text-4xl font-black tracking-tighter text-slate-900">₱{((subtotal + tax) / 100).toFixed(2)}</span>
-                    </div>
+                    
                     <button 
                         onClick={handleCheckout}
-                        className="w-full py-6 mt-4 rounded-[2rem] bg-slate-900 text-white font-black text-lg uppercase tracking-[0.2em] shadow-2xl shadow-slate-200 transition-all hover:bg-black active:scale-[0.98] flex items-center justify-center gap-3"
+                        className="w-full py-6 rounded-[2rem] bg-blue-600 text-white font-black text-lg uppercase tracking-[0.2em] shadow-2xl shadow-blue-900/40 transition-all hover:bg-blue-500 active:scale-[0.98] flex items-center justify-center gap-3"
                     >
                         Process Payment
-                        <span className="text-[10px] opacity-40 font-black tracking-widest">(F9)</span>
+                        <span className="text-[10px] opacity-40 font-black tracking-widest border border-white/20 px-2 py-0.5 rounded">F9</span>
                     </button>
                 </div>
-            </div>
-        </div>
+            </S.CartFooter>
+        </S.CartArea>
 
         {/* Modals remain same, ensuring logic flows */}
         {showOrderTypeModal && (

@@ -36,24 +36,6 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
-            // Group the core UI framework ecosystem and common utilities
-            if (
-              id.includes('react') || 
-              id.includes('react-dom') || 
-              id.includes('react-router') ||
-              id.includes('@mui') || 
-              id.includes('@emotion') || 
-              id.includes('radix-ui') ||
-              id.includes('lucide-react') ||
-              id.includes('date-fns') || 
-              id.includes('redux') || 
-              id.includes('datepicker') || 
-              id.includes('day-picker') ||
-              id.includes('clsx') ||
-              id.includes('tailwind-merge')
-            ) {
-              return 'vendor-framework';
-            }
             // Group heavy animation libraries
             if (id.includes('motion') || id.includes('framer-motion')) {
               return 'vendor-animations';

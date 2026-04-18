@@ -12,21 +12,39 @@ export const DashboardGrid = styled.div`
   }
 `;
 
-export const KPICard = styled(Card)`
+export const KPICard = styled.div`
+  background: white;
+  padding: 2rem;
+  border-radius: 2.5rem;
+  border: 1px solid ${theme.colors.gray[100]};
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);
+
+  &:hover {
+    transform: translateY(-4px);
+    border-color: ${theme.colors.blue[500]}20;
+    box-shadow: 0 20px 40px -12px rgba(0,0,0,0.08);
+  }
 `;
 
 export const KPIIconWrapper = styled.div`
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: ${theme.borderRadius.lg};
-  background-color: ${theme.colors.blue[50]};
+  height: 3.5rem;
+  width: 3.5rem;
+  border-radius: 1rem;
+  background-color: ${theme.colors.gray[50]};
+  color: ${theme.colors.gray[900]};
   display: flex;
   align-items: center;
   justify-content: center;
-  color: ${theme.colors.blue[600]};
+  transition: all 0.2s ease;
+
+  ${KPICard}:hover & {
+    background-color: ${theme.colors.blue[600]};
+    color: white;
+  }
 `;
 
 export const ChartCard = styled(Card)`

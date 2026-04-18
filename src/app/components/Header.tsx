@@ -10,9 +10,10 @@ interface HeaderProps {
 	subtitle: string;
 	showNotifications: boolean;
 	showProfile: boolean;
+	onOpenMessages?: () => void;
 }
 
-const Header = ({ title, subtitle, showNotifications, showProfile }: HeaderProps) => {
+const Header = ({ title, subtitle, showNotifications, showProfile, onOpenMessages }: HeaderProps) => {
 	const [roleDropdownOpen, setRoleDropdownOpen] = useState(false);
 	const navigate = useNavigate();
 	const { user, logout } = useAuth();

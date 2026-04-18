@@ -4,4 +4,5 @@ export interface UsersTableProps {
   onEdit: (user: any) => void;
   onStatusToggle: (user: any) => void;
   onDelete: (user: any) => void;
+  onSelect: (user: any) => void;
 }

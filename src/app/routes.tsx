@@ -64,7 +64,7 @@ export const router = createBrowserRouter([
             )
           },
           { 
-            path: "inventory/ops", 
+            path: "warehouse", 
             element: (
               <DeviceGuard allowed="mobile">
                 <MobileInventoryView />
@@ -72,19 +72,25 @@ export const router = createBrowserRouter([
             )
           },
           { 
-            path: "delivery", 
+            path: "dispatch", 
             element: (
               <DeviceGuard allowed="mobile">
                 <DeliveryBoard />
               </DeviceGuard>
             )
           },
-          { path: "transactions", Component: TransactionHistory },
-          { path: "inventory", Component: InventoryPage },
-          { path: "suppliers", Component: SupplierPage },
-          { path: "finance", Component: FinancePage },
-          { path: "users", Component: UserManagementPage },
-          { path: "settings", Component: SystemSettings },
+          {
+            path: "admin",
+            children: [
+              { index: true, Component: Dashboard },
+              { path: "inventory", Component: InventoryPage },
+              { path: "suppliers", Component: SupplierPage },
+              { path: "finance", Component: FinancePage },
+              { path: "users", Component: UserManagementPage },
+              { path: "settings", Component: SystemSettings },
+              { path: "transactions", Component: TransactionHistory },
+            ]
+          },
           { path: "profile", Component: ProfileScreen },
         ],
       },

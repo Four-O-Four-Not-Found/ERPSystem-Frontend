@@ -31,6 +31,10 @@ export const supplierApi = baseApi.injectEndpoints({
             }),
             invalidatesTags: ['Suppliers', 'Inventory'],
         }),
+        getSupplierMessages: builder.query<any[], number>({
+            query: (id) => `/suppliers/${id}/messages`,
+            providesTags: (result, error, id) => [{ type: 'Suppliers', id: `MESSAGES-${id}` }],
+        }),
     }),
 });
 
@@ -38,4 +42,5 @@ export const {
     useGetSuppliersQuery,
     useGetSupplierByIdQuery,
     useRestockMutation,
+    useGetSupplierMessagesQuery,
 } = supplierApi;

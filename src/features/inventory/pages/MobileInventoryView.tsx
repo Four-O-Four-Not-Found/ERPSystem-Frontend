@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   QrCode, 
   Search, 
@@ -8,146 +8,153 @@ import {
   ChevronRight,
   ShieldCheck,
   AlertTriangle,
-  History
+  History,
+  X,
+  Check
 } from "lucide-react";
+import { Html5QrcodeScanner } from "html5-qrcode";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import DeviceGuard from "../../../app/components/layout/DeviceGuard";
+import { WarehouseCardSkeleton } from "../../../app/components/ui/SkeletonLoaders";
 
-type ViewState = 'landing' | 'scanning' | 'audit' | 'logs';
+interface InventoryItem {
+  id: number;
+  name: string;
+  sku: string;
+  quantity: number;
+  status: 'healthy' | 'low' | 'out';
+  lastAudit: string;
+}
 
 export default function MobileInventoryView() {
-  const [view, setView] = useState<ViewState>('landing');
+  const [view, setView] = useState<'list' | 'scanning'>('list');
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [items, setItems] = useState<InventoryItem[]>([]);
 
-  const renderLanding = () => (
-    <div className="space-y-6 pt-12 pb-24">
-      {/* Header Stat Area */}
-      <div className="px-6 space-y-4">
-        <h1 className="text-3xl font-black text-slate-900 tracking-tight uppercase leading-none">
-          Floor <br/>Operations
-        </h1>
-        <div className="flex gap-4">
-            <div className="p-4 bg-emerald-50 rounded-2xl flex-1 border border-emerald-100">
-                <p className="text-[10px] font-black uppercase text-emerald-600 mb-1">Stock Health</p>
-                <p className="text-xl font-black text-emerald-900">98.2%</p>
-            </div>
-            <div className="p-4 bg-rose-50 rounded-2xl flex-1 border border-rose-100">
-                <p className="text-[10px] font-black uppercase text-rose-600 mb-1">Out Items</p>
-                <p className="text-xl font-black text-rose-900">12</p>
-            </div>
-        </div>
-      </div>
+  useEffect(() => {
+    // Simulate loading inventory
+    const timer = setTimeout(() => {
+      setItems([
+        { id: 1, name: "Industrial Pipe Fitting 20mm", sku: "PIPE-20-FE", quantity: 840, status: 'healthy', lastAudit: "2h ago" },
+        { id: 2, name: "Galvanized Steel Bolt M12", sku: "BOLT-M12-GS", quantity: 12, status: 'low', lastAudit: "4h ago" },
+        { id: 3, name: "Heavy Duty Caster Wheel", sku: "WHEEL-HD-01", quantity: 0, status: 'out', lastAudit: "1d ago" },
+        { id: 4, name: "Welding Rods E6013", sku: "ROD-6013-5KG", quantity: 45, status: 'healthy', lastAudit: "3h ago" },
+      ]);
+      setLoading(false);
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, []);
 
-      {/* Action Buttons */}
-      <div className="px-6 space-y-4 pt-4">
-        <button 
-          onClick={() => setView('scanning')}
-          className="w-full h-24 bg-slate-900 text-white rounded-[2rem] flex items-center justify-between px-8 shadow-2xl shadow-slate-200 active:scale-[0.98] transition-all"
-        >
-          <div className="flex items-center gap-4">
-            <div className="h-12 w-12 bg-white/10 rounded-2xl flex items-center justify-center">
-                <QrCode size={28} />
-            </div>
-            <div className="text-left">
-                <p className="text-sm font-black uppercase tracking-widest">Scan to Adjust</p>
-                <p className="text-[10px] font-medium text-slate-400">Barcode / SKU Scanner</p>
-            </div>
-          </div>
-          <ChevronRight size={20} className="text-slate-600" />
-        </button>
+  useEffect(() => {
+    if (view === 'scanning') {
+      const scanner = new Html5QrcodeScanner("reader", { 
+        fps: 10, 
+        qrbox: { width: 250, height: 250 },
+        rememberLastUsedCamera: true
+      }, false);
 
-        <button 
-          onClick={() => setView('audit')}
-          className="w-full h-24 bg-white border border-slate-200 text-slate-900 rounded-[2rem] flex items-center justify-between px-8 shadow-sm active:scale-[0.98] transition-all"
-        >
-          <div className="flex items-center gap-4">
-            <div className="h-12 w-12 bg-slate-100 rounded-2xl flex items-center justify-center">
-                <Package size={28} className="text-slate-600" />
-            </div>
-            <div className="text-left">
-                <p className="text-sm font-black uppercase tracking-widest">Floor Audit</p>
-                <p className="text-[10px] font-medium text-slate-400">Warehouse Cycle Counts</p>
-            </div>
-          </div>
-          <ChevronRight size={20} className="text-slate-300" />
-        </button>
+      scanner.render((decodedText) => {
+        console.log("Scanned:", decodedText);
+        setSearch(decodedText);
+        setView('list');
+        scanner.clear();
+      }, (error) => {
+        // console.warn(error);
+      });
 
-        <button 
-          onClick={() => setView('logs')}
-          className="w-full h-24 bg-white border border-slate-200 text-slate-900 rounded-[2rem] flex items-center justify-between px-8 shadow-sm active:scale-[0.98] transition-all"
-        >
-          <div className="flex items-center gap-4">
-            <div className="h-12 w-12 bg-slate-100 rounded-2xl flex items-center justify-center">
-                <History size={28} className="text-slate-600" />
-            </div>
-            <div className="text-left">
-                <p className="text-sm font-black uppercase tracking-widest">Sync Logs</p>
-                <p className="text-[10px] font-medium text-slate-400">Recent Transactions</p>
-            </div>
-          </div>
-          <ChevronRight size={20} className="text-slate-300" />
+      return () => {
+        scanner.clear().catch(e => console.log(e));
+      };
+    }
+  }, [view]);
+
+  const renderScanner = () => (
+    <div className="fixed inset-0 z-[100] bg-slate-900 flex flex-col">
+      <div className="p-6 flex items-center justify-between">
+        <h2 className="text-sm font-black uppercase tracking-widest text-white">Live Operations</h2>
+        <button onClick={() => setView('list')} className="p-2 bg-white/10 rounded-xl text-white">
+          <X size={24} />
         </button>
       </div>
-
-      <div className="px-10 py-6 text-center">
-        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-300">Auth Status: Kyle Borja (Whp-01)</p>
-      </div>
-    </div>
-  );
-
-  const renderScanningView = () => (
-    <div className="flex flex-col h-full bg-slate-900 text-white relative">
-      <div className="p-6 flex items-center gap-4 absolute top-0 left-0 right-0 z-20">
-         <button onClick={() => setView('landing')} className="p-2 bg-white/10 rounded-xl">
-             <ArrowLeft size={24} />
-         </button>
-         <h2 className="text-sm font-black uppercase tracking-widest">Live Scanner</h2>
-      </div>
-
-      {/* Camera Mock Viewfinder */}
-      <div className="flex-1 flex items-center justify-center relative">
-         <div className="h-64 w-64 border-2 border-white/20 rounded-3xl relative">
-            <div className="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-blue-500 rounded-tl-xl -translate-x-1 -translate-y-1" />
-            <div className="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-blue-500 rounded-tr-xl translate-x-1 -translate-y-1" />
-            <div className="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-blue-500 rounded-bl-xl -translate-x-1 translate-y-1" />
-            <div className="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-blue-500 rounded-br-xl translate-x-1 translate-y-1" />
-            
-            {/* Scanning line animation */}
-            <div className="absolute left-0 right-0 h-1 bg-blue-500/50 shadow-[0_0_15px_blue] animate-pulse" style={{ top: '50%' }} />
-         </div>
-      </div>
-
-      {/* Controls Overlay */}
-      <div className="bg-slate-900/90 backdrop-blur-md p-8 pt-0 space-y-4">
-         <div className="bg-white/10 p-4 rounded-2xl border border-white/10 flex items-center justify-between">
-            <div className="flex flex-col">
-                <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">Positioning Mode</span>
-                <span className="text-xs font-black">Center Item in Box</span>
-            </div>
-            <div className="h-8 w-8 rounded-lg bg-blue-500 text-white flex items-center justify-center">
-                <ShieldCheck size={18} />
-            </div>
-         </div>
-         <B.Input 
-            placeholder="Manual Entry / Barcode..." 
-            className="h-16 bg-white/5 border-white/10 text-white rounded-2xl text-center font-black uppercase text-sm"
-         />
+      <div className="flex-1 flex flex-col items-center justify-center p-6">
+        <div id="reader" className="w-full max-w-sm rounded-3xl overflow-hidden border-2 border-slate-800 bg-black"></div>
+        <p className="mt-8 text-xs font-black uppercase tracking-widest text-slate-500 text-center">
+          Position Barcode or QR Code <br/>Within Frame
+        </p>
       </div>
     </div>
   );
 
   return (
     <DeviceGuard allowed="mobile">
-      <B.PageContainer className="p-0 bg-slate-50/50 min-h-screen">
-        {view === 'landing' && renderLanding()}
-        {view === 'scanning' && renderScanningView()}
-        {(view === 'audit' || view === 'logs') && (
-           <div className="p-8 pt-24 text-center space-y-4">
-             <button onClick={() => setView('landing')} className="text-blue-600 font-bold text-sm">Return Home</button>
-             <h1 className="text-xl font-black uppercase tracking-tighter">Under Maintenance</h1>
-             <p className="text-slate-400 text-xs">Standardized operational node {view.toUpperCase()} coming soon.</p>
+      <div className="min-h-screen bg-slate-50 flex flex-col pb-32">
+        {/* Mobile Header */}
+        <div className="bg-white p-6 pt-12 pb-8 border-b border-slate-100 sticky top-0 z-50">
+           <div className="flex items-center justify-between mb-6">
+               <h1 className="text-2xl font-black text-slate-900 tracking-tighter uppercase line-clamp-1">Floor Inventory</h1>
+               <div className="h-10 w-10 bg-slate-100 rounded-xl flex items-center justify-center text-slate-400">
+                  <RotateCcw size={18} />
+               </div>
            </div>
-        )}
-      </B.PageContainer>
+           
+           <div className="relative">
+              <Search size={18} className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input 
+                type="text"
+                placeholder="Search Item or SKU..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full h-14 pl-14 pr-6 bg-slate-100 border-none rounded-2xl text-xs font-black uppercase tracking-wider focus:ring-2 focus:ring-blue-500/20 transition-all"
+              />
+           </div>
+        </div>
+
+        {/* Content Area */}
+        <div className="flex-1 p-6 space-y-4">
+          {loading ? (
+             <WarehouseCardSkeleton />
+          ) : (
+            items.map((item) => (
+              <div key={item.id} className="bg-white rounded-[2.5rem] border border-slate-100 p-6 shadow-sm active:scale-[0.98] transition-all">
+                <div className="flex justify-between items-start mb-4">
+                   <div>
+                      <h3 className="text-sm font-bold text-slate-900 leading-tight mb-1">{item.name}</h3>
+                      <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">{item.sku}</p>
+                   </div>
+                   <div className={`h-8 w-8 rounded-xl flex items-center justify-center ${
+                      item.status === 'healthy' ? 'bg-emerald-50 text-emerald-600' : 
+                      item.status === 'low' ? 'bg-amber-50 text-amber-600' : 'bg-rose-50 text-rose-600'
+                   }`}>
+                      {item.status === 'healthy' ? <Check size={18} /> : <AlertTriangle size={18} />}
+                   </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-4 border-t border-slate-50">
+                    <div className="flex flex-col">
+                       <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">Available Quantity</span>
+                       <span className="text-2xl font-black text-slate-900 tracking-tighter">{item.quantity} units</span>
+                    </div>
+                    <div className="text-right">
+                       <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">Last Audit</span>
+                       <p className="text-[10px] font-bold text-slate-900 uppercase">{item.lastAudit}</p>
+                    </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Float Action Button (FAB) */}
+        <button 
+          onClick={() => setView('scanning')}
+          className="fixed bottom-8 right-8 h-20 w-20 bg-slate-900 text-white rounded-full flex items-center justify-center shadow-2xl shadow-slate-400 active:scale-95 transition-all z-[90]"
+        >
+          <QrCode size={32} />
+        </button>
+
+        {view === 'scanning' && renderScanner()}
+      </div>
     </DeviceGuard>
   );
 }

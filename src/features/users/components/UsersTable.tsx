@@ -10,6 +10,7 @@ export default function UsersTable({
   onStatusToggle,
   onDelete,
   onAdd,
+  onSelect,
 }: UsersTableProps & { onAdd: () => void }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: "asc" | "desc" } | null>(null);
@@ -113,7 +114,11 @@ export default function UsersTable({
                 const isActive = user.status === "Active";
                 
                 return (
-                  <tr key={user.id} className="group transition-colors hover:bg-slate-50/50">
+                  <tr 
+                    key={user.id} 
+                    onClick={() => onSelect(user)}
+                    className="group transition-colors hover:bg-slate-50/50 cursor-pointer"
+                  >
                     <td className="px-8 py-5">
                       <div className="font-black text-slate-900 group-hover:text-blue-600 transition-colors">{user.name}</div>
                       <div className="font-mono text-[10px] font-black text-slate-400 uppercase tracking-tighter mt-0.5">{user.id}</div>

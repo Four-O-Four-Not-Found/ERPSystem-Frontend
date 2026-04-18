@@ -14,6 +14,7 @@ import { MapPin } from "lucide-react";
 import InventoryTable from "../components/InventoryTable";
 import InventoryHistoryTable from "../components/InventoryHistoryTable";
 import WarehouseTable from "../components/WarehouseTable";
+import WarehouseNodes from "../components/WarehouseNodes";
 import { useInventoryPage } from "../hooks/useInventoryPage";
 import { Warehouse } from "../../../core/types/inventory";
 import { useAuth } from "../../../app/auth";
