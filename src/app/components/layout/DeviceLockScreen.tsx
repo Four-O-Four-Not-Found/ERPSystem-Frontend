@@ -26,7 +26,7 @@ const DeviceLockScreen: React.FC<DeviceLockScreenProps> = ({ requiredDevice, cur
             Switch Hardware
           </h2>
           <p className="text-slate-400 font-medium text-lg leading-relaxed">
-            The <span className="text-blue-400 font-bold">OptiCore {requiredDevice === 'desktop' ? 'POS' : 'Operations'}</span> module is optimized strictly for {requiredDevice} use.
+            The <span className="text-blue-400 font-bold">WareSense {requiredDevice === 'desktop' ? 'POS' : 'Operations'}</span> module is optimized strictly for {requiredDevice} use.
           </p>
         </div>
 

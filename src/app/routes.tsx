@@ -4,7 +4,7 @@ import Layout from "./components/Layout";
 import Dashboard from "./components/Dashboard";
 import { AuthProvider } from "./auth";
 import LoadingBar from "./components/LoadingBar";
-import LoadingScreen from "./components/LoadingScreen";
+import { LoadingIndicator } from "./components/LoadingIndicator";
 import ErrorScreen from "./components/ErrorScreen";
 
 import DeviceGuard from "./components/layout/DeviceGuard";
@@ -19,7 +19,6 @@ const SupplierPage = lazy(() => import("../features/suppliers/pages/SupplierPage
 const FinancePage = lazy(() => import("../features/finance/pages/FinancePage"));
 const UserManagementPage = lazy(() => import("../features/users/pages/UserManagementPage"));
 const SystemSettings = lazy(() => import("../features/settings/pages/SystemSettings"));
-const TransactionHistory = lazy(() => import("./components/TransactionHistory"));
 const LoginScreen = lazy(() => import("./components/LoginScreen"));
 const ProfileScreen = lazy(() => import("./components/ProfileScreen"));
 
@@ -88,7 +87,6 @@ export const router = createBrowserRouter([
               { path: "finance", Component: FinancePage },
               { path: "users", Component: UserManagementPage },
               { path: "settings", Component: SystemSettings },
-              { path: "transactions", Component: TransactionHistory },
             ]
           },
           { path: "profile", Component: ProfileScreen },

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { DollarSign, Truck, Receipt, Wallet, Bell } from "lucide-react";
+import { DollarSign, Truck, Receipt, Wallet, Bell, ArrowRight, History, Box, User as UserIcon } from "lucide-react";
 import KPISection from "./dashboard/KPISection";
 import DashboardCharts from "./dashboard/DashboardCharts";
 import DashboardReports from "./dashboard/DashboardReports";
@@ -12,11 +12,11 @@ import {
 } from "../../features/dashboard/api/dashboardApi";
 import * as B from "../../core/styles/BaseComponents.styles";
 import MessageDrawer from "./ui/MessageDrawer";
+import RightDrawer from "./ui/RightDrawer";
 
 const Dashboard = () => {
-  console.log("Dashboard: Rendering Pillar Transformation layout");
-  const [expandedReports, setExpandedReports] = useState<string[]>(["sales"]);
   const [isMessagesOpen, setIsMessagesOpen] = useState(false);
+  const [selectedActivity, setSelectedActivity] = useState<any>(null);
 
   const { data: stats, isLoading: statsLoading } = useGetDashboardStatsQuery();
   const { data: salesChart, isLoading: salesLoading } = useGetSalesChartQuery();
@@ -26,12 +26,6 @@ const Dashboard = () => {
 
   const handleGenerateReport = (reportType: string) => {
     console.log("Generating report:", reportType);
-  };
-
-  const toggleReport = (report: string) => {
-    setExpandedReports((prev: string[]) => 
-      prev.includes(report) ? prev.filter((r: string) => r !== report) : [...prev, report]
-    );
   };
 
   const kpiData = [
@@ -61,65 +55,81 @@ const Dashboard = () => {
     },
   ];
 
-  const mockAlerts = [
-    {
-        id: 'msg-1',
-        type: 'message' as const,
-        title: 'New Message from Supplier',
-        message: 'Industrial Hardware Inc. sent a voucher update 10m ago.',
-        count: 1
-    },
-    ...(activity?.lowStockItems?.slice(0, 2).map((item: any) => ({
-        id: item.sku,
-        type: 'stock' as const,
-        title: `LOW STOCK: ${item.sku}`,
-        message: `${item.name} is low in ${item.warehouse}.`,
-        count: item.stock
-    })) || [])
-  ];
-
-  const mockActivities = activity?.recentTransactions?.map((txn: any) => ({
-    id: txn.id,
-    type: 'sale' as const,
-    title: `Order Processed: ${txn.id}`,
-    user: "System Admin",
-    timestamp: txn.time,
-    details: `Sale to ${txn.customer} worth ₱${txn.amount.toLocaleString()}`,
-    amount: `₱${txn.amount.toLocaleString()}`
-  })) || [];
+  const recentTransactions = activity?.recentTransactions || [];
 
   return (
     <B.PageContainer className="overflow-hidden">
-      <div className="flex items-center justify-between mb-6 shrink-0">
-        <div>
-          <h1 className="text-xl font-black text-slate-900 tracking-[0.2em] uppercase">Executive Terminal</h1>
-          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-1">Institutional Operations Oversight // Node-01</p>
-        </div>
-        <button 
-            onClick={() => setIsMessagesOpen(true)}
-            className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-slate-900 text-white shadow-xl shadow-slate-200 active:scale-95 transition-all"
-        >
-            <Bell size={18} />
-            <span className="text-[10px] font-black uppercase tracking-widest">Comm Hub</span>
-        </button>
+      <div className="flex items-center justify-end mb-6 shrink-0 gap-3">
+            <div className="flex items-center gap-2 px-4 py-2 bg-emerald-50 rounded-xl border border-emerald-100">
+                <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-[10px] font-black uppercase tracking-widest text-emerald-700">System Link Active</span>
+            </div>
+            <button 
+                onClick={() => setIsMessagesOpen(true)}
+                className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-slate-900 text-white shadow-xl shadow-slate-200 active:scale-95 transition-all"
+            >
+                <Bell size={18} />
+                <span className="text-[10px] font-black uppercase tracking-widest">Comm Hub</span>
+            </button>
       </div>
 
-      <div className="flex-1 overflow-auto no-scrollbar space-y-8 pr-2">
-        {/* Row 1: KPI Cards */}
+      <div className="flex-1 overflow-auto no-scrollbar space-y-8 pr-2 pb-10">
         <section>
           <KPISection data={kpiData} loading={statsLoading} />
         </section>
 
-        {/* Row 2: Sales Trend (Full Width) */}
-        <section className="bg-white rounded-[2rem] border border-slate-100 p-8 shadow-sm">
-           <DashboardCharts data={salesChart || []} loading={salesLoading} layout="grid" />
-        </section>
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+            <section className="xl:col-span-2 bg-white rounded-[2.5rem] border border-slate-100 p-8 shadow-sm">
+                <div className="flex items-center justify-between mb-8">
+                    <div>
+                        <h2 className="text-sm font-black text-slate-900 uppercase tracking-widest">Revenue Velocity</h2>
+                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Institutional Growth Index</p>
+                    </div>
+                </div>
+                <div className="h-[400px]">
+                    <DashboardCharts data={salesChart || []} loading={salesLoading} layout="grid" />
+                </div>
+            </section>
 
-        {/* Row 3: Interactive Summary Reports */}
+            <section className="bg-white rounded-[2.5rem] border border-slate-100 p-8 shadow-sm flex flex-col">
+                <div className="flex items-center justify-between mb-8">
+                    <div>
+                        <h2 className="text-sm font-black text-slate-900 uppercase tracking-widest">Recent Activity</h2>
+                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Live Transaction Stream</p>
+                    </div>
+                    <History size={18} className="text-slate-300" />
+                </div>
+                <div className="flex-1 space-y-4 overflow-auto custom-scrollbar pr-2">
+                    {recentTransactions.map((txn: any) => (
+                        <div 
+                            key={txn.id} 
+                            onClick={() => setSelectedActivity(txn)}
+                            className="p-4 rounded-2xl bg-slate-50 border border-transparent hover:border-blue-100 hover:bg-white transition-all cursor-pointer group"
+                        >
+                            <div className="flex items-center justify-between mb-2">
+                                <span className="text-[9px] font-black uppercase text-blue-500 tracking-widest">{txn.id}</span>
+                                <span className="text-[9px] font-black text-slate-400 uppercase">{txn.time}</span>
+                            </div>
+                            <h4 className="text-xs font-black text-slate-900 uppercase tracking-tight">{txn.customer || "Walking Customer"}</h4>
+                            <div className="flex items-center justify-between mt-3">
+                                <p className="text-[10px] font-medium text-slate-500">Amount: ₱{txn.amount.toLocaleString()}</p>
+                                <ArrowRight size={14} className="text-slate-300 group-hover:text-blue-500 transition-colors" />
+                            </div>
+                        </div>
+                    ))}
+                    {recentTransactions.length === 0 && (
+                        <div className="flex flex-col items-center justify-center py-10 text-slate-300 italic text-xs">
+                            Synthesizing live logs...
+                        </div>
+                    )}
+                </div>
+            </section>
+        </div>
+
         <section>
           <DashboardReports 
-            expandedReports={expandedReports}
-            toggleReport={toggleReport}
+            expandedReports={[]}
+            toggleReport={() => {}}
             onGenerateReport={handleGenerateReport}
             salesData={salesChart || []}
             inventoryData={activity?.lowStockItems || []}
@@ -130,6 +140,60 @@ const Dashboard = () => {
       </div>
 
       <MessageDrawer isOpen={isMessagesOpen} onClose={() => setIsMessagesOpen(false)} />
+
+      <RightDrawer
+        isOpen={!!selectedActivity}
+        onClose={() => setSelectedActivity(null)}
+        title="Activity Node Analysis"
+        description="Deep dive into system transaction event"
+      >
+        {selectedActivity && (
+          <div className="space-y-8">
+            <div className="flex flex-col items-center text-center p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100">
+               <div className="h-20 w-20 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-blue-500 mb-6 shadow-sm">
+                  <Receipt size={32} />
+               </div>
+               <h3 className="text-xl font-black text-slate-900 uppercase tracking-tight">Sale Processed</h3>
+               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-500 mt-2">TXN_ID: {selectedActivity.id}</p>
+            </div>
+
+            <div className="p-6 bg-white border border-slate-100 rounded-3xl space-y-4">
+                <div className="flex items-center justify-between">
+                    <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">Merchant Node</span>
+                    <span className="text-[10px] font-bold text-slate-900">Main POS Terminal</span>
+                </div>
+                <div className="flex items-center justify-between">
+                    <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">Timestamp</span>
+                    <span className="text-[10px] font-bold text-slate-900">{selectedActivity.time}</span>
+                </div>
+                <div className="flex items-center justify-between pt-4 border-t border-slate-50">
+                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-900">Total Value</span>
+                    <span className="text-lg font-black text-blue-600">₱{selectedActivity.amount.toLocaleString()}</span>
+                </div>
+            </div>
+
+            <div className="space-y-4">
+                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Associated Entities</h4>
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 flex items-center gap-3">
+                        <UserIcon size={16} className="text-slate-400" />
+                        <div>
+                            <span className="text-[8px] font-black uppercase text-slate-400 block">Operator</span>
+                            <span className="text-[10px] font-bold text-slate-900">System Admin</span>
+                        </div>
+                    </div>
+                    <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 flex items-center gap-3">
+                        <Box size={16} className="text-slate-400" />
+                        <div>
+                            <span className="text-[8px] font-black uppercase text-slate-400 block">Warehouse</span>
+                            <span className="text-[10px] font-bold text-slate-900">WH-Alpha</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+          </div>
+        )}
+      </RightDrawer>
     </B.PageContainer>
   );
 };

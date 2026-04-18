@@ -22,8 +22,9 @@ export default function InventoryTable({
   onOpenEditModal,
   onDeleteProduct,
   onOpenAddModal,
+  onSelect,
   loading,
-}: InventoryTableProps & { onOpenAddModal: () => void }) {
+}: InventoryTableProps) {
   
   const columns: Column<ProductView>[] = [
     {
@@ -136,6 +137,7 @@ export default function InventoryTable({
       data={products}
       columns={columns}
       isLoading={loading}
+      onRowClick={onSelect}
       rightActions={rightActions}
       searchPlaceholder="Filter inventory catalog..."
       className="border-t-4 border-t-emerald-600"

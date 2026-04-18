@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import { X, Smartphone, ShoppingBag, Calculator } from "lucide-react";
-import { Product } from "../../../core/types/inventory";
+import { ProductView } from "../../../core/types/inventory";
 import { Supplier } from "../../../core/types/supplier";
 
 interface RestockModalProps {
-  product: Product;
+  product: ProductView;
   suppliers: Supplier[];
   onClose: () => void;
   onSubmit: (data: { supplierId: number; quantity: number; unitCost: number }) => void;

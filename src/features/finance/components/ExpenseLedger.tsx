@@ -4,19 +4,19 @@ import {
   Search, 
   Download,
   Filter,
-  ArrowUpRight,
   ArrowDownRight,
   MoreHorizontal
 } from "lucide-react";
 import * as B from "../../../core/styles/BaseComponents.styles";
-import { Transaction } from "../api/financeApi";
+import { Transaction as FinanceTransaction } from "../api/financeApi";
 
-interface ExpenseLedgerProps {
-  expenses: Transaction[];
+export interface IExpenseLedgerProps {
+  expenses: FinanceTransaction[];
   loading: boolean;
+  onSelect?: (expense: FinanceTransaction) => void;
 }
 
-const ExpenseLedger: React.FC<ExpenseLedgerProps> = ({ expenses, loading }) => {
+export default function ExpenseLedger({ expenses, loading, onSelect }: IExpenseLedgerProps) {
   return (
     <div className="flex flex-col h-full bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
       {/* Table Header / Actions */}
@@ -62,7 +62,11 @@ const ExpenseLedger: React.FC<ExpenseLedgerProps> = ({ expenses, loading }) => {
           </thead>
           <tbody className="divide-y divide-slate-100">
             {expenses.map((expense) => (
-              <tr key={expense.id} className="group hover:bg-slate-50/50 transition-colors">
+              <tr 
+                key={expense.id} 
+                className="group hover:bg-slate-50/50 transition-colors cursor-pointer"
+                onClick={() => onSelect?.(expense)}
+              >
                 <td className="px-6 py-4">
                   <p className="text-xs font-bold text-slate-900">
                     {expense.date ? new Date(expense.date).toLocaleDateString() : "N/A"}
@@ -140,6 +144,4 @@ const ExpenseLedger: React.FC<ExpenseLedgerProps> = ({ expenses, loading }) => {
       </div>
     </div>
   );
-};
-
-export default ExpenseLedger;
+}

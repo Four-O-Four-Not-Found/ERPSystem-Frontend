@@ -5,7 +5,11 @@ import { PurchaseOrder } from "../../../core/types/supplier";
 
 import { SupplierPurchaseOrdersProps } from "./SupplierPurchaseOrders.types";
 
-export default function SupplierPurchaseOrders({ orders, onCreateVoucher }: SupplierPurchaseOrdersProps & { onCreateVoucher: () => void }) {
+export default function SupplierPurchaseOrders({ 
+  orders, 
+  onCreateVoucher, 
+  onSelect 
+}: SupplierPurchaseOrdersProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortConfig, setSortConfig] = useState<{ key: keyof PurchaseOrder; direction: "asc" | "desc" } | null>(null);
 
@@ -91,7 +95,11 @@ export default function SupplierPurchaseOrders({ orders, onCreateVoucher }: Supp
             {processedOrders.map((po: PurchaseOrder) => {
               const isReceived = po.status === "received";
               return (
-                <tr key={po.po_id} className="group hover:bg-slate-50/50 transition-colors">
+                <tr 
+                  key={po.po_id} 
+                  onClick={() => onSelect?.(po.po_id || "")}
+                  className="group hover:bg-slate-50/50 transition-colors cursor-pointer"
+                >
                   <td className="px-8 py-5">
                     <span className="font-mono text-xs font-black text-slate-900 group-hover:text-blue-600 transition-colors">{po.po_id}</span>
                   </td>

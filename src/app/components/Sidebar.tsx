@@ -25,16 +25,16 @@ const Sidebar = ({ collapsed, onToggle, navItems }: SidebarProps) => {
 			<S.SidebarHeader>
 				{!collapsed && (
 					<S.LogoContainer>
-						<S.LogoImage src="/logo.jpg" alt="OptiCore logo" />
+						<S.LogoImage src="/logo.jpg" alt="WareSense logo" />
 						<div>
 							<span className="block font-semibold text-slate-900 text-sm xl:text-base">
-								OptiCore
+								WareSense
 							</span>
 						</div>
 					</S.LogoContainer>
 				)}
 				{collapsed && (
-					<S.LogoImage src="/logo.jpg" alt="OptiCore logo" />
+					<S.LogoImage src="/logo.jpg" alt="WareSense logo" />
 				)}
 				<button
 					onClick={onToggle}

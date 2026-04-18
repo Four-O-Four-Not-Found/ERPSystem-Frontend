@@ -76,7 +76,7 @@ type AuthContextValue = {
   updateUserProfile: (profile: Partial<Pick<AuthUser, "firstname" | "lastname">>) => void;
 };
 
-const AUTH_STORAGE_KEY = "hardware-erp-auth";
+const AUTH_STORAGE_KEY = "waresense-auth";
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 

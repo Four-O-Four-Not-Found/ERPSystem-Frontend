@@ -7,5 +7,7 @@ export interface InventoryTableProps {
   onOpenRestockModal: (product: ProductView) => void;
   onOpenEditModal: (product: ProductView) => void;
   onDeleteProduct: (product: ProductView) => void;
+  onOpenAddModal: () => void;
+  onSelect?: (product: ProductView) => void;
   loading?: boolean;
 }

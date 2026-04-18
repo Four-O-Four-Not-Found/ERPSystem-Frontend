@@ -7,7 +7,7 @@ describe('InventoryService', () => {
     
     expect(response.data).toHaveLength(1);
     expect(response.data[0].product_name).toBe('Test Product 1');
-    expect(response.totalRecords).toBe(1);
+    expect(response.total_records).toBe(1);
   });
 
   it('should add a new product', async () => {

@@ -10,11 +10,14 @@ import {
 	ShieldCheck,
 	Settings,
 	ClipboardList,
+	Wallet,
 } from "lucide-react";
 
 export const navItems = [
 	{ path: "/", icon: LayoutDashboard, label: "Home Dashboard", roles: ["admin", "inventory_manager"] },
-	{ path: "/admin/finance", icon: DollarSign, label: "Sales & Financials", roles: ["admin"] },
+	{ path: "/admin/finance", icon: DollarSign, label: "Core Financials", roles: ["admin"] },
+	{ path: "/admin/sales", icon: Receipt, label: "Sales Register", roles: ["admin"] },
+	{ path: "/admin/expenses", icon: Wallet, label: "Expense Ledger", roles: ["admin"] },
 	{ path: "/admin/inventory", icon: Package, label: "Global Inventory", roles: ["admin", "inventory_manager"] },
 	{ path: "/admin/suppliers", icon: Users, label: "Procurement Hub", roles: ["admin", "inventory_manager"] },
 	{ path: "/admin/transactions", icon: ClipboardList, label: "Records Ledger", roles: ["admin", "inventory_manager"] },
@@ -29,15 +32,23 @@ export const pageMeta: Record<string, { title: string; subtitle: string }> = {
 		title: "Executive Dashboard",
 		subtitle: "5-second pulse check on business vitals",
 	},
-	"/finance": {
-		title: "Sales & Financials",
-		subtitle: "Revenue tracking and expense management",
+	"/admin/finance": {
+		title: "Core Financial Analytics",
+		subtitle: "High-level institutional P&L oversight",
 	},
-	"/inventory": {
+    "/admin/sales": {
+		title: "Sales Register",
+		subtitle: "Point-of-sale transaction ledger",
+	},
+    "/admin/expenses": {
+		title: "Expense Register",
+		subtitle: "Operating outcomes and procurement vouchers",
+	},
+	"/admin/inventory": {
 		title: "Global Inventory Hub",
 		subtitle: "Consolidated asset tracking across warehouses",
 	},
-	"/suppliers": {
+	"/admin/suppliers": {
 		title: "Procurement & Suppliers",
 		subtitle: "Supply chain governance and purchase orders",
 	},
@@ -45,7 +56,7 @@ export const pageMeta: Record<string, { title: string; subtitle: string }> = {
 		title: "Master Product Catalog",
 		subtitle: "Centralized SKU and pricing control",
 	},
-	"/users": {
+	"/admin/users": {
 		title: "Human Resources",
 		subtitle: "Staff roster and access management",
 	},

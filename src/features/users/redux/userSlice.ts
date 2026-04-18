@@ -2,8 +2,8 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { Staff, StaffInformation } from '../../../core/types/auth';
 import { readStorage, writeStorage } from '../../../core/utils/persistence';
 
-const STAFFS_STORAGE_KEY = "erp.staffs.v2";
-const STAFF_INFORMATION_STORAGE_KEY = "erp.staff-information.v2";
+const STAFFS_STORAGE_KEY = "waresense.staffs.v2";
+const STAFF_INFORMATION_STORAGE_KEY = "waresense.staff-information.v2";
 
 interface UserState {
   users: Staff[];

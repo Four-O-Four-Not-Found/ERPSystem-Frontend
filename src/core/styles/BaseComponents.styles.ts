@@ -275,3 +275,41 @@ export const Grid = styled.div<{ columns?: { default: number, md?: number, lg?: 
     grid-template-columns: repeat(${props => props.columns?.lg || props.columns?.md || props.columns?.default || 1}, minmax(0, 1fr));
   }
 `;
+
+export const MainLayout7030 = styled.div`
+  display: flex;
+  flex-direction: column;
+  height: 90vh;
+  gap: 1.5rem;
+  width: 100%;
+  
+  @media (min-width: 1024px) {
+    flex-direction: row;
+  }
+`;
+
+export const LeftColumn = styled.div`
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  
+  @media (min-width: 1024px) {
+    flex: 0 0 70%;
+    max-width: 70%;
+  }
+`;
+
+export const RightColumn = styled.div`
+  display: none;
+  
+  @media (min-width: 1024px) {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 30%;
+    max-width: 30%;
+    height: 100%;
+    min-height: 0;
+  }
+`;

@@ -188,7 +188,6 @@ export default function ProfileScreen() {
                 {initials}
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-medium uppercase tracking-[0.24em] text-white/70">Staff Profile</p>
                 <h1 className="mt-2 truncate text-2xl font-semibold sm:text-3xl">{fullName || user?.staff_id}</h1>
                 <p className="mt-2 text-sm text-white/80 sm:text-base">{getRoleLabel(user?.staff_type ?? "")}</p>
               </div>
