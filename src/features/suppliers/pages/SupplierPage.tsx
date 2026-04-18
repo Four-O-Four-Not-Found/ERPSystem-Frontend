@@ -9,11 +9,12 @@ import {
   ArrowRight
 } from "lucide-react";
 
-import SupplierSidebar from "../components/SupplierSidebar";
+import SupplierTable from "../components/SupplierTable";
 import SupplierDetails from "../components/SupplierDetails";
 import SupplierPurchaseOrders from "../components/SupplierPurchaseOrders";
 import POKanbanBoard from "../components/POKanbanBoard";
 import PODetailDrawer from "../components/PODetailDrawer";
+import RightDrawer from "../../../app/components/ui/RightDrawer";
 
 import { useSuppliersPage } from "../hooks/useSuppliersPage";
 import * as S from "./SupplierPage.styles";
@@ -22,6 +23,7 @@ import * as B from "../../../core/styles/BaseComponents.styles";
 export default function ProcurementPage() {
   const [activeTab, setActiveTab] = useState("directory");
   const [selectedPOId, setSelectedPOId] = useState<string | null>(null);
+  const [isDetailDrawerOpen, setIsDetailDrawerOpen] = useState(false);
 
   const {
     suppliers,
@@ -35,6 +37,11 @@ export default function ProcurementPage() {
     setSearchQuery,
     getLeadTime,
   } = useSuppliersPage();
+
+  const handleViewDetails = (supplier: any) => {
+    setSelectedSupplierId(supplier.supplier_id);
+    setIsDetailDrawerOpen(true);
+  };
 
   const mockAllPOsForKanban = useMemo(() => {
     // If no POs are loaded yet, we'll provide a few mocks to show the UI
@@ -68,46 +75,39 @@ export default function ProcurementPage() {
         </S.HeaderContent>
       </S.SupplyHeader>
 
-      <S.MainGrid>
-        <S.SidebarArea>
-          <SupplierSidebar 
+      <S.MainGrid style={{ gridTemplateColumns: '65% 35%' }}>
+        <div className="h-full overflow-hidden flex flex-col p-4 bg-slate-50/10">
+          <SupplierTable 
             suppliers={suppliers}
-            selectedSupplierId={selectedSupplierId}
-            onSelectSupplier={setSelectedSupplierId}
+            selectedId={selectedSupplierId}
+            onSelect={setSelectedSupplierId}
+            onViewDetails={handleViewDetails}
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
-            getLeadTime={getLeadTime}
-            onAddSupplier={() => console.log("Add Supplier Modal")}
+            isLoading={false}
           />
-        </S.SidebarArea>
+        </div>
 
-        <S.ContentArea>
-          {selectedSupplier ? (
-            <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-300">
-              <SupplierDetails 
-                supplier={selectedSupplier}
-                performance={selectedPerformance}
-                linkedProductsCount={linkedProductsCount}
-              />
-               <SupplierPurchaseOrders 
-                orders={purchaseOrders}
-                onCreateVoucher={() => console.log("Create Voucher for", selectedSupplierId)}
-              />
-            </div>
-          ) : (
-            <S.EmptyState>
-               <div className="icon-wrapper">
-                 <div className="pulse-bg" />
-                 <div className="icon-box">
-                   <Users size={48} />
-                 </div>
-               </div>
-               <h3>No Selection</h3>
-               <p>Select a partner from the index to view strategic context and active vouchers.</p>
-            </S.EmptyState>
-          )}
-        </S.ContentArea>
+        <div className="h-full overflow-hidden flex flex-col p-4 bg-slate-50/10 border-l border-slate-100">
+           <SupplierPurchaseOrders 
+            orders={purchaseOrders}
+            onCreateVoucher={() => console.log("Create Voucher for", selectedSupplierId)}
+          />
+        </div>
       </S.MainGrid>
+
+      <RightDrawer
+        isOpen={isDetailDrawerOpen}
+        onClose={setIsDetailDrawerOpen}
+        title="Supplier Strategic Profile"
+        description={`${selectedSupplier?.supplier_name || 'Vendor'} Indexing & Performance Analysis`}
+      >
+        <SupplierDetails 
+          supplier={selectedSupplier}
+          performance={selectedPerformance}
+          linkedProductsCount={linkedProductsCount}
+        />
+      </RightDrawer>
 
       <PODetailDrawer 
         isOpen={!!selectedPOId}

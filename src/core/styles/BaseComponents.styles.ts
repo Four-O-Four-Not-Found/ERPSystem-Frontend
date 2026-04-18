@@ -40,14 +40,15 @@ export const StatCard = styled(Card)`
   
   .label {
     font-size: 0.875rem;
-    color: ${theme.colors.gray[600]};
+    color: ${theme.colors.slate[600]};
+    font-weight: 600;
   }
   
   .value {
     font-size: 1.5rem;
-    font-weight: ${theme.typography.fontWeight.semibold};
-    color: ${theme.colors.gray[900]};
-    margin-top: 0.5rem;
+    font-weight: 900;
+    color: ${theme.colors.slate[900]};
+    margin-top: 0.25rem;
   }
   
   .icon-wrapper {

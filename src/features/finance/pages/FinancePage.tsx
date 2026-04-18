@@ -34,6 +34,7 @@ export default function SalesFinancialsPage() {
   } = useFinancePage();
 
   const { data: salesHistory, isLoading: salesLoading } = useGetTransactionHistoryQuery({ pageNumber: 1, pageSize: 50 });
+  const { users: staffInformation } = useAppSelector(state => state.users);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterType, setFilterType] = useState("all");
 

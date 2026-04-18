@@ -205,10 +205,7 @@ const TransactionHistory = () => {
           selectedId={selectedTransactionId}
           onSelect={setSelectedTransactionId}
           staffInformation={staffInformation}
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
-          filterType={filterType}
-          setFilterType={setFilterType as any}
+          onOpenReport={() => setShowReportModal(true)}
           onOpenTaxModal={() => { setTaxInput(String(taxConfiguration.percentage)); setShowTaxModal(true); }}
         />
         <S.StickySidebar>
@@ -218,11 +215,6 @@ const TransactionHistory = () => {
           />
         </S.StickySidebar>
       </S.HistoryGrid>
-
-      <S.FloatingButton onClick={() => setShowReportModal(true)}>
-        <FileText size={20} />
-        <span>Create Report</span>
-      </S.FloatingButton>
 
       <TaxModal 
         isOpen={showTaxModal}
