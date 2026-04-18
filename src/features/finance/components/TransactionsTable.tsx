@@ -1,14 +1,7 @@
-interface Transaction {
-  id: string;
-  type: string;
-  description: string;
-  amount: string;
-  date: string;
-  status: string;
-}
+import { FinanceTransactionPreview } from "../../../core/types/finance";
 
 interface TransactionsTableProps {
-  transactions: Transaction[];
+  transactions: FinanceTransactionPreview[];
 }
 
 export default function TransactionsTable({ transactions }: TransactionsTableProps) {

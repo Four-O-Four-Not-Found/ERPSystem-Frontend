@@ -3,25 +3,12 @@ import * as S from "../Dashboard.styles";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { SkeletonBase } from "../ui/skeleton";
 
-interface Transaction {
-  id: string;
-  customer: string;
-  amount: number;
-  status: string;
-  time: string;
-}
-
-interface StockItem {
-  sku: string;
-  name: string;
-  stock: number;
-  min: number;
-  warehouse: string;
-}
+import { SkeletonBase } from "../ui/skeleton";
+import { RecentTransactionPreview, LowStockAlert } from "../../../core/types/dashboard";
 
 interface RecentActivityProps {
-  transactions: Transaction[];
-  lowStockItems: StockItem[];
+  transactions: RecentTransactionPreview[];
+  lowStockItems: LowStockAlert[];
   loading?: boolean;
 }
 

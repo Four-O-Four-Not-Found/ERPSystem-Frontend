@@ -1,15 +1,7 @@
 import { History, ArrowUpDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { InventoryHistoryEntry } from "../../../core/types/inventory";
 import { SkeletonBase } from "../../../app/components/ui/skeleton";
-
-interface InventoryHistoryTableProps {
-  data: InventoryHistoryEntry[];
-  pageNumber: number;
-  totalPages: number;
-  totalRecords: number;
-  onPageChange: (page: number) => void;
-  loading?: boolean;
-}
+import { InventoryHistoryTableProps } from "./InventoryHistoryTable.types";
 
 const getTransactionTypeColor = (type: string) => {
   switch (type?.toLowerCase()) {
@@ -23,9 +15,9 @@ const getTransactionTypeColor = (type: string) => {
 
 export default function InventoryHistoryTable({
   data,
-  pageNumber,
-  totalPages,
-  totalRecords,
+  page_number,
+  total_pages,
+  total_records,
   onPageChange,
   loading,
 }: InventoryHistoryTableProps) {
@@ -98,24 +90,24 @@ export default function InventoryHistoryTable({
 
       <div className="flex items-center justify-between border-x border-b border-gray-200 bg-gray-50/50 px-5 py-3 rounded-b-lg">
         <div className="text-xs font-medium text-slate-500">
-          Showing <span className="font-bold text-slate-900">{data.length}</span> of <span className="font-bold text-slate-900">{totalRecords}</span> records
+          Showing <span className="font-bold text-slate-900">{data.length}</span> of <span className="font-bold text-slate-900">{total_records}</span> records
         </div>
         <div className="flex items-center gap-2">
           <button
-            disabled={pageNumber <= 1 || loading}
-            onClick={() => onPageChange(pageNumber - 1)}
+            disabled={page_number <= 1 || loading}
+            onClick={() => onPageChange(page_number - 1)}
             className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-slate-600 shadow-sm transition-all hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <ChevronLeft size={16} />
           </button>
           <div className="flex items-center gap-1.5 px-3 py-1 bg-white border border-gray-200 rounded-lg shadow-sm">
-            <span className="text-xs font-bold text-slate-900">{pageNumber}</span>
+            <span className="text-xs font-bold text-slate-900">{page_number}</span>
             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">of</span>
-            <span className="text-xs font-bold text-slate-500">{totalPages || 1}</span>
+            <span className="text-xs font-bold text-slate-500">{total_pages || 1}</span>
           </div>
           <button
-            disabled={pageNumber >= totalPages || loading}
-            onClick={() => onPageChange(pageNumber + 1)}
+            disabled={page_number >= total_pages || loading}
+            onClick={() => onPageChange(page_number + 1)}
             className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-slate-600 shadow-sm transition-all hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <ChevronRight size={16} />

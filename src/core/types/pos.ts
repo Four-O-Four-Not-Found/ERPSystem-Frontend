@@ -1,4 +1,6 @@
 // Unified types to match backend models
+export type ReportPeriod = "daily" | "weekly" | "monthly" | "yearly";
+
 export interface OrderItem {
   item_id?: number;
   order_id?: string;

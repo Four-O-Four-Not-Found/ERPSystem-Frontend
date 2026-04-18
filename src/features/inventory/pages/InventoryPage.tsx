@@ -157,9 +157,9 @@ export default function InventoryPage() {
 					<div className="h-[70vh]">
 						<InventoryHistoryTable 
 							data={history}
-							pageNumber={historyPagination.page_number}
-							totalPages={historyPagination.total_pages}
-							totalRecords={historyPagination.total_records}
+							page_number={historyPagination.page_number}
+							total_pages={historyPagination.total_pages}
+							total_records={historyPagination.total_records}
 							onPageChange={setHistoryPage}
 							loading={loading}
 						/>

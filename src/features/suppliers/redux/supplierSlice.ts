@@ -55,9 +55,9 @@ const supplierSlice = createSlice({
       .addCase(fetchSuppliers.fulfilled, (state, action) => {
         state.loading = false;
         state.suppliers = action.payload.data;
-        state.totalRecords = action.payload.totalRecords;
-        state.totalPages = action.payload.totalPages;
-        state.currentPage = action.payload.pageNumber;
+        state.totalRecords = action.payload.total_records;
+        state.totalPages = action.payload.total_pages;
+        state.currentPage = action.payload.page_number;
       })
       .addCase(fetchSuppliers.rejected, (state, action) => {
         state.loading = false;

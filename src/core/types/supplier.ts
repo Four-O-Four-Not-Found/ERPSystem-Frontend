@@ -10,6 +10,12 @@ export interface Supplier {
   status: SupplierStatus;
 }
 
+export interface SupplierPerformance {
+  supplier_id: number;
+  lead_time: number;
+  on_time_delivery: number;
+}
+
 export interface PurchaseOrderItem {
   po_item_id?: number;
   po_id?: string;

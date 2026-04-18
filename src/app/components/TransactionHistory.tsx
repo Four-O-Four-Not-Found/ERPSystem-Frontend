@@ -2,6 +2,8 @@ import { useState, useMemo } from "react";
 import { DollarSign, FileText, Receipt, Truck } from "lucide-react";
 import { useAppSelector, useAppDispatch } from "../store";
 import { useGetTransactionHistoryQuery } from "../../features/pos/api/posApi";
+import { useGetProductsQuery } from "../../features/inventory/api/inventoryApi";
+import { setTaxConfiguration, setTaxHistory } from "../../features/finance/redux/financeSlice";
 import { useAuth } from "../auth";
 import { toast } from "sonner";
 import { exportService } from "../../core/services/exportService";
@@ -13,7 +15,7 @@ import TransactionDetailView from "./transactions/TransactionDetailView";
 import TaxModal from "./transactions/TaxModal";
 import ReportModal from "./transactions/ReportModal";
 
-type ReportPeriod = "daily" | "weekly" | "monthly" | "yearly";
+import { ReportPeriod } from "../../core/types/pos";
 
 const TransactionHistory = () => {
   const { user } = useAuth();
@@ -61,7 +63,15 @@ const TransactionHistory = () => {
 
   const filteredTransactions = useMemo(() => transactions.filter((txn) => {
     const cashier = staffInformation.find((info) => info.staff_id === txn.cashier_id);
-    const matchesSearch = (txn.id ?? "").toLowerCase().includes(searchQuery.toLowerCase()) || txn.cashier_id.toLowerCase().includes(searchQuery.toLowerCase()) || `${cashier?.firstname ?? ""} ${cashier?.lastname ?? ""}`.toLowerCase().includes(searchQuery.toLowerCase());
+    const firstName = cashier?.information?.firstname ?? "";
+    const lastName = cashier?.information?.lastname ?? "";
+    const fullName = `${firstName} ${lastName}`.trim() || txn.cashier_id;
+
+    const matchesSearch = 
+      (txn.id ?? "").toLowerCase().includes(searchQuery.toLowerCase()) || 
+      txn.cashier_id.toLowerCase().includes(searchQuery.toLowerCase()) || 
+      fullName.toLowerCase().includes(searchQuery.toLowerCase());
+      
     const matchesFilter = filterType === "all" || txn.type === filterType;
     return matchesSearch && matchesFilter;
   }), [filterType, searchQuery, staffInformation, transactions]);
@@ -105,9 +115,13 @@ const TransactionHistory = () => {
 
   const taxHistoryWithNames = useMemo(() => taxHistory.map((entry) => {
     const staff = staffInformation.find((info) => info.staff_id === entry.updated_by);
+    const firstName = staff?.information?.firstname ?? "";
+    const lastName = staff?.information?.lastname ?? "";
+    const fullName = `${firstName} ${lastName}`.trim() || entry.updated_by;
+
     return {
       ...entry,
-      updatedByName: staff ? `${staff.firstname} ${staff.lastname}` : entry.updated_by,
+      updatedByName: fullName,
     };
   }).sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()), [staffInformation, taxHistory]);
 
