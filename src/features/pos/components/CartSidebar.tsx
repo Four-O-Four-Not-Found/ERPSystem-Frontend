@@ -44,41 +44,41 @@ export default function CartSidebar({
     <div className="flex h-full flex-col bg-transparent">
       <div className="flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
         {cart.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center text-center p-8 opacity-20">
-            <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-slate-800 text-slate-500">
-              <ShoppingCart size={40} />
+          <div className="flex h-full flex-col items-center justify-center text-center p-8 opacity-40">
+            <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-xl bg-slate-50 border border-slate-100 text-slate-400">
+              <ShoppingCart size={32} />
             </div>
-            <h3 className="text-sm font-black uppercase tracking-widest text-slate-400">Empty Basket</h3>
-            <p className="mt-2 text-[10px] font-bold text-slate-600 uppercase tracking-tight">Scan items to begin terminal session</p>
+            <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Terminal Idle</h3>
+            <p className="mt-2 text-[9px] font-bold text-slate-400 uppercase tracking-tight">Scan items to begin capture</p>
           </div>
         ) : (
           (
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+            <div className="bg-white border border-slate-100 rounded-xl overflow-hidden shadow-sm">
                 <table className="w-full text-left">
-                    <thead className="bg-slate-800/50 border-b border-slate-800">
+                    <thead className="bg-slate-50 border-b border-slate-100">
                         <tr>
-                            <th className="px-5 py-4 text-[9px] font-black uppercase tracking-widest text-slate-500">Inventory Item</th>
-                            <th className="px-5 py-4 text-[9px] font-black uppercase tracking-widest text-slate-500 text-center">Qty</th>
-                            <th className="px-5 py-4 text-[9px] font-black uppercase tracking-widest text-slate-500 text-right">Extended</th>
-                            <th className="px-5 py-4 text-[9px] font-black uppercase tracking-widest text-slate-500 text-center w-[10%]"></th>
+                            <th className="px-5 py-3 text-[9px] font-black uppercase tracking-widest text-slate-400">Inventory</th>
+                            <th className="px-5 py-3 text-[9px] font-black uppercase tracking-widest text-slate-400 text-center">Qty</th>
+                            <th className="px-5 py-3 text-[9px] font-black uppercase tracking-widest text-slate-400 text-right">Net</th>
+                            <th className="px-5 py-3 text-[9px] font-black uppercase tracking-widest text-slate-400 text-center w-[10%]"></th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800/50">
+                    <tbody className="divide-y divide-slate-50">
                         {cart.map((item) => (
-                            <tr key={item.product_id} className="hover:bg-slate-800/20 transition-colors">
-                                <td className="px-5 py-4">
-                                    <div className="text-[11px] font-bold text-white uppercase truncate max-w-[150px]">{item.product_name}</div>
-                                    <div className="text-[9px] font-black text-slate-500 uppercase tracking-widest">{item.sku}</div>
+                            <tr key={item.product_id} className="hover:bg-slate-50/50 transition-colors">
+                                <td className="px-5 py-3">
+                                    <div className="text-[10px] font-bold text-slate-900 uppercase truncate max-w-[120px]">{item.product_name}</div>
+                                    <div className="text-[8px] font-black text-slate-400 uppercase tracking-widest">{item.sku}</div>
                                 </td>
-                                <td className="px-5 py-4">
-                                    <div className="flex items-center justify-center gap-3">
-                                        <button onClick={() => onUpdateQuantity(item.product_id, -1)} className="text-slate-500 hover:text-white active:scale-90"><Minus size={12} /></button>
-                                        <span className="text-[11px] font-black text-white w-4 text-center">{item.quantity}</span>
-                                        <button onClick={() => onUpdateQuantity(item.product_id, 1)} className="text-slate-500 hover:text-white active:scale-90"><Plus size={12} /></button>
+                                <td className="px-5 py-3">
+                                    <div className="flex items-center justify-center gap-2">
+                                        <button onClick={() => onUpdateQuantity(item.product_id, -1)} className="text-slate-400 hover:text-slate-900 active:scale-90"><Minus size={10} /></button>
+                                        <span className="text-[10px] font-black text-slate-900 w-4 text-center">{item.quantity}</span>
+                                        <button onClick={() => onUpdateQuantity(item.product_id, 1)} className="text-slate-400 hover:text-slate-900 active:scale-90"><Plus size={10} /></button>
                                     </div>
                                 </td>
-                                <td className="px-5 py-4 text-right">
-                                    <div className="text-[11px] font-black text-blue-400">₱{((item.price * item.quantity) / 100).toFixed(2)}</div>
+                                <td className="px-5 py-3 text-right">
+                                    <div className="text-[10px] font-black text-blue-600">₱{((item.price * item.quantity) / 100).toFixed(2)}</div>
                                 </td>
                                 <td className="px-5 py-4 text-center">
                                     <button 
@@ -97,19 +97,19 @@ export default function CartSidebar({
         )}
       </div>
 
-      <div className="p-8 border-t border-slate-800 space-y-3 bg-slate-900/20">
-        <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest">
-          <span className="text-slate-600">Subtotal</span>
-          <span className="text-slate-400">₱{(subtotal / 100).toFixed(2)}</span>
+      <div className="p-8 border-t border-slate-100 space-y-3 bg-slate-50/50">
+        <div className="flex justify-between items-center text-[9px] font-black uppercase tracking-widest">
+          <span className="text-slate-400">Net Ledger (Subtotal)</span>
+          <span className="text-slate-900">₱{(subtotal / 100).toFixed(2)}</span>
         </div>
-        <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest">
-          <span className="text-slate-600">Tax ({taxPercentage}%)</span>
-          <span className="text-slate-400">₱{(tax / 100).toFixed(2)}</span>
+        <div className="flex justify-between items-center text-[9px] font-black uppercase tracking-widest">
+          <span className="text-slate-400">Fiscal Contribution ({taxPercentage}%)</span>
+          <span className="text-slate-900">₱{(tax / 100).toFixed(2)}</span>
         </div>
         {deliveryFee > 0 && (
-          <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest">
-            <span className="text-slate-600">Delivery Fee</span>
-            <span className="text-slate-400">₱{(deliveryFee / 100).toFixed(2)}</span>
+          <div className="flex justify-between items-center text-[9px] font-black uppercase tracking-widest">
+            <span className="text-slate-400">Logistics Levy</span>
+            <span className="text-slate-900">₱{(deliveryFee / 100).toFixed(2)}</span>
           </div>
         )}
       </div>

@@ -56,7 +56,7 @@ export default function GlobalInventoryHub() {
     ], [filteredProducts]);
 
     const tableSlot = (
-        <Tabs defaultValue="stocks" className="flex-1 min-h-0 flex flex-col bg-white rounded-[2.5rem] border border-slate-100 overflow-hidden shadow-sm m-0">
+        <Tabs defaultValue="stocks" className="flex-1 min-h-0 flex flex-col bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm m-0">
             <div className="p-8 border-b border-slate-50 flex items-center justify-between shrink-0">
                 <div className="flex items-center gap-12">
                     <div>
@@ -129,39 +129,31 @@ export default function GlobalInventoryHub() {
             </TabsContent>
 
             <TabsContent value="intelligence" className="flex-1 min-h-0 m-0 p-8 overflow-auto custom-scrollbar">
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    <div className="space-y-8">
-                        <div>
-                            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400 mb-6">Warehouse Network Visualization</h3>
-                            <div className="p-8 bg-slate-900 rounded-[2.5rem] text-white shadow-xl shadow-slate-200">
-                                <WarehouseNodes warehouses={warehouses} loading={loading} />
-                            </div>
-                        </div>
-                        <div>
-                            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400 mb-6">Network Metadata</h3>
-                            <WarehouseTable warehouses={warehouses} loading={loading} />
+                <div className="max-w-4xl mx-auto space-y-12">
+                    <div className="space-y-6">
+                        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Warehouse Network Pulse</h3>
+                        <div className="p-8 bg-slate-900 rounded-xl text-white shadow-xl shadow-slate-200">
+                            <WarehouseNodes warehouses={warehouses} loading={loading} />
                         </div>
                     </div>
-                    <div className="space-y-8">
-                        <div>
-                            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400 mb-6">Stock Health Metrics</h3>
-                            <div className="grid grid-cols-1 gap-4">
-                                {stockStats.map((stat, i) => (
-                                    <div key={i} className="p-6 bg-white border border-slate-100 rounded-3xl flex items-center justify-between">
-                                        <div>
-                                            <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">{stat.label}</span>
-                                            <p className="text-xl font-black text-slate-900 mt-1">{stat.value}</p>
-                                        </div>
-                                        <div className={`h-12 w-12 rounded-2xl ${stat.bg} ${stat.color} flex items-center justify-center`}>
-                                            <stat.icon size={20} />
-                                        </div>
+                    <div className="space-y-6">
+                        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Inventory Health Metrics</h3>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            {stockStats.map((stat, i) => (
+                                <div key={i} className="p-6 bg-white border border-slate-100 rounded-xl flex items-center justify-between">
+                                    <div>
+                                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">{stat.label}</span>
+                                        <p className="text-xl font-black text-slate-900 mt-1">{stat.value}</p>
                                     </div>
-                                ))}
-                            </div>
+                                    <div className={`h-12 w-12 rounded-lg ${stat.bg} ${stat.color} flex items-center justify-center`}>
+                                        <stat.icon size={18} />
+                                    </div>
+                                </div>
+                            ))}
                         </div>
-                         <div className="p-8 bg-slate-50 border border-slate-100 rounded-[2.5rem]">
-                            <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Automated Node Alert</h4>
-                            <p className="text-xs text-slate-500 italic">Personnel nodes operating within baseline parameters.</p>
+                         <div className="p-8 bg-slate-50 border border-slate-100 rounded-xl">
+                            <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Network Status Registry</h4>
+                            <WarehouseTable warehouses={warehouses} loading={loading} />
                         </div>
                     </div>
                 </div>
@@ -169,37 +161,6 @@ export default function GlobalInventoryHub() {
         </Tabs>
     );
 
-    const cardsSlot = (
-        <div className="space-y-6">
-            <div className="p-8 bg-slate-900 rounded-[2.5rem] text-white shadow-xl shadow-slate-200">
-                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">Warehouse Network</span>
-                <div className="mt-6">
-                    <WarehouseNodes warehouses={warehouses} loading={loading} />
-                </div>
-            </div>
-
-            <div className="grid gap-4">
-                {stockStats.map((stat, i) => (
-                    <div key={i} className="p-6 bg-white border border-slate-100 rounded-[2rem] flex items-center justify-between group hover:border-blue-200 transition-all">
-                        <div>
-                            <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">{stat.label}</span>
-                            <p className="text-xl font-black text-slate-900 mt-1">{stat.value}</p>
-                        </div>
-                        <div className={`h-12 w-12 rounded-2xl ${stat.bg} ${stat.color} flex items-center justify-center`}>
-                            <stat.icon size={20} />
-                        </div>
-                    </div>
-                ))}
-            </div>
-
-            <div className="p-8 bg-white border border-slate-100 rounded-[2.5rem]">
-                <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-6">Metadata Registry</h3>
-                <div className="max-h-[300px] overflow-auto custom-scrollbar">
-                    <WarehouseTable warehouses={warehouses} loading={loading} />
-                </div>
-            </div>
-        </div>
-    );
 
 	return (
     <B.PageContainer className="overflow-hidden">
@@ -222,27 +183,25 @@ export default function GlobalInventoryHub() {
       >
         {selectedProduct && (
           <div className="space-y-8">
-            <div className="flex flex-col items-center text-center p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100">
-               <div className="h-24 w-24 rounded-[2.5rem] bg-white border-2 border-slate-200 flex items-center justify-center text-slate-400 mb-6 shadow-sm">
-                  <Box size={48} />
+            <div className="flex flex-col items-center text-center p-8 bg-slate-50 rounded-xl border border-slate-100">
+               <div className="h-24 w-24 rounded-xl bg-white border-2 border-slate-200 flex items-center justify-center text-slate-400 mb-6 shadow-sm">
+                  <Box size={40} />
                </div>
-               <h3 className="text-xl font-black text-slate-900 uppercase tracking-tight">{selectedProduct.product_name}</h3>
-               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-500 mt-2">PRODUCT_ID: {selectedProduct.sku}</p>
+               <h3 className="text-lg font-black text-slate-900 uppercase tracking-tight">{selectedProduct.product_name}</h3>
+               <p className="text-[9px] font-black uppercase tracking-[0.2em] text-blue-500 mt-2">SKU: {selectedProduct.sku}</p>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-               <div className="p-5 bg-white border border-slate-100 rounded-3xl">
-                  <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">Available Stock</span>
-                  <div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-lg">
-                     {selectedProduct.stocks}
-                  </div>
+            <div className="grid grid-cols-1 gap-3">
+               <div className="p-5 bg-white border border-slate-100 rounded-lg flex items-center justify-between">
+                  <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">Available Stock</span>
+                  <span className="text-sm font-black text-slate-900">{selectedProduct.stocks} (Units)</span>
                </div>
-               <div className="p-5 bg-white border border-slate-100 rounded-3xl">
-                  <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">Health Level</span>
-                  <div className={`flex items-center gap-2 font-bold uppercase text-xs ${
-                    selectedProduct.status === 'in_stock' ? 'text-emerald-600' : 'text-rose-600'
+               <div className="p-5 bg-white border border-slate-100 rounded-lg flex items-center justify-between">
+                  <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">Health State</span>
+                  <div className={`flex items-center gap-2 font-black uppercase text-[10px] ${
+                    selectedProduct.status === 'in_stock' ? 'text-emerald-500' : 'text-rose-500'
                   }`}>
-                     <div className={`h-2 w-2 rounded-full animate-pulse ${
+                     <div className={`h-1.5 w-1.5 rounded-full ${
                          selectedProduct.status === 'in_stock' ? 'bg-emerald-500' : 'bg-rose-500'
                      }`} />
                      {selectedProduct.status}
@@ -251,10 +210,10 @@ export default function GlobalInventoryHub() {
             </div>
 
              <div className="space-y-4">
-                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Transaction History</h4>
-                <div className="flex items-center gap-4 pl-2 text-slate-400 italic text-xs border-l-2 border-slate-100">
-                   <History size={16} />
-                   Historical movements for this SKU are currently being indexed.
+                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Audit Pulse</h4>
+                <div className="flex items-center gap-4 pl-2 text-slate-400 italic text-[10px] border-l-2 border-slate-100">
+                   <History size={14} />
+                   SKU movement cycles are being synchronized with centralized audit logs.
                 </div>
              </div>
           </div>

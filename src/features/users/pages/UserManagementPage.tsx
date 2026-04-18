@@ -70,16 +70,16 @@ export default function UserManagementPage() {
   };
 
   const tableSlot = (
-    <Tabs value={activeView} onValueChange={setActiveView} className="flex-1 flex flex-col min-h-0 bg-white rounded-[2.5rem] border border-slate-100 overflow-hidden shadow-sm">
+    <Tabs value={activeView} onValueChange={setActiveView} className="flex-1 flex flex-col min-h-0 bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm">
         <div className="p-8 border-b border-slate-50 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-12">
                 <div>
                     <h2 className="text-xl font-black text-slate-900 uppercase tracking-tight">Staff Management</h2>
                     <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-1">Institutional Human Capital Oversight</p>
                 </div>
-                <TabsList className="bg-slate-50 p-1 rounded-xl">
+                <TabsList className="bg-slate-50 p-1 rounded-lg">
                     <TabsTrigger value="registry" className="px-6 py-2 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm">Registry</TabsTrigger>
-                    <TabsTrigger value="governance" className="px-6 py-2 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm">Governance</TabsTrigger>
+                    <TabsTrigger value="governance" className="px-6 py-2 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm">Governance & Stats</TabsTrigger>
                 </TabsList>
             </div>
         </div>
@@ -97,7 +97,7 @@ export default function UserManagementPage() {
                 />
             </TabsContent>
             <TabsContent value="governance" className="h-full m-0 p-8 overflow-auto custom-scrollbar">
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div className="max-w-4xl mx-auto space-y-12">
                     <div className="space-y-6">
                         <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Security Parameters</h3>
                         <DataTable 
@@ -134,7 +134,7 @@ export default function UserManagementPage() {
                             ]}
                             className="border-none shadow-none"
                         />
-                         <div className="mt-8 p-6 bg-slate-50 border border-slate-100 rounded-3xl flex items-center gap-4 text-slate-400 italic text-xs">
+                         <div className="mt-8 p-6 bg-slate-50 border border-slate-100 rounded-xl flex items-center gap-4 text-slate-400 italic text-xs">
                             <LayoutGrid size={16} />
                             Personnel nodes operating within baseline parameters.
                         </div>
@@ -197,8 +197,8 @@ export default function UserManagementPage() {
       >
         {selectedUser && (
           <div className="space-y-8">
-            <div className="flex flex-col items-center text-center p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100">
-               <div className="h-24 w-24 rounded-[2.5rem] bg-white border-2 border-slate-200 flex items-center justify-center text-slate-400 mb-6 shadow-sm">
+            <div className="flex flex-col items-center text-center p-8 bg-slate-50 rounded-xl border border-slate-100">
+               <div className="h-24 w-24 rounded-xl bg-white border-2 border-slate-200 flex items-center justify-center text-slate-400 mb-6 shadow-sm">
                   <User size={48} />
                </div>
                <h3 className="text-xl font-black text-slate-900 uppercase tracking-tight">{selectedUser.fullname}</h3>
@@ -206,14 +206,14 @@ export default function UserManagementPage() {
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-               <div className="p-5 bg-white border border-slate-100 rounded-3xl">
+               <div className="p-5 bg-white border border-slate-100 rounded-lg">
                   <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">Primary Role</span>
                   <div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-xs">
                      <Shield size={14} className="text-blue-500" />
                      {selectedUser.role}
                   </div>
                </div>
-               <div className="p-5 bg-white border border-slate-100 rounded-3xl">
+               <div className="p-5 bg-white border border-slate-100 rounded-lg">
                   <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">Account Status</span>
                   <div className="flex items-center gap-2 text-emerald-600 font-bold uppercase text-xs">
                      <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -224,32 +224,32 @@ export default function UserManagementPage() {
 
              <div className="space-y-4">
                 <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Communication Channels</h4>
-                <div className="space-y-4">
+                <div className="space-y-4 text-xs font-bold text-slate-900">
                    <div className="flex items-center gap-4 pl-2">
-                      <Phone size={18} className="text-slate-400" />
-                      <p className="text-sm font-bold text-slate-900">{selectedUser.phone || "No contact provided"}</p>
+                      <Phone size={16} className="text-slate-400" />
+                      <p>{selectedUser.phone || "No contact provided"}</p>
                    </div>
                    <div className="flex items-center gap-4 pl-2">
-                      <Mail size={18} className="text-slate-400" />
-                      <p className="text-sm font-bold text-slate-900 line-clamp-1">{selectedUser.email}</p>
+                       <Mail size={16} className="text-slate-400" />
+                       <p className="truncate">{selectedUser.email}</p>
                    </div>
                 </div>
              </div>
 
              <div className="space-y-4">
                 <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Session History</h4>
-                <div className="flex items-center gap-4 pl-2 text-slate-400 italic text-xs border-l-2 border-slate-100">
-                   <History size={16} />
+                <div className="flex items-center gap-4 pl-2 text-slate-400 italic text-[10px] border-l-2 border-slate-100">
+                   <History size={14} />
                    No active session logs found for this cycle.
                 </div>
              </div>
 
             <div className="pt-4 flex gap-4">
-               <B.Button variant="outline" className="flex-1 py-4 bg-white border border-slate-200 rounded-2xl text-[10px] font-black uppercase tracking-widest text-slate-900">Reset Auth</B.Button>
+               <B.Button variant="outline" className="flex-1 py-3 text-[10px] font-black uppercase">Reset Auth</B.Button>
                <B.Button variant="danger" onClick={() => {
                  setSelectedUser(null);
                  setDeleteTarget(selectedUser);
-               }} className="flex-1 py-4  text-[10px] font-black uppercase tracking-widest text-rose-600">Archive User</B.Button>
+               }} className="flex-1 py-3 text-[10px] font-black uppercase">Archive</B.Button>
             </div>
           </div>
         )}

@@ -123,9 +123,9 @@ export default function DeliveryBoard() {
           />
 
           <div className="mt-8 flex-1 overflow-hidden min-h-0">
-                <Tabs defaultValue="pending" className="h-full flex flex-col bg-white rounded-[2.5rem] border border-slate-100 overflow-hidden shadow-sm">
+                <Tabs defaultValue="pending" className="h-full flex flex-col bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm">
                     <div className="p-6 border-b border-slate-50 flex items-center justify-between shrink-0">
-                        <TabsList className="bg-slate-50 p-1 rounded-xl">
+                        <TabsList className="bg-slate-50 p-1 rounded-lg">
                             {COLUMNS.map(col => (
                                 <TabsTrigger 
                                     key={col.id} 
@@ -187,18 +187,18 @@ export default function DeliveryBoard() {
         description="Delivery Logistics Context"
         footer={
             <div className="flex gap-3 w-full">
-                <B.Button variant="outline" className="flex-1">Assign Driver</B.Button>
-                <B.Button variant="primary" className="flex-1">Print Pass</B.Button>
+                <B.Button variant="outline" className="flex-1 py-3 text-[10px] font-black uppercase">Assign Driver</B.Button>
+                <B.Button variant="primary" className="flex-1 py-3 text-[10px] font-black uppercase">Print Pass</B.Button>
             </div>
         }
       >
         {selectedItem && (
           <div className="space-y-6">
-            <div className="p-6 bg-slate-50 rounded-3xl flex items-center gap-4">
-                <Truck size={24} className="text-slate-400" />
+            <div className="p-6 bg-slate-50 rounded-xl border border-slate-100 flex items-center gap-4">
+                <Truck size={20} className="text-slate-400" />
                 <div>
-                   <h3 className="text-sm font-black text-slate-900 uppercase">{selectedItem.customer}</h3>
-                   <p className="text-[10px] font-bold text-slate-400">{selectedItem.address}</p>
+                   <h3 className="text-xs font-black text-slate-900 uppercase tracking-tight">{selectedItem.customer}</h3>
+                   <p className="text-[9px] font-bold text-slate-400 mt-1">{selectedItem.address}</p>
                 </div>
             </div>
           </div>

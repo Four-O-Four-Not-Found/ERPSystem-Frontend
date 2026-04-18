@@ -88,7 +88,7 @@ export default function ExpensesPage() {
 				))}
 			</div>
 
-			<div className="flex-1 flex flex-col min-h-0 bg-white rounded-[2.5rem] border border-slate-100 overflow-hidden shadow-sm">
+			<div className="flex-1 flex flex-col min-h-0 bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm">
 				<Tabs.Root
 					defaultValue="ledger"
 					className="flex-1 flex flex-col min-h-0"
@@ -139,7 +139,7 @@ export default function ExpensesPage() {
 			>
 				{selectedExpense && (
 					<div className="space-y-8">
-						<div className="flex flex-col items-center text-center p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100">
+						<div className="flex flex-col items-center text-center p-8 bg-slate-50 rounded-xl border border-slate-100">
 							<div className="h-20 w-20 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-rose-500 mb-6">
 								<Receipt size={32} />
 							</div>
@@ -147,7 +147,7 @@ export default function ExpensesPage() {
 								{selectedExpense.description}
 							</h3>
 						</div>
-						<div className="p-6 bg-white border border-slate-100 rounded-3xl space-y-4">
+						<div className="p-6 bg-white border border-slate-100 rounded-xl space-y-4">
 							<div className="flex items-center justify-between">
 								<span className="text-[9px] font-black uppercase tracking-widest text-slate-400">
 									Outcome Value

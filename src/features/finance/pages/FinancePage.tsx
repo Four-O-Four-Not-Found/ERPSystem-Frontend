@@ -24,9 +24,8 @@ import { useFinancePage } from "../hooks/useFinancePage";
 import * as B from "../../../core/styles/BaseComponents.styles";
 
 export default function FinancePage() {
-	const [activeTab, setActiveTab] = useState("overview");
+	const [activeTab, setActiveTab] = useState("intelligence");
 
-	// -- OVERVIEW DATA --
 	const {
 		summaryData,
 		accountsPayable,
@@ -34,52 +33,13 @@ export default function FinancePage() {
 		liquidityForecast,
 	} = useFinancePage();
 
-	const financeStats = summaryData;
-
-	// -- RENDER HELPERS --
-	const renderOverview = () => (
-		<PageLayout7030
-			tableContent={
-				<CashFlowGrid
-					receivables={accountsReceivable}
-					payables={accountsPayable}
-					liquidity={liquidityForecast}
-				/>
-			}
-			cardContent={
-				<div className="space-y-6">
-                    <div className="bg-white rounded-[2.5rem] border border-slate-100 p-8 shadow-sm overflow-hidden">
-                        <div className="mb-6">
-                            <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Strategic KPIs</h2>
-                        </div>
-                        <DataTable 
-                            data={financeStats}
-                            columns={[
-                                { header: "Metric", accessorKey: "label" },
-                                { 
-                                    header: "Performance", 
-                                    accessorKey: "value",
-                                    cell: ({row}) => (
-                                        <div className="flex items-center justify-between gap-4">
-                                            <span className="font-black text-slate-900">{row.value}</span>
-                                            <div className={cn(
-                                                "flex items-center gap-1 text-[9px] font-black",
-                                                row.trend === "up" ? "text-emerald-500" : "text-rose-500"
-                                            )}>
-                                                {row.trend === "up" ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
-                                                {row.change}
-                                            </div>
-                                        </div>
-                                    )
-                                }
-                            ]}
-                            className="border-none shadow-none"
-                        />
-                    </div>
-				</div>
-			}
-		/>
-	);
+    const tabs = [
+        { id: "intelligence", label: "Intelligence", icon: BarChart3 },
+        { id: "receivables", label: "Receivables", icon: ArrowUpRight },
+        { id: "payables", label: "Payables", icon: ArrowDownRight },
+        { id: "sales", label: "Sales Ledger", icon: TrendingUp },
+        { id: "expenses", label: "Expenses Ledger", icon: TrendingDown },
+    ];
 
 	return (
 		<B.PageContainer
@@ -87,20 +47,20 @@ export default function FinancePage() {
 			style={{ height: "100vh", maxHeight: "100vh", gap: 0 }}
 		>
 			<div
-				className="flex items-center justify-center"
+				className="flex items-center justify-between px-8 bg-white border-b border-slate-100 shrink-0"
 				style={{ height: "10vh" }}
 			>
+                <div>
+                    <h1 className="text-xl font-black text-slate-900 uppercase tracking-tight">Financial Oversight</h1>
+                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-1">Capital Flux & Liquidity Governance</p>
+                </div>
 				<Tabs.Root value={activeTab} onValueChange={setActiveTab}>
-					<Tabs.List className="bg-white p-1.5 rounded-2xl border border-slate-100 flex gap-1 shadow-sm transition-all duration-500 ease-in-out">
-						{[
-							{ id: "overview", label: "Overview", icon: PieChart },
-							{ id: "sales", label: "Sales Ledger", icon: TrendingUp },
-							{ id: "expenses", label: "Expenses", icon: TrendingDown },
-						].map((tab) => (
+					<Tabs.List className="bg-slate-50 p-1 rounded-xl border border-slate-100 flex gap-1 shadow-sm">
+						{tabs.map((tab) => (
 							<Tabs.Trigger
 								key={tab.id}
 								value={tab.id}
-								className="px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2 data-[state=active]:bg-slate-900 data-[state=active]:text-white text-slate-400 hover:text-slate-600"
+								className="px-6 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2 data-[state=active]:bg-slate-900 data-[state=active]:text-white text-slate-400 hover:text-slate-600"
 							>
 								<tab.icon size={14} />
 								{tab.label}
@@ -110,12 +70,115 @@ export default function FinancePage() {
 				</Tabs.Root>
 			</div>
 
-			<div
-				className="flex-1 min-h-0 overflow-hidden"
-				style={{ height: "90vh" }}
-			>
-				<div className="h-full w-full transition-opacity duration-500 ease-in-out">
-					{activeTab === "overview" && renderOverview()}
+			<div className="flex-1 min-h-0 overflow-hidden bg-white mt-4 mx-8 mb-8 rounded-xl border border-slate-100 shadow-sm flex flex-col">
+				<div className="flex-1 min-h-0 overflow-hidden">
+					{activeTab === "intelligence" && (
+                        <div className="h-full p-8 overflow-auto custom-scrollbar">
+                            <div className="max-w-4xl mx-auto space-y-12">
+                                <div>
+                                    <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-6">Strategic Institutional KPIs</h2>
+                                    <DataTable 
+                                        data={summaryData}
+                                        columns={[
+                                            { header: "Economic Metric", accessorKey: "label" },
+                                            { 
+                                                header: "Performance Index", 
+                                                accessorKey: "value",
+                                                cell: ({row}: any) => (
+                                                    <div className="flex items-center justify-between gap-12">
+                                                        <span className="font-black text-slate-900 uppercase tracking-widest">{row.value}</span>
+                                                        <div className={cn(
+                                                            "flex items-center gap-1 text-[10px] font-black",
+                                                            row.trend === "up" ? "text-emerald-500" : "text-rose-500"
+                                                        )}>
+                                                            {row.trend === "up" ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}
+                                                            {row.change}
+                                                        </div>
+                                                    </div>
+                                                )
+                                            }
+                                        ]}
+                                        className="border-none shadow-none"
+                                    />
+                                </div>
+                                <div className="p-8 bg-slate-900 rounded-2xl text-white">
+                                     <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 mb-2">Liquidity Net Position</h3>
+                                     <p className="text-4xl font-black">₱{liquidityForecast.net_forecast.toLocaleString()}</p>
+                                     <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-4">Automated projection based on AR/AP aging cycles</p>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+					{activeTab === "receivables" && (
+                        <div className="h-full flex flex-col">
+                             <div className="px-8 py-6 border-b border-slate-50">
+                                <h2 className="text-sm font-black text-slate-900 uppercase tracking-widest">Accounts Receivable Ledger</h2>
+                                <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest mt-1">Institutional Inflow Cycle</p>
+                            </div>
+                            <div className="flex-1 min-h-0 overflow-hidden">
+                                <DataTable 
+                                    data={accountsReceivable}
+                                    columns={[
+                                        { header: "Counterparty (Customer)", accessorKey: "customer" },
+                                        { header: "Settlement Maturity (Due Date)", accessorKey: "due_date" },
+                                        { 
+                                            header: "Principal Owed", 
+                                            accessorKey: "amount",
+                                            cell: ({row}: any) => <span className="font-black">₱{row.amount.toLocaleString()}</span>
+                                        },
+                                        {
+                                            header: "Fiscal Status",
+                                            accessorKey: "status",
+                                            cell: ({row}: any) => (
+                                                <span className={cn(
+                                                    "px-3 py-1 rounded-md text-[9px] font-black uppercase tracking-widest",
+                                                    row.status === "overdue" ? "bg-rose-50 text-rose-500" : "bg-emerald-50 text-emerald-500"
+                                                )}>
+                                                    {row.status}
+                                                </span>
+                                            )
+                                        }
+                                    ]}
+                                    className="border-none shadow-none"
+                                />
+                            </div>
+                        </div>
+                    )}
+					{activeTab === "payables" && (
+                        <div className="h-full flex flex-col">
+                            <div className="px-8 py-6 border-b border-slate-50">
+                                <h2 className="text-sm font-black text-slate-900 uppercase tracking-widest">Accounts Payable Obligations</h2>
+                                <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest mt-1">Vendor Liability Governance</p>
+                            </div>
+                            <div className="flex-1 min-h-0 overflow-hidden">
+                                <DataTable 
+                                    data={accountsPayable}
+                                    columns={[
+                                        { header: "Vendor Entity", accessorKey: "vendor" },
+                                        { header: "Payment Deadline", accessorKey: "due_date" },
+                                        { 
+                                            header: "Liability Amount", 
+                                            accessorKey: "amount",
+                                            cell: ({row}: any) => <span className="font-black">₱{row.amount.toLocaleString()}</span>
+                                        },
+                                        {
+                                            header: "Settlement State",
+                                            accessorKey: "status",
+                                            cell: ({row}: any) => (
+                                                <span className={cn(
+                                                    "px-3 py-1 rounded-md text-[9px] font-black uppercase tracking-widest",
+                                                    row.status === "overdue" ? "bg-rose-50 text-rose-500" : "bg-blue-50 text-blue-500"
+                                                )}>
+                                                    {row.status}
+                                                </span>
+                                            )
+                                        }
+                                    ]}
+                                    className="border-none shadow-none"
+                                />
+                            </div>
+                        </div>
+                    )}
 					{activeTab === "sales" && <SalesPage />}
 					{activeTab === "expenses" && <ExpensesPage />}
 				</div>

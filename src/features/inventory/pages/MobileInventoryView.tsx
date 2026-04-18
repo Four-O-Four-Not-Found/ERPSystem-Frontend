@@ -88,7 +88,7 @@ export default function MobileInventoryView() {
           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Select a task to begin</p>
        </div>
        
-       <div className="bg-white rounded-3xl border border-slate-100 overflow-hidden shadow-sm">
+       <div className="bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm">
             <table className="w-full">
                 <tbody className="divide-y divide-slate-100">
                     <tr onClick={() => setView('catalog')} className="active:bg-slate-50 transition-colors cursor-pointer">
@@ -170,7 +170,7 @@ export default function MobileInventoryView() {
                    placeholder="Search SKU or Name..."
                    value={search}
                    onChange={(e) => setSearch(e.target.value)}
-                   className="w-full h-14 pl-14 pr-6 bg-slate-100 border-none rounded-2xl text-[11px] font-black uppercase tracking-wider focus:ring-2 focus:ring-blue-500/20 transition-all placeholder:text-slate-400"
+                   className="w-full h-12 pl-14 pr-6 bg-slate-100 border-none rounded-lg text-[10px] font-black uppercase tracking-wider focus:ring-2 focus:ring-blue-500/20 transition-all placeholder:text-slate-400"
                  />
               </div>
            )}

@@ -117,7 +117,7 @@ export default function SalesPage() {
 		<div className="h-full w-full p-8">
 			<div className="flex flex-col lg:flex-row h-full gap-8">
 				{/* LEFT COLUMN: TABLE (70%) */}
-				<div className="flex-[0_0_100%] lg:flex-[0_0_70%] flex flex-col min-h-0 bg-white rounded-[2.5rem] border border-slate-100 overflow-hidden">
+				<div className="flex-[0_0_100%] lg:flex-[0_0_70%] flex flex-col min-h-0 bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
 					<div className="p-8 border-b border-slate-50 flex flex-col gap-6">
                         <UniversalTableHeader 
                             searchTerm={searchQuery}

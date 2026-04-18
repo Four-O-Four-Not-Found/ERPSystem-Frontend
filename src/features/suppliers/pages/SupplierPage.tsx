@@ -72,14 +72,14 @@ export default function ProcurementPage() {
   ];
 
   const tableSlot = (
-    <Tabs value={activeView} onValueChange={setActiveView} className="flex-1 flex flex-col min-h-0 bg-white rounded-[2.5rem] border border-slate-100 overflow-hidden shadow-sm">
+    <Tabs value={activeView} onValueChange={setActiveView} className="flex-1 flex flex-col min-h-0 bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm">
         <div className="p-8 border-b border-slate-50 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-12">
                 <div>
                     <h2 className="text-xl font-black text-slate-900 uppercase tracking-tight">Supply Chain Governance</h2>
                     <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-1">Cross-Reference Supplier Metadata</p>
                 </div>
-                <TabsList className="bg-slate-50 p-1 rounded-xl">
+                <TabsList className="bg-slate-50 p-1 rounded-lg">
                     <TabsTrigger value="registry" className="px-6 py-2 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm">Vendor Registry</TabsTrigger>
                     <TabsTrigger value="performance" className="px-6 py-2 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm">Performance Analysis</TabsTrigger>
                 </TabsList>
@@ -102,11 +102,11 @@ export default function ProcurementPage() {
                 />
             </TabsContent>
             <TabsContent value="performance" className="h-full m-0 p-8 overflow-auto custom-scrollbar">
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div className="max-w-4xl mx-auto space-y-12">
                     <div className="space-y-6">
-                        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Strategic Pulse</h3>
-                        <div className="p-8 bg-slate-900 rounded-3xl text-white shadow-xl shadow-slate-200">
-                            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">Supply Chain Pulse</span>
+                        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Strategic Performance Pulse</h3>
+                        <div className="p-8 bg-slate-900 rounded-xl text-white shadow-xl shadow-slate-200">
+                            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">Global Supply Pulse</span>
                             <h3 className="text-4xl font-black mt-2">OPTIMAL</h3>
                             <p className="text-[10px] font-medium text-slate-400 mt-1 uppercase tracking-widest">Network Stability Score</p>
                             <div className="mt-8 h-1 w-full bg-slate-800 rounded-full overflow-hidden">
@@ -116,28 +116,28 @@ export default function ProcurementPage() {
                         <DataTable 
                            data={supplierStats}
                            columns={[
-                               { header: "Metric", accessorKey: "label" },
-                               { header: "Value", accessorKey: "value", cell: ({row}: any) => <span className="font-black text-slate-900">{row.value}</span> }
+                               { header: "Metric Component", accessorKey: "label" },
+                               { header: "Performance Value", accessorKey: "value", cell: ({row}: any) => <span className="font-black text-slate-900 tracking-widest">{row.value}</span> }
                            ]}
                            className="border-none shadow-none"
                         />
                     </div>
                     <div className="space-y-6">
-                        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Node Insights</h3>
-                        <div className="space-y-3">
-                            <div className="p-6 bg-white border border-slate-100 rounded-3xl flex items-center justify-between">
+                        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Operational Node Insights</h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="p-6 bg-white border border-slate-100 rounded-xl flex items-center justify-between">
                                 <div className="flex items-center gap-3">
                                     <TrendingUp size={16} className="text-blue-500" />
-                                    <span className="text-[10px] font-bold text-slate-700">Predictive Lead Time</span>
+                                    <span className="text-[10px] font-bold text-slate-700 uppercase tracking-widest">Predictive Lead Time</span>
                                 </div>
                                 <span className="text-sm font-black text-slate-900">2.4 Days</span>
                             </div>
-                            <div className="p-6 bg-white border border-slate-100 rounded-3xl flex items-center justify-between">
+                            <div className="p-6 bg-white border border-slate-100 rounded-xl flex items-center justify-between">
                                 <div className="flex items-center gap-3">
                                     <Building size={16} className="text-slate-400" />
-                                    <span className="text-[10px] font-bold text-slate-700">Primary Node</span>
+                                    <span className="text-[10px] font-bold text-slate-700 uppercase tracking-widest">Primary Node</span>
                                 </div>
-                                <span className="text-sm font-black text-slate-900">North Sector</span>
+                                <span className="text-sm font-black text-slate-900 uppercase">North Sector</span>
                             </div>
                         </div>
                     </div>
