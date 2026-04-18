@@ -49,121 +49,40 @@ export default function GlobalInventoryHub() {
 	const isInventoryManager = user?.staff_type === "inventory_manager";
 
 	return (
-		<B.PageContainer className="overflow-hidden">
-			{/* Cluster Oversight Row */}
-			<div className="flex gap-4 overflow-x-auto no-scrollbar pb-2 shrink-0">
-				{loading
-					? [1, 2, 3].map((i) => (
-							<div
-								key={i}
-								className="h-28 w-64 bg-slate-100 rounded-3xl animate-pulse"
-							/>
-						))
-					: warehouses.map((w: Warehouse) => (
-							<div
-								key={w.warehouse_id}
-								className="h-28 flex flex-col justify-between p-6 bg-white border border-slate-100 rounded-[2rem] min-w-[280px] shadow-sm relative overflow-hidden group"
-							>
-								<div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-									<MapPin size={48} />
-								</div>
-								<div>
-									<h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
-										Warehouse Node
-									</h3>
-									<p className="text-sm font-black text-slate-900 mt-1 uppercase tracking-tight">
-										{w.warehouse_name}
-									</p>
-								</div>
-								<div className="flex items-center gap-2">
-									<div
-										className={`h-1.5 w-1.5 rounded-full ${w.is_active ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" : "bg-slate-300"}`}
-									/>
-									<span className="text-[9px] font-black uppercase tracking-widest text-slate-500">
-										{w.is_active ? "Live Sync" : "Offline"}
-									</span>
-								</div>
-							</div>
-						))}
-			</div>
+    <B.PageContainer className="overflow-hidden">
+      <div className="flex items-center justify-between shrink-0">
+        <B.PageHeader>
+          <h1>Global Inventory Hub</h1>
+        </B.PageHeader>
 
-			<div className="flex items-center justify-between mt-4 mb-2 shrink-0">
-				<B.PageHeader>
-					<h1 className="text-3xl font-black text-slate-900 tracking-tight flex items-center gap-3 uppercase">
-						<Box className="text-emerald-600" size={32} />
-						Global Inventory Hub
-					</h1>
-					<p className="text-slate-500 font-medium mt-1">
-						Institutional oversight of asset levels across all nodes.
-					</p>
-				</B.PageHeader>
+        <div className="flex items-center gap-3">
+          <B.Button
+            variant="outline"
+            size="sm"
+            onClick={handleExportPDF}
+            className="gap-2 h-9 text-[10px] font-black uppercase tracking-widest bg-white"
+          >
+            <Download size={14} />
+            Audit Export
+          </B.Button>
+        </div>
+      </div>
 
-				<div className="flex items-center gap-3">
-					<div className="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
-						<button
-							onClick={() => setActiveWarehouse("all")}
-							className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${
-								activeWarehouse === "all"
-									? "bg-white text-slate-900 shadow-sm"
-									: "text-slate-400 hover:text-slate-600"
-							}`}
-						>
-							Universal
-						</button>
-						<button
-							onClick={() => setActiveWarehouse("Main")}
-							className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${
-								activeWarehouse === "Main"
-									? "bg-white text-slate-900 shadow-sm"
-									: "text-slate-400 hover:text-slate-600"
-							}`}
-						>
-							Storefront
-						</button>
-						<button
-							onClick={() => setActiveWarehouse("Depot")}
-							className={`px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${
-								activeWarehouse === "Depot"
-									? "bg-white text-slate-900 shadow-sm"
-									: "text-slate-400 hover:text-slate-600"
-							}`}
-						>
-							Depot
-						</button>
-					</div>
-					<B.Button
-						variant="outline"
-						size="sm"
-						onClick={handleExportPDF}
-						className="gap-2"
-					>
-						<Download size={16} />
-						Audit Export
-					</B.Button>
-				</div>
-			</div>
-
-			<Tabs defaultValue="stocks" className="flex flex-col h-[700px]">
-				<TabsList className="bg-transparent border-b border-slate-200 w-full justify-start rounded-none h-auto p-0 mb-8 gap-8">
-					<TabsTrigger
-						value="stocks"
-						className="bg-transparent border-none p-0 pb-4 rounded-none text-xs font-black uppercase tracking-widest data-[state=active]:text-emerald-600 data-[state=active]:border-b-2 data-[state=active]:border-emerald-600 data-[state=active]:shadow-none text-slate-400"
-					>
-						Master Stock Levels
-					</TabsTrigger>
-					<TabsTrigger
-						value="history"
-						className="bg-transparent border-none p-0 pb-4 rounded-none text-xs font-black uppercase tracking-widest data-[state=active]:text-emerald-600 data-[state=active]:border-b-2 data-[state=active]:border-emerald-600 data-[state=active]:shadow-none text-slate-400"
-					>
-						Audit Ledger
-					</TabsTrigger>
-					<TabsTrigger
-						value="warehouses"
-						className="bg-transparent border-none p-0 pb-4 rounded-none text-xs font-black uppercase tracking-widest data-[state=active]:text-emerald-600 data-[state=active]:border-b-2 data-[state=active]:border-emerald-600 data-[state=active]:shadow-none text-slate-400"
-					>
-						Warehouse Nodes
-					</TabsTrigger>
-				</TabsList>
+      <Tabs defaultValue="stocks" className="flex-1 min-h-0 flex flex-col mt-4">
+        <TabsList className="bg-transparent border-b border-slate-200 w-full justify-start rounded-none h-auto p-0 mb-6 gap-8 shrink-0">
+          <TabsTrigger
+            value="stocks"
+            className="bg-transparent border-none p-0 pb-3 rounded-none text-[11px] font-black uppercase tracking-widest data-[state=active]:text-emerald-600 data-[state=active]:border-b-2 data-[state=active]:border-emerald-600 data-[state=active]:shadow-none text-slate-400"
+          >
+            Master Stock Levels
+          </TabsTrigger>
+          <TabsTrigger
+            value="history"
+            className="bg-transparent border-none p-0 pb-3 rounded-none text-[11px] font-black uppercase tracking-widest data-[state=active]:text-emerald-600 data-[state=active]:border-b-2 data-[state=active]:border-emerald-600 data-[state=active]:shadow-none text-slate-400"
+          >
+            Audit Ledger
+          </TabsTrigger>
+        </TabsList>
 
 				<TabsContent
 					value="stocks"

@@ -23,12 +23,18 @@ export default function UsersTable({
     setSortConfig({ key, direction });
   };
 
+  const [roleFilter, setRoleFilter] = useState("all");
+
   const processedUsers = useMemo(() => {
     let filtered = users.filter((u) => 
       u.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       u.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
       u.id.toLowerCase().includes(searchTerm.toLowerCase())
     );
+
+    if (roleFilter !== "all") {
+      filtered = filtered.filter(u => u.role.toLowerCase() === roleFilter.toLowerCase());
+    }
 
     if (sortConfig) {
       filtered.sort((a: any, b: any) => {
@@ -40,34 +46,57 @@ export default function UsersTable({
       });
     }
     return filtered;
-  }, [users, searchTerm, sortConfig]);
+  }, [users, searchTerm, roleFilter, sortConfig]);
 
   return (
     <div className="flex-1 flex flex-col min-h-0 rounded-[1.5rem] border border-slate-200 bg-white shadow-sm overflow-hidden border-t-4 border-t-blue-600">
-      <div className="border-b border-slate-100 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/30">
-        <div>
-          <h2 className="text-lg font-black text-slate-900 uppercase tracking-tight">Staff Directory</h2>
-          <p className="text-xs font-medium text-slate-500">Search and manage system access.</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+      <div className="border-b border-slate-100 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/50">
+        <div className="flex items-center gap-4 flex-1">
+          <div className="relative flex-1 max-w-sm">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input 
               type="text"
-              placeholder="Search directory..."
+              placeholder="Filter by name, email, or ID..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-900 outline-none focus:border-blue-400 transition-all w-full sm:w-64"
+              className="pl-9 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-[11px] font-bold text-slate-900 outline-none focus:border-blue-400 transition-all w-full"
             />
           </div>
-          <button 
-            onClick={onAdd}
-            className="flex items-center gap-2 px-6 py-2 rounded-xl bg-blue-600 text-white text-xs font-black uppercase tracking-widest shadow-lg shadow-blue-100 active:scale-95 transition-all h-9"
-          >
-            <Plus size={16} />
-            Onboard
-          </button>
+          
+          <div className="flex items-center gap-2">
+            <select 
+              value={roleFilter}
+              onChange={(e) => setRoleFilter(e.target.value)}
+              className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-[11px] font-black uppercase tracking-widest text-slate-600 outline-none focus:border-blue-400 cursor-pointer"
+            >
+              <option value="all">Every Role</option>
+              <option value="admin">Admins</option>
+              <option value="inventory_manager">Managers</option>
+              <option value="cashier">Cashiers</option>
+            </select>
+
+            <select 
+              onChange={(e) => {
+                const [key, direction] = e.target.value.split(":");
+                setSortConfig({ key, direction: direction as any });
+              }}
+              className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-[11px] font-black uppercase tracking-widest text-slate-600 outline-none focus:border-blue-400 cursor-pointer"
+            >
+              <option value="name:asc">Sort: A-Z</option>
+              <option value="name:desc">Sort: Z-A</option>
+              <option value="role:asc">Sort: Role</option>
+              <option value="status:asc">Sort: Status</option>
+            </select>
+          </div>
         </div>
+
+        <button 
+          onClick={onAdd}
+          className="flex items-center gap-2 px-6 py-2 rounded-xl bg-slate-900 text-white text-[11px] font-black uppercase tracking-widest shadow-lg shadow-slate-100 active:scale-95 transition-all h-9 whitespace-nowrap"
+        >
+          <Plus size={14} />
+          Add Staff
+        </button>
       </div>
 
       <div className="flex-1 overflow-auto scrollbar-thin scrollbar-thumb-slate-200">

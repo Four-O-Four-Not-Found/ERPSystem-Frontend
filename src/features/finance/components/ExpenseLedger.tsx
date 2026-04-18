@@ -64,8 +64,12 @@ const ExpenseLedger: React.FC<ExpenseLedgerProps> = ({ expenses, loading }) => {
             {expenses.map((expense) => (
               <tr key={expense.id} className="group hover:bg-slate-50/50 transition-colors">
                 <td className="px-6 py-4">
-                  <p className="text-xs font-bold text-slate-900">{new Date(expense.date).toLocaleDateString()}</p>
-                  <p className="text-[10px] font-medium text-slate-400">{new Date(expense.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+                  <p className="text-xs font-bold text-slate-900">
+                    {expense.date ? new Date(expense.date).toLocaleDateString() : "N/A"}
+                  </p>
+                  <p className="text-[10px] font-medium text-slate-400">
+                    {expense.date ? new Date(expense.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "--:--"}
+                  </p>
                 </td>
                 <td className="px-6 py-4">
                   <div className="flex flex-col">

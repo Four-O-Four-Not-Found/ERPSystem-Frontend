@@ -63,20 +63,8 @@ export default function UserManagementPage() {
       <S.GovernanceCard>
         <S.GovernanceHeader>
           <S.TitleSection>
-            <div className="badge">
-                <div className="dot" />
-                <span className="text">Personnel Ecosystem</span>
-            </div>
-            <h1>Staff Governance</h1>
-            <p>Administer enterprise accounts, role permissions, and active workforce sessions.</p>
+            <h1>Staff Registry</h1>
           </S.TitleSection>
-          <button 
-            onClick={handleOpenAddModal}
-            className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-slate-900 text-white shadow-xl shadow-slate-200 active:scale-95 transition-all text-[10px] font-black uppercase tracking-widest"
-          >
-            <Plus size={18} />
-            Provision Staff
-          </button>
         </S.GovernanceHeader>
 
         <S.StatsWrapper>
@@ -84,7 +72,7 @@ export default function UserManagementPage() {
         </S.StatsWrapper>
       </S.GovernanceCard>
 
-      <div className="flex-1 min-h-0 bg-white rounded-[2.5rem] border border-slate-100 overflow-hidden shadow-sm">
+      <div className="flex-[2] min-h-0 bg-white rounded-[2.5rem] border border-slate-100 overflow-hidden shadow-sm">
         <UsersTable 
           users={users}
           isLoading={isLoading}

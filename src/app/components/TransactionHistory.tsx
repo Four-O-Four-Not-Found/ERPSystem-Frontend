@@ -165,44 +165,39 @@ const TransactionHistory = () => {
 
   return (
     <B.PageContainer>
+      <B.PageHeader>
+        <h1>Records Ledger</h1>
+      </B.PageHeader>
+
       <B.Grid columns={{ default: 1, md: 3 }} gap="1rem">
         <B.StatCard>
           <div className="flex-1">
-            <p className="label">orders total</p>
-            <p className="value">₱ {(totalRevenue / 100).toFixed(2)}</p>
+            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">orders total</p>
+            <p className="text-xl font-black text-slate-900">₱ {(totalRevenue / 100).toFixed(2)}</p>
           </div>
-          <div className="icon-wrapper bg-green-50">
-            <DollarSign size={20} className="text-green-600" />
-          </div>
-        </B.StatCard>
-        <B.StatCard>
-          <div className="flex-1">
-            <p className="label">non-void orders</p>
-            <p className="value">{totalOrders}</p>
-          </div>
-          <div className="icon-wrapper bg-blue-50">
-            <Receipt size={20} className="text-blue-600" />
+          <div className="icon-wrapper bg-green-50 h-10 w-10">
+            <DollarSign size={18} className="text-green-600" />
           </div>
         </B.StatCard>
         <B.StatCard>
           <div className="flex-1">
-            <p className="label">delivery orders</p>
-            <p className="value">{deliveryOrders}</p>
+            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">non-void orders</p>
+            <p className="text-xl font-black text-slate-900">{totalOrders}</p>
           </div>
-          <div className="icon-wrapper bg-indigo-50">
-            <Truck size={20} className="text-indigo-600" />
+          <div className="icon-wrapper bg-blue-50 h-10 w-10">
+            <Receipt size={18} className="text-blue-600" />
+          </div>
+        </B.StatCard>
+        <B.StatCard>
+          <div className="flex-1">
+            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">delivery orders</p>
+            <p className="text-xl font-black text-slate-900">{deliveryOrders}</p>
+          </div>
+          <div className="icon-wrapper bg-indigo-50 h-10 w-10">
+            <Truck size={18} className="text-indigo-600" />
           </div>
         </B.StatCard>
       </B.Grid>
-
-      <TransactionFilters 
-        activeTab="sales"
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        filterType={filterType}
-        setFilterType={setFilterType}
-        onOpenTaxModal={() => { setTaxInput(String(taxConfiguration.percentage)); setShowTaxModal(true); }}
-      />
 
       <S.HistoryGrid>
         <TransactionTable 
@@ -210,6 +205,11 @@ const TransactionHistory = () => {
           selectedId={selectedTransactionId}
           onSelect={setSelectedTransactionId}
           staffInformation={staffInformation}
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          filterType={filterType}
+          setFilterType={setFilterType as any}
+          onOpenTaxModal={() => { setTaxInput(String(taxConfiguration.percentage)); setShowTaxModal(true); }}
         />
         <S.StickySidebar>
           <TransactionDetailView 

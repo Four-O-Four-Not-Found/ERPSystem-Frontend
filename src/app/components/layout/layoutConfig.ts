@@ -14,14 +14,14 @@ import {
 
 export const navItems = [
 	{ path: "/", icon: LayoutDashboard, label: "Home Dashboard", roles: ["admin", "inventory_manager"] },
-	{ path: "/finance", icon: DollarSign, label: "Sales & Financials", roles: ["admin"] },
-	{ path: "/inventory", icon: Package, label: "Global Inventory", roles: ["admin", "inventory_manager"] },
-	{ path: "/suppliers", icon: Users, label: "Procurement Hub", roles: ["admin", "inventory_manager"] },
-	{ path: "/inventory/catalog", icon: ClipboardList, label: "Product Catalog", roles: ["admin", "inventory_manager"] },
-	{ path: "/users", icon: UserCog, label: "HR & Settings", roles: ["admin"] },
+	{ path: "/admin/finance", icon: DollarSign, label: "Sales & Financials", roles: ["admin"] },
+	{ path: "/admin/inventory", icon: Package, label: "Global Inventory", roles: ["admin", "inventory_manager"] },
+	{ path: "/admin/suppliers", icon: Users, label: "Procurement Hub", roles: ["admin", "inventory_manager"] },
+	{ path: "/admin/transactions", icon: ClipboardList, label: "Records Ledger", roles: ["admin", "inventory_manager"] },
+	{ path: "/admin/users", icon: UserCog, label: "HR & Governance", roles: ["admin"] },
 	{ path: "/pos", icon: ShoppingCart, label: "POS Terminal", roles: ["admin", "cashier", "inventory_manager"] },
-	{ path: "/inventory/ops", icon: ShieldCheck, label: "Mobile Ops", roles: ["inventory_manager", "admin"] },
-	{ path: "/delivery", icon: Truck, label: "Dispatch Board", roles: ["inventory_manager", "admin"] },
+	{ path: "/warehouse", icon: ShieldCheck, label: "Mobile Ops", roles: ["inventory_manager", "admin"] },
+	{ path: "/dispatch", icon: Truck, label: "Dispatch Board", roles: ["inventory_manager", "admin"] },
 ];
 
 export const pageMeta: Record<string, { title: string; subtitle: string }> = {

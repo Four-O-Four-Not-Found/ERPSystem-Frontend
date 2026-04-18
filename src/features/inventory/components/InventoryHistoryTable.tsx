@@ -58,7 +58,7 @@ export default function InventoryHistoryTable({
               data.map((entry) => (
                 <tr key={entry.transaction_id} className="hover:bg-gray-50 group transition-colors">
                   <td className="px-5 py-4 text-xs font-medium text-slate-500">
-                    {new Date(entry.transaction_date).toLocaleString()}
+                    {entry.transaction_date ? new Date(entry.transaction_date).toLocaleString() : "N/A"}
                   </td>
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-2">

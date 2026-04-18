@@ -52,79 +52,62 @@ export default function ProcurementPage() {
   , [mockAllPOsForKanban, selectedPOId]);
 
   return (
-    <B.PageContainer>
-      <div className="flex items-center justify-between mb-8">
-        <B.PageHeader>
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight flex items-center gap-3 uppercase">
-            <Truck className="text-blue-600" size={32} />
-            Supply Chain & Procurement
-          </h1>
-          <p className="text-slate-500 font-medium mt-1">Coordinate with global vendors and manage asset lifecycles.</p>
-        </B.PageHeader>
-      </div>
-
-      <Tabs.Root value={activeTab} onValueChange={setActiveTab} className="flex flex-col h-[750px]">
-        <Tabs.List className="flex border-b border-slate-200 gap-8 mb-8">
-          <Tabs.Trigger 
-            value="directory" 
-            className={`pb-4 text-xs font-black uppercase tracking-widest transition-all ${
-              activeTab === 'directory' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-slate-400 hover:text-slate-600'
-            }`}
+    <S.SupplierContainer>
+      <S.SupplyHeader>
+        <S.HeaderContent>
+          <S.TitleSection>
+            <h1>Supply Chain Index</h1>
+          </S.TitleSection>
+          <button 
+            onClick={() => console.log("Add Supplier Modal")}
+            className="flex items-center gap-2 px-6 py-2 rounded-xl bg-slate-900 text-white text-[11px] font-black uppercase tracking-widest shadow-lg shadow-slate-100 active:scale-95 transition-all h-9"
           >
-            Strategic Directory
-          </Tabs.Trigger>
-          <Tabs.Trigger 
-            value="kanban" 
-            className={`pb-4 text-xs font-black uppercase tracking-widest transition-all ${
-              activeTab === 'kanban' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-slate-400 hover:text-slate-600'
-            }`}
-          >
-            Voucher Kanban
-          </Tabs.Trigger>
-        </Tabs.List>
+            <Plus size={14} />
+            Onboard Vendor
+          </button>
+        </S.HeaderContent>
+      </S.SupplyHeader>
 
-        <Tabs.Content value="directory" className="flex-1 min-h-0">
-          <S.MainGrid>
-            <S.ContentArea>
-              {selectedSupplier ? (
-                <>
-                  <SupplierDetails 
-                    supplier={selectedSupplier}
-                    performance={selectedPerformance}
-                    linkedProductsCount={linkedProductsCount}
-                  />
-                   <SupplierPurchaseOrders 
-                    orders={purchaseOrders}
-                    onCreateVoucher={() => console.log("Create Voucher for", selectedSupplierId)}
-                  />
-                </>
-              ) : (
-                <S.EmptyState>
-                   {/* ... empty state */}
-                </S.EmptyState>
-              )}
-            </S.ContentArea>
-            <S.SidebarArea>
-              <SupplierSidebar 
-                suppliers={suppliers}
-                selectedSupplierId={selectedSupplierId}
-                onSelectSupplier={setSelectedSupplierId}
-                searchQuery={searchQuery}
-                onSearchChange={setSearchQuery}
-                getLeadTime={getLeadTime}
-                onAddSupplier={() => console.log("Add Supplier Modal")}
-              />
-            </S.SidebarArea>
-          </S.MainGrid>
-        </Tabs.Content>
-
-        <Tabs.Content value="kanban" className="flex-1 min-h-0">
-          <POKanbanBoard 
-            orders={mockAllPOsForKanban as any} 
-            onOrderClick={setSelectedPOId} 
+      <S.MainGrid>
+        <S.SidebarArea>
+          <SupplierSidebar 
+            suppliers={suppliers}
+            selectedSupplierId={selectedSupplierId}
+            onSelectSupplier={setSelectedSupplierId}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            getLeadTime={getLeadTime}
+            onAddSupplier={() => console.log("Add Supplier Modal")}
           />
-        </Tabs.Content>
-      </Tabs.Root>
+        </S.SidebarArea>
+
+        <S.ContentArea>
+          {selectedSupplier ? (
+            <div className="space-y-8 animate-in fade-in slide-in-from-right-4 duration-300">
+              <SupplierDetails 
+                supplier={selectedSupplier}
+                performance={selectedPerformance}
+                linkedProductsCount={linkedProductsCount}
+              />
+               <SupplierPurchaseOrders 
+                orders={purchaseOrders}
+                onCreateVoucher={() => console.log("Create Voucher for", selectedSupplierId)}
+              />
+            </div>
+          ) : (
+            <S.EmptyState>
+               <div className="icon-wrapper">
+                 <div className="pulse-bg" />
+                 <div className="icon-box">
+                   <Users size={48} />
+                 </div>
+               </div>
+               <h3>No Selection</h3>
+               <p>Select a partner from the index to view strategic context and active vouchers.</p>
+            </S.EmptyState>
+          )}
+        </S.ContentArea>
+      </S.MainGrid>
 
       <PODetailDrawer 
         isOpen={!!selectedPOId}
@@ -132,7 +115,7 @@ export default function ProcurementPage() {
         order={selectedPO}
         onStatusChange={(id, status) => console.log("Status update:", id, status)}
       />
-    </B.PageContainer>
+    </S.SupplierContainer>
   );
 }
 

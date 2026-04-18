@@ -11,63 +11,35 @@ export const SupplierContainer = styled.div`
 
 export const SupplyHeader = styled.div`
   border-bottom: 1px solid ${theme.colors.gray[200]};
-  background-color: ${theme.colors.glassBackground};
-  padding: 2rem;
-  box-shadow: ${theme.shadows.sm};
-  backdrop-filter: blur(12px);
+  background-color: ${theme.colors.white};
+  padding: 1rem;
 `;
 
 export const HeaderContent = styled.div`
   display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  
-  @media (min-width: 1024px) {
-    flex-direction: row;
-    align-items: flex-start;
-    justify-content: space-between;
-  }
+  align-items: center;
+  justify-content: space-between;
 `;
 
 export const TitleSection = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.125rem;
   
   .badge {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    
-    .dot {
-      height: 0.5rem;
-      width: 0.5rem;
-      border-radius: ${theme.borderRadius.full};
-      background-color: ${theme.colors.blue[600]};
-      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-    }
-    
-    .text {
-      font-size: 0.625rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.3em;
-      color: ${theme.colors.blue[600]};
-    }
+    display: none;
   }
   
   h1 {
-    font-size: 1.875rem;
+    font-size: 1rem;
+    text-transform: uppercase;
     font-weight: 900;
     color: ${theme.colors.gray[900]};
-    letter-spacing: -0.025em;
+    letter-spacing: 0.05em;
   }
   
   p {
-    max-width: 36rem;
-    font-size: 0.875rem;
-    font-weight: ${theme.typography.fontWeight.medium};
-    color: ${theme.colors.gray[500]};
+    display: none;
   }
   
   @keyframes pulse {
@@ -123,36 +95,33 @@ export const MainGrid = styled.div`
   flex: 1;
   overflow: hidden;
   grid-template-columns: 1fr;
-  gap: 0; /* Removing gap for a cleaner edge-to-edge sidebar look */
   
   @media (min-width: 1024px) {
-    grid-template-columns: minmax(0, 1fr) 22rem;
-  }
-  
-  @media (min-width: 1280px) {
-    grid-template-columns: minmax(0, 1fr) 24rem;
+    grid-template-columns: 60% 40%;
   }
 `;
 
 export const SidebarArea = styled.aside`
-  border-left: 1px solid ${theme.colors.gray[200]};
+  border-right: 1px solid ${theme.colors.gray[200]};
   background-color: ${theme.colors.white};
-  padding: 1.5rem;
+  overflow-y: auto;
   
-  @media (min-width: 768px) {
-    padding: 2rem;
+  @media (max-width: 1023px) {
+    order: 1;
   }
 `;
 
 export const ContentArea = styled.main`
   overflow-y: auto;
-  padding: 2rem;
+  padding: 1rem;
   display: flex;
   flex-direction: column;
-  gap: 2.5rem;
+  gap: 1.5rem;
+  background-color: ${theme.colors.white};
+  border-left: 1px solid ${theme.colors.gray[100]};
   
-  @media (min-width: 768px) {
-    padding: 2.5rem;
+  @media (max-width: 1023px) {
+    display: none; /* Mobile view uses modal */
   }
   
   /* Custom scrollbar */
