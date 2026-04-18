@@ -71,10 +71,10 @@ export default function POSTerminal() {
 
   return (
     <DeviceGuard allowed="desktop">
-      <S.POSLayout>
+      <S.POSLayout className="h-full overflow-hidden">
         {/* Left Pane: Catalog & Entry */}
-        <S.MainArea className="border-r border-slate-200">
-          <S.POSHeader className="h-40 flex flex-col justify-center">
+        <S.MainArea className="border-r border-slate-200 flex flex-col min-h-0">
+          <S.POSHeader className="shrink-0 h-40 flex flex-col justify-center">
               <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
                        <Keyboard size={20} className="text-slate-400" />
@@ -102,7 +102,7 @@ export default function POSTerminal() {
               </S.HeaderContent>
           </S.POSHeader>
 
-          <S.CategoryNav className="bg-slate-50 border-b border-slate-200">
+          <S.CategoryNav className="bg-slate-50 border-b border-slate-200 shrink-0">
               <S.CategoryList>
                   {categories.map((cat) => (
                       <S.CategoryButton 
@@ -117,7 +117,7 @@ export default function POSTerminal() {
               </S.CategoryList>
           </S.CategoryNav>
 
-          <S.ProductArea className="custom-scrollbar bg-slate-50/30">
+          <S.ProductArea className="flex-1 overflow-auto custom-scrollbar bg-slate-50/30">
               <ProductGrid 
                 products={products}
                 onAddToCart={handleAddToCart}
@@ -127,7 +127,7 @@ export default function POSTerminal() {
         </S.MainArea>
 
         {/* Right Pane: Active Cart */}
-        <div className="flex flex-col h-full bg-white shadow-[-4px_0_24px_rgba(0,0,0,0.02)]">
+        <div className="flex flex-col h-full bg-white shadow-[-4px_0_24px_rgba(0,0,0,0.02)] min-w-[450px]">
             <div className="flex-1 overflow-hidden flex flex-col">
                 <div className="p-6 border-b border-slate-100 flex items-center justify-between">
                     <h2 className="text-lg font-black text-slate-900 uppercase tracking-tighter">Current Register</h2>

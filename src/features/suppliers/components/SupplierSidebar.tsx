@@ -1,4 +1,4 @@
-import { Search, Clock } from "lucide-react";
+import { Search, Clock, Plus } from "lucide-react";
 
 import { SupplierSidebarProps } from "./SupplierSidebar.types";
 
@@ -9,18 +9,27 @@ export default function SupplierSidebar({
   searchQuery,
   onSearchChange,
   getLeadTime,
-}: SupplierSidebarProps) {
+  onAddSupplier,
+}: SupplierSidebarProps & { onAddSupplier: () => void }) {
   return (
     <div className="flex h-full flex-col gap-6">
-      <div className="group relative">
-        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors" size={18} />
-        <input 
-          type="text" 
-          placeholder="Search partners..." 
-          value={searchQuery} 
-          onChange={(e) => onSearchChange(e.target.value)} 
-          className="w-full rounded-2xl border border-slate-200 bg-white py-3.5 pl-12 pr-4 text-sm font-bold outline-none transition-all focus:border-blue-400 focus:ring-4 focus:ring-blue-400/5 placeholder:text-slate-300" 
-        />
+      <div className="flex items-center gap-3">
+        <div className="group relative flex-1">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors" size={18} />
+          <input 
+            type="text" 
+            placeholder="Search partners..." 
+            value={searchQuery} 
+            onChange={(e) => onSearchChange(e.target.value)} 
+            className="w-full rounded-2xl border border-slate-200 bg-white py-3.5 pl-12 pr-4 text-sm font-bold outline-none transition-all focus:border-blue-400 focus:ring-4 focus:ring-blue-400/5 placeholder:text-slate-300" 
+          />
+        </div>
+        <button 
+          onClick={onAddSupplier}
+          className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-white shadow-lg active:scale-95 transition-all"
+        >
+          <Plus size={20} />
+        </button>
       </div>
 
       <div className="flex-1 space-y-3 overflow-y-auto pr-2 custom-scrollbar">

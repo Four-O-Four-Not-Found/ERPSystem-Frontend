@@ -1,11 +1,10 @@
-import { useState, useMemo } from "react";
-import { Search, ArrowUpDown, ChevronDown } from "lucide-react";
+import { Search, ArrowUpDown, ChevronDown, Plus } from "lucide-react";
 
 import { PurchaseOrder } from "../../../core/types/supplier";
 
 import { SupplierPurchaseOrdersProps } from "./SupplierPurchaseOrders.types";
 
-export default function SupplierPurchaseOrders({ orders }: SupplierPurchaseOrdersProps) {
+export default function SupplierPurchaseOrders({ orders, onCreateVoucher }: SupplierPurchaseOrdersProps & { onCreateVoucher: () => void }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortConfig, setSortConfig] = useState<{ key: keyof PurchaseOrder; direction: "asc" | "desc" } | null>(null);
 
@@ -53,10 +52,13 @@ export default function SupplierPurchaseOrders({ orders }: SupplierPurchaseOrder
               className="pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-900 outline-none focus:border-blue-400 transition-all w-full sm:w-48"
             />
           </div>
-          <div className="flex h-8 items-center gap-2 rounded-xl bg-slate-100 px-3">
-            <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">{processedOrders.length}</span>
-            <ChevronDown size={14} className="text-slate-400" />
-          </div>
+          <button 
+            onClick={onCreateVoucher}
+            className="flex items-center gap-2 px-6 py-2 rounded-xl bg-blue-600 text-white text-xs font-black uppercase tracking-widest shadow-lg shadow-blue-100 active:scale-95 transition-all h-9"
+          >
+            <Plus size={16} />
+            Create
+          </button>
         </div>
       </div>
 

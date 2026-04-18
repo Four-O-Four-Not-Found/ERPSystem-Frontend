@@ -5,7 +5,9 @@ import { theme } from '../../core/styles/theme';
 export const LayoutWrapper = styled.div`
   display: flex;
   height: 100vh;
+  width: 100vw;
   background: linear-gradient(to bottom right, ${theme.colors.emerald[50]}, ${theme.colors.white}, ${theme.colors.red[50]});
+  overflow: hidden;
 `;
 
 export const Sidebar = styled.aside<{ $collapsed: boolean }>`
@@ -114,6 +116,7 @@ export const MainContent = styled.div`
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  height: 100vh;
 `;
 
 export const Header = styled.header`

@@ -61,12 +61,6 @@ export default function SalesFinancialsPage() {
           <h1>Sales & Financials</h1>
           <p>Institutional oversight of revenue streams and operational burn.</p>
         </S.PageHeader>
-        <div className="flex gap-2">
-            <B.Button variant="outline" size="sm" className="gap-2">
-                <ArrowRightLeft size={16} />
-                Transfer Funds
-            </B.Button>
-        </div>
       </div>
 
       {/* KPI Stats Strip */}
@@ -102,6 +96,12 @@ export default function SalesFinancialsPage() {
                   selectedId={selectedOrderId}
                   onSelect={setSelectedOrderId}
                   staffInformation={staffInformation}
+                  headerAction={
+                    <B.Button variant="outline" size="sm" className="gap-2 bg-white">
+                        <ArrowRightLeft size={16} />
+                        Transfer Funds
+                    </B.Button>
+                  }
                />
             </div>
             <div className="lg:col-span-1 h-full">

@@ -56,16 +56,6 @@ export default function UserManagementPage() {
 
   return (
     <S.UsersContainer>
-      <div className="main-content">
-        <UsersTable 
-          users={users}
-          isLoading={isLoading}
-          onEdit={handleOpenEditModal}
-          onStatusToggle={onStatusToggle}
-          onDelete={(user) => setDeleteTarget(user)}
-        />
-      </div>
-
       <S.GovernanceCard>
         <S.GovernanceHeader>
           <S.TitleSection>
@@ -76,18 +66,23 @@ export default function UserManagementPage() {
             <h1>Personnel Governance</h1>
             <p> Manage team access, provision credentials, and monitor staff status across the enterprise.</p>
           </S.TitleSection>
-
-          <S.PersonnelButton onClick={handleOpenAddModal}>
-            <Plus size={18} />
-            Onboard Personnel
-            <div className="line" />
-          </S.PersonnelButton>
         </S.GovernanceHeader>
 
         <S.StatsWrapper>
             <UserStats stats={stats} />
         </S.StatsWrapper>
       </S.GovernanceCard>
+
+      <div className="flex-1 min-h-0">
+        <UsersTable 
+          users={users}
+          isLoading={isLoading}
+          onEdit={handleOpenEditModal}
+          onStatusToggle={onStatusToggle}
+          onDelete={(user) => setDeleteTarget(user)}
+          onAdd={handleOpenAddModal}
+        />
+      </div>
 
       <UserFormModal 
         isOpen={isModalOpen}

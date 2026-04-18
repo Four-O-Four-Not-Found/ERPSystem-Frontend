@@ -12,6 +12,7 @@ import { useAppSelector } from "../../../app/store";
 import { Product, ProductStatus, ProductView } from "../../../core/types/inventory";
 import { toast } from "sonner";
 import { exportService } from "../../../core/services/exportService";
+import { sanitizeString, sanitizeObject } from "../../../core/utils/sanitization";
 
 const defaultProductForm = {
   product_id: "",
@@ -92,22 +93,31 @@ export function useInventoryPage() {
   }, [products, searchQuery, statusFilter]);
 
   const handleSaveProduct = async () => {
-    if (!productForm.sku || !productForm.product_name || !productForm.price) {
-        toast.error("Please fill in all required fields");
+    // 1. Sanitize the form data
+    const sanitizedForm = sanitizeObject(productForm);
+
+    // 2. Comprehensive Validation
+    if (!sanitizedForm.sku || !sanitizedForm.product_name) {
+        toast.error("SKU and Product Name are required");
+        return;
+    }
+
+    if (isNaN(Number(sanitizedForm.price)) || Number(sanitizedForm.price) < 0) {
+        toast.error("Price must be a non-negative number");
         return;
     }
 
     const productPayload: any = {
-      sku: productForm.sku.trim().toUpperCase(),
-      product_name: productForm.product_name.trim(),
-      category: productForm.category.trim(),
-      stock_initial: Number(productForm.stocks),
-      stock_maximum: Number(productForm.stock_maximum),
-      price: Number(productForm.price),
-      added_by: user?.staff_id || productForm.added_by,
-      supplier_id: productForm.supplier_id ? Number(productForm.supplier_id) : null,
-      unit_of_measure: productForm.unit_of_measure,
-      weight_kg: Number(productForm.weight_kg),
+      sku: sanitizedForm.sku.toUpperCase(),
+      product_name: sanitizedForm.product_name,
+      category: sanitizedForm.category,
+      stock_initial: Number(sanitizedForm.stocks) || 0,
+      stock_maximum: Number(sanitizedForm.stock_maximum) || 0,
+      price: Number(sanitizedForm.price),
+      added_by: user?.staff_id || sanitizedForm.added_by,
+      supplier_id: sanitizedForm.supplier_id ? Number(sanitizedForm.supplier_id) : null,
+      unit_of_measure: sanitizedForm.unit_of_measure,
+      weight_kg: Number(sanitizedForm.weight_kg) || 0,
       warehouse_id: 1, // Defaulting to Main Warehouse
     };
 

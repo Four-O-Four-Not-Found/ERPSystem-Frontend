@@ -61,11 +61,6 @@ export default function ProcurementPage() {
           </h1>
           <p className="text-slate-500 font-medium mt-1">Coordinate with global vendors and manage asset lifecycles.</p>
         </B.PageHeader>
-        
-        <B.Button variant="primary" className="gap-2 shadow-lg shadow-blue-100">
-          <Plus size={18} />
-          Create Voucher
-        </B.Button>
       </div>
 
       <Tabs.Root value={activeTab} onValueChange={setActiveTab} className="flex flex-col h-[750px]">
@@ -98,8 +93,9 @@ export default function ProcurementPage() {
                     performance={selectedPerformance}
                     linkedProductsCount={linkedProductsCount}
                   />
-                  <SupplierPurchaseOrders 
+                   <SupplierPurchaseOrders 
                     orders={purchaseOrders}
+                    onCreateVoucher={() => console.log("Create Voucher for", selectedSupplierId)}
                   />
                 </>
               ) : (
@@ -116,6 +112,7 @@ export default function ProcurementPage() {
                 searchQuery={searchQuery}
                 onSearchChange={setSearchQuery}
                 getLeadTime={getLeadTime}
+                onAddSupplier={() => console.log("Add Supplier Modal")}
               />
             </S.SidebarArea>
           </S.MainGrid>

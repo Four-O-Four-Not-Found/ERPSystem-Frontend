@@ -1,4 +1,5 @@
-import { ShoppingBag, Package, DollarSign, TrendingUp, Download, ChevronUp, ChevronDown } from "lucide-react";
+import { ShoppingBag, Package, DollarSign, TrendingUp, Download, ChevronUp, ChevronDown, ExternalLink } from "lucide-react";
+import { useNavigate } from "react-router";
 import * as S from "../Dashboard.styles";
 import * as B from "../../../core/styles/BaseComponents.styles";
 
@@ -21,26 +22,34 @@ const DashboardReports = ({
   financialData,
   supplierData,
 }: DashboardReportsProps) => {
+  const navigate = useNavigate();
+
+  const handleNavigate = (path: string) => {
+    navigate(path);
+  };
   return (
     <div className="space-y-4">
       {/* Sales Summary Report */}
       <S.ReportCard>
         <S.ReportHeader>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 cursor-pointer group" onClick={() => handleNavigate("/transactions")}>
             <S.ReportIconBox color="blue">
               <ShoppingBag size={20} />
             </S.ReportIconBox>
             <div>
-              <h3 className="font-medium text-gray-900">Sales Summary Report</h3>
-              <p className="text-xs text-gray-500 mt-0.5">Monthly revenue and order statistics</p>
+              <div className="flex items-center gap-2">
+                <h3 className="font-black text-[10px] uppercase tracking-widest text-slate-400 group-hover:text-blue-600 transition-colors">Sales Summary Report</h3>
+                <ExternalLink size={12} className="text-slate-300 group-hover:text-blue-600 transition-colors" />
+              </div>
+              <p className="text-xs font-black text-slate-900 mt-0.5">Revenue and order statistics</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <B.Button variant="primary" onClick={() => onGenerateReport("Sales Summary")}>
-              <Download size={16} />
-              Export CSV
+            <B.Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); onGenerateReport("Sales Summary"); }}>
+              <Download size={14} />
+              CSV
             </B.Button>
-            <B.IconButton onClick={() => toggleReport("sales")}>
+            <B.IconButton onClick={(e) => { e.stopPropagation(); toggleReport("sales"); }}>
               {expandedReports.includes("sales") ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
             </B.IconButton>
           </div>
@@ -74,21 +83,24 @@ const DashboardReports = ({
       {/* Inventory Report */}
       <S.ReportCard>
         <S.ReportHeader>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 cursor-pointer group" onClick={() => handleNavigate("/inventory")}>
             <S.ReportIconBox color="purple">
               <Package size={20} />
             </S.ReportIconBox>
             <div>
-              <h3 className="font-medium text-gray-900">Inventory Report</h3>
-              <p className="text-xs text-gray-500 mt-0.5">Current stock levels and warehouse locations</p>
+              <div className="flex items-center gap-2">
+                <h3 className="font-black text-[10px] uppercase tracking-widest text-slate-400 group-hover:text-purple-600 transition-colors">Inventory Report</h3>
+                <ExternalLink size={12} className="text-slate-300 group-hover:text-purple-600 transition-colors" />
+              </div>
+              <p className="text-xs font-black text-slate-900 mt-0.5">Stock levels and warehouse nodes</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <B.Button variant="primary" onClick={() => onGenerateReport("Inventory Report")}>
-              <Download size={16} />
-              Export CSV
+            <B.Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); onGenerateReport("Inventory Report"); }}>
+              <Download size={14} />
+              CSV
             </B.Button>
-            <B.IconButton onClick={() => toggleReport("inventory")}>
+            <B.IconButton onClick={(e) => { e.stopPropagation(); toggleReport("inventory"); }}>
               {expandedReports.includes("inventory") ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
             </B.IconButton>
           </div>
@@ -126,21 +138,24 @@ const DashboardReports = ({
       {/* Financial Report */}
       <S.ReportCard>
         <S.ReportHeader>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 cursor-pointer group" onClick={() => handleNavigate("/finance")}>
             <S.ReportIconBox color="green">
               <DollarSign size={20} />
             </S.ReportIconBox>
             <div>
-              <h3 className="font-medium text-gray-900">Financial Report</h3>
-              <p className="text-xs text-gray-500 mt-0.5">Revenue, expenses, and profit breakdown</p>
+              <div className="flex items-center gap-2">
+                <h3 className="font-black text-[10px] uppercase tracking-widest text-slate-400 group-hover:text-emerald-600 transition-colors">Financial Report</h3>
+                <ExternalLink size={12} className="text-slate-300 group-hover:text-emerald-600 transition-colors" />
+              </div>
+              <p className="text-xs font-black text-slate-900 mt-0.5">Revenue, expenses, and profit breakdown</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <B.Button variant="primary" onClick={() => onGenerateReport("Financial Report")}>
-              <Download size={16} />
-              Export CSV
+            <B.Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); onGenerateReport("Financial Report"); }}>
+              <Download size={14} />
+              CSV
             </B.Button>
-            <B.IconButton onClick={() => toggleReport("financial")}>
+            <B.IconButton onClick={(e) => { e.stopPropagation(); toggleReport("financial"); }}>
               {expandedReports.includes("financial") ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
             </B.IconButton>
           </div>
@@ -176,21 +191,24 @@ const DashboardReports = ({
       {/* Supplier Performance Report */}
       <S.ReportCard>
         <S.ReportHeader>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 cursor-pointer group" onClick={() => handleNavigate("/suppliers")}>
             <S.ReportIconBox color="orange">
               <TrendingUp size={20} />
             </S.ReportIconBox>
             <div>
-              <h3 className="font-medium text-gray-900">Supplier Performance Report</h3>
-              <p className="text-xs text-gray-500 mt-0.5">Ratings, lead times, and delivery metrics</p>
+              <div className="flex items-center gap-2">
+                <h3 className="font-black text-[10px] uppercase tracking-widest text-slate-400 group-hover:text-orange-600 transition-colors">Supplier Performance</h3>
+                <ExternalLink size={12} className="text-slate-300 group-hover:text-orange-600 transition-colors" />
+              </div>
+              <p className="text-xs font-black text-slate-900 mt-0.5">Ratings and delivery metrics</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <B.Button variant="primary" onClick={() => onGenerateReport("Supplier Performance")}>
-              <Download size={16} />
-              Export CSV
+            <B.Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); onGenerateReport("Supplier Performance"); }}>
+              <Download size={14} />
+              CSV
             </B.Button>
-            <B.IconButton onClick={() => toggleReport("supplier")}>
+            <B.IconButton onClick={(e) => { e.stopPropagation(); toggleReport("supplier") }}>
               {expandedReports.includes("supplier") ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
             </B.IconButton>
           </div>

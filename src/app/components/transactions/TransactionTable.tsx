@@ -9,9 +9,20 @@ const TransactionTable = ({
   selectedId,
   onSelect,
   staffInformation,
-}: TransactionTableProps) => {
+  headerAction,
+}: TransactionTableProps & { headerAction?: React.ReactNode }) => {
   return (
-    <div className="flex-1 min-h-0 overflow-auto rounded-2xl border border-gray-200 bg-white shadow-sm scrollbar-thin scrollbar-thumb-gray-200 border-t-4 border-t-blue-600">
+    <div className="flex-1 min-h-0 flex flex-col rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden border-t-4 border-t-blue-600">
+      {headerAction && (
+        <div className="p-4 border-b border-slate-100 bg-slate-50/30 flex items-center justify-between">
+            <div>
+                <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest">Transaction Log</h3>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Real-time ledger of all terminal operations.</p>
+            </div>
+            {headerAction}
+        </div>
+      )}
+      <div className="flex-1 overflow-auto scrollbar-thin scrollbar-thumb-gray-200">
       <table className="w-full border-collapse">
         <thead className="sticky top-0 z-20 bg-gray-50/95 backdrop-blur-sm border-b border-gray-200">
           <tr>

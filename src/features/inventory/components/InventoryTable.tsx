@@ -1,4 +1,4 @@
-import { Package, RotateCcw, Pencil, Trash2, ArrowUpDown } from "lucide-react";
+import { Package, RotateCcw, Pencil, Trash2, ArrowUpDown, Plus } from "lucide-react";
 import { Product, ProductView, ProductStatus } from "../../../core/types/inventory";
 
 import { InventoryTableProps } from "./InventoryTable.types";
@@ -22,10 +22,24 @@ export default function InventoryTable({
   onOpenRestockModal,
   onOpenEditModal,
   onDeleteProduct,
+  onOpenAddModal,
   loading,
-}: InventoryTableProps) {
+}: InventoryTableProps & { onOpenAddModal: () => void }) {
   return (
     <div className="flex-1 flex flex-col min-h-0 rounded-[1.5rem] border border-gray-200 bg-white shadow-sm overflow-hidden border-t-4 border-t-emerald-600">
+      <div className="flex items-center justify-between p-6 border-b border-gray-100 bg-gray-50/30">
+        <div>
+          <h2 className="text-sm font-black text-slate-900 uppercase tracking-widest">Catalog Overview</h2>
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Manage enterprise product definitions.</p>
+        </div>
+        <button 
+          onClick={onOpenAddModal}
+          className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 text-white text-[10px] font-black uppercase tracking-widest shadow-lg shadow-emerald-100 active:scale-95 transition-all"
+        >
+          <Plus size={16} />
+          Provision Product
+        </button>
+      </div>
       <div className="flex-1 overflow-auto scrollbar-thin scrollbar-thumb-gray-200">
         <table className="w-full border-separate border-spacing-0">
           <thead className="sticky top-0 z-20 bg-gray-50/95 backdrop-blur-sm shadow-[0_1px_0_0_rgba(226,232,240,1)]">

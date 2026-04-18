@@ -1,5 +1,4 @@
-import { useState, useMemo } from "react";
-import { Pencil, Trash2, UserX, UserCog, Search, ArrowUpDown } from "lucide-react";
+import { Pencil, Trash2, UserX, UserCog, Search, ArrowUpDown, Plus } from "lucide-react";
 
 import { UsersTableProps } from "./UsersTable.types";
 
@@ -9,7 +8,8 @@ export default function UsersTable({
   onEdit,
   onStatusToggle,
   onDelete,
-}: UsersTableProps) {
+  onAdd,
+}: UsersTableProps & { onAdd: () => void }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: "asc" | "desc" } | null>(null);
 
@@ -47,15 +47,24 @@ export default function UsersTable({
           <h2 className="text-lg font-black text-slate-900 uppercase tracking-tight">Staff Directory</h2>
           <p className="text-xs font-medium text-slate-500">Search and manage system access.</p>
         </div>
-        <div className="relative">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input 
-            type="text"
-            placeholder="Search directory..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-900 outline-none focus:border-blue-400 transition-all w-full sm:w-64"
-          />
+        <div className="flex items-center gap-3">
+          <div className="relative">
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input 
+              type="text"
+              placeholder="Search directory..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-900 outline-none focus:border-blue-400 transition-all w-full sm:w-64"
+            />
+          </div>
+          <button 
+            onClick={onAdd}
+            className="flex items-center gap-2 px-6 py-2 rounded-xl bg-blue-600 text-white text-xs font-black uppercase tracking-widest shadow-lg shadow-blue-100 active:scale-95 transition-all h-9"
+          >
+            <Plus size={16} />
+            Onboard
+          </button>
         </div>
       </div>
 

@@ -10,10 +10,13 @@ import {
 	History,
 	Warehouse as WarehouseIcon
 } from "lucide-react";
+import { MapPin } from "lucide-react";
 import InventoryTable from "../components/InventoryTable";
 import InventoryHistoryTable from "../components/InventoryHistoryTable";
 import WarehouseTable from "../components/WarehouseTable";
+import WarehouseNodes from "../components/WarehouseNodes";
 import { useInventoryPage } from "../hooks/useInventoryPage";
+import { Warehouse } from "../../../core/types/inventory";
 import { useAuth } from "../../../app/auth";
 import * as S from "./InventoryPage.styles";
 import * as B from "../../../core/styles/BaseComponents.styles";
@@ -41,8 +44,29 @@ export default function GlobalInventoryHub() {
 	const isInventoryManager = user?.staff_type === "inventory_manager";
 
 	return (
-		<B.PageContainer>
-			<div className="flex items-center justify-between mb-8">
+    <B.PageContainer className="overflow-hidden">
+		{/* Cluster Oversight Row */}
+        <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2 shrink-0">
+            {loading ? (
+                [1, 2, 3].map(i => <div key={i} className="h-28 w-64 bg-slate-100 rounded-3xl animate-pulse" />)
+            ) : warehouses.map((w: Warehouse) => (
+                <div key={w.warehouse_id} className="h-28 flex flex-col justify-between p-6 bg-white border border-slate-100 rounded-[2rem] min-w-[280px] shadow-sm relative overflow-hidden group">
+                    <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                        <MapPin size={48} />
+                    </div>
+                    <div>
+                        <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Warehouse Node</h3>
+                        <p className="text-sm font-black text-slate-900 mt-1 uppercase tracking-tight">{w.warehouse_name}</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <div className={`h-1.5 w-1.5 rounded-full ${w.is_active ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' : 'bg-slate-300'}`} />
+                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-500">{w.is_active ? 'Live Sync' : 'Offline'}</span>
+                    </div>
+                </div>
+            ))}
+        </div>
+
+		<div className="flex items-center justify-between mt-4 mb-2 shrink-0">
 				<B.PageHeader>
 					<h1 className="text-3xl font-black text-slate-900 tracking-tight flex items-center gap-3 uppercase">
 						<Box className="text-emerald-600" size={32} />
@@ -138,6 +162,7 @@ export default function GlobalInventoryHub() {
 						onOpenRestockModal={openRestockModal}
 						onOpenEditModal={(p) => console.log("Edit via catalog node", p)}
 						onDeleteProduct={() => {}}
+						onOpenAddModal={() => console.log("Add Product")}
 						loading={loading}
 					/>
 				</TabsContent>

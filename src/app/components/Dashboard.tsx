@@ -11,8 +11,6 @@ import {
   useGetSupplierPerformanceQuery
 } from "../../features/dashboard/api/dashboardApi";
 import * as B from "../../core/styles/BaseComponents.styles";
-import AlertsPanel from "./dashboard/AlertsPanel";
-import UnifiedActivityFeed from "./dashboard/UnifiedActivityFeed";
 import MessageDrawer from "./ui/MessageDrawer";
 
 const Dashboard = () => {
@@ -91,36 +89,34 @@ const Dashboard = () => {
   })) || [];
 
   return (
-    <B.PageContainer>
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="text-xl font-black text-slate-900 tracking-[0.2em] uppercase">Executive Terminal</h1>
+    <B.PageContainer className="overflow-hidden">
+      <div className="flex items-center justify-between mb-6 shrink-0">
+        <div>
+          <h1 className="text-xl font-black text-slate-900 tracking-[0.2em] uppercase">Executive Terminal</h1>
+          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-1">Institutional Operations Oversight // Node-01</p>
+        </div>
         <button 
             onClick={() => setIsMessagesOpen(true)}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 text-white shadow-xl shadow-slate-200 active:scale-95 transition-all"
+            className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-slate-900 text-white shadow-xl shadow-slate-200 active:scale-95 transition-all"
         >
             <Bell size={18} />
             <span className="text-[10px] font-black uppercase tracking-widest">Comm Hub</span>
         </button>
       </div>
 
-      <div className="mb-8">
-        <KPISection data={kpiData} loading={statsLoading} />
-      </div>
+      <div className="flex-1 overflow-auto no-scrollbar space-y-8 pr-2">
+        {/* Row 1: KPI Cards */}
+        <section>
+          <KPISection data={kpiData} loading={statsLoading} />
+        </section>
 
-      <B.Grid columns={{ default: 1, lg: 3 }} gap="1.5rem" className="mb-8">
-        <div className="lg:col-span-1 h-[450px]">
-          <AlertsPanel alerts={mockAlerts} onAlertClick={() => setIsMessagesOpen(true)} />
-        </div>
-        <div className="lg:col-span-2 h-[450px]">
-          <DashboardCharts data={salesChart || []} loading={salesLoading} />
-        </div>
-      </B.Grid>
+        {/* Row 2: Sales Trend (Full Width) */}
+        <section className="bg-white rounded-[2rem] border border-slate-100 p-8 shadow-sm">
+           <DashboardCharts data={salesChart || []} loading={salesLoading} layout="stacked" />
+        </section>
 
-      <B.Grid columns={{ default: 1, lg: 3 }} gap="1.5rem">
-        <div className="lg:col-span-2 min-h-[500px]">
-          <UnifiedActivityFeed activities={mockActivities} />
-        </div>
-        <div className="lg:col-span-1">
+        {/* Row 3: Interactive Summary Reports */}
+        <section>
           <DashboardReports 
             expandedReports={expandedReports}
             toggleReport={toggleReport}
@@ -130,8 +126,8 @@ const Dashboard = () => {
             financialData={financialData || []}
             supplierData={supplierData || []}
           />
-        </div>
-      </B.Grid>
+        </section>
+      </div>
 
       <MessageDrawer isOpen={isMessagesOpen} onClose={() => setIsMessagesOpen(false)} />
     </B.PageContainer>

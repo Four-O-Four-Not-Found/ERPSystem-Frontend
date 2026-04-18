@@ -6,6 +6,9 @@ export const PageContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  height: calc(100vh - 4.25rem);
+  width: 100%;
+  overflow: hidden;
   
   @media (min-width: 640px) {
     padding-left: 1rem;
