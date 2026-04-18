@@ -6,18 +6,19 @@ export const LayoutWrapper = styled.div`
   display: flex;
   height: 100vh;
   width: 100vw;
-  background: linear-gradient(to bottom right, ${theme.colors.emerald[50]}, ${theme.colors.white}, ${theme.colors.red[50]});
+  background-color: ${theme.colors.gray[50]};
   overflow: hidden;
 `;
 
 export const Sidebar = styled.aside<{ $collapsed: boolean }>`
-  border-right: 1px solid ${theme.colors.emerald[100]};
-  background-color: ${theme.colors.glassBackground};
-  backdrop-filter: blur(4px);
-  transition: all 0.3s ease;
+  border-right: 1px solid ${theme.colors.gray[100]};
+  background-color: white;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   flex-direction: column;
-  width: ${props => props.$collapsed ? '4rem' : '16rem'};
+  width: ${props => props.$collapsed ? '5rem' : '18rem'};
+  z-index: 50;
+  box-shadow: 10px 0 30px -15px rgba(0,0,0,0.05);
 `;
 
 export const SidebarHeader = styled.div`
@@ -120,22 +121,16 @@ export const MainContent = styled.div`
 `;
 
 export const Header = styled.header`
-  height: 4rem;
-  background-color: ${theme.colors.white}e6;
-  border-bottom: 1px solid ${theme.colors.emerald[100]};
+  height: 4.5rem;
+  background-color: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid ${theme.colors.gray[100]};
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 0.75rem;
-  backdrop-filter: blur(4px);
-  
-  @media (min-width: 640px) {
-    padding: 0 1rem;
-  }
-  
-  @media (min-width: 1024px) {
-    padding: 0 1.5rem;
-  }
+  padding: 0 1.5rem;
+  z-index: 40;
 `;
 
 export const DropdownMenu = styled.div<{ $alignment?: 'left' | 'right' }>`

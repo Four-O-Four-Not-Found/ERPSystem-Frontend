@@ -138,7 +138,7 @@ const TransactionTable = ({
       searchQuery={searchQuery}
       onSearchChange={setSearchQuery}
       searchPlaceholder="Filter by Order ID or Cashier..."
-      leftActions={leftActions}
+      filterActions={leftActions}
       rightActions={rightActions}
       onRowClick={(row: any) => onSelect(row.id)}
       selectedId={selectedId ?? undefined}

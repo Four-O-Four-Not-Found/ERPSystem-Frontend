@@ -16,6 +16,9 @@ import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import DeviceGuard from "../../../app/components/layout/DeviceGuard";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
+import { DataTable, Column as TableColumn } from "../../../app/components/ui/DataTable";
+import * as B from "../../../core/styles/BaseComponents.styles";
+import { LayoutGrid, List } from "lucide-react";
 
 interface DeliveryItem {
   id: string;
@@ -47,6 +50,7 @@ export default function DeliveryBoard() {
   ]);
   
   const [selectedItem, setSelectedItem] = useState<DeliveryItem | null>(null);
+  const [viewMode, setViewMode] = useState<'kanban' | 'table'>('kanban');
 
   const moveCard = (id: string, newStatus: any) => {
     if (activeView === 'sales') {
@@ -89,27 +93,108 @@ export default function DeliveryBoard() {
                 </div>
             </div>
             <div className="flex gap-4">
-                 <button className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-white border border-slate-200 text-slate-900 shadow-sm hover:bg-slate-50 transition-all">
+                  <div className="flex bg-slate-200/50 p-1 rounded-2xl gap-1 border border-slate-200">
+                    <button 
+                      onClick={() => setViewMode('kanban')}
+                      className={`p-2 rounded-xl transition-all ${
+                        viewMode === 'kanban' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'
+                      }`}
+                      title="Kanban Board"
+                    >
+                        <LayoutGrid size={18} />
+                    </button>
+                    <button 
+                      onClick={() => setViewMode('table')}
+                      className={`p-2 rounded-xl transition-all ${
+                        viewMode === 'table' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'
+                      }`}
+                      title="Table View"
+                    >
+                        <List size={18} />
+                    </button>
+                  </div>
+                  <button className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-white border border-slate-200 text-slate-900 shadow-sm hover:bg-slate-50 transition-all">
                     <Calendar size={16} className="text-blue-500" />
                     <span className="text-[10px] font-black uppercase tracking-widest">Schedule Map</span>
-                 </button>
+                  </button>
             </div>
           </div>
 
-          <div className="flex-1 grid grid-cols-3 gap-8 p-8 overflow-hidden">
-             {COLUMNS.map(col => (
-               <Column 
-                  key={col.id} 
-                  id={col.id} 
-                  label={activeView === 'procurement' && col.id === 'delivered' ? 'Received at Warehouse' : col.label} 
-                  icon={col.icon} 
-                  color={col.color}
-                  items={currentItems.filter(i => i.status === col.id)}
-                  onMove={moveCard}
-                  onSelect={setSelectedItem}
-               />
-             ))}
-          </div>
+          {viewMode === 'kanban' ? (
+            <div className="flex-1 grid grid-cols-3 gap-8 p-8 overflow-hidden">
+               {COLUMNS.map(col => (
+                 <Column 
+                    key={col.id} 
+                    id={col.id} 
+                    label={activeView === 'procurement' && col.id === 'delivered' ? 'Received at Warehouse' : col.label} 
+                    icon={col.icon} 
+                    color={col.color}
+                    items={currentItems.filter(i => i.status === col.id)}
+                    onMove={moveCard}
+                    onSelect={setSelectedItem}
+                 />
+               ))}
+            </div>
+          ) : (
+            <div className="flex-1 p-8 overflow-hidden flex flex-col">
+              <DataTable 
+                data={currentItems}
+                columns={[
+                  {
+                    header: "Shipment ID",
+                    accessorKey: "id",
+                    cell: ({ row }) => <span className="font-mono text-[11px] font-black text-slate-400">{row.id}</span>
+                  },
+                  {
+                    header: "Customer / Supplier",
+                    accessorKey: "customer",
+                    sortable: true,
+                    cell: ({ row }) => (
+                      <div className="text-xs font-black text-slate-900 uppercase tracking-tight">{row.customer}</div>
+                    )
+                  },
+                  {
+                    header: "Logistics Status",
+                    accessorKey: "status",
+                    sortable: true,
+                    cell: ({ row }) => {
+                      const col = COLUMNS.find(c => c.id === row.status);
+                      const Icon = col?.icon || Clock;
+                      return (
+                        <B.Badge variant={row.status === 'delivered' ? 'success' : row.status === 'transit' ? 'info' : 'default'}>
+                          <Icon size={12} />
+                          {row.status}
+                        </B.Badge>
+                      );
+                    }
+                  },
+                  {
+                    header: "Weight",
+                    accessorKey: "weight",
+                    cell: ({ row }) => <span className="text-[11px] font-bold text-slate-500">{row.weight}</span>
+                  },
+                  {
+                    header: "Priority",
+                    accessorKey: "priority",
+                    sortable: true,
+                    cell: ({ row }) => (
+                      <B.Badge variant={row.priority === 'high' ? 'danger' : 'default'}>
+                        {row.priority}
+                      </B.Badge>
+                    )
+                  },
+                  {
+                    header: "Destination",
+                    accessorKey: "address",
+                    cell: ({ row }) => <span className="text-[10px] font-medium text-slate-400 line-clamp-1">{row.address}</span>
+                  }
+                ]}
+                onRowClick={(row) => setSelectedItem(row)}
+                searchPlaceholder="Search shipmets..."
+                className="border-t-4 border-t-blue-600"
+              />
+            </div>
+          )}
         </div>
       </DndProvider>
 

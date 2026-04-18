@@ -18,6 +18,8 @@ interface DataTableProps<T> {
   searchPlaceholder?: string;
   leftActions?: React.ReactNode;
   rightActions?: React.ReactNode;
+  filterActions?: React.ReactNode;
+  sortActions?: React.ReactNode;
   onRowClick?: (row: T) => void;
   selectedId?: string | number;
   rowIdAccessor?: keyof T | string;
@@ -33,6 +35,8 @@ export function DataTable<T>({
   searchPlaceholder = "Search...",
   leftActions,
   rightActions,
+  filterActions,
+  sortActions,
   onRowClick,
   selectedId,
   rowIdAccessor = "id",
@@ -63,8 +67,8 @@ export function DataTable<T>({
 
   return (
     <div className={cn("flex flex-col h-full bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden", className)}>
-      {/* Table Toolbar */}
-      {(onSearchChange || leftActions || rightActions) && (
+      {/* Table Toolbar - Row 1: Search & Actions */}
+      {(onSearchChange || rightActions) && (
         <div className="p-4 border-b border-slate-100 bg-slate-50/30 flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-4 flex-1">
             {onSearchChange && (
@@ -86,8 +90,20 @@ export function DataTable<T>({
         </div>
       )}
 
+      {/* Table Toolbar - Row 2: Filter & Sorting */}
+      {(filterActions || sortActions) && (
+        <div className="px-4 py-3 border-b border-slate-100 bg-white flex items-center justify-between gap-4 shrink-0">
+          <div className="flex items-center gap-4 flex-1">
+            {filterActions}
+          </div>
+          <div className="flex items-center gap-4">
+            {sortActions}
+          </div>
+        </div>
+      )}
+
       {/* Table Body */}
-      <div className="flex-1 overflow-auto scrollbar-thin scrollbar-thumb-slate-200">
+      <div className="flex-1 overflow-auto scrollbar-thin scrollbar-thumb-slate-200" style={{ maxHeight: '75vh' }}>
         <table className="w-full border-collapse">
           <thead className="sticky top-0 z-20 bg-slate-50/95 backdrop-blur-sm border-b border-slate-200">
             <tr>

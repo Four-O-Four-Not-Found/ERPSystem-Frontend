@@ -23,10 +23,10 @@ const Header = ({ title, subtitle, showNotifications, showProfile, onOpenMessage
 	return (
 		<S.Header>
 			<div className="min-w-0 flex-1 pr-4">
-				<div className="truncate text-base font-semibold text-slate-900 sm:text-lg">
+				<div className="truncate text-sm font-black text-slate-900 uppercase tracking-[0.2em]">
 					{title}
 				</div>
-				<div className="truncate text-xs text-slate-500">
+				<div className="truncate text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">
 					{subtitle}
 				</div>
 			</div>

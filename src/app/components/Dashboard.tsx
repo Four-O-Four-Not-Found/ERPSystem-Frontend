@@ -112,7 +112,7 @@ const Dashboard = () => {
 
         {/* Row 2: Sales Trend (Full Width) */}
         <section className="bg-white rounded-[2rem] border border-slate-100 p-8 shadow-sm">
-           <DashboardCharts data={salesChart || []} loading={salesLoading} layout="stacked" />
+           <DashboardCharts data={salesChart || []} loading={salesLoading} layout="grid" />
         </section>
 
         {/* Row 3: Interactive Summary Reports */}
