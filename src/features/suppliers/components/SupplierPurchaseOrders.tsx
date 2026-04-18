@@ -1,3 +1,4 @@
+import { useState, useMemo } from "react";
 import { Search, ArrowUpDown, ChevronDown, Plus } from "lucide-react";
 
 import { PurchaseOrder } from "../../../core/types/supplier";
@@ -24,8 +25,9 @@ export default function SupplierPurchaseOrders({ orders, onCreateVoucher }: Supp
 
     if (sortConfig) {
       filtered.sort((a, b) => {
-        const aValue = a[sortConfig.key] ?? "";
-        const bValue = b[sortConfig.key] ?? "";
+        const key = sortConfig.key;
+        const aValue = (a as any)[key] ?? "";
+        const bValue = (b as any)[key] ?? "";
         if (aValue < bValue) return sortConfig.direction === "asc" ? -1 : 1;
         if (aValue > bValue) return sortConfig.direction === "asc" ? 1 : -1;
         return 0;
@@ -86,7 +88,7 @@ export default function SupplierPurchaseOrders({ orders, onCreateVoucher }: Supp
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {processedOrders.map((po) => {
+            {processedOrders.map((po: PurchaseOrder) => {
               const isReceived = po.status === "received";
               return (
                 <tr key={po.po_id} className="group hover:bg-slate-50/50 transition-colors">

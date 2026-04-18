@@ -1,3 +1,4 @@
+import { useState, useMemo } from "react";
 import { Pencil, Trash2, UserX, UserCog, Search, ArrowUpDown, Plus } from "lucide-react";
 
 import { UsersTableProps } from "./UsersTable.types";
@@ -108,7 +109,7 @@ export default function UsersTable({
                 </td>
               </tr>
             ) : (
-              processedUsers.map((user) => {
+              processedUsers.map((user: any) => {
                 const isActive = user.status === "Active";
                 
                 return (

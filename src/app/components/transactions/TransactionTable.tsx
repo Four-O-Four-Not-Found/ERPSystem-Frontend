@@ -105,6 +105,7 @@ const TransactionTable = ({
           })}
         </tbody>
       </table>
+      </div>
     </div>
   );
 };
