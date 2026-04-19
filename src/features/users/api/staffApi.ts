@@ -52,6 +52,28 @@ export const staffApi = baseApi.injectEndpoints({
 			},
 			invalidatesTags: ["Staff"],
 		}),
+		login: builder.mutation<any, any>({
+			query: (credentials) => ({
+				url: "staff/login",
+				method: "POST",
+				body: credentials,
+			}),
+		}),
+		updateProfile: builder.mutation<void, any>({
+			query: (body) => ({
+				url: "staff/profile",
+				method: "PUT",
+				body,
+			}),
+			invalidatesTags: ["Staff"],
+		}),
+		changePassword: builder.mutation<void, any>({
+			query: (body) => ({
+				url: "staff/password",
+				method: "POST",
+				body,
+			}),
+		}),
 	}),
 });
 
@@ -61,4 +83,7 @@ export const {
 	useUpdateStaffMutation,
 	useToggleStaffStatusMutation,
 	useUploadStaffCsvMutation,
+	useLoginMutation,
+	useUpdateProfileMutation,
+	useChangePasswordMutation,
 } = staffApi;

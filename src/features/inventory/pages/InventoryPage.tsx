@@ -33,6 +33,7 @@ export default function GlobalInventoryHub() {
 		setSearchQuery,
 		handleExportPDF,
 		warehouses,
+		inventoryHealth,
 		loading,
 	} = useInventoryPage();
 
@@ -45,11 +46,11 @@ export default function GlobalInventoryHub() {
     const { data: auditLogs, isLoading: auditLoading } = useGetAuditLogsQuery({ tableName: "products" });
 
     const stockSummaryData = useMemo(() => [
-        { category: "In Stock Assets", count: filteredProducts.filter(p => p.status === 'in_stock').length, status: "OPTIMAL" },
-        { category: "Low Stock Criticality", count: filteredProducts.filter(p => p.status === 'low').length, status: "WARNING" },
-        { category: "Stock Outage", count: filteredProducts.filter(p => p.status === 'out').length, status: "CRITICAL" },
-        { category: "Total Active SKUs", count: filteredProducts.length, status: "SYSTEM" }
-    ], [filteredProducts]);
+        { category: "In Stock Assets", count: inventoryHealth.filter(p => p.health_status === 'in_stock').length, status: "OPTIMAL" },
+        { category: "Low Stock Criticality", count: inventoryHealth.filter(p => p.health_status === 'low_stock').length, status: "WARNING" },
+        { category: "Stock Outage", count: inventoryHealth.filter(p => p.health_status === 'out_of_stock').length, status: "CRITICAL" },
+        { category: "Total Active SKUs", count: inventoryHealth.length, status: "SYSTEM" }
+    ], [inventoryHealth]);
 
     const tabs = [
         {

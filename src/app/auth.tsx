@@ -6,7 +6,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { supabase } from "../lib/supabase";
+import { staffApi } from "../features/users/api/staffApi";
 import { auditApi } from "../features/audit/api/auditApi";
 
 export type UserRole = "admin" | "cashier" | "inventory_manager";
@@ -88,6 +88,7 @@ function isUserRole(value: unknown): value is UserRole {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [createAuditLog] = auditApi.useCreateAuditLogMutation();
+  const [loginApi] = staffApi.useLoginMutation();
   console.log("AuthProvider: Current user state:", user);
 
   useEffect(() => {
@@ -137,16 +138,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     try {
-      const { data, error } = await supabase.rpc("authenticate_staff", {
-        login_identifier: normalizedUsername,
-        login_password: password,
-      });
+      const response = await loginApi({
+        username: normalizedUsername,
+        password: password,
+      }).unwrap();
 
-      if (error) {
-        throw error;
-      }
-
-      const matchedUser = data?.[0];
+      const matchedUser = response;
       if (!matchedUser || !isUserRole(matchedUser.staff_type)) {
         return {
           success: false,

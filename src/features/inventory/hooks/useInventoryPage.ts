@@ -6,7 +6,9 @@ import {
   useUpdateProductMutation,
   useGetInventoryHistoryQuery,
   useGetRestockRequestsQuery,
-  useGetWarehousesQuery
+  useGetWarehousesQuery,
+  useGetInventoryHealthQuery,
+  useGetWarehouseValuationsQuery
 } from "../api/inventoryApi";
 import { useAppSelector } from "../../../app/store";
 import { Product, ProductStatus, ProductView } from "../../../core/types/inventory";
@@ -49,6 +51,8 @@ export function useInventoryPage() {
   
   const { data: restockData } = useGetRestockRequestsQuery({ pageNumber: 1, pageSize: 50 });
   const { data: warehousesData, isLoading: warehousesLoading } = useGetWarehousesQuery();
+  const { data: healthData } = useGetInventoryHealthQuery();
+  const { data: valuationsData } = useGetWarehouseValuationsQuery();
   
   const [createProduct] = useCreateProductMutation();
   const [updateProduct] = useUpdateProductMutation();
@@ -224,6 +228,8 @@ export function useInventoryPage() {
     handleExportPDF,
     setHistoryPage,
     warehouses: warehousesData || [],
+    inventoryHealth: healthData || [],
+    warehouseValuations: valuationsData || [],
     loading: productsLoading || historyLoading || warehousesLoading,
     error: null,
   };

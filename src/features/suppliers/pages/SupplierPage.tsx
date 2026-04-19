@@ -28,6 +28,7 @@ export default function ProcurementPage() {
     searchQuery,
     setSearchQuery,
     allPurchaseOrders,
+    selectedPerformance,
   } = useSuppliersPage();
 
   const [activeTab, setActiveTab] = useState("overview");
@@ -37,10 +38,10 @@ export default function ProcurementPage() {
 
   const vendorSummary = useMemo(() => [
     { metric: "Strategic Vendor Depth", value: suppliers.length.toString(), status: "OPTIMAL" },
-    { metric: "Network Reliability Index", value: "N/A", status: "SYSTEM" },
+    { metric: "Network Reliability Index (Spend)", value: selectedPerformance ? `₱${selectedPerformance.total_spend.toLocaleString()}` : "N/A", status: "SYSTEM" },
     { metric: "Pending Vouchers (Active)", value: purchaseOrders.length.toString(), status: "PENDING" },
-    { metric: "Supply Chain Latency", value: "N/A", status: "SYSTEM" }
-  ], [suppliers, purchaseOrders]);
+    { metric: "Supply Chain Latency (Avg Days)", value: selectedPerformance ? `${selectedPerformance.avg_fulfillment_days.toFixed(1)}d` : "N/A", status: "SYSTEM" }
+  ], [suppliers, purchaseOrders, selectedPerformance]);
 
   const handleViewDetails = (supplier: Supplier) => {
     setSelectedSupplierId(supplier.supplier_id);

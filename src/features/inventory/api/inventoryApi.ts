@@ -110,6 +110,14 @@ export const inventoryApi = baseApi.injectEndpoints({
       query: (sku) => `/inventory/sku/${sku}`,
       providesTags: (result, error, sku) => [{ type: 'Inventory', id: `SKU-${sku}` }],
     }),
+    getInventoryHealth: builder.query<any[], void>({
+      query: () => '/inventory/health',
+      providesTags: ['Inventory'],
+    }),
+    getWarehouseValuations: builder.query<any[], void>({
+      query: () => '/inventory/warehouses/valuations',
+      providesTags: ['Inventory'],
+    }),
   }),
 });
 
@@ -125,4 +133,6 @@ export const {
   useUploadProductsCsvMutation,
   useUploadWarehousesCsvMutation,
   useGetProductBySkuQuery,
+  useGetInventoryHealthQuery,
+  useGetWarehouseValuationsQuery,
 } = inventoryApi;

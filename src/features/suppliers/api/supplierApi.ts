@@ -1,6 +1,6 @@
 import { baseApi } from "../../../core/api/baseApi";
 import { PaginatedResponse, PaginationParams } from "../../../core/api/types";
-import { Supplier, PurchaseOrder } from "../../../core/types/supplier";
+import { Supplier, PurchaseOrder, SupplierPerformance } from "../../../core/types/supplier";
 
 export type { Supplier, PurchaseOrder };
 
@@ -34,6 +34,10 @@ export const supplierApi = baseApi.injectEndpoints({
         getSupplierMessages: builder.query<any[], number>({
             query: (id) => `/suppliers/${id}/messages`,
             providesTags: (result, error, id) => [{ type: 'Suppliers', id: `MESSAGES-${id}` }],
+        }),
+        getSupplierPerformance: builder.query<SupplierPerformance[], void>({
+            query: () => '/suppliers/performance',
+            providesTags: ['Suppliers'],
         }),
         updatePurchaseOrderStatus: builder.mutation<any, { id: string | number; status: string }>({
             query: ({ id, status }) => ({
@@ -80,4 +84,5 @@ export const {
     useGetPurchaseOrderByIdQuery,
     useCreateSupplierMutation,
     useUpdateSupplierMutation,
+    useGetSupplierPerformanceQuery,
 } = supplierApi;

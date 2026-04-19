@@ -3,7 +3,7 @@ import { BadgeCheck, Briefcase, IdCard, KeyRound, Mail, MapPin, Phone, Save, Shi
 import { toast } from "sonner";
 import { useAuth } from "../auth";
 import { useAppSelector } from "../store";
-import { supabase } from "../../lib/supabase";
+import { staffApi } from "../../features/users/api/staffApi";
 
 function getRoleLabel(role: string) {
   switch (role) {
@@ -61,6 +61,8 @@ export default function ProfileScreen() {
     resume: "",
   });
   const [passwordForm, setPasswordForm] = useState<PasswordForm>(emptyPasswordForm);
+  const [updateProfile] = staffApi.useUpdateProfileMutation();
+  const [changePassword] = staffApi.useChangePasswordMutation();
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [isSavingPassword, setIsSavingPassword] = useState(false);
 
@@ -112,21 +114,22 @@ export default function ProfileScreen() {
 
     setIsSavingProfile(true);
     const phoneDigits = profileForm.phone.replace(/\D/g, "");
-    const { error } = await supabase.rpc("update_staff_profile", {
-      target_staff_id: user.staff_id,
-      next_firstname: profileForm.firstname.trim(),
-      next_lastname: profileForm.lastname.trim(),
-      next_middlename: profileForm.middlename.trim(),
-      next_address: profileForm.address.trim(),
-      next_phone_number: phoneDigits ? Number(phoneDigits) : 0,
-      next_resume: profileForm.resume.trim(),
-    });
-    setIsSavingProfile(false);
-
-    if (error) {
+    try {
+      await updateProfile({
+        staffId: user.staff_id,
+        firstname: profileForm.firstname.trim(),
+        lastname: profileForm.lastname.trim(),
+        middlename: profileForm.middlename.trim(),
+        address: profileForm.address.trim(),
+        phone_number: phoneDigits ? Number(phoneDigits) : 0,
+        resume: profileForm.resume.trim(),
+      }).unwrap();
+    } catch (err: any) {
       toast.error("Unable to save profile changes.");
+      setIsSavingProfile(false);
       return;
     }
+    setIsSavingProfile(false);
 
     updateUserProfile({
       firstname: profileForm.firstname.trim(),
@@ -156,22 +159,18 @@ export default function ProfileScreen() {
     }
 
     setIsSavingPassword(true);
-    const { data, error } = await supabase.rpc("change_staff_password", {
-      target_staff_id: user.staff_id,
-      current_password: passwordForm.currentPassword,
-      next_password: passwordForm.newPassword,
-    });
+    try {
+      await changePassword({
+        staffId: user.staff_id,
+        currentPassword: passwordForm.currentPassword,
+        newPassword: passwordForm.newPassword,
+      }).unwrap();
+    } catch (err: any) {
+      toast.error(err.data?.message || "Unable to change password.");
+      setIsSavingPassword(false);
+      return;
+    }
     setIsSavingPassword(false);
-
-    if (error) {
-      toast.error("Unable to change password.");
-      return;
-    }
-
-    if (!data) {
-      toast.error("Current password is incorrect.");
-      return;
-    }
 
     setPasswordForm(emptyPasswordForm);
     toast.success("Password changed.");
