@@ -2,6 +2,7 @@ import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 const rawBaseQuery = fetchBaseQuery({
 	baseUrl: "https://waresense-fcfvgzhgfxf3evd3.eastasia-01.azurewebsites.net/api",
+	// Note: CORS preflight (OPTIONS) is handled by the .NET backend policy "AllowFrontend"
 	prepareHeaders: (headers) => {
 		const token = localStorage.getItem("token");
 		if (token) {
