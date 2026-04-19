@@ -6,8 +6,13 @@ import {
 	useMemo,
 	useState,
 } from "react";
-import { staffApi } from "../features/users/api/staffApi";
+import {
+	staffApi,
+	useRefreshMutation,
+	useLogoutMutation,
+} from "../features/users/api/staffApi";
 import { auditApi } from "../features/audit/api/auditApi";
+import { setMemoryToken } from "../core/api/baseApi";
 
 import { UserRole, roleDefaultRoute, roleAllowedRoutes } from "./authConstants";
 
@@ -34,6 +39,7 @@ type LoginCredentials = {
 type AuthContextValue = {
 	user: AuthUser | null;
 	isAuthenticated: boolean;
+	isInitialized: boolean;
 	login: (credentials: LoginCredentials) => Promise<{
 		success: boolean;
 		message?: string;
@@ -58,18 +64,8 @@ function isUserRole(value: unknown): value is UserRole {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
 	const [user, setUser] = useState<AuthUser | null>(() => {
-		// Synchronous initialization to prevent redirect loops on refresh
 		const storedUser = window.localStorage.getItem(AUTH_STORAGE_KEY);
-		const token = window.localStorage.getItem("token");
-
-		// Strict requirement: Both session metadata and bearer token must exist
-		if (!storedUser || !token) {
-			if (storedUser || token) {
-				window.localStorage.removeItem(AUTH_STORAGE_KEY);
-				window.localStorage.removeItem("token");
-			}
-			return null;
-		}
+		if (!storedUser) return null;
 
 		try {
 			const parsedUser = JSON.parse(storedUser) as Partial<AuthUser> &
@@ -91,26 +87,62 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 			}
 		} catch {
 			window.localStorage.removeItem(AUTH_STORAGE_KEY);
-			window.localStorage.removeItem("token");
 		}
 		return null;
 	});
 
+	const [isInitialized, setIsInitialized] = useState(false);
 	const [createAuditLog] = auditApi.useCreateAuditLogMutation();
 	const [loginApi] = staffApi.useLoginMutation();
+	const [refreshApi] = useRefreshMutation();
+	const [logoutApi] = useLogoutMutation();
+
+	// Silent Refresh on Mount
+	useEffect(() => {
+		const initAuth = async () => {
+			const storedUser = window.localStorage.getItem(AUTH_STORAGE_KEY);
+			if (storedUser) {
+				try {
+					console.log("AuthProvider: Performing silent refresh handshake...");
+					const result = await refreshApi().unwrap();
+					setMemoryToken(result.token);
+					console.log("AuthProvider: Handshake successful.");
+				} catch (err) {
+					console.warn(
+						"AuthProvider: Silent refresh failed. User must re-login.",
+						err,
+					);
+					setUser(null);
+					window.localStorage.removeItem(AUTH_STORAGE_KEY);
+				}
+			}
+			setIsInitialized(true);
+		};
+
+		initAuth();
+	}, [refreshApi]);
 
 	useEffect(() => {
-		// Storage sync check - logout if either the metadata or token is removed
 		const syncCheck = () => {
 			const storedUser = window.localStorage.getItem(AUTH_STORAGE_KEY);
-			const token = window.localStorage.getItem("token");
-			if ((!storedUser || !token) && user) {
+			if (!storedUser && user) {
 				setUser(null);
+				setMemoryToken(null);
 			}
 		};
 
+		const handleSessionExpired = () => {
+			alert("Your session has expired. Please log in again to continue.");
+			setUser(null);
+			setMemoryToken(null);
+		};
+
 		window.addEventListener("storage", syncCheck);
-		return () => window.removeEventListener("storage", syncCheck);
+		window.addEventListener("auth:session-expired", handleSessionExpired);
+		return () => {
+			window.removeEventListener("storage", syncCheck);
+			window.removeEventListener("auth:session-expired", handleSessionExpired);
+		};
 	}, [user]);
 
 	const login = async ({ username, password }: LoginCredentials) => {
@@ -124,8 +156,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 		try {
 			const response = await loginApi({
-				Username: normalizedUsername,
-				Password: password,
+				username: normalizedUsername,
+				password: password,
 			}).unwrap();
 
 			const matchedUser = response;
@@ -162,9 +194,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 				};
 			}
 
+			setMemoryToken(bearerToken);
 			setUser(nextUser);
 			window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
-			window.localStorage.setItem("token", bearerToken);
 
 			console.log(
 				`Login successful: Session established for ${nextUser.staff_id}`,
@@ -209,10 +241,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 				TableName: "Staff",
 				RecordId: user.staff_id,
 			});
+			// Inform the server to clear secure cookies
+			logoutApi().catch((err) =>
+				console.warn("Server-side logout failed:", err),
+			);
 		}
 		setUser(null);
+		setMemoryToken(null);
 		window.localStorage.removeItem(AUTH_STORAGE_KEY);
-		window.localStorage.removeItem("token");
 		// Clear any other diagnostic or temporary session items
 		window.sessionStorage.clear();
 	};
@@ -251,13 +287,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	const value = useMemo(
 		() => ({
 			user,
-			isAuthenticated: Boolean(user),
+			isAuthenticated: Boolean(user && isInitialized), // Only authenticated if handshake finished
+			isInitialized,
 			login,
 			logout,
 			switchRole,
 			updateUserProfile,
 		}),
-		[user],
+		[user, isInitialized],
 	);
 
 	return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

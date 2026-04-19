@@ -65,7 +65,7 @@ export default function LoginScreen() {
 	return (
 		<div className="min-h-screen bg-[#EEEEEE] xl:h-screen xl:overflow-hidden">
 			<div className="grid min-h-screen w-full xl:h-full xl:grid-cols-[1.24fr_0.76fr] xl:overflow-hidden">
-				<section className="relative flex flex-col overflow-hidden bg-[#000000] px-6 py-8 text-white sm:px-10 sm:py-10 lg:px-16 lg:py-16">
+				<section className="relative hidden flex-col overflow-hidden bg-[#000000] px-6 py-8 text-white sm:px-10 sm:py-10 lg:px-16 lg:py-16 xl:flex">
 					<div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,_rgba(255,255,255,0.1),_transparent_40%),linear-gradient(160deg,_#000000_0%,_#141E61_100%)]" />
 					<div className="absolute inset-0 opacity-10 [background-image:radial-gradient(rgba(255,255,255,0.3)_1px,transparent_1px)] [background-size:24px_24px]" />
 					<div className="relative mx-auto flex h-full w-full max-w-2xl flex-col pt-2 sm:pt-6">
@@ -101,8 +101,8 @@ export default function LoginScreen() {
 					</div>
 				</section>
 
-				<section className="flex items-center justify-center bg-[#EEEEEE] px-4 py-6 sm:px-6 sm:py-8 lg:px-12 lg:py-12 xl:h-full">
-					<div className="relative w-full max-w-sm overflow-hidden rounded-[2.5rem] border border-white bg-white/80 px-5 py-5 shadow-[0_20px_50px_rgba(15,30,97,0.15)] backdrop-blur-xl sm:px-8 sm:py-10">
+				<section className="flex items-center justify-center bg-slate-100 px-4 py-6 sm:px-6 sm:py-8 lg:px-12 lg:py-12 xl:h-full">
+					<div className="relative w-full max-w-sm overflow-hidden rounded-[3rem] border border-white/60 bg-white/40 px-5 py-5 shadow-[0_30px_60px_rgba(15,30,97,0.1)] backdrop-blur-2xl sm:px-8 sm:py-10">
 						<div className="absolute inset-x-0 top-0 h-1.5 bg-[linear-gradient(90deg,#0F044C_0%,#141E61_100%)]" />
 						<div className="absolute -right-8 top-14 h-28 w-28 rounded-full bg-blue-200/20 blur-3xl" />
 						<div className="absolute -left-10 bottom-10 h-24 w-24 rounded-full bg-indigo-200/20 blur-3xl" />
@@ -163,7 +163,7 @@ export default function LoginScreen() {
 											setUsername(event.target.value);
 											setErrorMessage("");
 										}}
-										className="h-12 w-full rounded-2xl border border-slate-200 bg-white/80 pl-12 pr-4 text-slate-900 outline-none transition focus:border-[#0F044C] focus:ring-4 focus:ring-blue-100/50"
+										className="h-12 w-full rounded-2xl border border-white/40 bg-white/30 pl-12 pr-4 text-slate-900 outline-none transition backdrop-blur-sm placeholder:text-slate-400 focus:border-[#0F044C] focus:ring-4 focus:ring-blue-100/50"
 										placeholder="Enter staff_id or email"
 									/>
 								</div>
@@ -186,7 +186,7 @@ export default function LoginScreen() {
 											setPassword(event.target.value);
 											setErrorMessage("");
 										}}
-										className="h-12 w-full rounded-2xl border border-slate-200 bg-white/80 pl-12 pr-12 text-slate-900 outline-none transition focus:border-[#0F044C] focus:ring-4 focus:ring-blue-100/50"
+										className="h-12 w-full rounded-2xl border border-white/40 bg-white/30 pl-12 pr-12 text-slate-900 outline-none transition backdrop-blur-sm placeholder:text-slate-400 focus:border-[#0F044C] focus:ring-4 focus:ring-blue-100/50"
 										placeholder="Enter your password"
 									/>
 									<button

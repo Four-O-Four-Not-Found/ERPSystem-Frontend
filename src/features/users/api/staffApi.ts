@@ -12,9 +12,12 @@ export const staffApi = baseApi.injectEndpoints({
 			providesTags: (result: PaginatedResponse<Staff> | undefined) =>
 				result
 					? [
-							...result.data.map(({ staff_id }) => ({ type: "Staff" as const, id: staff_id })),
+							...result.data.map(({ staff_id }) => ({
+								type: "Staff" as const,
+								id: staff_id,
+							})),
 							{ type: "Staff", id: "LIST" },
-					  ]
+						]
 					: [{ type: "Staff", id: "LIST" }],
 		}),
 		createStaff: builder.mutation<Staff, Partial<Staff>>({
@@ -43,10 +46,10 @@ export const staffApi = baseApi.injectEndpoints({
 		uploadStaffCsv: builder.mutation<any, File>({
 			query: (file: File) => {
 				const formData = new FormData();
-				formData.append('file', file);
+				formData.append("file", file);
 				return {
-					url: 'staff/bulk-upload',
-					method: 'POST',
+					url: "staff/bulk-upload",
+					method: "POST",
 					body: formData,
 				};
 			},
@@ -57,6 +60,18 @@ export const staffApi = baseApi.injectEndpoints({
 				url: "staff/login",
 				method: "POST",
 				body: credentials,
+			}),
+		}),
+		refresh: builder.mutation<{ token: string }, void>({
+			query: () => ({
+				url: "staff/refresh",
+				method: "POST",
+			}),
+		}),
+		logout: builder.mutation<{ message: string }, void>({
+			query: () => ({
+				url: "staff/logout",
+				method: "POST",
 			}),
 		}),
 		updateProfile: builder.mutation<void, any>({
@@ -84,6 +99,8 @@ export const {
 	useToggleStaffStatusMutation,
 	useUploadStaffCsvMutation,
 	useLoginMutation,
+	useRefreshMutation,
+	useLogoutMutation,
 	useUpdateProfileMutation,
 	useChangePasswordMutation,
 } = staffApi;

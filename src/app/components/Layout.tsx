@@ -18,7 +18,7 @@ const Layout = () => {
 	const [isPaletteOpen, setIsPaletteOpen] = useState(false);
 	
 	const location = useLocation();
-	const { user, isAuthenticated } = useAuth();
+	const { user, isAuthenticated, isInitialized } = useAuth();
 
 	// Close mobile menu on route change
 	useEffect(() => {
@@ -51,6 +51,10 @@ const Layout = () => {
 		window.addEventListener("resize", updateSidebarState);
 		return () => window.removeEventListener("resize", updateSidebarState);
 	}, []);
+
+	if (!isInitialized) {
+		return null; // Or show a subtle loading spinner/bar
+	}
 
 	if (!isAuthenticated || !user) {
 		return <Navigate to="/login" replace />;
