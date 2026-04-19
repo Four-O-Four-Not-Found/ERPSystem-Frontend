@@ -353,7 +353,12 @@ BEGIN
         'cash_balance', (COALESCE((SELECT SUM(total_amount) FROM public.orders WHERE NOT is_void), 0) - COALESCE((SELECT SUM(amount) FROM public.expenses WHERE status = 'completed'), 0)),
         'low_stock_count', (SELECT COUNT(*) FROM public.get_inventory_health() WHERE health_status = 'LOW'),
         'orders_today', (SELECT COUNT(*) FROM public.orders WHERE date_time >= CURRENT_DATE AND NOT is_void),
-        'revenue_today', COALESCE((SELECT SUM(total_amount) FROM public.orders WHERE date_time >= CURRENT_DATE AND NOT is_void), 0)
+        'revenue_today', COALESCE((SELECT SUM(total_amount) FROM public.orders WHERE date_time >= CURRENT_DATE AND NOT is_void), 0),
+        'total_accounts_receivable', COALESCE((SELECT SUM(total_amount) FROM public.orders WHERE payment_status = 'pending' AND NOT is_void), 0),
+        'total_accounts_payable', (
+            COALESCE((SELECT SUM(total_cost) FROM public.purchase_orders WHERE status = 'ordered'), 0) + 
+            COALESCE((SELECT SUM(amount) FROM public.expenses WHERE status = 'pending'), 0)
+        )
     ) INTO result;
     RETURN result;
 END;

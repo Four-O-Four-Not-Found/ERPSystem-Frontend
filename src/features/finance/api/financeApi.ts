@@ -6,6 +6,25 @@ export interface FinanceSummary {
   total_expenses: number;
   net_profit: number;
   cash_balance: number;
+  accounts_receivable: number;
+  accounts_payable: number;
+}
+
+export interface Receivable {
+  id: string;
+  customer: string;
+  amount: number;
+  dueDate: string;
+  status: string;
+}
+
+export interface Payable {
+  id: string;
+  description: string;
+  amount: number;
+  dueDate: string;
+  source: string;
+  status: string;
 }
 
 export interface FinanceChartEntry {
@@ -55,6 +74,14 @@ export const financeApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['Finance'],
     }),
+    getAccountsReceivable: builder.query<Receivable[], void>({
+      query: () => '/finance/receivables',
+      providesTags: ['Finance'],
+    }),
+    getAccountsPayable: builder.query<Payable[], void>({
+      query: () => '/finance/payables',
+      providesTags: ['Finance'],
+    }),
   }),
 });
 
@@ -64,4 +91,6 @@ export const {
   useGetTransactionsQuery,
   useCreateExpenseMutation,
   useUpdateExpenseStatusMutation,
+  useGetAccountsReceivableQuery,
+  useGetAccountsPayableQuery,
 } = financeApi;

@@ -26,9 +26,9 @@ const Dashboard = () => {
 
   const globalSummaryData = useMemo(() => [
     { metric: "Operational Revenue (Today)", value: stats ? `₱${(stats.revenueToday || 0).toLocaleString()}` : "₱0", status: "STABLE" },
-    { metric: "Fiscal Outflow (Month)", value: "₱45,200", status: "STABLE" },
-    { metric: "Logistics Queue (Deliveries)", value: (stats?.ordersToday || 12).toString(), status: "ACTIVE" },
-    { metric: "System Health State", value: "LINK ACTIVE", status: "OPTIMAL" }
+    { metric: "Institutional Profit (Net Today)", value: stats ? `₱${(stats.netProfitToday || 0).toLocaleString()}` : "₱0", status: "OPTIMAL" },
+    { metric: "Logistics Queue (Deliveries)", value: (stats?.ordersToday || 0).toString(), status: "ACTIVE" },
+    { metric: "Inventory Scarcity (Low Stock)", value: (stats?.lowStockItems || 0).toString(), status: stats?.lowStockItems && stats.lowStockItems > 0 ? "CRITICAL" : "OPTIMAL" }
   ], [stats]);
 
   const recentTransactions = activity?.recentTransactions || [];

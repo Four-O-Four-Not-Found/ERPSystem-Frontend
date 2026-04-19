@@ -4,13 +4,17 @@ import {
   useGetRevenueExpenseReportQuery, 
   useGetTransactionsQuery,
   useCreateExpenseMutation,
-  useUpdateExpenseStatusMutation
+  useUpdateExpenseStatusMutation,
+  useGetAccountsReceivableQuery,
+  useGetAccountsPayableQuery
 } from "../api/financeApi";
 
 export function useFinancePage(page: number = 1, pageSize: number = 20) {
   const { data: summary, isLoading: summaryLoading } = useGetFinanceSummaryQuery();
   const { data: revenueExpense, isLoading: chartLoading } = useGetRevenueExpenseReportQuery();
   const { data: transactionsData, isLoading: transactionsLoading } = useGetTransactionsQuery({ pageNumber: page, pageSize: pageSize });
+  const { data: accountsReceivableData, isLoading: arLoading } = useGetAccountsReceivableQuery();
+  const { data: accountsPayableData, isLoading: apLoading } = useGetAccountsPayableQuery();
 
   const [createExpense] = useCreateExpenseMutation();
   const [updateStatus] = useUpdateExpenseStatusMutation();
@@ -31,19 +35,19 @@ export function useFinancePage(page: number = 1, pageSize: number = 20) {
     }
   };
 
-  const accountsReceivable: any[] = [];
-  const accountsPayable: any[] = [];
+  const accountsReceivable = accountsReceivableData || [];
+  const accountsPayable = accountsPayableData || [];
 
-  const totalAR = accountsReceivable.reduce((acc, curr) => acc + (curr.amount || 0), 0);
-  const totalAP = accountsPayable.reduce((acc, curr) => acc + (curr.amount || 0), 0);
+  const totalAR = summary?.accounts_receivable || 0;
+  const totalAP = summary?.accounts_payable || 0;
   const cashOnHand = summary?.cash_balance || 0;
   const netLiquidity = cashOnHand + totalAR - totalAP;
 
   const summaryData = [
-    { label: "Total Revenue", value: summary ? `₱${(summary.total_revenue || 0).toLocaleString()}` : "₱0", change: "+18.2%", trend: "up" as const, icon: DollarSign },
-    { label: "Total Expenses", value: summary ? `₱${(summary.total_expenses || 0).toLocaleString()}` : "₱0", change: "+12.1%", trend: "up" as const, icon: CreditCard },
-    { label: "Net Profit", value: summary ? `₱${(summary.net_profit || 0).toLocaleString()}` : "₱0", change: "+24.5%", trend: "up" as const, icon: TrendingUp },
-    { label: "Cash Balance", value: summary ? `₱${(summary.cash_balance || 0).toLocaleString()}` : "₱0", change: "-5.2%", trend: "down" as const, icon: Wallet },
+    { label: "Total Revenue", value: summary ? `₱${(summary.total_revenue || 0).toLocaleString()}` : "₱0", change: "0%", trend: "up" as const, icon: DollarSign },
+    { label: "Total Expenses", value: summary ? `₱${(summary.total_expenses || 0).toLocaleString()}` : "₱0", change: "0%", trend: "up" as const, icon: CreditCard },
+    { label: "Net Profit", value: summary ? `₱${(summary.net_profit || 0).toLocaleString()}` : "₱0", change: "0%", trend: "up" as const, icon: TrendingUp },
+    { label: "Cash Balance", value: summary ? `₱${(summary.cash_balance || 0).toLocaleString()}` : "₱0", change: "0%", trend: "down" as const, icon: Wallet },
   ];
 
   return {
@@ -60,6 +64,6 @@ export function useFinancePage(page: number = 1, pageSize: number = 20) {
     },
     handleUpdateStatus,
     handleCreateExpense,
-    loading: summaryLoading || chartLoading || transactionsLoading
+    loading: summaryLoading || chartLoading || transactionsLoading || arLoading || apLoading
   };
 }
