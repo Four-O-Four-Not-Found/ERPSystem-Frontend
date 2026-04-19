@@ -65,12 +65,12 @@ export default function CashFlowGrid({
                                 { 
                                     header: "Amount", 
                                     accessorKey: "amount",
-                                    cell: ({row}) => `₱${row.amount.toLocaleString()}`
+                                    cell: ({row}: any) => `₱${row.amount.toLocaleString()}`
                                 },
                                 {
                                     header: "Status",
                                     accessorKey: "status",
-                                    cell: ({row}) => (
+                                    cell: ({row}: any) => (
                                         <span className={cn(
                                             "px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-widest",
                                             row.status === "overdue" ? "bg-rose-50 text-rose-500" : "bg-emerald-50 text-emerald-500"
@@ -109,12 +109,12 @@ export default function CashFlowGrid({
                                 { 
                                     header: "Amount", 
                                     accessorKey: "amount",
-                                    cell: ({row}) => `₱${row.amount.toLocaleString()}`
+                                    cell: ({row}: any) => `₱${row.amount.toLocaleString()}`
                                 },
                                 {
                                     header: "Status",
                                     accessorKey: "status",
-                                    cell: ({row}) => (
+                                    cell: ({row}: any) => (
                                         <span className={cn(
                                             "px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-widest",
                                             row.status === "overdue" ? "bg-rose-50 text-rose-500" : "bg-blue-50 text-blue-500"

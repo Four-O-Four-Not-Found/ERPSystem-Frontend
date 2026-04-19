@@ -155,12 +155,12 @@ export default function DeliveryBoard() {
                                     { 
                                         header: "Load", 
                                         accessorKey: "weight",
-                                        cell: ({row}) => <span className="font-mono text-[11px]">{row.weight}</span>
+                                        cell: ({row}: any) => <span className="font-mono text-[11px]">{row.weight}</span>
                                     },
                                     { 
                                         header: "Status", 
                                         accessorKey: "status",
-                                        cell: ({row}) => (
+                                        cell: ({row}: any) => (
                                             <span className={cn(
                                                 "px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-widest",
                                                 row.status === 'delivered' ? 'bg-emerald-50 text-emerald-500' : 
@@ -171,7 +171,7 @@ export default function DeliveryBoard() {
                                         )
                                     }
                                 ]}
-                                onRowClick={(row) => setSelectedItem(row)}
+                                onRowClick={(row: any) => setSelectedItem(row)}
                                 className="border-none shadow-none"
                             />
                         </TabsContent>

@@ -70,7 +70,7 @@ const TransactionTable = ({
         const cashier = staffInformation.find((info) => info.staff_id === row.cashier_id);
         return (
           <span className="text-xs font-black text-slate-700">
-            {cashier ? `${cashier.firstname} ${cashier.lastname}` : row.cashier_id}
+            {cashier ? `${cashier.information?.firstname} ${cashier.information?.lastname}` : row.cashier_id}
           </span>
         );
       }

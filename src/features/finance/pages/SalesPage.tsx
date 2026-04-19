@@ -11,10 +11,10 @@ import { useAuth } from "../../../app/auth";
 import { toast } from "sonner";
 
 // Components
-import TransactionTable from "../../../app/components/transactions/TransactionTable";
 import TransactionDetailView from "../../../app/components/transactions/TransactionDetailView";
 import TaxModal from "../../../app/components/transactions/TaxModal";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
+import { DataTable } from "../../../app/components/ui/DataTable";
 import UniversalTableHeader from "../../../app/components/ui/UniversalTableHeader";
 import {
     Dialog,
@@ -37,8 +37,12 @@ export default function SalesPage() {
 
 	// -- SALES LEDGER DATA --
 	const [salesPage, setSalesPage] = useState(1);
+    const [pageSize, setPageSize] = useState(20);
 	const { data: historyData, isLoading: salesLoading } =
-		useGetTransactionHistoryQuery({ pageNumber: salesPage, pageSize: 50 });
+		useGetTransactionHistoryQuery({ 
+            pageNumber: salesPage, 
+            pageSize: pageSize 
+        });
 	const orders = historyData?.data || [];
 	const { data: productsData } = useGetProductsQuery({
 		pageNumber: 1,
@@ -114,26 +118,50 @@ export default function SalesPage() {
     };
 
 	return (
-		<div className="h-full w-full flex flex-col">
-            {/* DATA TABLE (FULL WIDTH) */}
-            <div className="flex-1 flex flex-col min-h-0">
-                <div className="px-8 py-4 border-b border-slate-50">
-                    <UniversalTableHeader 
-                        searchTerm={searchQuery}
-                        onSearchChange={setSearchQuery}
-                        onExportClick={() => {}} // Integration pending
-                        showAdd={false}
-                        searchPlaceholder="Search Node ID, Cashier name..."
-                    />
-                </div>
-                <div className="flex-1 min-h-0">
-                    <TransactionTable
-                        transactions={filteredTransactions}
-                        selectedId={selectedTransactionId}
-                        onSelect={setSelectedTransactionId}
-                        staffInformation={staffInformation}
-                    />
-                </div>
+		<div className="h-full w-full flex flex-col overflow-hidden">
+            <div className="flex-1 flex flex-col min-h-0 bg-white">
+                <DataTable
+                    data={filteredTransactions}
+                    columns={[
+                        { header: "Transaction ID", accessorKey: "id", cell: ({ row }: any) => <span className="font-mono text-xs font-black text-slate-900">{row.id}</span> },
+                        { header: "Type", accessorKey: "type", cell: ({ row }: any) => <B.Badge variant={row.type === 'delivery' ? 'info' : 'success'}>{row.type}</B.Badge> },
+                        { header: "Date & Time", accessorKey: "date_time", cell: ({ row }: any) => <span className="text-xs font-bold text-slate-500">{new Date(row.date_time).toLocaleString()}</span> },
+                        { 
+                            header: "Cashier", 
+                            accessorKey: "cashier_id", 
+                            cell: ({ row }: any) => {
+                                const cashier = staffInformation.find(info => info.staff_id === row.cashier_id);
+                                return <span className="text-xs font-black text-slate-700">{cashier ? `${cashier.information?.firstname} ${cashier.information?.lastname}` : row.cashier_id}</span>
+                            }
+                        },
+                        { header: "Amount", accessorKey: "total", cell: ({ row }: any) => <span className="text-xs font-black text-slate-900">₱{row.total.toLocaleString()}</span> }
+                    ]}
+                    selectedId={selectedTransactionId ?? undefined}
+                    onRowClick={(row: any) => setSelectedTransactionId(row.id)}
+                    // Integrated Header Props
+                    searchQuery={searchQuery}
+                    onSearchChange={setSearchQuery}
+                    searchPlaceholder="Search Node ID, Cashier name..."
+                    // Pagination Props
+                    currentPage={salesPage}
+                    totalPages={Math.ceil((historyData?.count || 0) / pageSize)}
+                    pageSize={pageSize}
+                    onPageChange={setSalesPage}
+                    onPageSizeChange={setPageSize}
+                    isLoading={salesLoading}
+                    className="border-none shadow-none rounded-none"
+                    rightActions={
+                        <B.Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="h-9 gap-2 bg-white text-[10px] font-black uppercase tracking-widest" 
+                            onClick={() => {}}
+                        >
+                            <Printer size={14} />
+                            Export Ledger
+                        </B.Button>
+                    }
+                />
             </div>
 
 

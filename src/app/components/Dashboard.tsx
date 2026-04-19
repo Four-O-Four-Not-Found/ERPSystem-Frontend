@@ -82,7 +82,7 @@ const Dashboard = () => {
                     { header: "Institutional Counterparty", accessorKey: "customer" },
                     { header: "Nominal Amount", accessorKey: "amount", cell: ({row}: any) => <span className="font-black">₱{row.amount.toLocaleString()}</span> }
                 ]}
-                onRowClick={(row) => setSelectedActivity(row)}
+                onRowClick={(row: any) => setSelectedActivity(row)}
                 className="border-none shadow-none"
             />
           </div>
@@ -104,7 +104,7 @@ const Dashboard = () => {
                     { header: "System Action", accessorKey: "Action", cell: ({row}: any) => <span className="font-black uppercase text-blue-600">{row.Action}</span> },
                     { header: "Responsible Staff", accessorKey: "PerformedBy" }
                 ]}
-                onRowClick={(row) => setSelectedAuditLog(row)}
+                onRowClick={(row: any) => setSelectedAuditLog(row)}
                 className="border-none shadow-none"
             />
         </div>

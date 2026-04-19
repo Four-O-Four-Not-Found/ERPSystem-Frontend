@@ -191,7 +191,7 @@ export default function FinancePage() {
                             { header: "Operator", accessorKey: "PerformedBy" },
                             { header: "Log ID", accessorKey: "LogId" }
                         ]}
-                        onRowClick={(row) => setSelectedAuditLog(row)}
+                        onRowClick={(row: any) => setSelectedAuditLog(row)}
                         className="border-none shadow-none"
                     />
                 </div>

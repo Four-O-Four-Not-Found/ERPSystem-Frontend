@@ -7,10 +7,10 @@ import {
   useUpdateExpenseStatusMutation
 } from "../api/financeApi";
 
-export function useFinancePage() {
+export function useFinancePage(page: number = 1, pageSize: number = 20) {
   const { data: summary, isLoading: summaryLoading } = useGetFinanceSummaryQuery();
   const { data: revenueExpense, isLoading: chartLoading } = useGetRevenueExpenseReportQuery();
-  const { data: transactionsData, isLoading: transactionsLoading } = useGetTransactionsQuery({ pageNumber: 1, pageSize: 10 });
+  const { data: transactionsData, isLoading: transactionsLoading } = useGetTransactionsQuery({ pageNumber: page, pageSize: pageSize });
 
   const [createExpense] = useCreateExpenseMutation();
   const [updateStatus] = useUpdateExpenseStatusMutation();

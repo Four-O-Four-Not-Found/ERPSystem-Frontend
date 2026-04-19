@@ -27,17 +27,21 @@ export default function ExpensesPage({
 	onUpdateStatus,
 	onCreateExpense,
 }: ExpensesPageProps) {
-	// -- DATA --
-	const { transactions: expenseTransactions, loading: financeLoading } =
-		useFinancePage();
-
-	const { purchaseOrders } = useSuppliersPage();
-	const [updatePOStatus] = useUpdatePurchaseOrderStatusMutation();
-
 	// -- STATE --
+    const [ledgerPage, setLedgerPage] = useState(1);
+    const [ledgerSize, setLedgerSize] = useState(20);
 	const [selectedPOId, setSelectedPOId] = useState<string | null>(null);
 	const [selectedExpense, setSelectedExpense] =
 		useState<FinanceTransaction | null>(null);
+
+	// -- DATA --
+	const { 
+        transactions: expenseTransactions, 
+        loading: financeLoading 
+    } = useFinancePage(ledgerPage, ledgerSize);
+
+	const { purchaseOrders } = useSuppliersPage();
+	const [updatePOStatus] = useUpdatePurchaseOrderStatusMutation();
 
 	const selectedPO =
 		(purchaseOrders as any[]).find(
@@ -55,12 +59,12 @@ export default function ExpensesPage({
 	};
 
 	return (
-		<div className="flex-1 flex flex-col min-h-0">
+		<div className="flex-1 flex flex-col min-h-0 bg-white">
 			<Tabs.Root
 				defaultValue="ledger"
 				className="flex-1 flex flex-col min-h-0"
 			>
-				<Tabs.List className="px-8 border-b border-slate-50 flex gap-8">
+				<Tabs.List className="px-8 border-b border-slate-50 flex gap-8 bg-slate-50/30">
 					{["ledger", "vouchers"].map((tab) => (
 						<Tabs.Trigger
 							key={tab}
@@ -79,6 +83,11 @@ export default function ExpensesPage({
 						isAdmin={isAdmin}
 						onUpdateStatus={onUpdateStatus}
 						onSelect={(exp) => setSelectedExpense(exp)}
+                        // Pagination
+                        currentPage={ledgerPage}
+                        pageSize={ledgerSize}
+                        onPageChange={setLedgerPage}
+                        onPageSizeChange={setLedgerSize}
 					/>
 				</Tabs.Content>
 				<Tabs.Content
