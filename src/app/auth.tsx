@@ -93,7 +93,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const storedUser = window.localStorage.getItem(AUTH_STORAGE_KEY);
-    if (!storedUser) {
+    const token = window.localStorage.getItem("token");
+
+    if (!storedUser || !token) {
+      if (storedUser || token) {
+        // Partial data exists, purge it for security
+        window.localStorage.removeItem(AUTH_STORAGE_KEY);
+        window.localStorage.removeItem("token");
+      }
       return;
     }
 
@@ -117,14 +124,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      if (isUserRole(parsedUser.role)) {
-        window.localStorage.removeItem(AUTH_STORAGE_KEY);
-        return;
-      }
-
       window.localStorage.removeItem(AUTH_STORAGE_KEY);
+      window.localStorage.removeItem("token");
     } catch {
       window.localStorage.removeItem(AUTH_STORAGE_KEY);
+      window.localStorage.removeItem("token");
     }
   }, []);
 
@@ -162,6 +166,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(nextUser);
       window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
       
+      if (response.token) {
+        window.localStorage.setItem("token", response.token);
+      }
+      
       // Fire and forget audit log
       createAuditLog({
         Action: "LOGIN",
@@ -192,6 +200,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     setUser(null);
     window.localStorage.removeItem(AUTH_STORAGE_KEY);
+    window.localStorage.removeItem("token");
   };
 
   const switchRole = (role: UserRole) => {

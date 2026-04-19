@@ -62,7 +62,7 @@ const Sidebar = ({ collapsed, mobileOpen, onToggle, navItems }: SidebarProps) =>
 				})}
 			</S.NavContainer>
 
-			{user.staff_type === "cashier" && !collapsed && (
+			{!collapsed && (
 				<S.UserProfileCard>
 					<div className="relative">
 						<S.RoleButton

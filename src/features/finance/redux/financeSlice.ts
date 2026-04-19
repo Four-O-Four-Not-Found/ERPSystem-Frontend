@@ -2,7 +2,7 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { TaxConfiguration, TaxHistoryEntry, DeliveryFee, Expense } from '../../../core/types/finance';
 
 interface FinanceState {
-  taxConfiguration: TaxConfiguration;
+  taxConfiguration: TaxConfiguration | null;
   taxHistory: TaxHistoryEntry[];
   deliveryFees: DeliveryFee[];
   expenses: Expense[];
@@ -11,12 +11,7 @@ interface FinanceState {
 }
 
 const initialState: FinanceState = {
-  taxConfiguration: { 
-    tax_configuration_id: 1, 
-    percentage: 12,
-    updated_at: new Date().toISOString(),
-    updated_by: "System"
-  }, 
+  taxConfiguration: null, 
   taxHistory: [],
   deliveryFees: [],
   expenses: [],
