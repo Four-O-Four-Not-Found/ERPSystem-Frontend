@@ -15,8 +15,8 @@ interface TabConfig {
 }
 
 interface HubPageLayoutProps {
-  title: string;
-  subtitle: string;
+  title?: string;
+  subtitle?: string;
   tabs: TabConfig[];
   activeTab: string;
   onTabChange: (tabId: string) => void;
@@ -43,11 +43,7 @@ export default function HubPageLayout({
         className="flex-1 flex flex-col min-h-0 bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm"
       >
         <div className="px-8 py-3 border-b border-slate-100 flex flex-nowrap items-center justify-between shrink-0 gap-6 bg-slate-50/30">
-          <div className="flex items-center gap-8 lg:gap-10">
-            <div>
-              <h2 className="text-[11px] font-black text-slate-800 uppercase tracking-[0.15em] leading-none">{title}</h2>
-              <p className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mt-1.5 leading-none">{subtitle}</p>
-            </div>
+          <div className="flex items-center gap-6">
             <TabsList className="bg-slate-100/50 p-0.5 rounded-lg w-fit h-9">
               {tabs.map((tab) => (
                 <TabsTrigger 

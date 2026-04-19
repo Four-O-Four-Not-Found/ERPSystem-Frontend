@@ -7,7 +7,8 @@ import {
 	ArrowDownRight,
 	History,
 	LayoutGrid,
-	Wallet
+	Wallet,
+	Info
 } from "lucide-react";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
@@ -16,6 +17,7 @@ import * as Tabs from "@radix-ui/react-tabs";
 import { DataTable } from "../../../app/components/ui/DataTable";
 import { cn } from "../../../app/components/ui/utils";
 import { useAuth } from "../../../app/auth";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../../../app/components/ui/tooltip";
 
 // Components
 import PageLayout7030 from "../../../app/components/layout/PageLayout7030";
@@ -48,10 +50,24 @@ export default function FinancePage() {
     const { data: auditLogs, isLoading: auditLoading } = useGetAuditLogsQuery({ tableName: "expenses" }); // Or multiple tables if possible
 
     const fiscalSummary = useMemo(() => [
-        { metric: "Institutional Liquidity", value: `₱${liquidityForecast.net_forecast.toLocaleString()}`, status: "OPTIMAL" },
-        { metric: "Accounts Receivable (Total)", value: `₱${accountsReceivable.reduce((acc: number, currValue: any) => acc + currValue.amount, 0).toLocaleString()}`, status: "INFLOW" },
-        { metric: "Accounts Payable (Total)", value: `₱${accountsPayable.reduce((acc: number, currValue: any) => acc + currValue.amount, 0).toLocaleString()}`, status: "LIABILITY" },
-        { metric: "Monthly Burn Rate", value: "₱124,500", status: "STABLE" }
+        { 
+            metric: "Institutional Liquidity", 
+            value: `₱${liquidityForecast.net_forecast.toLocaleString()}`, 
+            status: "OPTIMAL",
+            description: "Comprehensive financial health: (Cash Balance + Outstanding Receivables) minus Pending Liabilities."
+        },
+        { 
+            metric: "Accounts Receivable (Total)", 
+            value: `₱${accountsReceivable.reduce((acc: number, currValue: any) => acc + currValue.amount, 0).toLocaleString()}`, 
+            status: "INFLOW",
+            description: "Outstanding capital owed to the enterprise from pending or unfulfilled delivery settlements."
+        },
+        { 
+            metric: "Accounts Payable (Total)", 
+            value: `₱${accountsPayable.reduce((acc: number, currValue: any) => acc + currValue.amount, 0).toLocaleString()}`, 
+            status: "LIABILITY",
+            description: "Cumulative fiscal liabilities including open supplier POs and unapproved expense claims."
+        }
     ], [liquidityForecast, accountsReceivable, accountsPayable]);
 
 
@@ -62,10 +78,44 @@ export default function FinancePage() {
             icon: LayoutGrid,
             content: (
                 <div className="p-5 overflow-auto h-full custom-scrollbar bg-slate-50/20">
+                    <div className="grid grid-cols-4 gap-4 mb-6">
+                        {summaryData.map((item: any, idx: number) => {
+                            const Icon = item.icon;
+                            return (
+                                <div key={idx} className="p-5 bg-white border border-slate-200 rounded-xl flex flex-col gap-3 shadow-sm hover:border-slate-300 transition-all">
+                                    <div className="flex items-center justify-between text-slate-500">
+                                        <span className="text-[10px] font-black uppercase tracking-widest">{item.label}</span>
+                                        <Icon size={14} />
+                                    </div>
+                                    <div className="font-black text-2xl text-slate-900 tracking-tight">
+                                        {item.value}
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
                     <DataTable 
                             data={fiscalSummary}
                             columns={[
-                                { header: "Economic Component", accessorKey: "metric" },
+                                { 
+                                    header: "Economic Component", 
+                                    accessorKey: "metric",
+                                    cell: ({row}: any) => (
+                                        <div className="flex items-center gap-2">
+                                            <span className="font-medium text-slate-600">{row.metric}</span>
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <button className="text-slate-400 hover:text-slate-600 transition-colors">
+                                                        <Info size={14} />
+                                                    </button>
+                                                </TooltipTrigger>
+                                                <TooltipContent side="right" className="max-w-[200px] text-[10px] font-medium leading-relaxed bg-slate-900 text-white">
+                                                    {row.description}
+                                                </TooltipContent>
+                                            </Tooltip>
+                                        </div>
+                                    )
+                                },
                                 { header: "Performance Value", accessorKey: "value", cell: ({row}: any) => <span className="font-black text-slate-900 uppercase tracking-widest">{row.value}</span> },
                                 { 
                                     header: "Status", 
@@ -192,7 +242,7 @@ export default function FinancePage() {
                             { header: "Operator", accessorKey: "PerformedBy" },
                             { header: "Log ID", accessorKey: "LogId" }
                         ]}
-                        onRowClick={(row) => setSelectedAuditLog(row)}
+                        onRowClick={(row: any) => setSelectedAuditLog(row)}
                         className="border-none shadow-none"
                     />
                 </div>
@@ -202,8 +252,6 @@ export default function FinancePage() {
 
     return (
         <HubPageLayout
-            title="Fiscal Governance"
-            subtitle="Institutional Capital Flux & Liquidity Control"
             tabs={tabs}
             activeTab={activeTab}
             onTabChange={setActiveTab}

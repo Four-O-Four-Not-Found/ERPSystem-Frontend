@@ -4,10 +4,15 @@ import { Order } from "../../../core/types/pos";
 
 export const posApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
-        getTransactionHistory: builder.query<PaginatedResponse<Order>, PaginationParams>({
+        getTransactionHistory: builder.query<{ data: Order[], count: number }, any>({
             query: (params) => ({
                 url: '/pos/history',
-                params,
+                params: {
+                    searchQuery: params.searchQuery,
+                    filterType: params.filterType,
+                    page: params.pageNumber,
+                    pageSize: params.pageSize
+                },
             }),
             providesTags: ['POS'],
         }),

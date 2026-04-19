@@ -1,69 +1,78 @@
-import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import { Supplier, SupplierPerformance, PurchaseOrder } from '../../../core/types/supplier';
-import { supplierService, RestockRequest } from '../../../core/services/supplierService';
-import { PaginationParams } from '../../../core/api/types';
+import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
+import {
+	Supplier,
+	SupplierPerformance,
+	PurchaseOrder,
+} from "../../../core/types/supplier";
+import {
+	supplierService,
+	RestockRequest,
+} from "../../../core/services/supplierService";
+import { PaginationParams } from "../../../core/api/types";
 
 interface SupplierState {
-  suppliers: Supplier[];
-  totalRecords: number;
-  totalPages: number;
-  currentPage: number;
-  performance: SupplierPerformance[];
-  purchaseOrders: PurchaseOrder[];
-  loading: boolean;
-  error: string | null;
+	suppliers: Supplier[];
+	totalRecords: number;
+	totalPages: number;
+	currentPage: number;
+	loading: boolean;
+	error: string | null;
 }
 
 const initialState: SupplierState = {
-  suppliers: [],
-  totalRecords: 0,
-  totalPages: 0,
-  currentPage: 1,
-  performance: [],
-  purchaseOrders: [],
-  loading: false,
-  error: null,
+	suppliers: [],
+	totalRecords: 0,
+	totalPages: 0,
+	currentPage: 1,
+	loading: false,
+	error: null,
 };
 
 export const fetchSuppliers = createAsyncThunk(
-  'suppliers/fetchSuppliers',
-  async (params: PaginationParams = { pageNumber: 1, pageSize: 50 }) => {
-    return await supplierService.getSuppliers(params);
-  }
+	"suppliers/fetchSuppliers",
+	async (params: PaginationParams = { pageNumber: 1, pageSize: 50 }) => {
+		return await supplierService.getSuppliers(params);
+	},
 );
 
 export const restockFromSupplierAction = createAsyncThunk(
-  'suppliers/restock',
-  async ({ supplierId, request }: { supplierId: number; request: RestockRequest }) => {
-    return await supplierService.restock(supplierId, request);
-  }
+	"suppliers/restock",
+	async ({
+		supplierId,
+		request,
+	}: {
+		supplierId: number;
+		request: RestockRequest;
+	}) => {
+		return await supplierService.restock(supplierId, request);
+	},
 );
 
 const supplierSlice = createSlice({
-  name: 'suppliers',
-  initialState,
-  reducers: {
-    setCurrentPage: (state, action: PayloadAction<number>) => {
-      state.currentPage = action.payload;
-    },
-  },
-  extraReducers: (builder) => {
-    builder
-      .addCase(fetchSuppliers.pending, (state) => {
-        state.loading = true;
-      })
-      .addCase(fetchSuppliers.fulfilled, (state, action) => {
-        state.loading = false;
-        state.suppliers = action.payload.data;
-        state.totalRecords = action.payload.total_records;
-        state.totalPages = action.payload.total_pages;
-        state.currentPage = action.payload.page_number;
-      })
-      .addCase(fetchSuppliers.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.error.message || 'Failed to fetch suppliers';
-      });
-  },
+	name: "suppliers",
+	initialState,
+	reducers: {
+		setCurrentPage: (state, action: PayloadAction<number>) => {
+			state.currentPage = action.payload;
+		},
+	},
+	extraReducers: (builder) => {
+		builder
+			.addCase(fetchSuppliers.pending, (state) => {
+				state.loading = true;
+			})
+			.addCase(fetchSuppliers.fulfilled, (state, action) => {
+				state.loading = false;
+				state.suppliers = action.payload.data;
+				state.totalRecords = action.payload.total_records;
+				state.totalPages = action.payload.total_pages;
+				state.currentPage = action.payload.page_number;
+			})
+			.addCase(fetchSuppliers.rejected, (state, action) => {
+				state.loading = false;
+				state.error = action.error.message || "Failed to fetch suppliers";
+			});
+	},
 });
 
 export const { setCurrentPage } = supplierSlice.actions;

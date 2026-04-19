@@ -155,12 +155,12 @@ export default function DeliveryBoard() {
                                     { 
                                         header: "Load", 
                                         accessorKey: "weight",
-                                        cell: ({row}) => <span className="font-mono text-[11px]">{row.weight}</span>
+                                        cell: ({row}: any) => <span className="font-mono text-[11px]">{row.weight}</span>
                                     },
                                     { 
                                         header: "Status", 
                                         accessorKey: "status",
-                                        cell: ({row}) => (
+                                        cell: ({row}: any) => (
                                             <span className={cn(
                                                 "px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-widest",
                                                 row.status === 'delivered' ? 'bg-emerald-50 text-emerald-500' : 
@@ -171,7 +171,7 @@ export default function DeliveryBoard() {
                                         )
                                     }
                                 ]}
-                                onRowClick={(row) => setSelectedItem(row)}
+                                onRowClick={(row: any) => setSelectedItem(row)}
                                 className="border-none shadow-none"
                             />
                         </TabsContent>
@@ -199,6 +199,37 @@ export default function DeliveryBoard() {
                 <div>
                    <h3 className="text-xs font-black text-slate-900 uppercase tracking-tight">{selectedItem.customer}</h3>
                    <p className="text-[9px] font-bold text-slate-400 mt-1">{selectedItem.address}</p>
+                </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+                <div className="p-4 bg-white border border-slate-100 rounded-lg">
+                    <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">Distance</span>
+                    <div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-xs">
+                        <MapPin size={14} className="text-blue-500" />
+                        14.5 km
+                    </div>
+                </div>
+                <div className="p-4 bg-white border border-slate-100 rounded-lg">
+                    <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">Gas Market Price</span>
+                    <div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-xs">
+                        <CheckCircle size={14} className="text-emerald-500" />
+                        ₱62.40/L
+                    </div>
+                </div>
+                <div className="p-4 bg-white border border-slate-100 rounded-lg">
+                    <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">Assigned Driver</span>
+                    <div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-xs">
+                        <Phone size={14} className="text-blue-500" />
+                        {selectedItem.status === 'delivered' ? 'Juan M.' : 'Unassigned'}
+                    </div>
+                </div>
+                <div className="p-4 bg-white border border-slate-100 rounded-lg">
+                    <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">Preferred Window</span>
+                    <div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-xs">
+                        <Clock size={14} className="text-blue-500" />
+                        14:00 - 16:00
+                    </div>
                 </div>
             </div>
           </div>

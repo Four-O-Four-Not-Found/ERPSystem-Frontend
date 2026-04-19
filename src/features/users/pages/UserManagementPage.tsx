@@ -1,30 +1,20 @@
 import { useState } from "react";
-import { Plus, User, Shield, Phone, Mail, History, Users as UsersIcon, LayoutGrid, Fingerprint } from "lucide-react";
-import UserStats from "../components/UserStats";
+import { Plus, User, Shield, Phone, Mail, History, Users as UsersIcon, LayoutGrid } from "lucide-react";
 import UsersTable from "../components/UsersTable";
 import UserFormModal from "../components/UserFormModal";
 import UserCredentialsModal from "../components/UserCredentialsModal";
 import DeactivateUserModal from "../components/DeactivateUserModal";
 import { useUsersPage } from "../hooks/useUsersPage";
-import * as S from "./UserManagementPage.styles";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
 import { useGetAuditLogsQuery, AuditLog } from "../../audit/api/auditApi";
-import {
-	Tabs,
-	TabsContent,
-	TabsList,
-	TabsTrigger,
-} from "../../../app/components/ui/tabs";
 import { DataTable } from "../../../app/components/ui/DataTable";
-import { cn } from "../../../app/components/ui/utils";
 import CSVImporter from "../../../app/components/ui/CSVImporter";
 import { useUploadStaffCsvMutation } from "../api/staffApi";
 
 export default function UserManagementPage() {
-  const [activeView, setActiveView] = useState("registry");
   const {
     users,
     stats,
@@ -177,8 +167,6 @@ export default function UserManagementPage() {
 
   return (
     <HubPageLayout
-        title="Staff Management"
-        subtitle="Institutional Human Capital Oversight & Security Governance"
         tabs={tabs}
         activeTab={activeTab}
         onTabChange={setActiveTab}

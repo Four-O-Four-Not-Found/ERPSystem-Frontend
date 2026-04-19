@@ -1,4 +1,5 @@
 import { X, LoaderCircle, User, Phone, Mail, Shield } from "lucide-react";
+import { formatPhoneNumber } from "../../../app/components/ui/utils";
 
 interface UserFormModalProps {
   isOpen: boolean;
@@ -59,9 +60,9 @@ export default function UserFormModal({
                 <div className="relative">
                     <Phone className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                     <input
-                        value={formValues.phone}
-                        onChange={(e) => onFieldChange("phone", e.target.value)}
-                        placeholder="09..."
+                        value={formValues.phone || ""}
+                        onChange={(e) => onFieldChange("phone", formatPhoneNumber(e.target.value))}
+                        placeholder="+63 900 000 0000"
                         className={`w-full rounded-2xl border py-4 pl-12 pr-4 text-sm font-bold outline-none transition-all focus:ring-8 focus:ring-blue-400/5 ${errors.phone ? 'border-rose-200 bg-rose-50 focus:border-rose-400' : 'border-slate-100 bg-slate-50/50 focus:border-blue-400 focus:bg-white'}`}
                     />
                 </div>

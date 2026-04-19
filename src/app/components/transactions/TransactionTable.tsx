@@ -70,7 +70,7 @@ const TransactionTable = ({
         const cashier = staffInformation.find((info) => info.staff_id === row.cashier_id);
         return (
           <span className="text-xs font-black text-slate-700">
-            {cashier ? `${cashier.firstname} ${cashier.lastname}` : row.cashier_id}
+            {cashier ? `${cashier.information?.firstname} ${cashier.information?.lastname}` : row.cashier_id}
           </span>
         );
       }
@@ -78,11 +78,10 @@ const TransactionTable = ({
     {
       header: "Amount",
       accessorKey: "total",
-      sortable: true,
       cell: ({ row }: { row: any }) => (
         <div className="text-right">
           <span className={`text-sm font-black transition-colors ${selectedId === row.id ? 'text-blue-600' : 'text-slate-900'}`}>
-            ₱ {(row.total / 100).toFixed(2)}
+            ₱ {(row.total ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
         </div>
       )

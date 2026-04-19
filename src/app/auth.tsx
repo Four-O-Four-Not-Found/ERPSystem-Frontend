@@ -6,7 +6,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { supabase } from "../lib/supabase";
+import { staffApi } from "../features/users/api/staffApi";
 import { auditApi } from "../features/audit/api/auditApi";
 
 export type UserRole = "admin" | "cashier" | "inventory_manager";
@@ -86,19 +86,15 @@ function isUserRole(value: unknown): value is UserRole {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [createAuditLog] = auditApi.useCreateAuditLogMutation();
-  console.log("AuthProvider: Current user state:", user);
-
-  useEffect(() => {
+  const [user, setUser] = useState<AuthUser | null>(() => {
+    // Synchronous initialization to prevent redirect loops on refresh
     const storedUser = window.localStorage.getItem(AUTH_STORAGE_KEY);
-    if (!storedUser) {
-      return;
-    }
+    
+    // We don't strictly require a token yet as the backend is in transition
+    if (!storedUser) return null;
 
     try {
       const parsedUser = JSON.parse(storedUser) as Partial<AuthUser> & LegacyAuthUser;
-
       if (
         typeof parsedUser.staff_id === "string" &&
         isUserRole(parsedUser.staff_type) &&
@@ -106,26 +102,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         typeof parsedUser.firstname === "string" &&
         typeof parsedUser.lastname === "string"
       ) {
-        setUser({
+        return {
           staff_id: parsedUser.staff_id,
           staff_type: parsedUser.staff_type,
           email: parsedUser.email,
           firstname: parsedUser.firstname,
           lastname: parsedUser.lastname,
-        });
-        return;
+        };
       }
-
-      if (isUserRole(parsedUser.role)) {
-        window.localStorage.removeItem(AUTH_STORAGE_KEY);
-        return;
-      }
-
-      window.localStorage.removeItem(AUTH_STORAGE_KEY);
     } catch {
       window.localStorage.removeItem(AUTH_STORAGE_KEY);
+      window.localStorage.removeItem("token");
     }
-  }, []);
+    return null;
+  });
+
+  const [createAuditLog] = auditApi.useCreateAuditLogMutation();
+  const [loginApi] = staffApi.useLoginMutation();
+
+  useEffect(() => {
+    // Storage sync check - only logout if the user object itself is purged
+    const storedUser = window.localStorage.getItem(AUTH_STORAGE_KEY);
+    if (!storedUser && user) {
+      setUser(null);
+    }
+  }, [user]);
 
   const login = async ({ username, password }: LoginCredentials) => {
     const normalizedUsername = username.trim().toLowerCase();
@@ -137,16 +138,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     try {
-      const { data, error } = await supabase.rpc("authenticate_staff", {
-        login_identifier: normalizedUsername,
-        login_password: password,
-      });
+      const response = await loginApi({
+        username: normalizedUsername,
+        password: password,
+      }).unwrap();
 
-      if (error) {
-        throw error;
-      }
-
-      const matchedUser = data?.[0];
+      const matchedUser = response;
       if (!matchedUser || !isUserRole(matchedUser.staff_type)) {
         return {
           success: false,
@@ -164,6 +161,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setUser(nextUser);
       window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
+      
+      if (response.token) {
+        window.localStorage.setItem("token", response.token);
+      }
       
       // Fire and forget audit log
       createAuditLog({
@@ -195,6 +196,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     setUser(null);
     window.localStorage.removeItem(AUTH_STORAGE_KEY);
+    window.localStorage.removeItem("token");
   };
 
   const switchRole = (role: UserRole) => {

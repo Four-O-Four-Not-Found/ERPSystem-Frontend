@@ -146,7 +146,7 @@ export default function InventoryTable({
 			isLoading={loading}
 			onRowClick={onSelect}
 			searchPlaceholder="Filter inventory catalog..."
-			className="border-t-4 border-t-emerald-600"
+			className="border-t-4 border-t-blue-600"
 			rowIdAccessor="product_id"
 		/>
 	);

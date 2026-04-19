@@ -24,7 +24,7 @@ const UniversalTableHeader: React.FC<UniversalTableHeaderProps> = ({
   showAdd = true
 }) => {
   return (
-    <S.ActionRow className="sticky top-0 z-30 bg-white/80 backdrop-blur-md pb-2 lg:pb-0">
+    <S.ActionRow className="sticky top-0 z-30 bg-white/80 backdrop-blur-md pb-2 lg:pb-0 mb-2">
       {/* Search Bar */}
       <div className="relative flex-1 lg:max-w-md">
         <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
@@ -55,23 +55,44 @@ const UniversalTableHeader: React.FC<UniversalTableHeaderProps> = ({
 
       {/* Desktop Actions */}
       <S.FilterGroup className="hidden lg:flex">
-        <S.IconButton onClick={onFilterClick} title="Filters">
-          <Filter size={18} />
-        </S.IconButton>
+        <S.Button 
+          variant="outline" 
+          size="md" 
+          onClick={onFilterClick} 
+          title="Filters"
+          className="gap-2"
+        >
+          <Filter size={16} />
+          <span>Filter</span>
+        </S.Button>
         
-        <S.IconButton onClick={onExportClick} title="Export as PDF">
-          <Download size={18} />
-        </S.IconButton>
+        <S.Button 
+          variant="outline" 
+          size="md" 
+          onClick={onExportClick} 
+          title="Export as PDF"
+          className="gap-2"
+        >
+          <Download size={16} />
+          <span>Export</span>
+        </S.Button>
 
         {onImportClick && (
-          <S.IconButton onClick={onImportClick} title="Import CSV">
-            <Plus size={18} className="rotate-45" />
-          </S.IconButton>
+          <S.Button 
+            variant="outline" 
+            size="md" 
+            onClick={onImportClick} 
+            title="Import CSV"
+            className="gap-2"
+          >
+            <Plus size={16} className="rotate-45" />
+            <span>Import</span>
+          </S.Button>
         )}
 
         {showAdd && (
-          <S.Button variant="primary" size="md" onClick={onAddClick}>
-            <Plus size={18} />
+          <S.Button variant="primary" size="md" onClick={onAddClick} className="gap-2">
+            <Plus size={16} />
             <span>Add New</span>
           </S.Button>
         )}

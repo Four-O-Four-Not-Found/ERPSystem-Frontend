@@ -62,6 +62,14 @@ export const inventoryApi = baseApi.injectEndpoints({
       }),
       providesTags: ['Inventory'],
     }),
+    updateRestockRequestStatus: builder.mutation<void, { id: string; status: string; adminReason?: string; dateToDeliver?: string | null }>({ 
+      query: ({ id, status, adminReason, dateToDeliver }) => ({
+        url: `/inventory/restock-requests/${id}/status`,
+        method: 'PATCH',
+        body: { status, adminReason, dateToDeliver },
+      }),
+      invalidatesTags: ['Inventory'],
+    }),
     getWarehouses: builder.query<Warehouse[], void>({
       query: () => '/inventory/warehouses',
       providesTags: ['Inventory'],
@@ -110,6 +118,14 @@ export const inventoryApi = baseApi.injectEndpoints({
       query: (sku) => `/inventory/sku/${sku}`,
       providesTags: (result, error, sku) => [{ type: 'Inventory', id: `SKU-${sku}` }],
     }),
+    getInventoryHealth: builder.query<any[], void>({
+      query: () => '/inventory/health',
+      providesTags: ['Inventory'],
+    }),
+    getWarehouseValuations: builder.query<any[], void>({
+      query: () => '/inventory/warehouses/valuations',
+      providesTags: ['Inventory'],
+    }),
   }),
 });
 
@@ -119,10 +135,14 @@ export const {
   useUpdateProductMutation,
   useGetInventoryHistoryQuery,
   useGetRestockRequestsQuery,
+  useUpdateRestockRequestStatusMutation,
   useGetWarehousesQuery,
   useCreateWarehouseMutation,
   useUpdateWarehouseMutation,
   useUploadProductsCsvMutation,
   useUploadWarehousesCsvMutation,
   useGetProductBySkuQuery,
+  useGetInventoryHealthQuery,
+  useGetWarehouseValuationsQuery,
 } = inventoryApi;
+

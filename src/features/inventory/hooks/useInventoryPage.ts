@@ -6,7 +6,9 @@ import {
   useUpdateProductMutation,
   useGetInventoryHistoryQuery,
   useGetRestockRequestsQuery,
-  useGetWarehousesQuery
+  useGetWarehousesQuery,
+  useGetInventoryHealthQuery,
+  useGetWarehouseValuationsQuery
 } from "../api/inventoryApi";
 import { useAppSelector } from "../../../app/store";
 import { Product, ProductStatus, ProductView } from "../../../core/types/inventory";
@@ -49,6 +51,8 @@ export function useInventoryPage() {
   
   const { data: restockData } = useGetRestockRequestsQuery({ pageNumber: 1, pageSize: 50 });
   const { data: warehousesData, isLoading: warehousesLoading } = useGetWarehousesQuery();
+  const { data: healthData } = useGetInventoryHealthQuery();
+  const { data: valuationsData } = useGetWarehouseValuationsQuery();
   
   const [createProduct] = useCreateProductMutation();
   const [updateProduct] = useUpdateProductMutation();
@@ -63,7 +67,7 @@ export function useInventoryPage() {
   const [productForm, setProductForm] = useState(defaultProductForm);
 
   const [isRestockModalOpen, setIsRestockModalOpen] = useState(false);
-  const [restockTarget, setRestockTarget] = useState<Product | null>(null);
+  const [restockTarget, setRestockTarget] = useState<ProductView | null>(null);
 
   const products = productsData?.data || [];
   const history = historyData?.data || [];
@@ -187,7 +191,7 @@ export function useInventoryPage() {
     setIsProductModalOpen(true);
   };
 
-  const openRestockModal = (p: Product) => {
+  const openRestockModal = (p: ProductView) => {
     setRestockTarget(p);
     setIsRestockModalOpen(true);
   };
@@ -224,6 +228,8 @@ export function useInventoryPage() {
     handleExportPDF,
     setHistoryPage,
     warehouses: warehousesData || [],
+    inventoryHealth: healthData || [],
+    warehouseValuations: valuationsData || [],
     loading: productsLoading || historyLoading || warehousesLoading,
     error: null,
   };

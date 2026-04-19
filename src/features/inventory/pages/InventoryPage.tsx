@@ -1,7 +1,11 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import {
 	Box,
 	History,
+    Activity,
+    Bell,
+    Check,
+    X
 } from "lucide-react";
 import InventoryTable from "../components/InventoryTable";
 import { useInventoryPage } from "../hooks/useInventoryPage";
@@ -11,17 +15,17 @@ import * as B from "../../../core/styles/BaseComponents.styles";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import UniversalTableHeader from "../../../app/components/ui/UniversalTableHeader";
 import CSVImporter from "../../../app/components/ui/CSVImporter";
+import RestockModal from "../components/RestockModal";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
 import { useGetAuditLogsQuery, AuditLog } from "../../audit/api/auditApi";
-import { useUploadProductsCsvMutation, useUploadWarehousesCsvMutation } from "../api/inventoryApi";
+import { useUploadProductsCsvMutation, useUploadWarehousesCsvMutation, useGetInventoryHistoryQuery, useGetRestockRequestsQuery, useUpdateRestockRequestStatusMutation } from "../api/inventoryApi";
 import { DataTable } from "../../../app/components/ui/DataTable";
-import { cn } from "../../../app/components/ui/utils";
+import { cn, formatCurrencyValue } from "../../../app/components/ui/utils";
 
 export default function GlobalInventoryHub() {
 	const { user } = useAuth();
     const [selectedProduct, setSelectedProduct] = useState<ProductView | null>(null);
-    const [isAddingProduct, setIsAddingProduct] = useState(false);
     const [isProductImportOpen, setIsProductImportOpen] = useState(false);
     const [isWarehouseImportOpen, setIsWarehouseImportOpen] = useState(false);
     
@@ -33,7 +37,21 @@ export default function GlobalInventoryHub() {
 		setSearchQuery,
 		handleExportPDF,
 		warehouses,
+		inventoryHealth,
 		loading,
+        productForm,
+        setProductForm,
+        isProductModalOpen,
+        setIsProductModalOpen,
+        openAddModal,
+        openEditModal,
+        openRestockModal,
+        handleSaveProduct,
+        isRestockModalOpen,
+        setIsRestockModalOpen,
+        restockTarget,
+        handleRestock,
+        suppliers,
 	} = useInventoryPage();
 
 	const isAdmin = user?.staff_type === "admin";
@@ -44,12 +62,29 @@ export default function GlobalInventoryHub() {
 
     const { data: auditLogs, isLoading: auditLoading } = useGetAuditLogsQuery({ tableName: "products" });
 
+    // Real inventory transactions from DB
+    const { data: transactionsPaged, isLoading: transactionsLoading } = useGetInventoryHistoryQuery({ pageNumber: 1, pageSize: 50 });
+    const transactions = transactionsPaged?.data ?? [];
+
+    // Real restock requests from DB
+    const { data: restockPaged, isLoading: restockLoading } = useGetRestockRequestsQuery({ pageNumber: 1, pageSize: 50 });
+    const restockRequests = restockPaged?.data ?? [];
+    const [updateRestockStatus] = useUpdateRestockRequestStatusMutation();
+
+    const handleApproveRestock = async (id: string) => {
+        await updateRestockStatus({ id, status: "approved", adminReason: "Approved by Admin" });
+    };
+
+    const handleRejectRestock = async (id: string) => {
+        await updateRestockStatus({ id, status: "rejected", adminReason: "Declined by Admin" });
+    };
+
     const stockSummaryData = useMemo(() => [
-        { category: "In Stock Assets", count: filteredProducts.filter(p => p.status === 'in_stock').length, status: "OPTIMAL" },
-        { category: "Low Stock Criticality", count: filteredProducts.filter(p => p.status === 'low').length, status: "WARNING" },
-        { category: "Stock Outage", count: filteredProducts.filter(p => p.status === 'out').length, status: "CRITICAL" },
-        { category: "Total Active SKUs", count: filteredProducts.length, status: "SYSTEM" }
-    ], [filteredProducts]);
+        { category: "In Stock Assets", count: inventoryHealth.filter(p => p.health_status === 'in_stock').length, status: "OPTIMAL" },
+        { category: "Low Stock Criticality", count: inventoryHealth.filter(p => p.health_status === 'low_stock').length, status: "WARNING" },
+        { category: "Stock Outage", count: inventoryHealth.filter(p => p.health_status === 'out_of_stock').length, status: "CRITICAL" },
+        { category: "Total Active SKUs", count: inventoryHealth.length, status: "SYSTEM" }
+    ], [inventoryHealth]);
 
     const tabs = [
         {
@@ -95,7 +130,7 @@ export default function GlobalInventoryHub() {
                             onSearchChange={setSearchQuery}
                             onExportClick={handleExportPDF}
                             onImportClick={() => setIsProductImportOpen(true)}
-                            onAddClick={() => setIsAddingProduct(true)}
+                            onAddClick={openAddModal}
                             searchPlaceholder="Filter SKU or Item Name..."
                         />
                     </div>
@@ -104,14 +139,92 @@ export default function GlobalInventoryHub() {
                             products={filteredProducts}
                             isAdmin={isAdmin}
                             isInventoryManager={isInventoryManager}
-                            onOpenEditModal={(p) => setSelectedProduct(p)}
-                            onOpenRestockModal={() => {}}
+                            onOpenEditModal={(p) => { setSelectedProduct(p); openEditModal(p); }}
+                            onOpenRestockModal={(p) => openRestockModal(p)}
                             onDeleteProduct={() => {}}
-                            onOpenAddModal={() => setIsAddingProduct(true)}
+                            onOpenAddModal={openAddModal}
                             onSelect={(p) => setSelectedProduct(p)}
                             loading={loading}
                         />
                     </div>
+                </div>
+            )
+        },
+        {
+            id: "transactions",
+            label: "Movement Pipeline",
+            icon: Activity,
+            content: (
+                <div className="h-full p-8 bg-slate-50/20">
+                    <DataTable 
+                        data={transactions}
+                        isLoading={transactionsLoading}
+                        columns={[
+                            { header: "Txn ID", accessorKey: "transaction_id", cell: ({row}: any) => <span className="font-mono text-xs font-black text-slate-400">#{row.transaction_id}</span> },
+                            { header: "Product ID", accessorKey: "product_id", cell: ({row}: any) => <span className="font-bold text-slate-900">{row.product_id}</span> },
+                            { header: "Warehouse", accessorKey: "warehouse_id" },
+                            { header: "Type", accessorKey: "transaction_type", cell: ({row}: any) => (
+                                <span className={`px-2 py-0.5 text-[10px] font-black uppercase tracking-widest rounded border ${
+                                    row.transaction_type === 'restock' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
+                                    row.transaction_type === 'sale' ? 'bg-blue-50 text-blue-600 border-blue-100' : 'bg-orange-50 text-orange-600 border-orange-100'
+                                }`}>{row.transaction_type}</span>
+                            )},
+                            { header: "Qty Change", accessorKey: "quantity_change", cell: ({row}: any) => (
+                                <span className={`font-mono text-xs font-black ${row.quantity_change > 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
+                                    {row.quantity_change > 0 ? `+${row.quantity_change}` : row.quantity_change}
+                                </span>
+                            )},
+                            { header: "Ref ID", accessorKey: "reference_id" },
+                            { header: "Date", accessorKey: "transaction_date", cell: ({row}: any) => <span className="text-xs text-slate-500">{new Date(row.transaction_date).toLocaleString()}</span> }
+                        ]}
+                        className="bg-white rounded-xl shadow-sm border border-slate-100"
+                    />
+                </div>
+            )
+        },
+        {
+            id: "restock",
+            label: "Restock Queue",
+            icon: Bell,
+            content: (
+                <div className="h-full p-8 bg-slate-50/20">
+                    <DataTable 
+                        data={restockRequests}
+                        isLoading={restockLoading}
+                        columns={[
+                            { header: "Req ID", accessorKey: "request_id", cell: ({row}: any) => <span className="font-mono text-xs font-black text-slate-900">{row.request_id}</span> },
+                            { header: "Product", accessorKey: "product_id" },
+                            { header: "Qty", accessorKey: "quantity", cell: ({row}: any) => <span className="font-bold font-mono">{row.quantity}</span> },
+                            { header: "Amount", accessorKey: "amount", cell: ({row}: any) => <span className="font-black text-slate-900">₱{row.amount.toLocaleString()}</span> },
+                            { header: "Notes", accessorKey: "notes", cell: ({row}: any) => <span className="text-xs text-slate-500 italic max-w-[150px] truncate block">{row.notes}</span> },
+                            { header: "Requested By", accessorKey: "requested_by" },
+                            { header: "Status", accessorKey: "status", cell: ({row}: any) => (
+                                <span className={`px-2 py-0.5 text-[10px] font-black uppercase tracking-widest rounded-full border ${
+                                    row.status === 'approved' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
+                                    row.status === 'rejected' ? 'bg-rose-50 text-rose-600 border-rose-100' : 'bg-amber-50 text-amber-600 border-amber-100'
+                                }`}>{row.status}</span>
+                            )},
+                            {
+                                header: "Actions",
+                                accessorKey: "actions",
+                                cell: ({row}: any) => (
+                                    <div className="flex items-center gap-2">
+                                        {row.status === "pending" && (
+                                            <>
+                                                <button onClick={() => handleApproveRestock(row.request_id)} className="h-7 w-7 rounded border border-emerald-200 text-emerald-500 hover:bg-emerald-50 flex items-center justify-center transition-colors">
+                                                    <Check size={14} />
+                                                </button>
+                                                <button onClick={() => handleRejectRestock(row.request_id)} className="h-7 w-7 rounded border border-rose-200 text-rose-500 hover:bg-rose-50 flex items-center justify-center transition-colors">
+                                                    <X size={14} />
+                                                </button>
+                                            </>
+                                        )}
+                                    </div>
+                                )
+                            }
+                        ]}
+                        className="bg-white rounded-xl shadow-sm border border-slate-100"
+                    />
                 </div>
             )
         },
@@ -140,8 +253,6 @@ export default function GlobalInventoryHub() {
 
 	return (
         <HubPageLayout
-            title="Inventory Hub"
-            subtitle="Institutional Material Resource Governance"
             tabs={tabs}
             activeTab={activeTab}
             onTabChange={setActiveTab}
@@ -161,11 +272,11 @@ export default function GlobalInventoryHub() {
                 {selectedProduct && (
                     <div className="space-y-8">
                         <div className="flex flex-col items-center text-center p-8 bg-slate-50 rounded-xl border border-slate-100">
-                            <div className="h-24 w-24 rounded-xl bg-white border-2 border-slate-200 flex items-center justify-center text-slate-400 mb-6 shadow-sm">
+                            <div className="h-24 w-24 rounded-xl bg-white border-2 border-slate-200 flex items-center justify-center text-slate-500 mb-6 shadow-sm">
                                 <Box size={40} />
                             </div>
                             <h3 className="text-lg font-black text-slate-900 uppercase tracking-tight">{selectedProduct.product_name}</h3>
-                            <p className="text-[9px] font-black uppercase tracking-[0.2em] text-blue-500 mt-2">SKU: {selectedProduct.sku}</p>
+                            <p className="text-[9px] font-black uppercase tracking-[0.2em] text-blue-600 mt-2">SKU: {selectedProduct.sku}</p>
                         </div>
 
                         <div className="grid grid-cols-1 gap-3">
@@ -198,40 +309,64 @@ export default function GlobalInventoryHub() {
             </RightDrawer>
 
             <RightDrawer
-                isOpen={isAddingProduct}
-                onClose={() => setIsAddingProduct(false)}
-                title="Add New Inventory Item"
-                description="Register a new SKU into the global catalog"
+                isOpen={isProductModalOpen}
+                onClose={() => setIsProductModalOpen(false)}
+                title={productForm.product_id ? "Edit Inventory Item" : "Add New Inventory Item"}
+                description="Register or modify a SKU in the global catalog"
                 footer={
                     <div className="flex gap-3">
-                        <B.Button variant="secondary" onClick={() => setIsAddingProduct(false)} className="flex-1">Cancel</B.Button>
-                        <B.Button variant="primary" className="flex-1">Confirm Registration</B.Button>
+                        <B.Button variant="secondary" onClick={() => setIsProductModalOpen(false)} className="flex-1">Cancel</B.Button>
+                        <B.Button variant="primary" onClick={handleSaveProduct} className="flex-1">Confirm Details</B.Button>
                     </div>
                 }
             >
                 <div className="space-y-6">
                     <div className="space-y-2">
                         <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Product Name</label>
-                        <B.Input placeholder="e.g. Premium Cement 40kg" />
+                        <B.Input 
+                            placeholder="e.g. Premium Cement 40kg" 
+                            value={productForm.product_name}
+                            onChange={(e) => setProductForm({ ...productForm, product_name: e.target.value })}
+                        />
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
                             <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">SKU Code</label>
-                            <B.Input placeholder="SKU-XXX-000" />
+                            <B.Input 
+                                placeholder="SKU-XXX-000" 
+                                value={productForm.sku}
+                                onChange={(e) => setProductForm({ ...productForm, sku: e.target.value })}
+                            />
                         </div>
                         <div className="space-y-2">
                             <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Initial Stock</label>
-                            <B.Input type="number" placeholder="0" />
+                            <B.Input 
+                                type="number" 
+                                placeholder="0" 
+                                value={productForm.stocks}
+                                onChange={(e) => setProductForm({ ...productForm, stocks: e.target.value })}
+                            />
                         </div>
                     </div>
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Target Warehouse</label>
-                        <select className="w-full p-4 border border-slate-100 rounded-2xl bg-slate-50 text-xs font-bold uppercase" defaultValue="">
-                            <option value="" disabled>Select Warehouse</option>
-                            {warehouses.map(w => (
-                                <option key={w.warehouse_id} value={w.warehouse_id}>{w.warehouse_name}</option>
-                            ))}
-                        </select>
+                    <div className="grid grid-cols-2 gap-4 mt-4">
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Target Warehouse</label>
+                            <select className="w-full p-4 border border-slate-100 rounded-2xl bg-slate-50 text-xs font-bold uppercase" defaultValue="">
+                                <option value="" disabled>Select Warehouse</option>
+                                {warehouses.map(w => (
+                                    <option key={w.warehouse_id} value={w.warehouse_id}>{w.warehouse_name}</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Price</label>
+                            <B.Input 
+                                type="text" 
+                                placeholder="₱0.00" 
+                                value={productForm.price || ""}
+                                onChange={(e) => setProductForm({ ...productForm, price: formatCurrencyValue(e.target.value) })}
+                            />
+                        </div>
                     </div>
                 </div>
             </RightDrawer>
@@ -257,6 +392,15 @@ export default function GlobalInventoryHub() {
                     await uploadWarehousesCsv(file).unwrap();
                 }}
             />
+
+            {isRestockModalOpen && restockTarget && (
+                <RestockModal
+                    product={restockTarget}
+                    suppliers={suppliers}
+                    onClose={() => setIsRestockModalOpen(false)}
+                    onSubmit={handleRestock}
+                />
+            )}
             
             <AuditLogDrawer 
                 log={selectedAuditLog}

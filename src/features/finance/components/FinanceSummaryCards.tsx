@@ -1,5 +1,6 @@
-import { TrendingUp, TrendingDown, LucideIcon } from "lucide-react";
+import { TrendingUp, TrendingDown, LucideIcon, Info } from "lucide-react";
 import { SkeletonBase } from "../../../app/components/ui/skeleton";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../../../app/components/ui/tooltip";
 
 interface SummaryItem {
   label: string;
@@ -7,6 +8,7 @@ interface SummaryItem {
   change: string;
   trend: "up" | "down";
   icon: LucideIcon;
+  description?: string;
 }
 
 interface FinanceSummaryCardsProps {
@@ -43,7 +45,21 @@ export default function FinanceSummaryCards({ data, loading }: FinanceSummaryCar
           <div key={index} className="flex-1 group relative overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white p-4 shadow-sm transition-all hover:border-blue-400 hover:shadow-xl hover:shadow-blue-900/5">
             <div className="flex items-start justify-between">
               <div className="flex-1">
-                <p className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 font-mono">{item.label}</p>
+                <div className="flex items-center gap-2">
+                  <p className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 font-mono">{item.label}</p>
+                  {item.description && (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <button className="text-slate-300 hover:text-slate-500 transition-colors">
+                          <Info size={10} />
+                        </button>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" className="max-w-[200px] text-[10px] font-medium leading-relaxed">
+                        {item.description}
+                      </TooltipContent>
+                    </Tooltip>
+                  )}
+                </div>
                 <p className="mt-1 text-2xl font-black text-slate-900">{item.value}</p>
                 <div className="mt-2 flex items-center gap-2">
                   <div className={`flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider ${trendColor}`}>
