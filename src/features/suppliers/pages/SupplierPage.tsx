@@ -15,6 +15,8 @@ import { Supplier } from "../api/supplierApi";
 import SupplierTable from "../components/SupplierTable";
 import POKanbanBoard from "../components/POKanbanBoard";
 import { useSuppliersPage } from "../hooks/useSuppliersPage";
+import RightDrawer from "../../../app/components/ui/RightDrawer";
+import * as B from "../../../core/styles/BaseComponents.styles";
 
 export default function ProcurementPage() {
   const [selectedPOId, setSelectedPOId] = useState<string | null>(null);
@@ -29,6 +31,12 @@ export default function ProcurementPage() {
     setSearchQuery,
     allPurchaseOrders,
     selectedPerformance,
+    isSupplierModalOpen,
+    setIsSupplierModalOpen,
+    supplierForm,
+    setSupplierForm,
+    handleSaveSupplier,
+    openAddModal
   } = useSuppliersPage();
 
   const [activeTab, setActiveTab] = useState("overview");
@@ -96,7 +104,7 @@ export default function ProcurementPage() {
                 onViewDetails={handleViewDetails}
                 searchQuery={searchQuery}
                 onSearchChange={setSearchQuery}
-                onOnboardClick={() => console.log("Add Supplier Modal")}
+                onOnboardClick={openAddModal}
                 isLoading={false}
             />
         </div>
@@ -148,6 +156,56 @@ export default function ProcurementPage() {
         log={selectedAuditLog}
         onClose={() => setSelectedAuditLog(null)}
       />
+
+      <RightDrawer
+        isOpen={isSupplierModalOpen}
+        onClose={() => setIsSupplierModalOpen(false)}
+        title={supplierForm.supplier_id ? "Edit Vendor Profile" : "Register Vendor"}
+        description="Configure strategic vendor operational details."
+        footer={
+           <div className="flex gap-3">
+               <B.Button variant="secondary" onClick={() => setIsSupplierModalOpen(false)} className="flex-1">Cancel</B.Button>
+               <B.Button variant="primary" onClick={handleSaveSupplier} className="flex-1">Confirm Configuration</B.Button>
+           </div>
+        }
+      >
+        <div className="space-y-6">
+            <div className="space-y-2">
+                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Vendor Entity Name</label>
+                <B.Input 
+                    placeholder="e.g. Apex Industrial Supplies" 
+                    value={supplierForm.supplier_name || ""}
+                    onChange={(e) => setSupplierForm({ ...supplierForm, supplier_name: e.target.value })}
+                />
+            </div>
+            <div className="space-y-2">
+                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Contact Focal Point</label>
+                <B.Input 
+                    placeholder="e.g. Jane Doe" 
+                    value={supplierForm.contact_person || ""}
+                    onChange={(e) => setSupplierForm({ ...supplierForm, contact_person: e.target.value })}
+                />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Comms Line (Phone)</label>
+                    <B.Input 
+                        placeholder="+63 912 345 6789" 
+                        value={supplierForm.phone_number || ""}
+                        onChange={(e) => setSupplierForm({ ...supplierForm, phone_number: e.target.value })}
+                    />
+                </div>
+                <div className="space-y-2">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Digital Comms (Email)</label>
+                    <B.Input 
+                        placeholder="contact@apex.com" 
+                        value={supplierForm.email || ""}
+                        onChange={(e) => setSupplierForm({ ...supplierForm, email: e.target.value })}
+                    />
+                </div>
+            </div>
+        </div>
+      </RightDrawer>
     </HubPageLayout>
   );
 }

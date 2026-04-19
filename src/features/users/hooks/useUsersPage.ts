@@ -55,19 +55,20 @@ export function useUsersPage() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
+            const staffPayload: any = {
+                email: formValues.email,
+                staff_type: formValues.role,
+                information: {
+                    firstname: formValues.firstname,
+                    lastname: formValues.lastname,
+                    phone_number: formValues.phone
+                }
+            };
             if (editingUserId) {
-                // Logic for update would go here if needed
+                await updateStaff({ id: editingUserId, staff: staffPayload }).unwrap();
                 toast.success("User updated successfully");
             } else {
-                await createStaff({
-                    email: formValues.email,
-                    staff_type: formValues.role,
-                    information: {
-                        firstname: formValues.firstname,
-                        lastname: formValues.lastname,
-                        phone_number: formValues.phone
-                    }
-                }).unwrap();
+                await createStaff(staffPayload).unwrap();
                 toast.success("User created successfully");
             }
             setIsModalOpen(false);

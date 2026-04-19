@@ -15,6 +15,8 @@ export interface IExpenseLedgerProps {
   isAdmin: boolean;
   onUpdateStatus?: (id: string | number, status: string) => void;
   onSelect?: (expense: FinanceTransaction) => void;
+  onCreateClick?: () => void;
+  onExportClick?: () => void;
   // Pagination
   currentPage: number;
   pageSize: number;
@@ -29,6 +31,8 @@ export default function ExpenseLedger({
   isAdmin, 
   onUpdateStatus, 
   onSelect,
+  onCreateClick,
+  onExportClick,
   currentPage,
   pageSize,
   onPageChange,
@@ -142,7 +146,7 @@ export default function ExpenseLedger({
                 variant="outline" 
                 size="sm" 
                 className="h-9 gap-2 bg-white text-[10px] font-black uppercase tracking-widest"
-                onClick={() => {}}
+                onClick={onExportClick}
               >
                 <Download size={14} />
                 Export
@@ -151,7 +155,7 @@ export default function ExpenseLedger({
                 variant="primary" 
                 size="sm" 
                 className="h-9 gap-2 text-[10px] font-black uppercase tracking-widest"
-                onClick={() => {}}
+                onClick={onCreateClick}
               >
                 <Plus size={14} />
                 Add Record

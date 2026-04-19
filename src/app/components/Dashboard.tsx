@@ -11,6 +11,8 @@ import * as B from "../../core/styles/BaseComponents.styles";
 import MessageDrawer from "./ui/MessageDrawer";
 import { DataTable } from "./ui/DataTable";
 import { cn } from "./ui/utils";
+import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "./ui/tooltip";
+import { Info } from "lucide-react";
 
 const Dashboard = () => {
   const [isMessagesOpen, setIsMessagesOpen] = useState(false);
@@ -25,10 +27,30 @@ const Dashboard = () => {
   const { data: globalAuditLogs, isLoading: auditLoading } = useGetAuditLogsQuery({});
 
   const globalSummaryData = useMemo(() => [
-    { metric: "Operational Revenue (Today)", value: stats ? `₱${(stats.revenueToday || 0).toLocaleString()}` : "₱0", status: "STABLE" },
-    { metric: "Institutional Profit (Net Today)", value: stats ? `₱${(stats.netProfitToday || 0).toLocaleString()}` : "₱0", status: "OPTIMAL" },
-    { metric: "Logistics Queue (Deliveries)", value: (stats?.ordersToday || 0).toString(), status: "ACTIVE" },
-    { metric: "Inventory Scarcity (Low Stock)", value: (stats?.lowStockItems || 0).toString(), status: stats?.lowStockItems && stats.lowStockItems > 0 ? "CRITICAL" : "OPTIMAL" }
+    { 
+        metric: "Operational Revenue (Today)", 
+        value: stats ? `₱${(stats.revenueToday || 0).toLocaleString()}` : "₱0", 
+        status: "STABLE",
+        description: "Gross value of all non-voided sales transactions recorded on the master ledger since midnight (00:00)."
+    },
+    { 
+        metric: "Institutional Profit (Net Today)", 
+        value: stats ? `₱${(stats.netProfitToday || 0).toLocaleString()}` : "₱0", 
+        status: "OPTIMAL",
+        description: "Immediate fiscal gain: (Today's Sales Revenue) - (Generic Expenses logged today)."
+    },
+    { 
+        metric: "Logistics Queue (Deliveries)", 
+        value: (stats?.ordersToday || 0).toString(), 
+        status: "ACTIVE",
+        description: "Real-time count of active orders currently in the fulfillment or logistics dispatch pipeline."
+    },
+    { 
+        metric: "Inventory Scarcity (Low Stock)", 
+        value: (stats?.lowStockItems || 0).toString(), 
+        status: stats?.lowStockItems && stats.lowStockItems > 0 ? "CRITICAL" : "OPTIMAL",
+        description: "Count of product SKUs whose total aggregated inventory has fallen below the 20% critical threshold."
+    }
   ], [stats]);
 
   const recentTransactions = activity?.recentTransactions || [];
@@ -53,7 +75,25 @@ const Dashboard = () => {
             <DataTable 
               data={globalSummaryData}
               columns={[
-                { header: "Institutional Metric", accessorKey: "metric" },
+                { 
+                    header: "Institutional Metric", 
+                    accessorKey: "metric",
+                    cell: ({row}: any) => (
+                        <div className="flex items-center gap-2">
+                             <span className="font-medium text-slate-600">{row.metric}</span>
+                             <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <button className="text-slate-300 hover:text-slate-500 transition-colors">
+                                        <Info size={10} />
+                                    </button>
+                                </TooltipTrigger>
+                                <TooltipContent side="right" className="max-w-[200px] text-[10px] font-medium leading-relaxed">
+                                    {row.description}
+                                </TooltipContent>
+                             </Tooltip>
+                        </div>
+                    )
+                },
                 { header: "Current Value", accessorKey: "value", cell: ({row}: any) => <span className="font-black text-slate-900 uppercase tracking-widest">{row.value}</span> },
                 { 
                   header: "Hub Status", 

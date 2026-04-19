@@ -9,6 +9,7 @@ import SupplierPurchaseOrders from "../../suppliers/components/SupplierPurchaseO
 import PODetailDrawer from "../../suppliers/components/PODetailDrawer";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import * as B from "../../../core/styles/BaseComponents.styles";
+import { exportService } from "../../../core/services/exportService";
 
 // Hooks & API
 import { useFinancePage } from "../hooks/useFinancePage";
@@ -33,6 +34,8 @@ export default function ExpensesPage({
 	const [selectedPOId, setSelectedPOId] = useState<string | null>(null);
 	const [selectedExpense, setSelectedExpense] =
 		useState<FinanceTransaction | null>(null);
+    const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
+    const [expenseForm, setExpenseForm] = useState({ description: "", amount: "", type: "expense", status: "pending" });
 
 	// -- DATA --
 	const { 
@@ -83,6 +86,11 @@ export default function ExpensesPage({
 						isAdmin={isAdmin}
 						onUpdateStatus={onUpdateStatus}
 						onSelect={(exp) => setSelectedExpense(exp)}
+                        onCreateClick={() => setIsExpenseModalOpen(true)}
+                        onExportClick={async () => {
+                            await exportService.exportTransactionsToPDF(expenseTransactions, "Expenses", { count: expenseTransactions.length, total: expenseTransactions.reduce((acc: any, t: any) => acc + Number(t.amount || 0), 0) });
+                            toast.success("Ledger exported");
+                        }}
                         // Pagination
                         currentPage={ledgerPage}
                         pageSize={ledgerSize}
@@ -145,6 +153,51 @@ export default function ExpensesPage({
 					</div>
 				)}
 			</RightDrawer>
+
+            <RightDrawer
+                isOpen={isExpenseModalOpen}
+                onClose={() => setIsExpenseModalOpen(false)}
+                title="Log Operational Expense"
+                description="Declare an outgoing liability to the audit ledger."
+                footer={
+                    <div className="flex gap-3">
+                        <B.Button variant="secondary" onClick={() => setIsExpenseModalOpen(false)} className="flex-1">Cancel</B.Button>
+                        <B.Button variant="primary" onClick={() => {
+                            if (!expenseForm.description || !expenseForm.amount) {
+                                toast.error("Description and amount are required");
+                                return;
+                            }
+                            onCreateExpense({ ...expenseForm, amount: Number(expenseForm.amount) });
+                            setIsExpenseModalOpen(false);
+                            setExpenseForm({ description: "", amount: "", type: "expense", status: "pending" });
+                        }} className="flex-1">Submit Liability</B.Button>
+                    </div>
+                }
+            >
+                <div className="space-y-6">
+                    <div className="space-y-2">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Expense Declaration</label>
+                        <B.Input 
+                            placeholder="e.g. Utility Bills - Oct 2023" 
+                            value={expenseForm.description}
+                            onChange={(e) => setExpenseForm({ ...expenseForm, description: e.target.value })}
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Declared Value (PHP)</label>
+                        <B.Input 
+                            type="number"
+                            placeholder="0.00" 
+                            value={expenseForm.amount}
+                            onChange={(e) => setExpenseForm({ ...expenseForm, amount: e.target.value })}
+                        />
+                    </div>
+                    <div className="p-4 bg-amber-50 border border-amber-100 rounded-xl text-amber-700 text-xs font-bold flex gap-3">
+                        <Wallet size={16} />
+                        Expense will be initially pending until authorized by administrative personnel.
+                    </div>
+                </div>
+            </RightDrawer>
 		</div>
 	);
 }

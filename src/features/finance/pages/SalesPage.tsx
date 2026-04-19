@@ -25,6 +25,7 @@ import {
     DialogFooter,
 } from "../../../app/components/ui/dialog";
 import * as B from "../../../core/styles/BaseComponents.styles";
+import { exportService } from "../../../core/services/exportService";
 
 // Hooks & API
 import { useGetTransactionHistoryQuery } from "../../pos/api/posApi";
@@ -155,7 +156,13 @@ export default function SalesPage() {
                             variant="outline" 
                             size="sm" 
                             className="h-9 gap-2 bg-white text-[10px] font-black uppercase tracking-widest" 
-                            onClick={() => {}}
+                            onClick={async () => {
+                                await exportService.exportTransactionsToPDF(filteredTransactions, "Sales Ledger", { 
+                                    count: filteredTransactions.length, 
+                                    total: filteredTransactions.reduce((acc: any, t: any) => acc + Number(t.total || 0), 0) 
+                                });
+                                toast.success("Ledger exported");
+                            }}
                         >
                             <Printer size={14} />
                             Export Ledger

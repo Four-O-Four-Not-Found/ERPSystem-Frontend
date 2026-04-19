@@ -44,10 +44,38 @@ export function useFinancePage(page: number = 1, pageSize: number = 20) {
   const netLiquidity = cashOnHand + totalAR - totalAP;
 
   const summaryData = [
-    { label: "Total Revenue", value: summary ? `₱${(summary.total_revenue || 0).toLocaleString()}` : "₱0", change: "0%", trend: "up" as const, icon: DollarSign },
-    { label: "Total Expenses", value: summary ? `₱${(summary.total_expenses || 0).toLocaleString()}` : "₱0", change: "0%", trend: "up" as const, icon: CreditCard },
-    { label: "Net Profit", value: summary ? `₱${(summary.net_profit || 0).toLocaleString()}` : "₱0", change: "0%", trend: "up" as const, icon: TrendingUp },
-    { label: "Cash Balance", value: summary ? `₱${(summary.cash_balance || 0).toLocaleString()}` : "₱0", change: "0%", trend: "down" as const, icon: Wallet },
+    { 
+      label: "Total Revenue", 
+      value: summary ? `₱${(summary.total_revenue || 0).toLocaleString()}` : "₱0", 
+      change: "0%", 
+      trend: "up" as const, 
+      icon: DollarSign,
+      description: "Aggregated historical sales volume representing all non-voided transactions over the system's life cycle."
+    },
+    { 
+      label: "Total Expenses", 
+      value: summary ? `₱${(summary.total_expenses || 0).toLocaleString()}` : "₱0", 
+      change: "0%", 
+      trend: "up" as const, 
+      icon: CreditCard,
+      description: "Cumulative outflow representing all finalized and completed expense claims across the enterprise."
+    },
+    { 
+      label: "Net Profit", 
+      value: summary ? `₱${(summary.net_profit || 0).toLocaleString()}` : "₱0", 
+      change: "0%", 
+      trend: "up" as const, 
+      icon: TrendingUp,
+      description: "Institutional performance metric: Historical Total Revenue minus Total Completed Expenses."
+    },
+    { 
+      label: "Cash Balance", 
+      value: summary ? `₱${(summary.cash_balance || 0).toLocaleString()}` : "₱0", 
+      change: "0%", 
+      trend: "down" as const, 
+      icon: Wallet,
+      description: "Net operational liquidity currently held in the master ledger (Revenue - Expenses)."
+    },
   ];
 
   return {

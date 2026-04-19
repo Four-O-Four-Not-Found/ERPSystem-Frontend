@@ -67,7 +67,7 @@ export function useInventoryPage() {
   const [productForm, setProductForm] = useState(defaultProductForm);
 
   const [isRestockModalOpen, setIsRestockModalOpen] = useState(false);
-  const [restockTarget, setRestockTarget] = useState<Product | null>(null);
+  const [restockTarget, setRestockTarget] = useState<ProductView | null>(null);
 
   const products = productsData?.data || [];
   const history = historyData?.data || [];
@@ -191,7 +191,7 @@ export function useInventoryPage() {
     setIsProductModalOpen(true);
   };
 
-  const openRestockModal = (p: Product) => {
+  const openRestockModal = (p: ProductView) => {
     setRestockTarget(p);
     setIsRestockModalOpen(true);
   };

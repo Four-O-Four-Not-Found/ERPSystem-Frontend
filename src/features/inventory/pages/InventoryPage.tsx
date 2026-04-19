@@ -11,6 +11,7 @@ import * as B from "../../../core/styles/BaseComponents.styles";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import UniversalTableHeader from "../../../app/components/ui/UniversalTableHeader";
 import CSVImporter from "../../../app/components/ui/CSVImporter";
+import RestockModal from "../components/RestockModal";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
 import { useGetAuditLogsQuery, AuditLog } from "../../audit/api/auditApi";
@@ -21,7 +22,6 @@ import { cn } from "../../../app/components/ui/utils";
 export default function GlobalInventoryHub() {
 	const { user } = useAuth();
     const [selectedProduct, setSelectedProduct] = useState<ProductView | null>(null);
-    const [isAddingProduct, setIsAddingProduct] = useState(false);
     const [isProductImportOpen, setIsProductImportOpen] = useState(false);
     const [isWarehouseImportOpen, setIsWarehouseImportOpen] = useState(false);
     
@@ -35,6 +35,19 @@ export default function GlobalInventoryHub() {
 		warehouses,
 		inventoryHealth,
 		loading,
+        productForm,
+        setProductForm,
+        isProductModalOpen,
+        setIsProductModalOpen,
+        openAddModal,
+        openEditModal,
+        openRestockModal,
+        handleSaveProduct,
+        isRestockModalOpen,
+        setIsRestockModalOpen,
+        restockTarget,
+        handleRestock,
+        suppliers,
 	} = useInventoryPage();
 
 	const isAdmin = user?.staff_type === "admin";
@@ -96,7 +109,7 @@ export default function GlobalInventoryHub() {
                             onSearchChange={setSearchQuery}
                             onExportClick={handleExportPDF}
                             onImportClick={() => setIsProductImportOpen(true)}
-                            onAddClick={() => setIsAddingProduct(true)}
+                            onAddClick={openAddModal}
                             searchPlaceholder="Filter SKU or Item Name..."
                         />
                     </div>
@@ -105,10 +118,10 @@ export default function GlobalInventoryHub() {
                             products={filteredProducts}
                             isAdmin={isAdmin}
                             isInventoryManager={isInventoryManager}
-                            onOpenEditModal={(p) => setSelectedProduct(p)}
-                            onOpenRestockModal={() => {}}
+                            onOpenEditModal={(p) => { setSelectedProduct(p); openEditModal(p); }}
+                            onOpenRestockModal={(p) => openRestockModal(p)}
                             onDeleteProduct={() => {}}
-                            onOpenAddModal={() => setIsAddingProduct(true)}
+                            onOpenAddModal={openAddModal}
                             onSelect={(p) => setSelectedProduct(p)}
                             loading={loading}
                         />
@@ -197,40 +210,64 @@ export default function GlobalInventoryHub() {
             </RightDrawer>
 
             <RightDrawer
-                isOpen={isAddingProduct}
-                onClose={() => setIsAddingProduct(false)}
-                title="Add New Inventory Item"
-                description="Register a new SKU into the global catalog"
+                isOpen={isProductModalOpen}
+                onClose={() => setIsProductModalOpen(false)}
+                title={productForm.product_id ? "Edit Inventory Item" : "Add New Inventory Item"}
+                description="Register or modify a SKU in the global catalog"
                 footer={
                     <div className="flex gap-3">
-                        <B.Button variant="secondary" onClick={() => setIsAddingProduct(false)} className="flex-1">Cancel</B.Button>
-                        <B.Button variant="primary" className="flex-1">Confirm Registration</B.Button>
+                        <B.Button variant="secondary" onClick={() => setIsProductModalOpen(false)} className="flex-1">Cancel</B.Button>
+                        <B.Button variant="primary" onClick={handleSaveProduct} className="flex-1">Confirm Details</B.Button>
                     </div>
                 }
             >
                 <div className="space-y-6">
                     <div className="space-y-2">
                         <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Product Name</label>
-                        <B.Input placeholder="e.g. Premium Cement 40kg" />
+                        <B.Input 
+                            placeholder="e.g. Premium Cement 40kg" 
+                            value={productForm.product_name}
+                            onChange={(e) => setProductForm({ ...productForm, product_name: e.target.value })}
+                        />
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
                             <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">SKU Code</label>
-                            <B.Input placeholder="SKU-XXX-000" />
+                            <B.Input 
+                                placeholder="SKU-XXX-000" 
+                                value={productForm.sku}
+                                onChange={(e) => setProductForm({ ...productForm, sku: e.target.value })}
+                            />
                         </div>
                         <div className="space-y-2">
                             <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Initial Stock</label>
-                            <B.Input type="number" placeholder="0" />
+                            <B.Input 
+                                type="number" 
+                                placeholder="0" 
+                                value={productForm.stocks}
+                                onChange={(e) => setProductForm({ ...productForm, stocks: e.target.value })}
+                            />
                         </div>
                     </div>
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Target Warehouse</label>
-                        <select className="w-full p-4 border border-slate-100 rounded-2xl bg-slate-50 text-xs font-bold uppercase" defaultValue="">
-                            <option value="" disabled>Select Warehouse</option>
-                            {warehouses.map(w => (
-                                <option key={w.warehouse_id} value={w.warehouse_id}>{w.warehouse_name}</option>
-                            ))}
-                        </select>
+                    <div className="grid grid-cols-2 gap-4 mt-4">
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Target Warehouse</label>
+                            <select className="w-full p-4 border border-slate-100 rounded-2xl bg-slate-50 text-xs font-bold uppercase" defaultValue="">
+                                <option value="" disabled>Select Warehouse</option>
+                                {warehouses.map(w => (
+                                    <option key={w.warehouse_id} value={w.warehouse_id}>{w.warehouse_name}</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Price</label>
+                            <B.Input 
+                                type="number" 
+                                placeholder="0.00" 
+                                value={productForm.price}
+                                onChange={(e) => setProductForm({ ...productForm, price: e.target.value })}
+                            />
+                        </div>
                     </div>
                 </div>
             </RightDrawer>
@@ -256,6 +293,15 @@ export default function GlobalInventoryHub() {
                     await uploadWarehousesCsv(file).unwrap();
                 }}
             />
+
+            {isRestockModalOpen && restockTarget && (
+                <RestockModal
+                    product={restockTarget}
+                    suppliers={suppliers}
+                    onClose={() => setIsRestockModalOpen(false)}
+                    onSubmit={handleRestock}
+                />
+            )}
             
             <AuditLogDrawer 
                 log={selectedAuditLog}
