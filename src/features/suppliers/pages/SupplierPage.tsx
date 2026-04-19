@@ -38,9 +38,9 @@ export default function ProcurementPage() {
 
   const vendorSummary = useMemo(() => [
     { metric: "Strategic Vendor Depth", value: suppliers.length.toString(), status: "OPTIMAL" },
-    { metric: "Network Reliability Index (Spend)", value: selectedPerformance ? `₱${selectedPerformance.total_spend.toLocaleString()}` : "N/A", status: "SYSTEM" },
+    { metric: "Network Reliability Index (Spend)", value: selectedPerformance ? `₱${(selectedPerformance.total_spend || 0).toLocaleString()}` : "N/A", status: "SYSTEM" },
     { metric: "Pending Vouchers (Active)", value: purchaseOrders.length.toString(), status: "PENDING" },
-    { metric: "Supply Chain Latency (Avg Days)", value: selectedPerformance ? `${selectedPerformance.avg_fulfillment_days.toFixed(1)}d` : "N/A", status: "SYSTEM" }
+    { metric: "Supply Chain Latency (Avg Days)", value: selectedPerformance ? `${(selectedPerformance.avg_delivery_days || 0).toFixed(1)}d` : "N/A", status: "SYSTEM" }
   ], [suppliers, purchaseOrders, selectedPerformance]);
 
   const handleViewDetails = (supplier: Supplier) => {

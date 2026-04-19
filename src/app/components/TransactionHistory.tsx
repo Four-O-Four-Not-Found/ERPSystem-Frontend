@@ -59,8 +59,8 @@ const TransactionHistory = () => {
 
 	const transactions = useMemo(() => {
 		return orders
-			.map((order) => ({
-				id: order.order_id || "",
+			.map((order: any) => ({
+				id: order.id || order.order_id || "",
 				type: order.order_type,
 				date_time: order.date_time,
 				cashier_id: order.cashier_id,

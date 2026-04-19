@@ -472,10 +472,12 @@ CREATE OR REPLACE FUNCTION public.get_transaction_history(
 )
 RETURNS TABLE (
     id uuid,
+    order_id uuid,
     order_type text,
     total_amount numeric,
     payment_status text,
     date_time timestamp with time zone,
+    cashier_id text,
     warehouse_name text,
     is_void boolean
 ) AS $$
@@ -483,10 +485,12 @@ BEGIN
     RETURN QUERY
     SELECT 
         o.order_id,
+        o.order_id as order_id,
         o.order_type,
         o.total_amount,
         o.payment_status,
         o.date_time,
+        o.cashier_id,
         w.warehouse_name,
         o.is_void
     FROM public.orders o

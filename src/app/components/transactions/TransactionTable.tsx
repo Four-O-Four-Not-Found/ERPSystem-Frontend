@@ -78,11 +78,10 @@ const TransactionTable = ({
     {
       header: "Amount",
       accessorKey: "total",
-      sortable: true,
       cell: ({ row }: { row: any }) => (
         <div className="text-right">
           <span className={`text-sm font-black transition-colors ${selectedId === row.id ? 'text-blue-600' : 'text-slate-900'}`}>
-            ₱ {(row.total / 100).toFixed(2)}
+            ₱ {row.total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
         </div>
       )

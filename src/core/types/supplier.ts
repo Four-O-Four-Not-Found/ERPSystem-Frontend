@@ -16,6 +16,7 @@ export interface SupplierPerformance {
   total_orders: number;
   total_spend: number;
   avg_delivery_days: number;
+  fulfillment_rate: number;
   last_order_date?: string;
 }
 

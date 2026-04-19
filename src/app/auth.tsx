@@ -86,27 +86,15 @@ function isUserRole(value: unknown): value is UserRole {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [createAuditLog] = auditApi.useCreateAuditLogMutation();
-  const [loginApi] = staffApi.useLoginMutation();
-  console.log("AuthProvider: Current user state:", user);
-
-  useEffect(() => {
+  const [user, setUser] = useState<AuthUser | null>(() => {
+    // Synchronous initialization to prevent redirect loops on refresh
     const storedUser = window.localStorage.getItem(AUTH_STORAGE_KEY);
-    const token = window.localStorage.getItem("token");
-
-    if (!storedUser || !token) {
-      if (storedUser || token) {
-        // Partial data exists, purge it for security
-        window.localStorage.removeItem(AUTH_STORAGE_KEY);
-        window.localStorage.removeItem("token");
-      }
-      return;
-    }
+    
+    // We don't strictly require a token yet as the backend is in transition
+    if (!storedUser) return null;
 
     try {
       const parsedUser = JSON.parse(storedUser) as Partial<AuthUser> & LegacyAuthUser;
-
       if (
         typeof parsedUser.staff_id === "string" &&
         isUserRole(parsedUser.staff_type) &&
@@ -114,23 +102,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         typeof parsedUser.firstname === "string" &&
         typeof parsedUser.lastname === "string"
       ) {
-        setUser({
+        return {
           staff_id: parsedUser.staff_id,
           staff_type: parsedUser.staff_type,
           email: parsedUser.email,
           firstname: parsedUser.firstname,
           lastname: parsedUser.lastname,
-        });
-        return;
+        };
       }
-
-      window.localStorage.removeItem(AUTH_STORAGE_KEY);
-      window.localStorage.removeItem("token");
     } catch {
       window.localStorage.removeItem(AUTH_STORAGE_KEY);
       window.localStorage.removeItem("token");
     }
-  }, []);
+    return null;
+  });
+
+  const [createAuditLog] = auditApi.useCreateAuditLogMutation();
+  const [loginApi] = staffApi.useLoginMutation();
+
+  useEffect(() => {
+    // Storage sync check - only logout if the user object itself is purged
+    const storedUser = window.localStorage.getItem(AUTH_STORAGE_KEY);
+    if (!storedUser && user) {
+      setUser(null);
+    }
+  }, [user]);
 
   const login = async ({ username, password }: LoginCredentials) => {
     const normalizedUsername = username.trim().toLowerCase();

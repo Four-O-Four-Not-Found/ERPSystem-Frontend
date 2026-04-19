@@ -74,14 +74,14 @@ export default function SupplierDetails({
           <div className="flex items-start justify-between mb-2">
             <div>
               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">Response Latency</p>
-              <h4 className="text-3xl font-black text-slate-900">{performance?.lead_time ?? 0} <span className="text-sm text-slate-400">Days</span></h4>
+              <h4 className="text-3xl font-black text-slate-900">{performance?.avg_delivery_days ?? 0} <span className="text-sm text-slate-400">Days</span></h4>
             </div>
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 transition-colors group-hover:bg-blue-600 group-hover:text-white">
               <Clock size={24} />
             </div>
           </div>
           <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-slate-50">
-            <div className={`h-full bg-blue-500 transition-all duration-1000`} style={{ width: `${Math.min(100, (performance?.lead_time || 0) * 10)}%` }} />
+            <div className={`h-full bg-blue-500 transition-all duration-1000`} style={{ width: `${Math.min(100, (performance?.avg_delivery_days || 0) * 10)}%` }} />
           </div>
         </div>
 
@@ -89,14 +89,14 @@ export default function SupplierDetails({
           <div className="flex items-start justify-between mb-2">
             <div>
               <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">Consistency Score</p>
-              <h4 className="text-3xl font-black text-slate-900">{performance?.on_time_delivery ?? 0}%</h4>
+              <h4 className="text-3xl font-black text-slate-900">{performance?.fulfillment_rate ?? 0}%</h4>
             </div>
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 transition-colors group-hover:bg-emerald-600 group-hover:text-white">
               <TrendingUp size={24} />
             </div>
           </div>
           <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-slate-50">
-            <div className={`h-full bg-emerald-500 transition-all duration-1000`} style={{ width: `${performance?.on_time_delivery ?? 0}%` }} />
+            <div className={`h-full bg-emerald-500 transition-all duration-1000`} style={{ width: `${performance?.fulfillment_rate ?? 0}%` }} />
           </div>
         </div>
       </div>

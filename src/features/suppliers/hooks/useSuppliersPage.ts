@@ -4,7 +4,6 @@ import { useGetProductsQuery } from "../../inventory/api/inventoryApi";
 import { useGetSuppliersQuery, Supplier, useGetPurchaseOrdersQuery, useGetSupplierPerformanceQuery } from "../api/supplierApi";
 
 export function useSuppliersPage() {
-    const { purchaseOrders, performance } = useAppSelector((state) => state.suppliers);
     const { data: suppliersData, isLoading: suppliersLoading } = useGetSuppliersQuery({ pageNumber: 1, pageSize: 50 });
     const { data: productsData } = useGetProductsQuery({ pageNumber: 1, pageSize: 200 });
     const { data: allPOsData, isLoading: posLoading } = useGetPurchaseOrdersQuery();
@@ -12,6 +11,8 @@ export function useSuppliersPage() {
     
     const suppliers = suppliersData?.data || [];
     const products = productsData?.data || [];
+    const purchaseOrdersData = allPOsData || [];
+    const performanceList = performanceData || [];
 
     const [selectedSupplierId, setSelectedSupplierId] = useState<number | null>(null);
     const [searchQuery, setSearchQuery] = useState("");
@@ -24,7 +25,7 @@ export function useSuppliersPage() {
     }, [suppliers, selectedSupplierId]);
 
     const filteredSuppliers = useMemo(() => {
-        return suppliers.filter((s) => {
+        return suppliers.filter((s: Supplier) => {
             const name = (s.supplier_name || "").toLowerCase();
             const search = (searchQuery || "").toLowerCase();
             return name.includes(search) || String(s.supplier_id).includes(search);
@@ -32,20 +33,20 @@ export function useSuppliersPage() {
     }, [searchQuery, suppliers]);
 
     const selectedSupplier = useMemo(() => 
-        suppliers.find((s) => s.supplier_id === selectedSupplierId) ?? null
+        suppliers.find((s: Supplier) => s.supplier_id === selectedSupplierId) ?? null
     , [selectedSupplierId, suppliers]);
 
     const selectedPerformance = useMemo(() => 
-        (performanceData || []).find((p: any) => p.supplier_id === selectedSupplierId) ?? null
-    , [selectedSupplierId, performanceData]);
+        performanceList.find((p: any) => p.supplier_id === selectedSupplierId) ?? null
+    , [selectedSupplierId, performanceList]);
 
     const linkedProductsCount = useMemo(() => 
-        products.filter((p) => p.supplier_id === selectedSupplierId).length
+        products.filter((p: any) => p.supplier_id === selectedSupplierId).length
     , [selectedSupplierId, products]);
 
     const supplierPurchaseOrders = useMemo(() => 
-        purchaseOrders.filter((po) => po.supplier_id === selectedSupplierId)
-    , [selectedSupplierId, purchaseOrders]);
+        purchaseOrdersData.filter((po: any) => po.supplier_id === selectedSupplierId)
+    , [selectedSupplierId, purchaseOrdersData]);
 
     return {
         suppliers: filteredSuppliers,
@@ -53,12 +54,12 @@ export function useSuppliersPage() {
         selectedPerformance,
         linkedProductsCount,
         purchaseOrders: supplierPurchaseOrders,
-        allPurchaseOrders: allPOsData || [],
+        allPurchaseOrders: purchaseOrdersData,
         selectedSupplierId,
         setSelectedSupplierId,
         searchQuery,
         setSearchQuery,
-        getLeadTime: (id: number) => (performanceData || []).find((p: any) => p.supplier_id === id)?.lead_time ?? 0,
+        getLeadTime: (id: number) => performanceList.find((p: any) => p.supplier_id === id)?.avg_delivery_days ?? 0,
         loading: suppliersLoading || posLoading
     };
 }
