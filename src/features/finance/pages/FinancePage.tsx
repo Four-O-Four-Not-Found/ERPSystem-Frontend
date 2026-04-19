@@ -201,8 +201,6 @@ export default function FinancePage() {
 
     return (
         <HubPageLayout
-            title="Fiscal Governance"
-            subtitle="Institutional Capital Flux & Liquidity Control"
             tabs={tabs}
             activeTab={activeTab}
             onTabChange={setActiveTab}

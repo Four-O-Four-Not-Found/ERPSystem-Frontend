@@ -33,7 +33,7 @@ export function usePOSPageV3() {
 
     // Derived values
     const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    const tax = Math.round(subtotal * (taxConfiguration.percentage / 100));
+    const tax = Math.round(subtotal * ((taxConfiguration?.percentage || 0) / 100));
     const total = subtotal + tax;
 
     const categories = useMemo(() => {

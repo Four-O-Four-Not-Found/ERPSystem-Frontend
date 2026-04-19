@@ -140,8 +140,6 @@ export default function ProcurementPage() {
 
   return (
     <HubPageLayout
-        title="Supply Chain Hub"
-        subtitle="Cross-Reference Supplier Metadata & Logistics"
         tabs={tabs}
         activeTab={activeTab}
         onTabChange={setActiveTab}

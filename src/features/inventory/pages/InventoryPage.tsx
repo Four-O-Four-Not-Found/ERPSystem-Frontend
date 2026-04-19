@@ -141,8 +141,6 @@ export default function GlobalInventoryHub() {
 
 	return (
         <HubPageLayout
-            title="Inventory Hub"
-            subtitle="Institutional Material Resource Governance"
             tabs={tabs}
             activeTab={activeTab}
             onTabChange={setActiveTab}

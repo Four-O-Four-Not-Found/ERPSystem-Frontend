@@ -40,8 +40,8 @@ const TaxModal = ({
           <div className="space-y-4 rounded-lg border border-gray-200 bg-gray-50 p-4">
             <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4">
               <div className="text-xs uppercase tracking-wider text-emerald-700">Current Tax</div>
-              <div className="mt-2 text-3xl font-bold text-gray-900">{taxConfiguration.percentage}%</div>
-              <div className="mt-2 text-xs text-gray-600">Updated {new Date(taxConfiguration.updated_at).toLocaleString()}</div>
+              <div className="mt-2 text-3xl font-bold text-gray-900">{taxConfiguration?.percentage || 0}%</div>
+              <div className="mt-2 text-xs text-gray-600">Updated {taxConfiguration?.updated_at ? new Date(taxConfiguration.updated_at).toLocaleString() : "N/A"}</div>
             </div>
 
             <div>

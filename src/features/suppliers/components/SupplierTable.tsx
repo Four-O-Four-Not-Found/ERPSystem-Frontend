@@ -71,7 +71,7 @@ export default function SupplierTable({
       variant="primary"
       size="sm"
       onClick={onOnboardClick}
-      className="bg-slate-900 border-slate-900 hover:bg-slate-800 h-9 px-4 text-[10px] shadow-sm uppercase font-black tracking-widest"
+      className="h-9 px-4 text-[10px] shadow-sm uppercase font-black tracking-widest"
     >
       <Plus size={14} />
       Onboard Vendor
@@ -90,7 +90,7 @@ export default function SupplierTable({
       rowIdAccessor="supplier_id"
       isLoading={isLoading}
       rightActions={rightActions}
-      className="border-t-4 border-t-slate-900"
+      className="border-t-4 border-t-blue-600"
     />
   );
 }

@@ -37,7 +37,7 @@ export function usePOSPage() {
 
     // Derived values
     const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    const tax = Math.round(subtotal * (taxConfiguration.percentage / 100));
+    const tax = Math.round(subtotal * ((taxConfiguration?.percentage || 0) / 100));
 
     const filteredProducts = useMemo(() => {
         return products.filter((p: Product) => {
@@ -151,7 +151,7 @@ export function usePOSPage() {
         cart,
         subtotal,
         tax,
-        taxPercentage: taxConfiguration.percentage,
+        taxPercentage: taxConfiguration?.percentage || 0,
         searchQuery,
         setSearchQuery,
         selectedCategory,

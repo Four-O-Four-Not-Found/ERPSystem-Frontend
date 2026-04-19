@@ -26,43 +26,51 @@ export const navItems = [
 
 export const pageMeta: Record<string, { title: string; subtitle: string }> = {
 	"/": {
-		title: "Executive Dashboard",
-		subtitle: "5-second pulse check on business vitals",
+		title: "Executive Terminal",
+		subtitle: "Strategic Intelligence & Real-time Metrics",
 	},
-	"/admin/finance": {
-		title: "Core Financial Analytics",
-		subtitle: "High-level institutional P&L oversight",
+	"/admin/dashboard": {
+		title: "Executive Terminal",
+		subtitle: "Strategic Intelligence & Real-time Metrics",
 	},
 	"/admin/inventory": {
-		title: "Global Inventory Hub",
-		subtitle: "Consolidated asset tracking across warehouses",
+		title: "Warehouse Intelligence",
+		subtitle: "Multi-Node Stock Control & Logistics Mapping",
 	},
 	"/admin/suppliers": {
-		title: "Procurement & Suppliers",
-		subtitle: "Supply chain governance and purchase orders",
+		title: "Procurement & Logistics",
+		subtitle: "Supply Chain Optimization & Vendor Ecosystem",
+	},
+	"/admin/finance": {
+		title: "Fiscal Governance",
+		subtitle: "Institutional Capital Flux & Liquidity Control",
 	},
 	"/admin/users": {
-		title: "Human Resources",
-		subtitle: "Staff roster and access management",
+		title: "Personnel Governance",
+		subtitle: "Identity & Access Management Archive",
+	},
+	"/admin/settings": {
+		title: "System Core",
+		subtitle: "Global Configuration & Security Protocols",
 	},
 	"/warehouse": {
-		title: "Inventory Operations",
-		subtitle: "Mobile-first floor and warehouse management",
+		title: "Mobile Operations",
+		subtitle: "Field Logistics & Inventory Scanning",
 	},
 	"/dispatch": {
-		title: "Delivery Dispatch",
-		subtitle: "Kanban-style logistics and driver tracking",
+		title: "Dispatch Board",
+		subtitle: "Logistics Coordination & Route Management",
 	},
 	"/settings": {
-		title: "System Engine",
-		subtitle: "Global configuration and business rules",
+		title: "System Core",
+		subtitle: "Global Configuration & Security Protocols",
 	},
 	"/pos": {
-		title: "Point of Sale",
-		subtitle: "Desktop-optimized split-screen retail terminal",
+		title: "POS Terminal",
+		subtitle: "Point of Sale & Transaction Processing",
 	},
 	"/profile": {
-		title: "My Profile",
-		subtitle: "View your account and staff information",
+		title: "User Profile",
+		subtitle: "Account Settings & Personal Preferences",
 	},
 };
