@@ -1,0 +1,185 @@
+import { useState, useMemo } from "react";
+import { useAppSelector, useAppDispatch } from "../../../app/store";
+import { 
+    addToCart as addToCartAction, 
+    updateCartQuantity, 
+    removeFromCart, 
+    clearCart,
+} from "../redux/posSlice";
+import { useGetProductsQuery } from "../../inventory/api/inventoryApi";
+import { 
+    useGetTransactionHistoryQuery, 
+    useCreateTransactionMutation,
+    useVoidTransactionMutation
+} from "../api/posApi";
+import { Product } from "../../../core/types/inventory";
+import { Order, OrderItem } from "../../../core/types/pos";
+import { toast } from "sonner";
+
+export function usePOSPage() {
+    const dispatch = useAppDispatch();
+    const { data: productsData, isLoading: inventoryLoading } = useGetProductsQuery({ pageNumber: 1, pageSize: 200 });
+    const { data: historyData, isLoading: historyLoading } = useGetTransactionHistoryQuery({ pageNumber: 1, pageSize: 20 });
+    const { cart, loading: posLoading } = useAppSelector((state) => state.pos);
+    const { taxConfiguration } = useAppSelector((state) => state.finance);
+
+    const [searchQuery, setSearchQuery] = useState("");
+    const [selectedCategory, setSelectedCategory] = useState("all");
+    const [showOrderTypeModal, setShowOrderTypeModal] = useState(false);
+    const [showPaymentModal, setShowPaymentModal] = useState(false);
+    const [pendingOrderType, setPendingOrderType] = useState<"instore" | "delivery" | null>(null);
+    const [showDeliveryForm, setShowDeliveryForm] = useState(false);
+    const [amountReceived, setAmountReceived] = useState("");
+    const [paymentError, setPaymentError] = useState("");
+    const [showVoidModal, setShowVoidModal] = useState(false);
+
+    const products = productsData?.data || [];
+
+    // Derived values
+    const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const tax = Math.round(subtotal * ((taxConfiguration?.percentage || 0) / 100));
+
+    const filteredProducts = useMemo(() => {
+        return products.filter((p: Product) => {
+            const productName = (p.product_name || "").toLowerCase();
+            const sku = (p.sku || "").toLowerCase();
+            const category = (p.category || "").toLowerCase();
+            const search = (searchQuery || "").toLowerCase();
+            const selected = (selectedCategory || "all").toLowerCase();
+
+            const m = productName.includes(search) || sku.includes(search);
+            const c = selected === "all" || category === selected;
+            return m && c;
+        });
+    }, [products, searchQuery, selectedCategory]);
+
+    const categories = useMemo(() => ["All", ...Array.from(new Set(products.map((p: Product) => p.category)))], [products]);
+
+    // Handlers
+    const handleAddToCart = (product: Product) => {
+        const available = getAvailableStocks(product.product_id);
+        if (available <= 0) {
+            toast.error("Item out of stock!");
+            return;
+        }
+
+        dispatch(addToCartAction({
+            product_id: product.product_id,
+            sku: product.sku,
+            product_name: product.product_name,
+            price: product.price,
+            quantity: 1
+        }));
+    };
+
+    const getAvailableStocks = (productId: number) => {
+        const product = products.find((p: Product) => p.product_id === productId);
+        const inCart = cart.find(i => i.product_id === productId)?.quantity || 0;
+        const totalStock = product?.inventory_levels?.reduce((sum, level) => sum + level.quantity, 0) || 0;
+        return totalStock - inCart;
+    };
+
+    const handleCheckout = () => {
+        if (cart.length === 0) {
+            toast.error("Cart is empty");
+            return;
+        }
+        setShowOrderTypeModal(true);
+    };
+
+    const handleSelectOrderType = (type: "instore" | "delivery") => {
+        setShowOrderTypeModal(false);
+        if (type === "instore") {
+            setPendingOrderType("instore");
+            setShowPaymentModal(true);
+        } else {
+            setShowDeliveryForm(true);
+        }
+    };
+
+    const [createTransaction, { isLoading: isCreating }] = useCreateTransactionMutation();
+    const [voidTransaction] = useVoidTransactionMutation();
+
+    const handleVoidReceipt = async (id: string | number) => {
+        try {
+            await voidTransaction(String(id)).unwrap();
+            toast.success("Transaction voided successfully");
+            setShowVoidModal(false);
+        } catch (err: any) {
+            toast.error(err.data?.message || "Failed to void transaction");
+        }
+    };
+
+    const handleFinalizeOrder = async (cashierId: string) => {
+        if (!pendingOrderType) return;
+
+        try {
+            const orderData: Partial<Order> = {
+                order_type: pendingOrderType,
+                payment_status: "paid",
+                fulfillment_warehouse_id: 1, // Defaulting to Main Storefront Warehouse
+                cashier_id: cashierId,
+                subtotal,
+                tax_amount: tax,
+                delivery_fee: 0, // Should be calculated if delivery
+                total_amount: subtotal + tax,
+                is_void: false,
+                date_time: new Date().toISOString(),
+                order_items: cart.map(item => ({
+                    product_id: item.product_id,
+                    quantity: item.quantity,
+                    unit_price: item.price
+                }))
+            };
+
+            await createTransaction(orderData).unwrap();
+            
+            toast.success("Order completed successfully");
+            setShowPaymentModal(false);
+            dispatch(clearCart());
+            setAmountReceived("");
+            setPendingOrderType(null);
+        } catch (err: any) {
+            toast.error(err.data?.message || "Transaction failed");
+            console.error(err);
+        }
+    };
+
+    return {
+        products: filteredProducts,
+        categories,
+        cart,
+        subtotal,
+        tax,
+        taxPercentage: taxConfiguration?.percentage || 0,
+        searchQuery,
+        setSearchQuery,
+        selectedCategory,
+        setSelectedCategory,
+        showOrderTypeModal,
+        setShowOrderTypeModal,
+        showPaymentModal,
+        setShowPaymentModal,
+        pendingOrderType,
+        showDeliveryForm,
+        setShowDeliveryForm,
+        amountReceived,
+        setAmountReceived,
+        paymentError,
+        setPaymentError,
+        showVoidModal,
+        setShowVoidModal,
+        handleAddToCart,
+        getAvailableStocks,
+        handleCheckout,
+        handleSelectOrderType,
+        handleFinalizeOrder,
+        onUpdateQuantity: (id: number, delta: number) => dispatch(updateCartQuantity({ product_id: id, delta })),
+        onRemoveItem: (id: number) => dispatch(removeFromCart(id)),
+        onClearCart: () => dispatch(clearCart()),
+        handleVoidReceipt,
+        recentHistory: historyData?.data.map((o: any) => ({ ...o, id: o.order_id })) || [],
+        loading: inventoryLoading || posLoading || historyLoading,
+        error: null,
+    };
+}

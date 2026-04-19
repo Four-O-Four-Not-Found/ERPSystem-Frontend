@@ -1,16 +1,87 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<link
+			rel="icon"
+			type="image/png"
+			href="/favicon-96x96.png"
+			sizes="96x96"
+		/>
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="shortcut icon" href="/favicon.ico" />
+		<link
+			rel="apple-touch-icon"
+			sizes="180x180"
+			href="/apple-touch-icon.png"
+		/>
+		<link rel="manifest" href="/site.webmanifest" />
+		<title>WareSense System</title>
+		<style>
+			html,
+			body {
+				height: 100%;
+				margin: 0;
+			}
+			#root {
+				height: 100%;
+			}
+		</style>
+	</head>
 
-  <!DOCTYPE html>
-  <html lang="en">
-    <head>
-      <meta charset="UTF-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <title>Hardware Inventory Management Dashboard</title>
-      <style>html, body { height: 100%; margin: 0; } #root { height: 100%; }</style>
-    </head>
+	<body>
+		<script>
+			// Emergency Debugger
+			window.onerror = function (message, source, lineno, colno, error) {
+				var el =
+					document.getElementById("debug-box") || document.createElement("div");
+				el.id = "debug-box";
+				el.style.cssText =
+					"position:fixed;top:0;left:0;width:100%;background:red;color:white;padding:20px;z-index:99999;font-family:monospace;overflow:auto;max-height:50vh;box-shadow:0 10px 30px rgba(0,0,0,0.5)";
+				el.innerHTML =
+					"<b>FATAL SYSTEM ERROR:</b> " +
+					message +
+					"<br><small>" +
+					source +
+					" L:" +
+					lineno +
+					"</small><br><br>Check browser console for full stack trace.";
+				if (!document.getElementById("debug-box"))
+					document.body.appendChild(el);
+			};
 
-    <body>
-      <div id="root"></div>
-      <script type="module" src="/src/main.tsx"></script>
-    </body>
-  </html>
-  
+			window.addEventListener(
+				"error",
+				function (e) {
+					if (
+						e.target &&
+						(e.target.tagName === "SCRIPT" || e.target.tagName === "LINK")
+					) {
+						window.onerror(
+							"Failed to load asset: " + (e.target.src || e.target.href),
+							e.target.baseURI,
+							0,
+							0,
+						);
+					}
+				},
+				true,
+			);
+
+			window.onunhandledrejection = function (event) {
+				var el =
+					document.getElementById("rejection-box") ||
+					document.createElement("div");
+				el.id = "rejection-box";
+				el.style.cssText =
+					"position:fixed;bottom:0;left:0;width:100%;background:orange;color:black;padding:20px;z-index:99999;font-family:monospace;overflow:auto;max-height:50vh";
+				el.innerHTML = "<b>UNHANDLED PROMISE REJECTION:</b> " + event.reason;
+				if (!document.getElementById("rejection-box"))
+					document.body.appendChild(el);
+			};
+		</script>
+		<div id="root"></div>
+		<script type="module" src="/src/main.tsx"></script>
+	</body>
+</html>

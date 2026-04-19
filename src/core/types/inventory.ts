@@ -1,0 +1,69 @@
+export type ProductStatus = "in_stock" | "low" | "out";
+
+export interface Warehouse {
+  warehouse_id: number;
+  warehouse_name: string;
+  location_address: string;
+  manager_id: string | null;
+  is_active: boolean;
+}
+
+export interface InventoryLevel {
+  inventory_level_id: number;
+  product_id: number;
+  warehouse_id: number;
+  quantity: number;
+  location_aisle: string;
+  stock_minimum: number;
+  stock_maximum: number;
+  last_updated: string;
+  warehouse?: Warehouse;
+}
+
+export interface Product {
+  product_id: number;
+  sku: string;
+  product_name: string;
+  category: string;
+  unit_of_measure: string;
+  weight_kg: number;
+  price: number;
+  added_by: string;
+  supplier_id: number | null;
+  inventory_levels?: InventoryLevel[];
+}
+
+export interface ProductView extends Product {
+  stocks: number;
+  stock_maximum: number;
+  stock_minimum: number;
+  location_aisle: string;
+  status: ProductStatus;
+}
+
+export interface InventoryHistoryEntry {
+  transaction_id: number;
+  product_id: number;
+  warehouse_id: number;
+  transaction_type: string; // sale, restock, void_return, manual_adjustment, transfer_out, transfer_in
+  quantity_change: number;
+  reference_id: string | null;
+  transaction_date: string;
+  product?: Product;
+  warehouse?: Warehouse;
+}
+
+export interface RestockRequest {
+  request_id: string;
+  po_id: string;
+  product_id: number;
+  supplier_id: number;
+  quantity: number;
+  date_to_deliver: string;
+  amount: number;
+  notes: string;
+  requested_by: string;
+  requested_at: string;
+  status: "pending" | "approved" | "rejected";
+  admin_reason: string;
+}

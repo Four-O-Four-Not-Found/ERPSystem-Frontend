@@ -1,0 +1,111 @@
+import { useState, useMemo } from "react";
+import { toast } from "sonner";
+import { 
+    useGetStaffQuery, 
+    useCreateStaffMutation, 
+    useUpdateStaffMutation, 
+    useToggleStaffStatusMutation 
+} from "../api/staffApi";
+
+export function useUsersPage() {
+    const { data: pagedStaff, isLoading } = useGetStaffQuery({ pageNumber: 1, pageSize: 50 });
+    const [createStaff, { isLoading: isCreating }] = useCreateStaffMutation();
+    const [updateStaff, { isLoading: isUpdating }] = useUpdateStaffMutation();
+    const [toggleStatus] = useToggleStaffStatusMutation();
+
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [editingUserId, setEditingUserId] = useState<string | null>(null);
+    const [deleteTarget, setDeleteTarget] = useState<any>(null);
+    const [formValues, setFormValues] = useState({
+        firstname: "",
+        lastname: "",
+        phone: "",
+        email: "",
+        role: "cashier" as any
+    });
+    const [errors, setErrors] = useState<any>({});
+    const [generatedCredentials, setGeneratedCredentials] = useState<any>(null);
+
+    const users = useMemo(() => {
+        if (!pagedStaff?.data) return [];
+        return pagedStaff.data.map((s: any) => ({
+            id: s.staff_id,
+            name: `${s.information?.firstname || ""} ${s.information?.lastname || ""}`.trim(),
+            email: s.email,
+            phone: s.information?.phone_number || "",
+            role: s.staff_type === "inventory_manager" ? "Inventory Manager" : s.staff_type === "admin" ? "Admin" : "Cashier",
+            status: s.status === "active" ? "Active" : "Inactive"
+        }));
+    }, [pagedStaff]);
+
+    const stats = useMemo(() => {
+        const active = users.filter((u: any) => u.status === "Active").length;
+        return {
+            total: users.length,
+            active,
+            inactive: users.length - active
+        };
+    }, [users]);
+
+    const handleFieldChange = (field: string, value: string) => {
+        setFormValues(prev => ({ ...prev, [field]: value }));
+        setErrors((prev: any) => ({ ...prev, [field]: undefined }));
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        try {
+            const staffPayload: any = {
+                email: formValues.email,
+                staff_type: formValues.role,
+                information: {
+                    firstname: formValues.firstname,
+                    lastname: formValues.lastname,
+                    phone_number: formValues.phone
+                }
+            };
+            if (editingUserId) {
+                await updateStaff({ id: editingUserId, staff: staffPayload }).unwrap();
+                toast.success("User updated successfully");
+            } else {
+                await createStaff(staffPayload).unwrap();
+                toast.success("User created successfully");
+            }
+            setIsModalOpen(false);
+            setEditingUserId(null);
+        } catch (err) {
+            toast.error("Failed to save user");
+        }
+    };
+
+    const onStatusToggle = async (user: any) => {
+        try {
+            await toggleStatus(user.id).unwrap();
+            toast.success(`Status updated for ${user.name}`);
+        } catch (err) {
+            toast.error("Failed to update status");
+        }
+    };
+
+    return {
+        users,
+        stats,
+        isLoading,
+        isSaving: isCreating || isUpdating,
+        isModalOpen,
+        setIsModalOpen,
+        isEditing: !!editingUserId,
+        editingUserId,
+        setEditingUserId,
+        deleteTarget,
+        setDeleteTarget,
+        formValues,
+        setFormValues,
+        errors,
+        generatedCredentials,
+        setGeneratedCredentials,
+        handleFieldChange,
+        handleSubmit,
+        onStatusToggle,
+    };
+}
