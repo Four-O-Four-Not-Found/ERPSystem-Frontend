@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import {
 	Box,
 	History,
@@ -19,7 +19,7 @@ import RestockModal from "../components/RestockModal";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
 import { useGetAuditLogsQuery, AuditLog } from "../../audit/api/auditApi";
-import { useUploadProductsCsvMutation, useUploadWarehousesCsvMutation } from "../api/inventoryApi";
+import { useUploadProductsCsvMutation, useUploadWarehousesCsvMutation, useGetInventoryHistoryQuery, useGetRestockRequestsQuery, useUpdateRestockRequestStatusMutation } from "../api/inventoryApi";
 import { DataTable } from "../../../app/components/ui/DataTable";
 import { cn, formatCurrencyValue } from "../../../app/components/ui/utils";
 
@@ -62,25 +62,21 @@ export default function GlobalInventoryHub() {
 
     const { data: auditLogs, isLoading: auditLoading } = useGetAuditLogsQuery({ tableName: "products" });
 
-    // Mock Inventory Transactions
-    const [transactions] = useState([
-        { transaction_id: 1, product_id: 104, warehouse_id: 1, transaction_type: "restock", quantity_change: 500, reference_id: "PO-2001", transaction_date: "2026-04-18T14:00:00Z" },
-        { transaction_id: 2, product_id: 102, warehouse_id: 2, transaction_type: "sale", quantity_change: -12, reference_id: "ORD-1021", transaction_date: "2026-04-19T09:12:00Z" },
-        { transaction_id: 3, product_id: 105, warehouse_id: 1, transaction_type: "transfer_out", quantity_change: -50, reference_id: "TRF-001", transaction_date: "2026-04-19T11:45:00Z" }
-    ]);
+    // Real inventory transactions from DB
+    const { data: transactionsPaged, isLoading: transactionsLoading } = useGetInventoryHistoryQuery({ pageNumber: 1, pageSize: 50 });
+    const transactions = transactionsPaged?.data ?? [];
 
-    // Mock Restock Requests
-    const [restockRequests, setRestockRequests] = useState([
-        { request_id: "REQ-001", product_id: 108, supplier_id: 2, quantity: 100, amount: 4500, notes: "Urgent for Q3", requested_by: "EMP-003", requested_at: "2026-04-18T16:00:00Z", status: "pending", admin_reason: "", date_to_deliver: null },
-        { request_id: "REQ-002", product_id: 110, supplier_id: 1, quantity: 50, amount: 2000, notes: "Low stock alert", requested_by: "EMP-001", requested_at: "2026-04-19T10:00:00Z", status: "approved", admin_reason: "Approved per budget", date_to_deliver: "2026-04-25T00:00:00Z" }
-    ]);
+    // Real restock requests from DB
+    const { data: restockPaged, isLoading: restockLoading } = useGetRestockRequestsQuery({ pageNumber: 1, pageSize: 50 });
+    const restockRequests = restockPaged?.data ?? [];
+    const [updateRestockStatus] = useUpdateRestockRequestStatusMutation();
 
-    const handleApproveRestock = (id: string) => {
-        setRestockRequests(prev => prev.map(r => r.request_id === id ? { ...r, status: "approved", admin_reason: "Approved by Admin" } : r));
+    const handleApproveRestock = async (id: string) => {
+        await updateRestockStatus({ id, status: "approved", adminReason: "Approved by Admin" });
     };
 
-    const handleRejectRestock = (id: string) => {
-        setRestockRequests(prev => prev.map(r => r.request_id === id ? { ...r, status: "rejected", admin_reason: "Declined by Admin" } : r));
+    const handleRejectRestock = async (id: string) => {
+        await updateRestockStatus({ id, status: "rejected", adminReason: "Declined by Admin" });
     };
 
     const stockSummaryData = useMemo(() => [
@@ -162,6 +158,7 @@ export default function GlobalInventoryHub() {
                 <div className="h-full p-8 bg-slate-50/20">
                     <DataTable 
                         data={transactions}
+                        isLoading={transactionsLoading}
                         columns={[
                             { header: "Txn ID", accessorKey: "transaction_id", cell: ({row}: any) => <span className="font-mono text-xs font-black text-slate-400">#{row.transaction_id}</span> },
                             { header: "Product ID", accessorKey: "product_id", cell: ({row}: any) => <span className="font-bold text-slate-900">{row.product_id}</span> },
@@ -193,6 +190,7 @@ export default function GlobalInventoryHub() {
                 <div className="h-full p-8 bg-slate-50/20">
                     <DataTable 
                         data={restockRequests}
+                        isLoading={restockLoading}
                         columns={[
                             { header: "Req ID", accessorKey: "request_id", cell: ({row}: any) => <span className="font-mono text-xs font-black text-slate-900">{row.request_id}</span> },
                             { header: "Product", accessorKey: "product_id" },

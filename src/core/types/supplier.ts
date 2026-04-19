@@ -1,3 +1,5 @@
+import { Product } from "./inventory";
+
 export type SupplierStatus = "active" | "inactive";
 export type PurchaseOrderStatus = "draft" | "ordered" | "received" | "cancelled";
 
@@ -27,6 +29,17 @@ export interface PurchaseOrderItem {
   quantity_ordered: number;
   unit_cost: number;
   line_cost?: number;
+
+  // PascalCase fallbacks for backend compatibility
+  PoItemId?: number;
+  ProductId?: number;
+  QuantityOrdered?: number;
+  UnitCost?: number | string;
+  LineCost?: number | string;
+
+  // Navigation properties
+  product?: Product;
+  Product?: Product & { ProductName?: string }; // Handling potential nested ProductName
 }
 
 export interface PurchaseOrder {
@@ -39,6 +52,7 @@ export interface PurchaseOrder {
   created_at: string;
   received_at?: string;
   order_items: PurchaseOrderItem[];
+  OrderItems?: PurchaseOrderItem[]; // Fallback for C# naming
 }
 
 export interface SupplierMessage {

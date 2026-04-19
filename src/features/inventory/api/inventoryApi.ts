@@ -62,6 +62,14 @@ export const inventoryApi = baseApi.injectEndpoints({
       }),
       providesTags: ['Inventory'],
     }),
+    updateRestockRequestStatus: builder.mutation<void, { id: string; status: string; adminReason?: string; dateToDeliver?: string | null }>({ 
+      query: ({ id, status, adminReason, dateToDeliver }) => ({
+        url: `/inventory/restock-requests/${id}/status`,
+        method: 'PATCH',
+        body: { status, adminReason, dateToDeliver },
+      }),
+      invalidatesTags: ['Inventory'],
+    }),
     getWarehouses: builder.query<Warehouse[], void>({
       query: () => '/inventory/warehouses',
       providesTags: ['Inventory'],
@@ -127,6 +135,7 @@ export const {
   useUpdateProductMutation,
   useGetInventoryHistoryQuery,
   useGetRestockRequestsQuery,
+  useUpdateRestockRequestStatusMutation,
   useGetWarehousesQuery,
   useCreateWarehouseMutation,
   useUpdateWarehouseMutation,
@@ -136,3 +145,4 @@ export const {
   useGetInventoryHealthQuery,
   useGetWarehouseValuationsQuery,
 } = inventoryApi;
+

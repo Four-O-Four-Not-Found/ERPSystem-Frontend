@@ -1,8 +1,8 @@
 import { baseApi } from "../../../core/api/baseApi";
 import { PaginatedResponse, PaginationParams } from "../../../core/api/types";
-import { Supplier, PurchaseOrder, SupplierPerformance } from "../../../core/types/supplier";
+import { Supplier, PurchaseOrder, PurchaseOrderItem, SupplierPerformance } from "../../../core/types/supplier";
 
-export type { Supplier, PurchaseOrder };
+export type { Supplier, PurchaseOrder, PurchaseOrderItem };
 
 export const supplierApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
@@ -30,6 +30,10 @@ export const supplierApi = baseApi.injectEndpoints({
                 body: request,
             }),
             invalidatesTags: ['Suppliers', 'Inventory'],
+        }),
+        getAllSupplierMessages: builder.query<any[], void>({
+            query: () => '/suppliers/messages',
+            providesTags: ['Suppliers'],
         }),
         getSupplierMessages: builder.query<any[], number>({
             query: (id) => `/suppliers/${id}/messages`,
@@ -78,6 +82,7 @@ export const {
     useGetSuppliersQuery,
     useGetSupplierByIdQuery,
     useRestockMutation,
+    useGetAllSupplierMessagesQuery,
     useGetSupplierMessagesQuery,
     useUpdatePurchaseOrderStatusMutation,
     useGetPurchaseOrdersQuery,

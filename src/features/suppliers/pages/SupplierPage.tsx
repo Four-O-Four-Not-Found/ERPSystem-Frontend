@@ -4,17 +4,15 @@ import {
     History,
     Users,
     ClipboardList,
-    ShieldCheck,
     MessageSquare,
-    Reply,
-    CheckCircle2
+    Reply
 } from "lucide-react";
 import { DataTable } from "../../../app/components/ui/DataTable";
 import { cn } from "../../../app/components/ui/utils";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
 import { useGetAuditLogsQuery, AuditLog } from "../../audit/api/auditApi";
-import { Supplier } from "../api/supplierApi";
+import { Supplier, PurchaseOrderItem, useGetAllSupplierMessagesQuery, useGetPurchaseOrderByIdQuery } from "../api/supplierApi";
 import SupplierTable from "../components/SupplierTable";
 import POKanbanBoard from "../components/POKanbanBoard";
 import { useSuppliersPage } from "../hooks/useSuppliersPage";
@@ -47,21 +45,15 @@ export default function ProcurementPage() {
   const [activeTab, setActiveTab] = useState("overview");
   const [selectedAuditLog, setSelectedAuditLog] = useState<AuditLog | null>(null);
 
-  // Mock Supplier Messages
-  const [messages, setMessages] = useState([
-    { message_id: "MSG-101", supplier_id: 1, message_body: "Delay in shipping batch #4 due to port congestion.", status: "pending", sent_at: "2026-04-18T10:00:00Z" },
-    { message_id: "MSG-102", supplier_id: 2, message_body: "Requesting updated catalog specs for 2026 Q3.", status: "sent", sent_at: "2026-04-19T08:30:00Z" }
-  ]);
+  // Real supplier messages from DB
+  const { data: messages = [], isLoading: messagesLoading } = useGetAllSupplierMessagesQuery();
 
-  const handleMarkAsRead = (id: string) => {
-    setMessages(msgs => msgs.map(m => m.message_id === id ? { ...m, status: 'sent' } : m));
-  };
-
-  // Mock PO Items
-  const mockPoItems = [
-    { po_item_id: 1, po_id: selectedPOId, product_id: 104, product_name: "Raw Steel Beams", quantity_ordered: 50, unit_cost: 1200, line_cost: 60000 },
-    { po_item_id: 2, po_id: selectedPOId, product_id: 105, product_name: "Industrial Screws (Box)", quantity_ordered: 200, unit_cost: 45, line_cost: 9000 }
-  ];
+  // Real PO items from DB when a PO is selected
+  const { data: selectedPO, isLoading: poItemsLoading } = useGetPurchaseOrderByIdQuery(
+    selectedPOId as string,
+    { skip: !selectedPOId }
+  );
+  const poItems = selectedPO?.order_items ?? selectedPO?.OrderItems ?? [];
 
   const { data: auditLogs, isLoading: auditLoading } = useGetAuditLogsQuery({ tableName: "suppliers" });
 
@@ -158,13 +150,14 @@ export default function ProcurementPage() {
         <div className="h-full p-8 bg-slate-50/20">
           <DataTable 
              data={messages}
+             isLoading={messagesLoading}
              columns={[
-               { header: "Message ID", accessorKey: "message_id", cell: ({row}: any) => <span className="font-mono text-xs font-black text-slate-900">{row.message_id}</span> },
+               { header: "Message ID", accessorKey: "message_id", cell: ({row}: any) => <span className="font-mono text-xs font-black text-slate-900">{String(row.message_id).substring(0, 8)}...</span> },
                { header: "Supplier ID", accessorKey: "supplier_id", cell: ({row}: any) => <span className="font-bold text-slate-500">#{row.supplier_id}</span> },
                { header: "Content", accessorKey: "message_body" },
-               { header: "Timestamp", accessorKey: "sent_at", cell: ({row}: any) => <span className="text-xs text-slate-500">{new Date(row.sent_at).toLocaleString()}</span> },
+               { header: "Timestamp", accessorKey: "sent_at", cell: ({row}: any) => <span className="text-xs text-slate-500">{row.sent_at ? new Date(row.sent_at).toLocaleString() : '—'}</span> },
                { header: "Status", accessorKey: "status", cell: ({row}: any) => (
-                   <span className={`px-2 py-1 text-[10px] uppercase font-black tracking-widest rounded-full border ${row.status === 'sent' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-amber-50 text-amber-600 border-amber-100'}`}>
+                   <span className={`px-2 py-1 text-[10px] uppercase font-black tracking-widest rounded-full border ${row.status === 'sent' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : row.status === 'failed' ? 'bg-rose-50 text-rose-600 border-rose-100' : 'bg-amber-50 text-amber-600 border-amber-100'}`}>
                      {row.status}
                    </span>
                )},
@@ -173,9 +166,6 @@ export default function ProcurementPage() {
                  accessorKey: "actions",
                  cell: ({row}: any) => (
                    <div className="flex items-center gap-2">
-                     <button onClick={() => handleMarkAsRead(row.message_id)} className="h-8 w-8 rounded-lg border border-slate-200 text-slate-400 hover:text-emerald-500 hover:border-emerald-200 flex items-center justify-center transition-colors" title="Mark as Read">
-                       <CheckCircle2 size={16} />
-                     </button>
                      <button className="h-8 w-8 rounded-lg border border-slate-200 text-slate-400 hover:text-blue-500 hover:border-blue-200 flex items-center justify-center transition-colors" title="Reply">
                        <Reply size={16} />
                      </button>
@@ -286,6 +276,9 @@ export default function ProcurementPage() {
       >
         <div className="space-y-6">
             <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Order Items</h3>
+            {poItemsLoading ? (
+                <div className="text-xs text-slate-400 italic p-4">Loading order items...</div>
+            ) : (
             <div className="overflow-hidden rounded-xl border border-slate-100 bg-white">
                 <table className="w-full text-left text-sm">
                     <thead className="bg-slate-50 border-b border-slate-100">
@@ -297,24 +290,28 @@ export default function ProcurementPage() {
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-50">
-                        {mockPoItems.map((item) => (
-                            <tr key={item.po_item_id} className="hover:bg-slate-50/50 transition-colors">
+                        {poItems.length === 0 && (
+                            <tr><td colSpan={4} className="px-4 py-6 text-center text-xs text-slate-400 italic">No line items on this purchase order.</td></tr>
+                        )}
+                        {poItems.map((item: PurchaseOrderItem) => (
+                            <tr key={item.po_item_id ?? item.PoItemId} className="hover:bg-slate-50/50 transition-colors">
                                 <td className="px-4 py-3">
-                                    <div className="font-bold text-slate-900">{item.product_name}</div>
-                                    <div className="text-[9px] font-bold text-slate-400">ID: {item.product_id}</div>
+                                    <div className="font-bold text-slate-900">{item.product?.product_name ?? item.Product?.ProductName ?? `Product #${item.product_id ?? item.ProductId}`}</div>
+                                    <div className="text-[9px] font-bold text-slate-400">ID: {item.product_id ?? item.ProductId}</div>
                                 </td>
-                                <td className="px-4 py-3 font-mono font-bold">{item.quantity_ordered}</td>
-                                <td className="px-4 py-3 font-medium">₱{item.unit_cost.toLocaleString()}</td>
-                                <td className="px-4 py-3 font-black text-slate-900">₱{item.line_cost.toLocaleString()}</td>
+                                <td className="px-4 py-3 font-mono font-bold">{item.quantity_ordered ?? item.QuantityOrdered}</td>
+                                <td className="px-4 py-3 font-medium">₱{Number(item.unit_cost ?? item.UnitCost ?? 0).toLocaleString()}</td>
+                                <td className="px-4 py-3 font-black text-slate-900">₱{Number(item.line_cost ?? item.LineCost ?? 0).toLocaleString()}</td>
                             </tr>
                         ))}
                     </tbody>
                 </table>
             </div>
+            )}
             <div className="p-4 bg-blue-50 rounded-xl border border-blue-100 flex items-center justify-between">
                 <span className="text-xs font-black uppercase tracking-widest text-blue-600">Total Pipeline Cost</span>
                 <span className="text-lg font-black text-blue-700">
-                    ₱{mockPoItems.reduce((acc, i) => acc + i.line_cost, 0).toLocaleString()}
+                    ₱{poItems.reduce((acc: number, i: PurchaseOrderItem) => acc + Number(i.line_cost ?? i.LineCost ?? 0), 0).toLocaleString()}
                 </span>
             </div>
         </div>
