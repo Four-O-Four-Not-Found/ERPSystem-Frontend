@@ -5,6 +5,12 @@ export interface DashboardStats {
   ordersToday: number;
   lowStockItems: number;
   netProfitToday: number;
+  totalRevenue: number;
+  totalExpenses: number;
+  netProfit: number;
+  cashBalance: number;
+  accountsReceivable: number;
+  accountsPayable: number;
   revenueChange: string;
   ordersChange: string;
   stockChange: string;

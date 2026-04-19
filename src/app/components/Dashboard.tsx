@@ -28,32 +28,78 @@ const Dashboard = () => {
 
   const globalSummaryData = useMemo(() => [
     { 
-        metric: "Operational Revenue (Today)", 
+        metric: "Operational Revenue", 
         value: stats ? `₱${(stats.revenueToday || 0).toLocaleString()}` : "₱0", 
-        status: "STABLE",
-        description: "Gross value of all non-voided sales transactions recorded on the master ledger since midnight (00:00)."
+        change: stats?.revenueChange,
+        icon: DollarSign,
+        color: "blue",
+        description: "Gross value of all non-voided sales transactions recorded today."
     },
     { 
-        metric: "Institutional Profit (Net Today)", 
+        metric: "Net Profit (Today)", 
         value: stats ? `₱${(stats.netProfitToday || 0).toLocaleString()}` : "₱0", 
-        status: "OPTIMAL",
-        description: "Immediate fiscal gain: (Today's Sales Revenue) - (Generic Expenses logged today)."
+        change: stats?.profitChange,
+        icon: Wallet,
+        color: "emerald",
+        description: "Immediate fiscal gain: (Today's Sales Revenue) - (Expenses logged today)."
     },
     { 
-        metric: "Logistics Queue (Deliveries)", 
+        metric: "Logistics Queue", 
         value: (stats?.ordersToday || 0).toString(), 
-        status: "ACTIVE",
-        description: "Real-time count of active orders currently in the fulfillment or logistics dispatch pipeline."
+        change: stats?.ordersChange,
+        icon: Truck,
+        color: "amber",
+        description: "Real-time count of active orders currently in the fulfillment pipeline."
     },
     { 
-        metric: "Inventory Scarcity (Low Stock)", 
+        metric: "Inventory Scarcity", 
         value: (stats?.lowStockItems || 0).toString(), 
-        status: stats?.lowStockItems && stats.lowStockItems > 0 ? "CRITICAL" : "OPTIMAL",
-        description: "Count of product SKUs whose total aggregated inventory has fallen below the 20% critical threshold."
+        change: stats?.stockChange,
+        icon: Box,
+        color: (stats?.lowStockItems || 0) > 0 ? "red" : "slate",
+        description: "Count of product SKUs whose inventory has fallen below the critical threshold."
+    },
+    { 
+        metric: "Cash on Hand", 
+        value: stats ? `₱${(stats.cashBalance || 0).toLocaleString()}` : "₱0", 
+        icon: Receipt,
+        color: "emerald",
+        description: "Total aggregated cash availability across all institutional accounts."
+    },
+    { 
+        metric: "Aggregate Revenue", 
+        value: stats ? `₱${(stats.totalRevenue || 0).toLocaleString()}` : "₱0", 
+        icon: LayoutGrid,
+        color: "indigo",
+        description: "Cumulative gross revenue recorded across the entire system history."
+    },
+    { 
+        metric: "Accounts Receivable", 
+        value: stats ? `₱${(stats.accountsReceivable || 0).toLocaleString()}` : "₱0", 
+        icon: UserIcon,
+        color: "blue",
+        description: "Outstanding institutional credits and pending customer payments."
+    },
+    { 
+        metric: "Accounts Payable", 
+        value: stats ? `₱${(stats.accountsPayable || 0).toLocaleString()}` : "₱0", 
+        icon: History,
+        color: "rose",
+        description: "Outstanding obligations and pending supplier invoices."
     }
   ], [stats]);
 
   const recentTransactions = activity?.recentTransactions || [];
+
+  const icons: Record<string, any> = {
+    blue: "bg-blue-50 text-blue-600 border-blue-100",
+    emerald: "bg-emerald-50 text-emerald-600 border-emerald-100",
+    amber: "bg-amber-50 text-amber-600 border-amber-100",
+    red: "bg-red-50 text-red-600 border-red-100",
+    indigo: "bg-indigo-50 text-indigo-600 border-indigo-100",
+    rose: "bg-rose-50 text-rose-600 border-rose-100",
+    slate: "bg-slate-50 text-slate-600 border-slate-100"
+  };
 
   const [isMobile, setIsMobile] = useState(false);
   useEffect(() => {
@@ -71,46 +117,52 @@ const Dashboard = () => {
       content: (
         <div className="p-8 space-y-12 overflow-auto h-full custom-scrollbar">
           <div className="space-y-6">
-            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Global Operational Status</h3>
-            <DataTable 
-              data={globalSummaryData}
-              columns={[
-                { 
-                    header: "Institutional Metric", 
-                    accessorKey: "metric",
-                    cell: ({row}: any) => (
-                        <div className="flex items-center gap-2">
-                             <span className="font-medium text-slate-600">{row.metric}</span>
-                             <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <button className="text-slate-300 hover:text-slate-500 transition-colors">
-                                        <Info size={10} />
-                                    </button>
-                                </TooltipTrigger>
-                                <TooltipContent side="right" className="max-w-[200px] text-[10px] font-medium leading-relaxed">
-                                    {row.description}
-                                </TooltipContent>
-                             </Tooltip>
-                        </div>
-                    )
-                },
-                { header: "Current Value", accessorKey: "value", cell: ({row}: any) => <span className="font-black text-slate-900 uppercase tracking-widest">{row.value}</span> },
-                { 
-                  header: "Hub Status", 
-                  accessorKey: "status",
-                  cell: ({row}: any) => (
-                    <span className={cn(
-                      "text-[10px] font-black uppercase tracking-widest",
-                      row.status === "OPTIMAL" ? "text-emerald-500" : 
-                      row.status === "ACTIVE" ? "text-blue-500" : "text-slate-400"
-                    )}>
-                      {row.status}
-                    </span>
-                  )
-                }
-              ]}
-              className="border-none shadow-none"
-            />
+            <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Global Operational Status</h3>
+            <B.Grid columns={{ default: 4, md: 4, lg: 4 }} gap="1rem">
+                {globalSummaryData.map((item, idx) => {
+                    const Icon = item.icon;
+                    return (
+                        <B.StatCard key={idx} className="relative overflow-hidden group">
+                           <div className="space-y-4 w-full">
+                                <div className="flex items-center justify-between">
+                                    <div className={cn("p-2 rounded-xl border transition-all duration-300 group-hover:scale-110", icons[item.color] || icons.slate)}>
+                                        <Icon size={16} />
+                                    </div>
+                                    {item.change && (
+                                        <span className={cn(
+                                            "text-[10px] font-black px-2 py-0.5 rounded-full",
+                                            item.change.startsWith('+') ? "bg-emerald-50 text-emerald-600" : "bg-red-50 text-red-600"
+                                        )}>
+                                            {item.change}
+                                        </span>
+                                    )}
+                                </div>
+                                <div className="space-y-1">
+                                    <div className="flex items-center gap-1.5 label text-[9px]">
+                                        {item.metric}
+                                        <TooltipProvider>
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <Info size={10} className="cursor-help text-slate-300" />
+                                                </TooltipTrigger>
+                                                <TooltipContent side="top">
+                                                    <p className="w-48 text-[10px]">{item.description}</p>
+                                                </TooltipContent>
+                                            </Tooltip>
+                                        </TooltipProvider>
+                                    </div>
+                                    <div className="value truncate text-xl lg:text-2xl">{item.value}</div>
+                                </div>
+                           </div>
+                           <div className={cn("absolute bottom-0 left-0 h-1 transition-all duration-500", 
+                                item.color === "blue" ? "bg-blue-500/10 group-hover:w-full" : 
+                                item.color === "emerald" ? "bg-emerald-500/10 group-hover:w-full" :
+                                "bg-slate-500/10 group-hover:w-full"
+                           )} style={{ width: '0%' }} />
+                        </B.StatCard>
+                    );
+                })}
+            </B.Grid>
           </div>
 
           <div className="space-y-6 pt-12 border-t border-slate-50">

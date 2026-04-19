@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
 import { Outlet, Navigate, useLocation } from "react-router";
-import {
-	roleAllowedRoutes,
-	roleDefaultRoute,
-	useAuth,
-} from "../auth";
+import { useAuth } from "../auth";
+import { roleAllowedRoutes, roleDefaultRoute } from "../authConstants";
+
 import * as S from "./Layout.styles";
 import { navItems, pageMeta } from "./layout/layoutConfig";
 import Sidebar from "./Sidebar";
@@ -20,7 +18,7 @@ const Layout = () => {
 	const [isPaletteOpen, setIsPaletteOpen] = useState(false);
 	
 	const location = useLocation();
-	const { user, isAuthenticated } = useAuth();
+	const { user, isAuthenticated, isInitialized } = useAuth();
 
 	// Close mobile menu on route change
 	useEffect(() => {
@@ -53,6 +51,10 @@ const Layout = () => {
 		window.addEventListener("resize", updateSidebarState);
 		return () => window.removeEventListener("resize", updateSidebarState);
 	}, []);
+
+	if (!isInitialized) {
+		return null; // Or show a subtle loading spinner/bar
+	}
 
 	if (!isAuthenticated || !user) {
 		return <Navigate to="/login" replace />;

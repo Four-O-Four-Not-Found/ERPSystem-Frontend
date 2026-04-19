@@ -26,20 +26,20 @@ const Sidebar = ({ collapsed, mobileOpen, onToggle, navItems }: SidebarProps) =>
 			<S.SidebarHeader>
 				{!collapsed && (
 					<S.LogoContainer>
-						<S.LogoImage src="/logo.jpg" alt="WareSense logo" />
+						<S.LogoImage src="/favicon.svg" alt="WareSense logo" />
 						<div>
-							<span className="block font-semibold text-slate-900 text-sm xl:text-base">
+							<span className="block font-black text-white text-sm xl:text-base uppercase tracking-widest">
 								WareSense
 							</span>
 						</div>
 					</S.LogoContainer>
 				)}
 				{collapsed && (
-					<S.LogoImage src="/logo.jpg" alt="WareSense logo" />
+					<S.LogoImage src="/favicon.svg" alt="WareSense logo" />
 				)}
 				<button
 					onClick={onToggle}
-					className="p-2 hover:bg-emerald-50 rounded-lg text-slate-600"
+					className="p-2 hover:bg-[#141E61] rounded-lg text-white"
 				>
 					{collapsed ? <Menu size={20} /> : <ChevronLeft size={20} />}
 				</button>
@@ -70,14 +70,14 @@ const Sidebar = ({ collapsed, mobileOpen, onToggle, navItems }: SidebarProps) =>
 						>
 							<S.Avatar>{getRoleInitial(user.staff_type)}</S.Avatar>
 							<div className="min-w-0 flex-1 text-left">
-								<div className="text-sm font-medium text-slate-900 truncate">
+								<div className="text-sm font-black text-white truncate uppercase tracking-tight">
 									{`${user.firstname} ${user.lastname}`.trim()}
 								</div>
-								<div className="text-xs text-slate-500">
+								<div className="text-[10px] font-bold text-[#787A91] uppercase tracking-widest">
 									{getRoleDisplayName(user.staff_type)}
 								</div>
 							</div>
-							<ChevronDown size={16} className="text-slate-400" />
+							<ChevronDown size={16} className="text-[#787A91]" />
 						</S.RoleButton>
 
 						{roleDropdownOpen && (
