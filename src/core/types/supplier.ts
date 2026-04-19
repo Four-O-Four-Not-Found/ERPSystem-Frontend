@@ -12,10 +12,11 @@ export interface Supplier {
 
 export interface SupplierPerformance {
   supplier_id: number;
-  lead_time: number;
-  on_time_delivery: number;
+  supplier_name: string;
+  total_orders: number;
   total_spend: number;
-  avg_fulfillment_days: number;
+  avg_delivery_days: number;
+  last_order_date?: string;
 }
 
 export interface PurchaseOrderItem {

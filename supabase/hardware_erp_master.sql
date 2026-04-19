@@ -7,6 +7,24 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 -- 1. CLEANUP
 DROP VIEW IF EXISTS public.staff_directory CASCADE;
+DROP TABLE IF EXISTS public.audit_logs CASCADE;
+DROP TABLE IF EXISTS public.delivery_information CASCADE;
+DROP TABLE IF EXISTS public.expenses CASCADE;
+DROP TABLE IF EXISTS public.inventory_levels CASCADE;
+DROP TABLE IF EXISTS public.inventory_transactions CASCADE;
+DROP TABLE IF EXISTS public.order_items CASCADE;
+DROP TABLE IF EXISTS public.orders CASCADE;
+DROP TABLE IF EXISTS public.products CASCADE;
+DROP TABLE IF EXISTS public.purchase_order_items CASCADE;
+DROP TABLE IF EXISTS public.purchase_orders CASCADE;
+DROP TABLE IF EXISTS public.restock_requests CASCADE;
+DROP TABLE IF EXISTS public.staff_information CASCADE;
+DROP TABLE IF EXISTS public.staffs CASCADE;
+DROP TABLE IF EXISTS public.supplier_messages CASCADE;
+DROP TABLE IF EXISTS public.suppliers CASCADE;
+DROP TABLE IF EXISTS public.system_settings CASCADE;
+DROP TABLE IF EXISTS public.warehouses CASCADE;
+
 -- 2. CORE SYSTEM TABLES
 CREATE TABLE IF NOT EXISTS public.audit_logs (
   log_id uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -417,3 +435,65 @@ BEGIN
   RETURN QUERY SELECT target_staff_id;
 END;
 $$;
+
+-- 15. PROCUREMENT ANALYTICS
+DROP FUNCTION IF EXISTS public.get_supplier_performance_summary();
+CREATE OR REPLACE FUNCTION public.get_supplier_performance_summary()
+RETURNS TABLE (
+    supplier_id bigint,
+    supplier_name text,
+    total_orders bigint,
+    total_spend numeric,
+    avg_delivery_days numeric,
+    last_order_date timestamp with time zone
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        s.supplier_id,
+        s.supplier_name,
+        COUNT(po.po_id)::bigint,
+        COALESCE(SUM(po.total_cost), 0)::numeric,
+        COALESCE(AVG(EXTRACT(EPOCH FROM (po.received_at - po.created_at))/86400), 0)::numeric,
+        MAX(po.created_at)
+    FROM public.suppliers s
+    LEFT JOIN public.purchase_orders po ON s.supplier_id = po.supplier_id
+    GROUP BY s.supplier_id, s.supplier_name;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- 16. UNIFIED TRANSACTION HISTORY (FOR POS LEDGER)
+DROP FUNCTION IF EXISTS public.get_transaction_history(text, text, integer, integer);
+CREATE OR REPLACE FUNCTION public.get_transaction_history(
+    p_search_query text DEFAULT NULL,
+    p_filter_type text DEFAULT 'all',
+    p_limit integer DEFAULT 50,
+    p_offset integer DEFAULT 0
+)
+RETURNS TABLE (
+    id uuid,
+    order_type text,
+    total_amount numeric,
+    payment_status text,
+    date_time timestamp with time zone,
+    warehouse_name text,
+    is_void boolean
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT 
+        o.order_id,
+        o.order_type,
+        o.total_amount,
+        o.payment_status,
+        o.date_time,
+        w.warehouse_name,
+        o.is_void
+    FROM public.orders o
+    LEFT JOIN public.warehouses w ON o.fulfillment_warehouse_id = w.warehouse_id
+    WHERE (p_search_query IS NULL OR o.order_id::text ILIKE '%' || p_search_query || '%')
+      AND (p_filter_type = 'all' OR o.order_type = p_filter_type)
+    ORDER BY o.date_time DESC
+    LIMIT p_limit OFFSET p_offset;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
