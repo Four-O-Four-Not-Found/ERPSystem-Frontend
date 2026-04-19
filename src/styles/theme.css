@@ -118,6 +118,13 @@
 	--shadow-sm: var(--shadow-1);
 	--shadow-md: var(--shadow-2);
 	--shadow-lg: var(--shadow-3);
+	--font-size-cq-2xs: var(--fs-cq-2xs);
+	--font-size-cq-xs: var(--fs-cq-xs);
+	--font-size-cq-sm: var(--fs-cq-sm);
+	--font-size-cq-base: var(--fs-cq-base);
+	--font-size-cq-lg: var(--fs-cq-lg);
+	--font-size-cq-xl: var(--fs-cq-xl);
+	--font-size-cq-2xl: var(--fs-cq-2xl);
 }
 
 @layer base {

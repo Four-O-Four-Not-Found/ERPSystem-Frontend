@@ -8,6 +8,9 @@ import {
 } from "lucide-react";
 import { cn } from "./utils";
 import * as B from "../../../core/styles/BaseComponents.styles";
+import { Alert, AlertTitle, AlertDescription } from "./alert";
+import { AlertCircle } from "lucide-react";
+import EmptyState from "./EmptyState";
 
 export interface Column<T> {
 	header: string;
@@ -38,6 +41,8 @@ export interface DataTableProps<T> {
 	onPageChange?: (page: number) => void;
 	onPageSizeChange?: (size: number) => void;
 	onRowIdCallback?: (row: T) => string | number;
+	isError?: boolean;
+	errorMessage?: string;
 }
 
 export function DataTable<T>({
@@ -61,6 +66,8 @@ export function DataTable<T>({
 	pageSize,
 	onPageChange,
 	onPageSizeChange,
+	isError,
+	errorMessage = "An unexpected error occurred while retrieving data records.",
 }: DataTableProps<T>) {
 	const [sortConfig, setSortConfig] = React.useState<{
 		key: string;
@@ -126,6 +133,7 @@ export function DataTable<T>({
 				"flex flex-col h-full bg-card rounded-lg border border-border shadow-md overflow-hidden",
 				className,
 			)}
+			style={{ containerType: "inline-size" }}
 		>
 			{/* Table Header / Toolbar */}
 			{(onSearchChange || leftActions || rightActions || filterActions) && (
@@ -162,7 +170,7 @@ export function DataTable<T>({
 								<th
 									key={idx}
 									className={cn(
-										"text-left px-6 py-4 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground select-none transition-colors",
+										"text-left px-6 py-4 text-cq-2xs font-semibold uppercase tracking-wider text-muted-foreground select-none transition-colors",
 										column.sortable && "cursor-pointer hover:bg-secondary/50",
 									)}
 									onClick={() =>
@@ -183,12 +191,25 @@ export function DataTable<T>({
 						</tr>
 					</thead>
 					<tbody className="divide-y divide-border">
-						{isLoading ? (
+						{isError ? (
+							<tr>
+								<td colSpan={columns.length} className="px-6 py-20 text-center">
+									<Alert
+										variant="destructive"
+										className="mx-auto max-w-md text-left"
+									>
+										<AlertCircle className="h-4 w-4" />
+										<AlertTitle>Synchronization Failure</AlertTitle>
+										<AlertDescription>{errorMessage}</AlertDescription>
+									</Alert>
+								</td>
+							</tr>
+						) : isLoading ? (
 							<tr>
 								<td colSpan={columns.length} className="px-6 py-20 text-center">
 									<div className="flex flex-col items-center gap-3 opacity-60">
 										<div className="h-6 w-6 border-2 border-border border-t-primary rounded-full animate-spin" />
-										<span className="text-[11px] font-medium uppercase tracking-widest text-muted-foreground">
+										<span className="text-cq-2xs font-medium uppercase tracking-widest text-muted-foreground">
 											Synchronizing Ledger...
 										</span>
 									</div>
@@ -197,12 +218,11 @@ export function DataTable<T>({
 						) : paginatedData.length === 0 ? (
 							<tr>
 								<td colSpan={columns.length} className="px-6 py-20 text-center">
-									<div className="flex flex-col items-center gap-3 opacity-30">
-										<Search size={32} className="text-muted-foreground" />
-										<span className="text-[11px] font-medium uppercase tracking-widest text-muted-foreground">
-											No matching records detected
-										</span>
-									</div>
+									<EmptyState
+										title="No matching records detected"
+										description="Refine your search parameters or check the filter criteria to locate the desired institutional records."
+										icon={Search}
+									/>
 								</td>
 							</tr>
 						) : (
@@ -254,7 +274,7 @@ export function DataTable<T>({
 				<div className="px-6 py-4 border-t border-border bg-secondary/10 flex items-center justify-between shrink-0">
 					<div className="flex items-center gap-4">
 						<div className="flex items-center gap-2">
-							<span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+							<span className="text-cq-2xs font-black uppercase tracking-widest text-slate-400">
 								Show
 							</span>
 							<select
@@ -277,7 +297,7 @@ export function DataTable<T>({
 								))}
 							</select>
 						</div>
-						<div className="hidden sm:block text-[10px] font-black uppercase tracking-widest text-slate-400">
+						<div className="hidden sm:block text-cq-2xs font-black uppercase tracking-widest text-slate-400">
 							Page {activePage} of {effectiveTotalPages || 1}
 						</div>
 					</div>

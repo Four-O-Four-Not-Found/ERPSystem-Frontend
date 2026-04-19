@@ -22,6 +22,10 @@ import {
 	useGetRecentActivityQuery,
 } from "../../features/dashboard/api/dashboardApi";
 import * as B from "../../core/styles/BaseComponents.styles";
+import { KPISkeleton, TableSkeleton } from "./ui/SkeletonLoaders";
+import { Alert, AlertTitle, AlertDescription } from "./ui/alert";
+import { AlertCircle, AlertTriangle } from "lucide-react";
+import { Skeleton } from "./ui/skeleton";
 import MessageDrawer from "./ui/MessageDrawer";
 import { DataTable } from "./ui/DataTable";
 import { cn } from "./ui/utils";
@@ -37,16 +41,31 @@ const Dashboard = () => {
 	const [isMessagesOpen, setIsMessagesOpen] = useState(false);
 	const [selectedActivity, setSelectedActivity] = useState<any>(null);
 
-	const { data: stats } = useGetDashboardStatsQuery();
-	const { data: activity } = useGetRecentActivityQuery();
+	const {
+		data: stats,
+		isLoading: statsLoading,
+		isError: statsError,
+		error: statsErrorInfo,
+	} = useGetDashboardStatsQuery();
+
+	const {
+		data: activity,
+		isLoading: activityLoading,
+		isError: activityError,
+		error: activityErrorInfo,
+	} = useGetRecentActivityQuery();
 
 	const [activeTab, setActiveTab] = useState("overview");
 	const [selectedAuditLog, setSelectedAuditLog] = useState<AuditLog | null>(
 		null,
 	);
 
-	const { data: globalAuditLogs, isLoading: auditLoading } =
-		useGetAuditLogsQuery({});
+	const {
+		data: globalAuditLogs,
+		isLoading: auditLoading,
+		isError: auditError,
+		error: auditErrorInfo,
+	} = useGetAuditLogsQuery({});
 
 	const globalSummaryData = useMemo(
 		() => [
@@ -155,87 +174,115 @@ const Dashboard = () => {
 			content: (
 				<div className="p-8 space-y-12 overflow-auto h-full custom-scrollbar">
 					<div className="space-y-6">
-						<h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">
+						<h3 className="text-cq-xs font-black uppercase tracking-[0.3em] text-slate-400">
 							Global Operational Status
 						</h3>
-						<B.Grid columns={{ default: 4, md: 4, lg: 4 }} gap="1rem">
-							{globalSummaryData.map((item, idx) => {
-								const Icon = item.icon;
-								return (
-									<B.StatCard
-										key={idx}
-										className="relative overflow-hidden group"
-									>
+
+						{statsError && (
+							<Alert variant="destructive" className="mb-6">
+								<AlertCircle className="h-4 w-4" />
+								<AlertTitle>Critical Hub Failure</AlertTitle>
+								<AlertDescription>
+									Unable to synchronize with core financial metrics.
+									{statsErrorInfo &&
+									"data" in statsErrorInfo &&
+									typeof statsErrorInfo.data === "object" &&
+									statsErrorInfo.data !== null &&
+									"message" in statsErrorInfo.data
+										? String(statsErrorInfo.data.message)
+										: "Please check your network connection."}
+								</AlertDescription>
+							</Alert>
+						)}
+
+						{statsLoading ? (
+							<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+								{Array.from({ length: 8 }).map((_, i) => (
+									<B.StatCard key={i}>
 										<div className="space-y-4 w-full">
 											<div className="flex items-center justify-between">
-												<div
-													className={cn(
-														"p-2 rounded-xl border transition-all duration-300 group-hover:scale-110",
-														icons[item.color] || icons.slate,
-													)}
-												>
-													<Icon size={16} />
-												</div>
-												{item.change && (
-													<span
-														className={cn(
-															"text-[10px] font-black px-2 py-0.5 rounded-full",
-															item.change.startsWith("+")
-																? "bg-emerald-50 text-emerald-600"
-																: "bg-red-50 text-red-600",
-														)}
-													>
-														{item.change}
-													</span>
-												)}
+												<Skeleton className="h-8 w-8 rounded-xl" />
 											</div>
-											<div className="space-y-1">
-												<div className="flex items-center gap-1.5 label text-[9px]">
-													{item.metric}
-													<TooltipProvider>
-														<Tooltip>
-															<TooltipTrigger asChild>
-																<Info
-																	size={10}
-																	className="cursor-help text-slate-300"
-																/>
-															</TooltipTrigger>
-															<TooltipContent side="top">
-																<p className="w-48 text-[10px]">
-																	{item.description}
-																</p>
-															</TooltipContent>
-														</Tooltip>
-													</TooltipProvider>
-												</div>
-												<div className="value truncate text-xl lg:text-2xl">
-													{item.value}
-												</div>
+											<div className="space-y-2">
+												<Skeleton className="h-3 w-2/3" />
+												<Skeleton className="h-6 w-1/2" />
 											</div>
 										</div>
-										<div
-											className={cn(
-												"absolute bottom-0 left-0 h-1 transition-all duration-500",
-												item.color === "blue"
-													? "bg-blue-500/10 group-hover:w-full"
-													: item.color === "emerald"
-														? "bg-emerald-500/10 group-hover:w-full"
-														: "bg-slate-500/10 group-hover:w-full",
-											)}
-											style={{ width: "0%" }}
-										/>
 									</B.StatCard>
-								);
-							})}
-						</B.Grid>
+								))}
+							</div>
+						) : (
+							<B.Grid columns={{ default: 1, md: 2, lg: 4 }} gap="1rem">
+								{globalSummaryData.map((item, idx) => {
+									const Icon = item.icon;
+									return (
+										<B.StatCard
+											key={idx}
+											className="relative overflow-hidden group"
+										>
+											<div className="space-y-4 w-full">
+												<div className="flex items-center justify-between">
+													<div
+														className={cn(
+															"p-2 rounded-xl border transition-all duration-300 group-hover:scale-110",
+															icons[item.color] || icons.slate,
+														)}
+													>
+														<Icon size={16} />
+													</div>
+													{item.change && (
+														<span
+															className={cn(
+																"text-cq-2xs font-black px-2 py-0.5 rounded-full",
+																item.change.startsWith("+")
+																	? "bg-emerald-50 text-emerald-600"
+																	: "bg-red-50 text-red-600",
+															)}
+														>
+															{item.change}
+														</span>
+													)}
+												</div>
+												<div className="space-y-1">
+													<div className="flex items-center gap-1.5 label text-cq-2xs truncate">
+														{item.metric}
+														<TooltipProvider>
+															<Tooltip>
+																<TooltipTrigger asChild>
+																	<Info
+																		size={10}
+																		className="cursor-help text-slate-300"
+																	/>
+																</TooltipTrigger>
+																<TooltipContent side="top">
+																	<p className="w-48 text-cq-xs">
+																		{item.description}
+																	</p>
+																</TooltipContent>
+															</Tooltip>
+														</TooltipProvider>
+													</div>
+													<div className="value truncate text-cq-xl break-all">
+														{item.value}
+													</div>
+												</div>
+											</div>
+										</B.StatCard>
+									);
+								})}
+							</B.Grid>
+						)}
 					</div>
 
 					<div className="space-y-6 pt-12 border-t border-slate-50">
-						<h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">
+						<h3 className="text-cq-xs font-black uppercase tracking-[0.2em] text-slate-400">
 							Real-time Transaction Edge
 						</h3>
 						<DataTable
 							data={recentTransactions}
+							isLoading={activityLoading}
+							isError={activityError}
+							errorMessage="Failed to reconcile recent transaction activity."
 							columns={[
 								{ header: "Event ID", accessorKey: "id" },
 								{
@@ -268,6 +315,8 @@ const Dashboard = () => {
 					<DataTable
 						data={globalAuditLogs || []}
 						isLoading={auditLoading}
+						isError={auditError}
+						errorMessage="The global audit stream is currently disconnected."
 						columns={[
 							{
 								header: "Timestamp",
@@ -315,7 +364,7 @@ const Dashboard = () => {
 				<div className="flex items-center gap-3">
 					<div className="flex items-center gap-2 px-4 py-2 bg-emerald-50 rounded-xl border border-emerald-100">
 						<div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-						<span className="text-[10px] font-black uppercase tracking-widest text-emerald-700">
+						<span className="text-cq-2xs font-black uppercase tracking-widest text-emerald-700">
 							System Link Active
 						</span>
 					</div>

@@ -10,6 +10,7 @@ export const PageContainer = styled.div`
 	width: 100%;
 	overflow: hidden;
 	background-color: ${theme.colors.background};
+	container-type: inline-size;
 
 	@media (min-width: 640px) {
 		padding-left: 1rem;
@@ -33,6 +34,10 @@ export const UnifiedCard = styled.div<{ padding?: string }>`
 	padding: ${(props) => props.padding || "1.5rem"};
 	box-shadow: ${theme.shadows.md};
 	transition: ${theme.transitions.default};
+	container-type: inline-size;
+	min-width: 200px;
+	overflow: hidden;
+	flex-shrink: 0;
 
 	&:hover {
 		box-shadow: ${theme.shadows.lg};
@@ -57,6 +62,10 @@ export const StatCard = styled(UnifiedCard)`
 	justify-content: space-between;
 	background-color: ${theme.colors.card};
 	animation: slideInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+	container-type: inline-size;
+	min-width: 220px;
+	width: 100%;
+	overflow: hidden;
 
 	&:hover {
 		transform: translateY(-4px);
@@ -308,14 +317,14 @@ export const Grid = styled.div<{
 	display: grid;
 	grid-template-columns: repeat(
 		${(props) => props.columns?.default || 1},
-		minmax(0, 1fr)
+		minmax(min-content, 1fr)
 	);
 	gap: ${(props) => props.gap || "1.5rem"};
 
 	@media (min-width: 768px) {
 		grid-template-columns: repeat(
 			${(props) => props.columns?.md || props.columns?.default || 1},
-			minmax(0, 1fr)
+			minmax(min-content, 1fr)
 		);
 	}
 
@@ -323,7 +332,7 @@ export const Grid = styled.div<{
 		grid-template-columns: repeat(
 			${(props) =>
 				props.columns?.lg || props.columns?.md || props.columns?.default || 1},
-			minmax(0, 1fr)
+			minmax(min-content, 1fr)
 		);
 	}
 `;
@@ -363,5 +372,6 @@ export const RightColumn = styled.div`
 		max-width: 30%;
 		height: 100%;
 		min-height: 0;
+		container-type: inline-size;
 	}
 `;

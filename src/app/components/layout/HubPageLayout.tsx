@@ -66,7 +66,7 @@ export default function HubPageLayout({
 
         <div className="flex-1 min-h-0 overflow-hidden">
           {tabs.map((tab) => tab.id === activeTab && (
-            <div key={tab.id} className="h-full">
+            <div key={tab.id} className="h-full" style={{ containerType: 'inline-size' }}>
               {tab.content}
             </div>
           ))}
