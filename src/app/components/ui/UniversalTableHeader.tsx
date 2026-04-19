@@ -24,7 +24,7 @@ const UniversalTableHeader: React.FC<UniversalTableHeaderProps> = ({
   showAdd = true
 }) => {
   return (
-    <S.ActionRow className="sticky top-0 z-30 bg-white/80 backdrop-blur-md pb-2 lg:pb-0">
+    <S.ActionRow className="sticky top-0 z-30 bg-white/80 backdrop-blur-md pb-2 lg:pb-0 mb-2">
       {/* Search Bar */}
       <div className="relative flex-1 lg:max-w-md">
         <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">

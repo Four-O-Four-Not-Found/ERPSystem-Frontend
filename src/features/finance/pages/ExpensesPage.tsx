@@ -55,44 +55,42 @@ export default function ExpensesPage({
 	};
 
 	return (
-		<div className="flex flex-col h-full gap-6">
-			<div className="flex-1 flex flex-col min-h-0 bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm">
-				<Tabs.Root
-					defaultValue="ledger"
-					className="flex-1 flex flex-col min-h-0"
-				>
-					<Tabs.List className="px-8 border-b border-slate-50 flex gap-8">
-						{["ledger", "vouchers"].map((tab) => (
-							<Tabs.Trigger
-								key={tab}
-								value={tab}
-								className="py-4 text-[10px] font-black uppercase tracking-widest transition-all data-[state=active]:text-blue-600 data-[state=active]:border-b-2 data-[state=active]:border-blue-600 text-slate-400"
-							>
-								{tab === "ledger" ? "Operating Ledger" : "Voucher History"}
-							</Tabs.Trigger>
-						))}
-					</Tabs.List>
+		<div className="flex-1 flex flex-col min-h-0">
+			<Tabs.Root
+				defaultValue="ledger"
+				className="flex-1 flex flex-col min-h-0"
+			>
+				<Tabs.List className="px-8 border-b border-slate-50 flex gap-8">
+					{["ledger", "vouchers"].map((tab) => (
+						<Tabs.Trigger
+							key={tab}
+							value={tab}
+							className="py-4 text-[10px] font-black uppercase tracking-widest transition-all data-[state=active]:text-blue-600 data-[state=active]:border-b-2 data-[state=active]:border-blue-600 text-slate-400"
+						>
+							{tab === "ledger" ? "Operating Ledger" : "Voucher History"}
+						</Tabs.Trigger>
+					))}
+				</Tabs.List>
 
-					<Tabs.Content value="ledger" className="flex-1 min-h-0 outline-none">
-						<ExpenseLedger
-							expenses={expenseTransactions}
-							loading={financeLoading}
-							isAdmin={isAdmin}
-							onUpdateStatus={onUpdateStatus}
-							onSelect={(exp) => setSelectedExpense(exp)}
-						/>
-					</Tabs.Content>
-					<Tabs.Content
-						value="vouchers"
-						className="flex-1 min-h-0 outline-none p-4"
-					>
-						<SupplierPurchaseOrders
-							orders={purchaseOrders}
-							onSelect={setSelectedPOId}
-						/>
-					</Tabs.Content>
-				</Tabs.Root>
-			</div>
+				<Tabs.Content value="ledger" className="flex-1 min-h-0 outline-none">
+					<ExpenseLedger
+						expenses={expenseTransactions}
+						loading={financeLoading}
+						isAdmin={isAdmin}
+						onUpdateStatus={onUpdateStatus}
+						onSelect={(exp) => setSelectedExpense(exp)}
+					/>
+				</Tabs.Content>
+				<Tabs.Content
+					value="vouchers"
+					className="flex-1 min-h-0 outline-none p-4"
+				>
+					<SupplierPurchaseOrders
+						orders={purchaseOrders}
+						onSelect={setSelectedPOId}
+					/>
+				</Tabs.Content>
+			</Tabs.Root>
 
 			<PODetailDrawer
 				isOpen={!!selectedPOId}

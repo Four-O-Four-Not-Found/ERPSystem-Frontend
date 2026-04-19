@@ -114,29 +114,28 @@ export default function SalesPage() {
     };
 
 	return (
-		<div className="h-full w-full p-4 md:p-6 lg:p-8">
-			<div className="flex flex-col h-full gap-4 md:gap-6">
-				{/* DATA TABLE (FULL WIDTH) */}
-				<div className="flex-1 flex flex-col min-h-0 bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
-					<div className="px-6 py-4 md:px-8 md:py-6 border-b border-slate-50 flex flex-col gap-4">
-                        <UniversalTableHeader 
-                            searchTerm={searchQuery}
-                            onSearchChange={setSearchQuery}
-                            onExportClick={() => {}} // Integration pending
-                            showAdd={false}
-                            searchPlaceholder="Search Node ID, Cashier name..."
-                        />
-					</div>
-					<div className="flex-1 min-h-0">
-						<TransactionTable
-							transactions={filteredTransactions}
-							selectedId={selectedTransactionId}
-							onSelect={setSelectedTransactionId}
-							staffInformation={staffInformation}
-						/>
-					</div>
-				</div>
-			</div>
+		<div className="h-full w-full flex flex-col">
+            {/* DATA TABLE (FULL WIDTH) */}
+            <div className="flex-1 flex flex-col min-h-0">
+                <div className="px-8 py-4 border-b border-slate-50">
+                    <UniversalTableHeader 
+                        searchTerm={searchQuery}
+                        onSearchChange={setSearchQuery}
+                        onExportClick={() => {}} // Integration pending
+                        showAdd={false}
+                        searchPlaceholder="Search Node ID, Cashier name..."
+                    />
+                </div>
+                <div className="flex-1 min-h-0">
+                    <TransactionTable
+                        transactions={filteredTransactions}
+                        selectedId={selectedTransactionId}
+                        onSelect={setSelectedTransactionId}
+                        staffInformation={staffInformation}
+                    />
+                </div>
+            </div>
+
 
 			<RightDrawer
 				isOpen={!!selectedTransactionId}
