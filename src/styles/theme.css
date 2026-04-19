@@ -66,6 +66,15 @@
 
 	--white: #ffffff;
 	--black: #0f172a;
+
+	/* Dynamic Font Scaling (Container Query Based) */
+	--fs-cq-2xs: clamp(8px, 1.25cqw, 10px);
+	--fs-cq-xs: clamp(9px, 1.5cqw, 12px);
+	--fs-cq-sm: clamp(10px, 1.75cqw, 14px);
+	--fs-cq-base: clamp(12px, 2cqw, 16px);
+	--fs-cq-lg: clamp(14px, 2.25cqw, 18px);
+	--fs-cq-xl: clamp(16px, 2.75cqw, 24px);
+	--fs-cq-2xl: clamp(20px, 3.5cqw, 32px);
 }
 
 @theme inline {

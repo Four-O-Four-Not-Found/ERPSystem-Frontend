@@ -278,22 +278,22 @@ export default function ProcurementPage() {
 						columns={[
 							{
 								header: "Timestamp",
-								accessorKey: "CreatedAt",
+								accessorKey: "created_at",
 								cell: ({ row }: any) => (
-									<span>{new Date(row.CreatedAt).toLocaleString()}</span>
+									<span>{new Date(row.created_at).toLocaleString()}</span>
 								),
 							},
 							{
 								header: "Action",
-								accessorKey: "Action",
+								accessorKey: "action",
 								cell: ({ row }: any) => (
 									<span className="font-black uppercase text-slate-900">
-										{row.Action}
+										{row.action}
 									</span>
 								),
 							},
-							{ header: "Operator", accessorKey: "PerformedBy" },
-							{ header: "Record Type", accessorKey: "TableName" },
+							{ header: "Operator", accessorKey: "performed_by" },
+							{ header: "Record Type", accessorKey: "table_name" },
 						]}
 						onRowClick={(row) => setSelectedAuditLog(row)}
 						className="border-none shadow-none"

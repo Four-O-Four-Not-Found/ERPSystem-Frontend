@@ -53,6 +53,8 @@ export interface PurchaseOrder {
   received_at?: string;
   order_items: PurchaseOrderItem[];
   OrderItems?: PurchaseOrderItem[]; // Fallback for C# naming
+  supplier?: Supplier;
+  destination_warehouse?: import("./inventory").Warehouse;
 }
 
 export interface SupplierMessage {

@@ -207,11 +207,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 			// the user is NOT kicked out of their successful session.
 			try {
 				await createAuditLog({
-					Action: "LOGIN",
-					PerformedBy: nextUser.staff_id,
-					TableName: "Staff",
-					RecordId: nextUser.staff_id,
-					NewData: JSON.stringify({
+					action: "LOGIN",
+					performed_by: nextUser.staff_id,
+					table_name: "Staff",
+					record_id: nextUser.staff_id,
+					new_data: JSON.stringify({
 						email: nextUser.email,
 						role: nextUser.staff_type,
 					}),
@@ -236,10 +236,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	const logout = () => {
 		if (user) {
 			createAuditLog({
-				Action: "LOGOUT",
-				PerformedBy: user.staff_id,
-				TableName: "Staff",
-				RecordId: user.staff_id,
+				action: "LOGOUT",
+				performed_by: user.staff_id,
+				table_name: "Staff",
+				record_id: user.staff_id,
 			});
 			// Inform the server to clear secure cookies
 			logoutApi().catch((err) =>

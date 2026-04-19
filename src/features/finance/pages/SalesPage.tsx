@@ -92,14 +92,14 @@ export default function SalesPage() {
 				const product = products.find((p) => p.product_id === item.product_id);
 				const unitPrice = product?.price || 0;
 				return {
-					...item, // Add raw inventory data first
+					...item, 
 					id: `INV-${item.transaction_id}`,
 					type: "inventory_sale",
-					date_time: item.transaction_date,
+					date_time: item.created_at || item.transaction_date,
 					cashier_id: "SYSTEM_INV",
 					total: Math.abs(item.quantity_change) * unitPrice,
 					is_void: false,
-					items: [], // Inventory items are single-product records
+					items: [], 
 				};
 			});
 

@@ -67,6 +67,14 @@ export function DataTable<T>({
 		direction: "asc" | "desc";
 	} | null>(null);
 
+	// Autonomous Pagination State
+	const [internalPage, setInternalPage] = React.useState(1);
+	const [internalPageSize, setInternalPageSize] = React.useState(10);
+
+	const isControlled = currentPage !== undefined;
+	const activePage = isControlled ? currentPage : internalPage;
+	const activePageSize = pageSize || internalPageSize;
+
 	const handleSort = (key: string) => {
 		let direction: "asc" | "desc" = "asc";
 		if (
@@ -91,6 +99,26 @@ export function DataTable<T>({
 		});
 		return sorted;
 	}, [data, sortConfig]);
+
+	const effectiveTotalPages = isControlled
+		? totalPages || 1
+		: Math.ceil(data.length / activePageSize);
+
+	const paginatedData = React.useMemo(() => {
+		if (isControlled) return sortedData;
+		const start = (activePage - 1) * activePageSize;
+		return sortedData.slice(start, start + activePageSize);
+	}, [sortedData, activePage, activePageSize, isControlled]);
+
+	const handlePageChange = (newPage: number) => {
+		if (isControlled) {
+			onPageChange?.(newPage);
+		} else {
+			setInternalPage(newPage);
+		}
+	};
+
+	const showFooter = isControlled || data.length > 10;
 
 	return (
 		<div
@@ -166,7 +194,7 @@ export function DataTable<T>({
 									</div>
 								</td>
 							</tr>
-						) : sortedData.length === 0 ? (
+						) : paginatedData.length === 0 ? (
 							<tr>
 								<td colSpan={columns.length} className="px-6 py-20 text-center">
 									<div className="flex flex-col items-center gap-3 opacity-30">
@@ -178,7 +206,7 @@ export function DataTable<T>({
 								</td>
 							</tr>
 						) : (
-							sortedData.map((row, rowIdx) => {
+							paginatedData.map((row, rowIdx) => {
 								const rowId = onRowIdCallback
 									? onRowIdCallback(row)
 									: (row as any)[rowIdAccessor as string] || rowIdx;
@@ -222,29 +250,35 @@ export function DataTable<T>({
 			</div>
 
 			{/* Pagination Footer */}
-			{(onPageChange || onPageSizeChange) && (
+			{showFooter && (
 				<div className="px-6 py-4 border-t border-border bg-secondary/10 flex items-center justify-between shrink-0">
 					<div className="flex items-center gap-4">
-						{onPageSizeChange && (
-							<div className="flex items-center gap-2">
-								<span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-									Show
-								</span>
-								<select
-									value={pageSize}
-									onChange={(e) => onPageSizeChange(Number(e.target.value))}
-									className="h-8 px-2 rounded-lg border border-slate-200 bg-white text-[10px] font-black outline-none focus:border-blue-400 cursor-pointer"
-								>
-									{[10, 20, 50, 100].map((size) => (
-										<option key={size} value={size}>
-											{size} Rows
-										</option>
-									))}
-								</select>
-							</div>
-						)}
+						<div className="flex items-center gap-2">
+							<span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+								Show
+							</span>
+							<select
+								value={activePageSize}
+								onChange={(e) => {
+									const newSize = Number(e.target.value);
+									if (onPageSizeChange) {
+										onPageSizeChange(newSize);
+									} else {
+										setInternalPageSize(newSize);
+										setInternalPage(1);
+									}
+								}}
+								className="h-8 px-2 rounded-lg border border-slate-200 bg-white text-[10px] font-black outline-none focus:border-blue-400 cursor-pointer"
+							>
+								{[10, 20, 50, 100].map((size) => (
+									<option key={size} value={size}>
+										{size} Rows
+									</option>
+								))}
+							</select>
+						</div>
 						<div className="hidden sm:block text-[10px] font-black uppercase tracking-widest text-slate-400">
-							Page {currentPage} of {totalPages || 1}
+							Page {activePage} of {effectiveTotalPages || 1}
 						</div>
 					</div>
 
@@ -252,8 +286,8 @@ export function DataTable<T>({
 						<B.Button
 							variant="outline"
 							size="sm"
-							onClick={() => onPageChange?.((currentPage || 1) - 1)}
-							disabled={currentPage === 1 || isLoading}
+							onClick={() => handlePageChange(activePage - 1)}
+							disabled={activePage === 1 || isLoading}
 							className="h-8 px-3 gap-2 bg-white"
 						>
 							<ChevronLeft size={14} />
@@ -262,8 +296,8 @@ export function DataTable<T>({
 						<B.Button
 							variant="outline"
 							size="sm"
-							onClick={() => onPageChange?.((currentPage || 1) + 1)}
-							disabled={currentPage === totalPages || isLoading}
+							onClick={() => handlePageChange(activePage + 1)}
+							disabled={activePage === effectiveTotalPages || isLoading}
 							className="h-8 px-3 gap-2 bg-white"
 						>
 							<span className="hidden sm:inline">Next</span>

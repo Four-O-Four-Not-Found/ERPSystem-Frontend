@@ -1,15 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { Wifi, Clock, User, Terminal } from 'lucide-react';
+import { Wifi, Clock, User, Terminal, LogOut } from 'lucide-react';
 import * as S from '../pages/POSTerminalV3.styles';
 
 interface SystemStatusHeaderV3Props {
     cashierName: string;
     terminalId: string;
+    onLogout?: () => void;
 }
 
 export const SystemStatusHeaderV3: React.FC<SystemStatusHeaderV3Props> = ({
     cashierName,
-    terminalId
+    terminalId,
+    onLogout
 }) => {
     const [time, setTime] = useState(new Date().toLocaleTimeString());
 
@@ -45,6 +47,16 @@ export const SystemStatusHeaderV3: React.FC<SystemStatusHeaderV3Props> = ({
                     <Clock size={14} />
                     <span className="text-[10px] font-bold uppercase tracking-widest tabular-nums">{time}</span>
                 </div>
+                {onLogout && (
+                    <button 
+                        onClick={onLogout}
+                        title="Sign Out / Terminate Session"
+                        className="ml-4 p-2 bg-rose-50 text-rose-500 rounded-lg hover:bg-rose-500 hover:text-white transition-all flex items-center gap-2 border border-rose-100"
+                    >
+                        <LogOut size={14} />
+                        <span className="text-[9px] font-black uppercase tracking-widest">Exit</span>
+                    </button>
+                )}
             </div>
         </S.Header>
     );

@@ -143,7 +143,7 @@ export default function LoginScreen() {
 						>
 							<label className="block">
 								<span className="mb-2 block text-sm font-medium text-slate-700">
-									Staff ID or Email
+									Email
 								</span>
 								<div className="relative">
 									<User
@@ -159,7 +159,7 @@ export default function LoginScreen() {
 											setErrorMessage("");
 										}}
 										className="h-12 w-full rounded-xl border border-white/40 bg-white/30 pl-12 pr-4 text-slate-900 outline-none transition backdrop-blur-sm placeholder:text-slate-400 focus:border-primary focus:ring-4 focus:ring-primary/10"
-										placeholder="Enter staff_id or email"
+										placeholder="Enter you email"
 									/>
 								</div>
 							</label>

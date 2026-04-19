@@ -1,20 +1,20 @@
 import { baseApi } from "../../../core/api/baseApi";
 
 export interface DashboardStats {
-  revenueToday: number;
-  ordersToday: number;
-  lowStockItems: number;
-  netProfitToday: number;
-  totalRevenue: number;
-  totalExpenses: number;
-  netProfit: number;
-  cashBalance: number;
-  accountsReceivable: number;
-  accountsPayable: number;
-  revenueChange: string;
-  ordersChange: string;
-  stockChange: string;
-  profitChange: string;
+  revenue_today: number;
+  orders_today: number;
+  low_stock_items: number;
+  net_profit_today: number;
+  total_revenue: number;
+  total_expenses: number;
+  net_profit: number;
+  cash_balance: number;
+  accounts_receivable: number;
+  accounts_payable: number;
+  revenue_change: string;
+  orders_change: string;
+  stock_change: string;
+  profit_change: string;
 }
 
 export interface ChartData {
@@ -24,14 +24,14 @@ export interface ChartData {
 }
 
 export interface RecentActivity {
-  recentTransactions: Array<{
+  recent_transactions: Array<{
     id: string;
     customer: string;
     amount: number;
     status: string;
     time: string;
   }>;
-  lowStockItems: Array<{
+  low_stock_items: Array<{
     sku: string;
     name: string;
     stock: number;

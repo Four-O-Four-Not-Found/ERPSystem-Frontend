@@ -206,22 +206,22 @@ export default function UserManagementPage() {
 						columns={[
 							{
 								header: "Timestamp",
-								accessorKey: "CreatedAt",
+								accessorKey: "created_at",
 								cell: ({ row }: any) => (
-									<span>{new Date(row.CreatedAt).toLocaleString()}</span>
+									<span>{new Date(row.created_at).toLocaleString()}</span>
 								),
 							},
 							{
 								header: "Action",
-								accessorKey: "Action",
+								accessorKey: "action",
 								cell: ({ row }: any) => (
 									<span className="font-black uppercase text-rose-600">
-										{row.Action}
+										{row.action}
 									</span>
 								),
 							},
-							{ header: "Operator", accessorKey: "PerformedBy" },
-							{ header: "Target ID", accessorKey: "RecordId" },
+							{ header: "Operator", accessorKey: "performed_by" },
+							{ header: "Target ID", accessorKey: "record_id" },
 						]}
 						onRowClick={(row) => setSelectedAuditLog(row)}
 						className="border-none shadow-none"

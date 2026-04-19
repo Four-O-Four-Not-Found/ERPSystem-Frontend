@@ -18,7 +18,7 @@ export const navItems = [
 		path: "/",
 		icon: LayoutDashboard,
 		label: "Dashboard",
-		roles: ["admin", "inventory_manager"],
+		roles: ["admin"],
 	},
 	{
 		path: "/admin/finance",
@@ -54,7 +54,7 @@ export const navItems = [
 		path: "/pos",
 		icon: ShoppingCart,
 		label: "POS Terminal",
-		roles: ["admin", "cashier", "inventory_manager"],
+		roles: ["cashier"],
 	},
 	{
 		path: "/dispatch",
