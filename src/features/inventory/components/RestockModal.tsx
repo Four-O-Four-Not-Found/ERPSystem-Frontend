@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import { X, Smartphone, ShoppingBag, Calculator } from "lucide-react";
-import { Product } from "../../../core/types/inventory";
+import { ProductView } from "../../../core/types/inventory";
 import { Supplier } from "../../../core/types/supplier";
 
 interface RestockModalProps {
-  product: Product;
+  product: ProductView;
   suppliers: Supplier[];
   onClose: () => void;
   onSubmit: (data: { supplierId: number; quantity: number; unitCost: number }) => void;
@@ -37,7 +37,7 @@ export default function RestockModal({
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-300">
-      <div className="w-full max-w-lg rounded-[2.5rem] bg-white p-8 shadow-2xl shadow-slate-200/50 animate-in zoom-in-95 duration-300">
+      <div className="w-full max-w-lg rounded-xl bg-white p-8 shadow-2xl shadow-slate-200/50 animate-in zoom-in-95 duration-300">
         <div className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-[1.25rem] bg-blue-50 text-blue-600">
@@ -56,7 +56,7 @@ export default function RestockModal({
           </button>
         </div>
 
-        <div className="mb-8 rounded-3xl bg-slate-50 p-6 border border-slate-100">
+        <div className="mb-8 rounded-xl bg-slate-50 p-6 border border-slate-100">
             <div className="flex items-center justify-between gap-4">
                 <div>
                     <h3 className="text-sm font-bold text-slate-900">{product.product_name}</h3>
@@ -81,7 +81,7 @@ export default function RestockModal({
             <select
               value={selectedSupplierId}
               onChange={(e) => setSelectedSupplierId(e.target.value)}
-              className="w-full rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-4 focus:ring-blue-400/5"
+              className="w-full rounded-xl border border-slate-200 bg-white px-5 py-4 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-4 focus:ring-blue-400/5"
               required
             >
               <option value="">Choose a supplier...</option>
@@ -103,7 +103,7 @@ export default function RestockModal({
                   type="number"
                   value={quantity}
                   onChange={(e) => setQuantity(e.target.value)}
-                  className="w-full rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-4 focus:ring-blue-400/5 placeholder:text-slate-300"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-5 py-4 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-4 focus:ring-blue-400/5 placeholder:text-slate-300"
                   required
                   min="1"
                 />
@@ -120,14 +120,14 @@ export default function RestockModal({
                   step="0.01"
                   value={unitCost}
                   onChange={(e) => setUnitCost(e.target.value)}
-                  className="w-full rounded-2xl border border-slate-200 bg-white pl-10 pr-5 py-4 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-4 focus:ring-blue-400/5 placeholder:text-slate-300"
+                  className="w-full rounded-xl border border-slate-200 bg-white pl-10 pr-5 py-4 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-4 focus:ring-blue-400/5 placeholder:text-slate-300"
                   required
                 />
               </div>
             </div>
           </div>
 
-          <div className="rounded-3xl bg-blue-600 p-6 text-white shadow-xl shadow-blue-200">
+          <div className="rounded-xl bg-blue-600 p-6 text-white shadow-xl shadow-blue-200">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10">
@@ -151,7 +151,7 @@ export default function RestockModal({
 
           <button
             type="submit"
-            className="w-full rounded-[1.5rem] bg-slate-900 py-5 text-sm font-black text-white shadow-xl shadow-slate-200 transition-all hover:bg-slate-800 hover:-translate-y-0.5 active:translate-y-0"
+            className="w-full rounded-lg bg-slate-900 py-5 text-sm font-black text-white shadow-xl shadow-slate-200 transition-all hover:bg-slate-800 hover:-translate-y-0.5 active:translate-y-0"
           >
             Confirm & Send SMS Order
           </button>

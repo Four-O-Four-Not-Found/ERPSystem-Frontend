@@ -28,18 +28,18 @@ export function useUsersPage() {
 
     const users = useMemo(() => {
         if (!pagedStaff?.data) return [];
-        return pagedStaff.data.map(s => ({
-            id: s.staffId,
+        return pagedStaff.data.map((s: any) => ({
+            id: s.staff_id,
             name: `${s.information?.firstname || ""} ${s.information?.lastname || ""}`.trim(),
             email: s.email,
-            phone: s.information?.phoneNumber || "",
-            role: s.staffType === "inventory_manager" ? "Inventory Manager" : s.staffType === "admin" ? "Admin" : "Cashier",
+            phone: s.information?.phone_number || "",
+            role: s.staff_type === "inventory_manager" ? "Inventory Manager" : s.staff_type === "admin" ? "Admin" : "Cashier",
             status: s.status === "active" ? "Active" : "Inactive"
         }));
     }, [pagedStaff]);
 
     const stats = useMemo(() => {
-        const active = users.filter(u => u.status === "Active").length;
+        const active = users.filter((u: any) => u.status === "Active").length;
         return {
             total: users.length,
             active,
@@ -49,7 +49,7 @@ export function useUsersPage() {
 
     const handleFieldChange = (field: string, value: string) => {
         setFormValues(prev => ({ ...prev, [field]: value }));
-        setErrors(prev => ({ ...prev, [field]: undefined }));
+        setErrors((prev: any) => ({ ...prev, [field]: undefined }));
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -61,11 +61,11 @@ export function useUsersPage() {
             } else {
                 await createStaff({
                     email: formValues.email,
-                    staffType: formValues.role,
+                    staff_type: formValues.role,
                     information: {
                         firstname: formValues.firstname,
                         lastname: formValues.lastname,
-                        phoneNumber: formValues.phone
+                        phone_number: formValues.phone
                     }
                 }).unwrap();
                 toast.success("User created successfully");

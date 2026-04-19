@@ -1,4 +1,5 @@
 import { ShoppingCart, Trash2, Minus, Plus } from "lucide-react";
+import { useEffect, useState } from "react";
 
 interface CartItem {
   product_id: number;
@@ -32,109 +33,85 @@ export default function CartSidebar({
   onCheckout,
 }: CartSidebarProps) {
   const total = subtotal + tax + deliveryFee;
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const checkMobile = () => window.innerWidth < 1024;
+    setIsMobile(checkMobile());
+    window.addEventListener('resize', () => setIsMobile(checkMobile()));
+  }, []);
 
   return (
-    <div className="flex h-full flex-col bg-white border-l border-slate-200 shadow-2xl">
-      <div className="border-b border-slate-100 p-6">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-            <ShoppingCart size={20} />
-          </div>
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">Current Order</h2>
-            <p className="text-xs font-medium text-slate-400">
-              {cart.reduce((sum, i) => sum + i.quantity, 0)} items in basket
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div className="flex-1 overflow-y-auto p-4 space-y-3">
+    <div className="flex h-full flex-col bg-transparent">
+      <div className="flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
         {cart.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center text-center p-8">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-slate-50 text-slate-300">
+          <div className="flex h-full flex-col items-center justify-center text-center p-8 opacity-40">
+            <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-xl bg-slate-50 border border-slate-100 text-slate-400">
               <ShoppingCart size={32} />
             </div>
-            <h3 className="text-sm font-semibold text-slate-900">Your cart is empty</h3>
-            <p className="mt-1 text-xs text-slate-500">Pick some products from the grid to start a new order.</p>
+            <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Terminal Idle</h3>
+            <p className="mt-2 text-[9px] font-bold text-slate-400 uppercase tracking-tight">Scan items to begin capture</p>
           </div>
         ) : (
-          cart.map((item) => (
-            <div key={item.product_id} className="group rounded-3xl border border-slate-100 bg-slate-50/50 p-4 transition-colors hover:bg-white hover:border-blue-100">
-              <div className="mb-3 flex items-start justify-between gap-3">
-                <div className="flex-1">
-                  <div className="text-sm font-semibold text-slate-900">{item.product_name}</div>
-                  <div className="text-[11px] font-medium text-slate-400">{item.sku}</div>
-                </div>
-                <button 
-                  onClick={() => onRemoveItem(item.product_id)}
-                  className="rounded-xl p-2 text-slate-300 transition-colors hover:bg-red-50 hover:text-red-500"
-                >
-                  <Trash2 size={16} />
-                </button>
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1 rounded-2xl border border-slate-200 bg-white p-1">
-                  <button 
-                    onClick={() => onUpdateQuantity(item.product_id, -1)}
-                    className="flex h-8 w-8 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-50"
-                  >
-                    <Minus size={14} />
-                  </button>
-                  <span className="w-8 text-center text-sm font-bold text-slate-900">{item.quantity}</span>
-                  <button 
-                    onClick={() => onUpdateQuantity(item.product_id, 1)}
-                    className="flex h-8 w-8 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-50"
-                  >
-                    <Plus size={14} />
-                  </button>
-                </div>
-                <div className="text-sm font-bold text-slate-900">
-                  {((item.price * item.quantity) / 100).toFixed(2)}
-                </div>
-              </div>
+          (
+            <div className="bg-white border border-slate-100 rounded-xl overflow-hidden shadow-sm">
+                <table className="w-full text-left">
+                    <thead className="bg-slate-50 border-b border-slate-100">
+                        <tr>
+                            <th className="px-5 py-3 text-[9px] font-black uppercase tracking-widest text-slate-400">Inventory</th>
+                            <th className="px-5 py-3 text-[9px] font-black uppercase tracking-widest text-slate-400 text-center">Qty</th>
+                            <th className="px-5 py-3 text-[9px] font-black uppercase tracking-widest text-slate-400 text-right">Net</th>
+                            <th className="px-5 py-3 text-[9px] font-black uppercase tracking-widest text-slate-400 text-center w-[10%]"></th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-50">
+                        {cart.map((item) => (
+                            <tr key={item.product_id} className="hover:bg-slate-50/50 transition-colors">
+                                <td className="px-5 py-3">
+                                    <div className="text-[10px] font-bold text-slate-900 uppercase truncate max-w-[120px]">{item.product_name}</div>
+                                    <div className="text-[8px] font-black text-slate-400 uppercase tracking-widest">{item.sku}</div>
+                                </td>
+                                <td className="px-5 py-3">
+                                    <div className="flex items-center justify-center gap-2">
+                                        <button onClick={() => onUpdateQuantity(item.product_id, -1)} className="text-slate-400 hover:text-slate-900 active:scale-90"><Minus size={10} /></button>
+                                        <span className="text-[10px] font-black text-slate-900 w-4 text-center">{item.quantity}</span>
+                                        <button onClick={() => onUpdateQuantity(item.product_id, 1)} className="text-slate-400 hover:text-slate-900 active:scale-90"><Plus size={10} /></button>
+                                    </div>
+                                </td>
+                                <td className="px-5 py-3 text-right">
+                                    <div className="text-[10px] font-black text-blue-600">₱{((item.price * item.quantity) / 100).toFixed(2)}</div>
+                                </td>
+                                <td className="px-5 py-4 text-center">
+                                    <button 
+                                      onClick={() => onRemoveItem(item.product_id)}
+                                      className="text-slate-600 hover:text-rose-500 transition-colors"
+                                    >
+                                      <Trash2 size={16} />
+                                    </button>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
             </div>
-          ))
+          )
         )}
       </div>
 
-      <div className="border-t border-slate-100 bg-white p-6">
-        <div className="mb-6 space-y-3">
-          <div className="flex justify-between text-sm">
-            <span className="font-medium text-slate-500">Subtotal</span>
-            <span className="font-bold text-slate-900">{(subtotal / 100).toFixed(2)}</span>
-          </div>
-          <div className="flex justify-between text-sm">
-            <span className="font-medium text-slate-500">Tax ({taxPercentage}%)</span>
-            <span className="font-bold text-slate-900">{(tax / 100).toFixed(2)}</span>
-          </div>
-          {deliveryFee > 0 && (
-            <div className="flex justify-between text-sm">
-              <span className="font-medium text-slate-500">Delivery Fee</span>
-              <span className="font-bold text-slate-900">{(deliveryFee / 100).toFixed(2)}</span>
-            </div>
-          )}
-          <div className="flex justify-between pt-4 border-t border-slate-100">
-            <span className="text-sm font-bold text-slate-900 uppercase tracking-wider">Total</span>
-            <span className="text-2xl font-black text-slate-900">{(total / 100).toFixed(2)}</span>
-          </div>
+      <div className="p-8 border-t border-slate-100 space-y-3 bg-slate-50/50">
+        <div className="flex justify-between items-center text-[9px] font-black uppercase tracking-widest">
+          <span className="text-slate-400">Net Ledger (Subtotal)</span>
+          <span className="text-slate-900">₱{(subtotal / 100).toFixed(2)}</span>
         </div>
-        <div className="flex flex-col gap-3">
-          <button
-            disabled={cart.length === 0}
-            onClick={onCheckout}
-            className="w-full rounded-2xl bg-blue-600 py-4 text-sm font-bold text-white shadow-lg shadow-blue-200 transition-all hover:bg-blue-700 hover:shadow-blue-300 disabled:bg-slate-200 disabled:shadow-none disabled:cursor-not-allowed"
-          >
-            Checkout Order
-          </button>
-          <button
-            disabled={cart.length === 0}
-            onClick={onClearCart}
-            className="w-full rounded-2xl bg-slate-50 py-3 text-xs font-bold text-slate-500 transition-colors hover:bg-red-50 hover:text-red-500 disabled:opacity-50"
-          >
-            Clear Basket
-          </button>
+        <div className="flex justify-between items-center text-[9px] font-black uppercase tracking-widest">
+          <span className="text-slate-400">Fiscal Contribution ({taxPercentage}%)</span>
+          <span className="text-slate-900">₱{(tax / 100).toFixed(2)}</span>
         </div>
+        {deliveryFee > 0 && (
+          <div className="flex justify-between items-center text-[9px] font-black uppercase tracking-widest">
+            <span className="text-slate-400">Logistics Levy</span>
+            <span className="text-slate-900">₱{(deliveryFee / 100).toFixed(2)}</span>
+          </div>
+        )}
       </div>
     </div>
   );

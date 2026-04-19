@@ -4,18 +4,24 @@ import Layout from "./components/Layout";
 import Dashboard from "./components/Dashboard";
 import { AuthProvider } from "./auth";
 import LoadingBar from "./components/LoadingBar";
-import LoadingScreen from "./components/LoadingScreen";
+import { LoadingIndicator } from "./components/LoadingIndicator";
 import ErrorScreen from "./components/ErrorScreen";
 
+import DeviceGuard from "./components/layout/DeviceGuard";
+
+
 // Lazy loaded feature pages
-const POSPage = lazy(() => import("../features/pos/pages/POSPage"));
+const POSPage = lazy(() => import("../features/pos/pages/POSTerminalV3"));
 const InventoryPage = lazy(() => import("../features/inventory/pages/InventoryPage"));
+const MobileInventoryView = lazy(() => import("../features/inventory/pages/MobileInventoryView"));
+const DeliveryBoard = lazy(() => import("../features/delivery/pages/DeliveryBoard"));
 const SupplierPage = lazy(() => import("../features/suppliers/pages/SupplierPage"));
 const FinancePage = lazy(() => import("../features/finance/pages/FinancePage"));
 const UserManagementPage = lazy(() => import("../features/users/pages/UserManagementPage"));
-const TransactionHistory = lazy(() => import("./components/TransactionHistory"));
+const SystemSettings = lazy(() => import("../features/settings/pages/SystemSettings"));
 const LoginScreen = lazy(() => import("./components/LoginScreen"));
 const ProfileScreen = lazy(() => import("./components/ProfileScreen"));
+import { LoadingPage } from "./components/LoadingPage";
 
 function SuspenseLayout() {
   return (
@@ -44,21 +50,50 @@ export const router = createBrowserRouter([
         Component: LoginScreen,
       },
       {
-        path: "/loading",
-        Component: LoadingScreen,
-      },
-      {
         path: "/",
         Component: Layout,
         errorElement: <ErrorScreen />,
         children: [
           { index: true, Component: Dashboard },
-          { path: "pos", Component: POSPage },
-          { path: "transactions", Component: TransactionHistory },
-          { path: "inventory", Component: InventoryPage },
-          { path: "suppliers", Component: SupplierPage },
-          { path: "finance", Component: FinancePage },
-          { path: "users", Component: UserManagementPage },
+          { 
+            path: "pos", 
+            element: (
+              <DeviceGuard allowed="any">
+                <POSPage />
+              </DeviceGuard>
+            )
+          },
+          { 
+            path: "loading", 
+            element: <LoadingPage />
+          },
+          { 
+            path: "warehouse", 
+            element: (
+              <DeviceGuard allowed="any">
+                <MobileInventoryView />
+              </DeviceGuard>
+            )
+          },
+          { 
+            path: "dispatch", 
+            element: (
+              <DeviceGuard allowed="any">
+                <DeliveryBoard />
+              </DeviceGuard>
+            )
+          },
+          {
+            path: "admin",
+            children: [
+              { index: true, Component: Dashboard },
+              { path: "inventory", Component: InventoryPage },
+              { path: "suppliers", Component: SupplierPage },
+              { path: "finance", Component: FinancePage },
+              { path: "users", Component: UserManagementPage },
+              { path: "settings", Component: SystemSettings },
+            ]
+          },
           { path: "profile", Component: ProfileScreen },
         ],
       },

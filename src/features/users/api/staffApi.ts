@@ -1,29 +1,21 @@
 import { baseApi } from "../../../core/api/baseApi";
-import { PaginatedResponse } from "../../../core/api/types";
-
-export interface Staff {
-	staffId: string;
-	staffType: "admin" | "cashier" | "inventory_manager";
-	email: string;
-	status: "active" | "inactive";
-	information?: {
-		firstname: string;
-		lastname: string;
-		phoneNumber?: string;
-	};
-}
+import { PaginatedResponse, PaginationParams } from "../../../core/api/types";
+import { Staff } from "../../../core/types/auth";
 
 export const staffApi = baseApi.injectEndpoints({
 	endpoints: (builder) => ({
-		getStaff: builder.query<
-			PaginatedResponse<Staff>,
-			{ pageNumber: number; pageSize: number }
-		>({
-			query: ({ pageNumber, pageSize }) => ({
-				url: "staff",
-				params: { pageNumber, pageSize },
+		getStaff: builder.query<PaginatedResponse<Staff>, PaginationParams>({
+			query: (params) => ({
+				url: "/staff",
+				params,
 			}),
-			providesTags: ["Staff"],
+			providesTags: (result: PaginatedResponse<Staff> | undefined) =>
+				result
+					? [
+							...result.data.map(({ staff_id }) => ({ type: "Staff" as const, id: staff_id })),
+							{ type: "Staff", id: "LIST" },
+					  ]
+					: [{ type: "Staff", id: "LIST" }],
 		}),
 		createStaff: builder.mutation<Staff, Partial<Staff>>({
 			query: (body) => ({
@@ -48,6 +40,18 @@ export const staffApi = baseApi.injectEndpoints({
 			}),
 			invalidatesTags: ["Staff"],
 		}),
+		uploadStaffCsv: builder.mutation<any, File>({
+			query: (file: File) => {
+				const formData = new FormData();
+				formData.append('file', file);
+				return {
+					url: 'staff/bulk-upload',
+					method: 'POST',
+					body: formData,
+				};
+			},
+			invalidatesTags: ["Staff"],
+		}),
 	}),
 });
 
@@ -56,4 +60,5 @@ export const {
 	useCreateStaffMutation,
 	useUpdateStaffMutation,
 	useToggleStaffStatusMutation,
+	useUploadStaffCsvMutation,
 } = staffApi;

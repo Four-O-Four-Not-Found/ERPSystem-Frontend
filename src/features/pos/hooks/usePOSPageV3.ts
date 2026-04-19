@@ -1,0 +1,120 @@
+import { useState, useMemo } from "react";
+import { useAppSelector, useAppDispatch } from "../../../app/store";
+import { 
+    addToCart as addToCartAction, 
+    updateCartQuantity, 
+    removeFromCart, 
+    clearCart,
+    suspendOrder,
+    resumeOrder,
+    removeSuspendedOrder,
+    setLastTransaction
+} from "../redux/posSlice";
+import { useGetProductsQuery } from "../../inventory/api/inventoryApi";
+import { 
+    useGetTransactionHistoryQuery, 
+    useCreateTransactionMutation,
+} from "../api/posApi";
+import { Product } from "../../../core/types/inventory";
+import { Order } from "../../../core/types/pos";
+import { toast } from "sonner";
+
+export function usePOSPageV3() {
+    const dispatch = useAppDispatch();
+    const { data: productsData, isLoading: inventoryLoading } = useGetProductsQuery({ pageNumber: 1, pageSize: 200 });
+    const { data: historyData, isLoading: historyLoading } = useGetTransactionHistoryQuery({ pageNumber: 1, pageSize: 20 });
+    const { cart, suspendedOrders, lastTransaction } = useAppSelector((state) => state.pos);
+    const { taxConfiguration } = useAppSelector((state) => state.finance);
+
+    const [amountReceived, setAmountReceived] = useState("");
+    const [paymentMethod, setPaymentMethod] = useState<'cash' | 'card' | null>(null);
+
+    const products = productsData?.data || [];
+
+    // Derived values
+    const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const tax = Math.round(subtotal * (taxConfiguration.percentage / 100));
+    const total = subtotal + tax;
+
+    const categories = useMemo(() => {
+        const cats = products.map((p: Product) => p.category).filter(Boolean);
+        return Array.from(new Set(cats)) as string[];
+    }, [products]);
+
+    // Handlers
+    const handleAddToCart = (product: Product, quantity: number = 1) => {
+        dispatch(addToCartAction({
+            product_id: product.product_id,
+            sku: product.sku,
+            product_name: product.product_name,
+            price: product.price,
+            quantity: quantity
+        }));
+        toast.success(`Added ${product.product_name}`);
+    };
+
+    const [createTransaction, { isLoading: isCreating }] = useCreateTransactionMutation();
+
+    const handleFinalizeOrder = async (cashierId: string) => {
+        if (cart.length === 0) return;
+
+        try {
+            const orderData: Partial<Order> = {
+                order_type: "instore",
+                payment_status: "paid",
+                fulfillment_warehouse_id: 1,
+                cashier_id: cashierId,
+                subtotal,
+                tax_amount: tax,
+                total_amount: total,
+                is_void: false,
+                date_time: new Date().toISOString(),
+                order_items: cart.map(item => ({
+                    product_id: item.product_id,
+                    quantity: item.quantity,
+                    unit_price: item.price
+                }))
+            };
+
+            const result = await createTransaction(orderData).unwrap();
+            dispatch(setLastTransaction(result));
+            toast.success("Transaction Complete");
+            dispatch(clearCart());
+            setAmountReceived("");
+            setPaymentMethod(null);
+        } catch (err: any) {
+            toast.error(err.data?.message || "Transaction failed");
+        }
+    };
+
+    return {
+        products,
+        categories,
+        cart,
+        suspendedOrders,
+        lastTransaction,
+        subtotal,
+        tax,
+        total,
+        amountReceived,
+        setAmountReceived,
+        paymentMethod,
+        setPaymentMethod,
+        handleAddToCart,
+        onUpdateQuantity: (id: number, delta: number) => dispatch(updateCartQuantity({ product_id: id, delta })),
+        onRemoveItem: (id: number) => dispatch(removeFromCart(id)),
+        onClearCart: () => dispatch(clearCart()),
+        onSuspendOrder: () => {
+            dispatch(suspendOrder());
+            toast.info("Transaction Suspended");
+        },
+        onResumeOrder: (id: string) => {
+            dispatch(resumeOrder(id));
+            toast.success("Transaction Resumed");
+        },
+        onRemoveSuspended: (id: string) => dispatch(removeSuspendedOrder(id)),
+        handleFinalizeOrder,
+        loading: inventoryLoading || historyLoading || isCreating,
+        recentHistory: historyData?.data || []
+    };
+}

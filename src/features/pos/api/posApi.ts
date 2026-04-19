@@ -1,17 +1,6 @@
 import { baseApi } from "../../../core/api/baseApi";
 import { PaginatedResponse, PaginationParams } from "../../../core/api/types";
-
-export interface Order {
-    orderId: string;
-    orderType: string;
-    dateTime: string;
-    cashierId: string;
-    subtotal: number;
-    taxAmount: number;
-    deliveryFee: number;
-    totalAmount: number;
-    isVoid: boolean;
-}
+import { Order } from "../../../core/types/pos";
 
 export const posApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
@@ -30,10 +19,23 @@ export const posApi = baseApi.injectEndpoints({
             }),
             invalidatesTags: ['POS', 'Inventory'],
         }),
+        getOrderById: builder.query<Order, string>({
+            query: (id) => `/pos/transaction/${id}`,
+            providesTags: (result, error, id) => [{ type: 'POS', id }],
+        }),
+        voidTransaction: builder.mutation<void, string>({
+            query: (id) => ({
+                url: `/pos/transaction/${id}/void`,
+                method: 'PATCH',
+            }),
+            invalidatesTags: ['POS', 'Inventory', 'Finance'],
+        }),
     }),
 });
 
 export const {
     useGetTransactionHistoryQuery,
     useCreateTransactionMutation,
+    useGetOrderByIdQuery,
+    useVoidTransactionMutation,
 } = posApi;

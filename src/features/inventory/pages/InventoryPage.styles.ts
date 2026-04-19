@@ -4,25 +4,20 @@ import { Card } from '../../../core/styles/BaseComponents.styles';
 
 export const InventoryContainer = styled.div`
   display: flex;
-  height: 100%;
+  height: calc(100vh - 64px); 
+  max-height: calc(100vh - 64px);
   flex-direction: column;
-  padding: 1.5rem 0.75rem;
-  
-  @media (min-width: 640px) {
-    padding: 1.5rem 1rem;
-  }
-  
-  @media (min-width: 1024px) {
-    padding: 1.5rem;
-  }
+  padding: 1rem 1.5rem;
+  overflow: hidden;
+  gap: 1rem;
 `;
 
 export const ControlCard = styled(Card)`
-  border-radius: 2rem;
-  padding: 1.5rem;
-  box-shadow: 0 20px 25px -5px ${theme.colors.black}0d, 0 8px 10px -6px ${theme.colors.black}0d;
+  border-radius: 1.5rem;
+  padding: 1.25rem;
+  box-shadow: ${theme.shadows.sm};
   flex-shrink: 0;
-  margin-bottom: 2rem;
+  margin-bottom: 0.25rem;
 `;
 
 export const SearchBarRow = styled.div`
@@ -95,7 +90,7 @@ export const ContentGrid = styled.div`
   gap: 2rem;
   min-height: 0;
   
-  @media (min-width: 1280px) {
+  @media (min-width: 1024px) {
     grid-template-columns: minmax(0, 1fr) 28rem;
   }
 `;

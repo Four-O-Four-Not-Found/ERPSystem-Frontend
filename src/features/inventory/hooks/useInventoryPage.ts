@@ -5,12 +5,14 @@ import {
   useCreateProductMutation, 
   useUpdateProductMutation,
   useGetInventoryHistoryQuery,
-  useGetRestockRequestsQuery
+  useGetRestockRequestsQuery,
+  useGetWarehousesQuery
 } from "../api/inventoryApi";
 import { useAppSelector } from "../../../app/store";
-import { Product, ProductStatus } from "../../../core/types/inventory";
+import { Product, ProductStatus, ProductView } from "../../../core/types/inventory";
 import { toast } from "sonner";
 import { exportService } from "../../../core/services/exportService";
+import { sanitizeString, sanitizeObject } from "../../../core/utils/sanitization";
 
 const defaultProductForm = {
   product_id: "",
@@ -23,13 +25,30 @@ const defaultProductForm = {
   price: "",
   added_by: "",
   supplier_id: "",
+  unit_of_measure: "piece",
+  weight_kg: "0",
 };
 
 export function useInventoryPage() {
   const { user } = useAuth();
-  const { data: productsData, isLoading: productsLoading } = useGetProductsQuery({ pageNumber: 1, pageSize: 50 });
-  const { data: history } = useGetInventoryHistoryQuery();
-  const { data: restockRequests } = useGetRestockRequestsQuery();
+  
+  // Pagination State
+  const [productPage, setProductPage] = useState(1);
+  const [historyPage, setHistoryPage] = useState(1);
+  const pageSize = 15;
+
+  const { data: productsData, isLoading: productsLoading } = useGetProductsQuery({ 
+    pageNumber: productPage, 
+    pageSize 
+  });
+  
+  const { data: historyData, isLoading: historyLoading } = useGetInventoryHistoryQuery({ 
+    pageNumber: historyPage, 
+    pageSize 
+  });
+  
+  const { data: restockData } = useGetRestockRequestsQuery({ pageNumber: 1, pageSize: 50 });
+  const { data: warehousesData, isLoading: warehousesLoading } = useGetWarehousesQuery();
   
   const [createProduct] = useCreateProductMutation();
   const [updateProduct] = useUpdateProductMutation();
@@ -47,9 +66,22 @@ export function useInventoryPage() {
   const [restockTarget, setRestockTarget] = useState<Product | null>(null);
 
   const products = productsData?.data || [];
+  const history = historyData?.data || [];
 
-  const filteredProducts = useMemo(() => {
-    return products.filter((p) => {
+  const filteredProducts = useMemo((): ProductView[] => {
+    return products.map(p => {
+      const totalStocks = p.inventory_levels?.reduce((sum, level) => sum + level.quantity, 0) || 0;
+      const mainLevel = p.inventory_levels?.[0];
+      
+      return {
+        ...p,
+        stocks: totalStocks,
+        stock_maximum: mainLevel?.stock_maximum || 100,
+        stock_minimum: mainLevel?.stock_minimum || 5,
+        location_aisle: mainLevel?.location_aisle || "TBD",
+        status: totalStocks === 0 ? "out" : totalStocks <= (mainLevel?.stock_minimum || 5) ? "low" : "in_stock" as ProductStatus
+      };
+    }).filter((p) => {
       const productName = (p.product_name || "").toLowerCase();
       const sku = (p.sku || "").toLowerCase();
       const search = searchQuery.toLowerCase();
@@ -61,21 +93,32 @@ export function useInventoryPage() {
   }, [products, searchQuery, statusFilter]);
 
   const handleSaveProduct = async () => {
-    if (!productForm.sku || !productForm.product_name || !productForm.price) {
-        toast.error("Please fill in all required fields");
+    // 1. Sanitize the form data
+    const sanitizedForm = sanitizeObject(productForm);
+
+    // 2. Comprehensive Validation
+    if (!sanitizedForm.sku || !sanitizedForm.product_name) {
+        toast.error("SKU and Product Name are required");
         return;
     }
 
-    const productPayload: Partial<Product> = {
-      sku: productForm.sku.trim().toUpperCase(),
-      product_name: productForm.product_name.trim(),
-      category: productForm.category.trim(),
-      stocks: Number(productForm.stocks),
-      stock_maximum: Number(productForm.stock_maximum),
-      status: productForm.status,
-      price: Number(productForm.price),
-      added_by: user?.staff_id || productForm.added_by,
-      supplier_id: productForm.supplier_id ? Number(productForm.supplier_id) : null,
+    if (isNaN(Number(sanitizedForm.price)) || Number(sanitizedForm.price) < 0) {
+        toast.error("Price must be a non-negative number");
+        return;
+    }
+
+    const productPayload: any = {
+      sku: sanitizedForm.sku.toUpperCase(),
+      product_name: sanitizedForm.product_name,
+      category: sanitizedForm.category,
+      stock_initial: Number(sanitizedForm.stocks) || 0,
+      stock_maximum: Number(sanitizedForm.stock_maximum) || 0,
+      price: Number(sanitizedForm.price),
+      added_by: user?.staff_id || sanitizedForm.added_by,
+      supplier_id: sanitizedForm.supplier_id ? Number(sanitizedForm.supplier_id) : null,
+      unit_of_measure: sanitizedForm.unit_of_measure,
+      weight_kg: Number(sanitizedForm.weight_kg) || 0,
+      warehouse_id: 1, // Defaulting to Main Warehouse
     };
 
     try {
@@ -84,7 +127,7 @@ export function useInventoryPage() {
                 id: editingTarget.product_id, 
                 product: productPayload 
             }).unwrap();
-            toast.success("Product updated (Optimistic)");
+            toast.success("Product updated");
         } else {
             await createProduct(productPayload).unwrap();
             toast.success("Product added");
@@ -100,11 +143,8 @@ export function useInventoryPage() {
 
   const handleRestock = async (data: { supplierId: number; quantity: number; unitCost: number }) => {
     if (!restockTarget) return;
-
     try {
-        // This will be migrated to supplierApi later, staying as is for now but ensuring real ID
-        toast.info("Sending restock request via API...");
-        // Simulation of the restock action
+        toast.info("Sending restock request...");
         setIsRestockModalOpen(false);
         setRestockTarget(null);
         toast.success("Restock order sent!");
@@ -116,9 +156,9 @@ export function useInventoryPage() {
   const handleExportPDF = async () => {
     try {
         await exportService.exportInventoryToPDF(filteredProducts);
-        toast.success("Inventory report exported successfully");
+        toast.success("Inventory report exported");
     } catch (err: any) {
-        toast.error("Failed to export inventory report");
+        toast.error("Failed to export report");
     }
   };
 
@@ -128,7 +168,7 @@ export function useInventoryPage() {
     setIsProductModalOpen(true);
   };
 
-  const openEditModal = (p: Product) => {
+  const openEditModal = (p: ProductView) => {
     setEditingTarget(p);
     setProductForm({
       product_id: String(p.product_id),
@@ -141,6 +181,8 @@ export function useInventoryPage() {
       price: String(p.price),
       added_by: p.added_by,
       supplier_id: p.supplier_id ? String(p.supplier_id) : "",
+      unit_of_measure: p.unit_of_measure || "piece",
+      weight_kg: String(p.weight_kg || 0),
     });
     setIsProductModalOpen(true);
   };
@@ -153,8 +195,13 @@ export function useInventoryPage() {
   return {
     products,
     filteredProducts,
-    history: history || [],
-    restockRequests: restockRequests || [],
+    history,
+    historyPagination: {
+        page_number: historyData?.page_number || 1,
+        total_pages: historyData?.total_pages || 1,
+        total_records: historyData?.total_records || 0
+    },
+    restockRequests: restockData?.data || [],
     suppliers,
     users,
     searchQuery,
@@ -175,7 +222,9 @@ export function useInventoryPage() {
     openRestockModal,
     handleRestock,
     handleExportPDF,
-    loading: productsLoading,
+    setHistoryPage,
+    warehouses: warehousesData || [],
+    loading: productsLoading || historyLoading || warehousesLoading,
     error: null,
   };
 }

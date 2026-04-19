@@ -1,11 +1,10 @@
 export type SupplierStatus = "active" | "inactive";
-export type PurchaseOrderStatus = "pending" | "in_transit" | "delivered";
+export type PurchaseOrderStatus = "draft" | "ordered" | "received" | "cancelled";
 
 export interface Supplier {
   supplier_id: number;
   supplier_name: string;
   contact_person: string;
-  categories: string;
   phone_number: string;
   email: string;
   status: SupplierStatus;
@@ -17,13 +16,31 @@ export interface SupplierPerformance {
   on_time_delivery: number;
 }
 
-export interface SupplierPurchaseOrder {
-  po_id: string;
-  supplier_id: number;
+export interface PurchaseOrderItem {
+  po_item_id?: number;
+  po_id?: string;
   product_id: number;
-  quantity: number;
-  date_to_deliver: string;
-  amount: number;
+  quantity_ordered: number;
+  unit_cost: number;
+  line_cost?: number;
+}
+
+export interface PurchaseOrder {
+  po_id?: string;
+  supplier_id: number;
+  ordered_by: string;
+  destination_warehouse_id: number;
   status: PurchaseOrderStatus;
-  notes: string;
+  total_cost: number;
+  created_at: string;
+  received_at?: string;
+  order_items: PurchaseOrderItem[];
+}
+
+export interface SupplierMessage {
+  message_id?: string;
+  supplier_id: number;
+  message_body: string;
+  status: "pending" | "sent" | "failed";
+  sent_at?: string;
 }

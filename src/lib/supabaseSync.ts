@@ -33,7 +33,7 @@ export async function syncArrayTableToSupabase<T extends Record<string, unknown>
 
   const keepValues = new Set(normalizedRows.map((row) => row[primaryKey]));
   const deleteValues = (existingRows ?? [])
-    .map((row) => row[primaryKey] as T[K])
+    .map((row) => (row as any)[primaryKey])
     .filter((value) => !keepValues.has(value));
 
   if (deleteValues.length === 0) {

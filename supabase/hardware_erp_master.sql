@@ -45,7 +45,7 @@ CREATE TABLE public.staffs (
   staff_id text NOT NULL,
   staff_type text NOT NULL CHECK (staff_type IN ('admin', 'cashier', 'inventory_manager')),
   email text NOT NULL UNIQUE,
-  password text NOT NULL,
+  password_hash text NOT NULL,
   status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'inactive')),
   CONSTRAINT staffs_pkey PRIMARY KEY (staff_id)
 );
@@ -71,6 +71,7 @@ RETURNS TABLE (
 ) 
 LANGUAGE plpgsql
 SECURITY DEFINER
+SET search_path = public, extensions
 AS $$
 BEGIN
   RETURN QUERY
@@ -84,7 +85,7 @@ BEGIN
   JOIN public.staff_information si ON s.staff_id = si.staff_id
   WHERE 
     (lower(s.email) = lower(login_identifier) OR lower(s.staff_id) = lower(login_identifier))
-    AND s.password = crypt(login_password, s.password)
+    AND s.password_hash = encode(digest(login_password, 'sha256'), 'hex')
     AND s.status = 'active'
   LIMIT 1;
 END;
@@ -230,12 +231,12 @@ GRANT ALL ON ALL FUNCTIONS IN SCHEMA public TO anon, authenticated;
 -- STEP 9: SEED DATA (Hardware Theme)
 -- ==========================================
 
--- 1. SEED STAFF (Human readable IDs, passwords in public table)
-INSERT INTO public.staffs (staff_id, staff_type, email, password) VALUES
-('STF-ADMIN-001', 'admin', 'admin@store.com', crypt('AdminPass123!', gen_salt('bf'))),
-('STF-INV-001', 'inventory_manager', 'inventory@store.com', crypt('InventoryPass123!', gen_salt('bf'))),
-('STF-CASH-001', 'cashier', 'cashier1@store.com', crypt('CashierPass123!', gen_salt('bf'))),
-('STF-CASH-002', 'cashier', 'cashier2@store.com', crypt('CashierPass2@store.com', gen_salt('bf')));
+-- 1. SEED STAFF (Hardware Rebranded Credentials)
+INSERT INTO public.staffs (staff_id, staff_type, email, password_hash) VALUES
+('STF-ADMIN-001', 'admin', 'boss@carcarhardware.ph', encode(digest('NewPassword123', 'sha256'), 'hex')),
+('STF-INV-001', 'inventory_manager', 'jun.p@carcarhardware.ph', encode(digest('NewPassword123', 'sha256'), 'hex')),
+('STF-CASH-001', 'cashier', 'maria.c@carcarhardware.ph', encode(digest('NewPassword123', 'sha256'), 'hex')),
+('STF-CASH-002', 'cashier', 'staff@carcarhardware.ph', encode(digest('NewPassword123', 'sha256'), 'hex'));
 
 INSERT INTO public.staff_information (staff_id, firstname, lastname, phone_number) VALUES
 ('STF-ADMIN-001', 'Sarah', 'Connor', '555-0100'),

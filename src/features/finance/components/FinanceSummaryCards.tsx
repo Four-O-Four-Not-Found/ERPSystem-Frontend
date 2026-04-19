@@ -17,7 +17,7 @@ interface FinanceSummaryCardsProps {
 export default function FinanceSummaryCards({ data, loading }: FinanceSummaryCardsProps) {
   if (loading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="flex flex-col gap-4">
         {[1, 2, 3, 4].map((i) => (
           <div key={i} className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm">
             <SkeletonBase width="40%" height="12px" />
@@ -30,8 +30,8 @@ export default function FinanceSummaryCards({ data, loading }: FinanceSummaryCar
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      {data.map((item, index) => {
+    <div className="flex gap-4 h-full">
+      {data.slice(0, 3).map((item, index) => {
         const Icon = item.icon;
         const isExpense = item.label.toLowerCase().includes("expense");
         const isPositiveTrend = item.trend === "up";
@@ -40,25 +40,21 @@ export default function FinanceSummaryCards({ data, loading }: FinanceSummaryCar
           : (isPositiveTrend ? "text-emerald-500 bg-emerald-50" : "text-red-500 bg-red-50");
 
         return (
-          <div key={index} className="group relative overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm transition-all hover:border-blue-400 hover:shadow-xl hover:shadow-blue-900/5">
+          <div key={index} className="flex-1 group relative overflow-hidden rounded-[1.5rem] border border-slate-200 bg-white p-4 shadow-sm transition-all hover:border-blue-400 hover:shadow-xl hover:shadow-blue-900/5">
             <div className="flex items-start justify-between">
               <div className="flex-1">
-                <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">{item.label}</p>
-                <p className="mt-3 text-3xl font-black text-slate-900">{item.value}</p>
-                <div className="mt-4 flex items-center gap-2">
-                  <div className={`flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-black uppercase tracking-wider ${trendColor}`}>
-                    {isPositiveTrend ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+                <p className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 font-mono">{item.label}</p>
+                <p className="mt-1 text-2xl font-black text-slate-900">{item.value}</p>
+                <div className="mt-2 flex items-center gap-2">
+                  <div className={`flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider ${trendColor}`}>
+                    {isPositiveTrend ? <TrendingUp size={10} /> : <TrendingDown size={10} />}
                     {item.change}
                   </div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">vs prev period</span>
                 </div>
               </div>
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-50 text-slate-400 transition-colors group-hover:bg-blue-600 group-hover:text-white">
-                <Icon size={24} />
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-50 text-slate-400 transition-colors group-hover:bg-blue-600 group-hover:text-white">
+                <Icon size={18} />
               </div>
-            </div>
-            <div className="absolute -bottom-1 -right-1 opacity-5 transition-transform group-hover:scale-110">
-                <Icon size={100} />
             </div>
           </div>
         );

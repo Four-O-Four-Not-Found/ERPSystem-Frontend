@@ -1,7 +1,4 @@
-import { useEffect } from "react";
 import { Hammer, Sparkles } from "lucide-react";
-import { Navigate, useNavigate, useSearchParams } from "react-router";
-import { roleAllowedRoutes, roleDefaultRoute, useAuth } from "../auth";
 
 function LoadingHammer() {
   return (
@@ -40,53 +37,6 @@ export function LoadingIndicator() {
       <div className="mt-3 h-1.5 w-24 overflow-hidden rounded-full bg-slate-300/70 sm:w-28">
         <div className="h-full w-1/2 animate-[loading-line_1.1s_ease-in-out_infinite] rounded-full bg-[linear-gradient(90deg,#166534_0%,#22c55e_50%,#dc2626_100%)]" />
       </div>
-    </div>
-  );
-}
-
-export default function LoadingScreen() {
-  const { isAuthenticated, user, logout } = useAuth();
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const mode = searchParams.get("mode");
-
-  const isLogoutMode = mode === "logout";
-
-  if (!isLogoutMode && (!isAuthenticated || !user)) {
-    return <Navigate to="/login" replace />;
-  }
-
-  let safeTarget = "/";
-  if (!isLogoutMode && user) {
-    const allowedRoutes = roleAllowedRoutes[user.staff_type];
-    const defaultTarget = roleDefaultRoute[user.staff_type];
-
-    if (!allowedRoutes || !defaultTarget) {
-      return <Navigate to="/login" replace />;
-    }
-
-    const requestedPath = searchParams.get("to") || defaultTarget;
-    safeTarget = allowedRoutes.includes(requestedPath)
-      ? requestedPath
-      : defaultTarget;
-  }
-
-  useEffect(() => {
-    const timeout = window.setTimeout(() => {
-      if (isLogoutMode) {
-        logout();
-        navigate("/login", { replace: true });
-      } else {
-        navigate(safeTarget, { replace: true, state: { fromLoading: true } });
-      }
-    }, 1600);
-
-    return () => window.clearTimeout(timeout);
-  }, [navigate, safeTarget, isLogoutMode, logout]);
-
-  return (
-    <div className="flex min-h-screen items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_top,_rgba(34,197,94,0.2),_transparent_30%),radial-gradient(circle_at_bottom_right,_rgba(239,68,68,0.16),_transparent_26%),linear-gradient(135deg,_#f4fbf3_0%,_#fffaf6_100%)] px-4 sm:px-6">
-      <LoadingIndicator />
     </div>
   );
 }

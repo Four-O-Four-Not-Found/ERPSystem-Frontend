@@ -32,7 +32,7 @@ export default function ExportModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/45" onClick={onClose} />
-      <div className="relative flex max-h-[86vh] w-full max-w-6xl flex-col overflow-hidden rounded-[2rem] bg-white shadow-2xl">
+      <div className="relative flex max-h-[86vh] w-full max-w-6xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-200 px-6 py-5">
           <div>
             <h2 className="text-xl font-semibold text-slate-900">Export Inventory Report</h2>
@@ -50,7 +50,7 @@ export default function ExportModal({
                 <select
                   value={exportFilters.dataset}
                   onChange={(e) => onSetExportFilters({ ...exportFilters, dataset: e.target.value })}
-                  className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 >
                   <option value="products">Products</option>
                   <option value="inventory_history">Inventory History</option>
@@ -126,7 +126,7 @@ export default function ExportModal({
               </div>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
-              <div className="overflow-hidden rounded-3xl border border-slate-200">
+              <div className="overflow-hidden rounded-xl border border-slate-200">
                 <table className="min-w-full">
                   <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
                     {/* Simplified head based on dataset */}
@@ -147,8 +147,8 @@ export default function ExportModal({
               </div>
             </div>
             <div className="flex flex-col gap-3 border-t border-slate-200 px-6 py-5 sm:flex-row sm:items-center sm:justify-end">
-              <button onClick={onClose} className="rounded-2xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
-              <button onClick={onExport} disabled={previewRows.length === 0} className="rounded-2xl bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300">Export PDF</button>
+              <button onClick={onClose} className="rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</button>
+              <button onClick={onExport} disabled={previewRows.length === 0} className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300">Export PDF</button>
             </div>
           </div>
         </div>

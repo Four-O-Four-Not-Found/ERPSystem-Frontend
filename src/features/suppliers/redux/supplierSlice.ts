@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-import { Supplier, SupplierPerformance, SupplierPurchaseOrder } from '../../../core/types/supplier';
+import { Supplier, SupplierPerformance, PurchaseOrder } from '../../../core/types/supplier';
 import { supplierService, RestockRequest } from '../../../core/services/supplierService';
 import { PaginationParams } from '../../../core/api/types';
 
@@ -9,7 +9,7 @@ interface SupplierState {
   totalPages: number;
   currentPage: number;
   performance: SupplierPerformance[];
-  purchaseOrders: SupplierPurchaseOrder[];
+  purchaseOrders: PurchaseOrder[];
   loading: boolean;
   error: string | null;
 }
@@ -55,9 +55,9 @@ const supplierSlice = createSlice({
       .addCase(fetchSuppliers.fulfilled, (state, action) => {
         state.loading = false;
         state.suppliers = action.payload.data;
-        state.totalRecords = action.payload.totalRecords;
-        state.totalPages = action.payload.totalPages;
-        state.currentPage = action.payload.pageNumber;
+        state.totalRecords = action.payload.total_records;
+        state.totalPages = action.payload.total_pages;
+        state.currentPage = action.payload.page_number;
       })
       .addCase(fetchSuppliers.rejected, (state, action) => {
         state.loading = false;

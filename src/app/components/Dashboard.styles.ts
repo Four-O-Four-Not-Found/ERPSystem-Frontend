@@ -12,21 +12,40 @@ export const DashboardGrid = styled.div`
   }
 `;
 
-export const KPICard = styled(Card)`
+export const KPICard = styled.div`
+  background: white;
+  padding: 2.5rem;
+  border-radius: 2.5rem;
+  border: 1px solid ${theme.colors.gray[100]};
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: ${theme.shadows.sm};
+
+  &:hover {
+    transform: translateY(-8px);
+    border-color: ${theme.colors.blue[400]}40;
+    box-shadow: ${theme.shadows.xl};
+
+    .kpi-icon-row {
+      background-color: ${theme.colors.blue[600]};
+      color: white;
+      transform: rotate(5deg) scale(1.1);
+    }
+  }
 `;
 
 export const KPIIconWrapper = styled.div`
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: ${theme.borderRadius.lg};
-  background-color: ${theme.colors.blue[50]};
+  height: 3.5rem;
+  width: 3.5rem;
+  border-radius: 1rem;
+  background-color: ${theme.colors.gray[50]};
+  color: ${theme.colors.gray[900]};
   display: flex;
   align-items: center;
   justify-content: center;
-  color: ${theme.colors.blue[600]};
+  transition: all 0.2s ease;
 `;
 
 export const ChartCard = styled(Card)`
@@ -70,33 +89,43 @@ export const ReportIconBox = styled.div<{ color: 'blue' | 'purple' | 'green' | '
 
 export const StyledTable = styled.table`
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   
   thead {
     background-color: ${theme.colors.gray[50]};
-    border-bottom: 1px solid ${theme.colors.gray[200]};
+    position: sticky;
+    top: 0;
+    z-index: 10;
   }
   
   th {
-    padding: 0.75rem 1rem;
+    padding: 1rem 1.5rem;
     text-align: left;
-    font-size: 0.75rem;
-    font-weight: ${theme.typography.fontWeight.medium};
-    color: ${theme.colors.gray[600]};
+    font-size: 0.625rem;
+    font-weight: 900;
+    color: ${theme.colors.slate[400]};
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.2em;
+    border-bottom: 1px solid ${theme.colors.gray[100]};
   }
   
   td {
-    padding: 0.75rem 1rem;
-    font-size: 0.875rem;
-    color: ${theme.colors.gray[900]};
+    padding: 1rem 1.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: ${theme.colors.slate[900]};
+    border-bottom: 1px solid ${theme.colors.gray[50]};
   }
   
   tbody tr {
-    border-bottom: 1px solid ${theme.colors.gray[200]};
+    transition: ${theme.transitions.fast};
     &:hover {
-      background-color: ${theme.colors.gray[50]};
+      background-color: ${theme.colors.blue[50]}33;
+      td { color: ${theme.colors.blue[600]}; }
+    }
+    &:last-child td {
+      border-bottom: none;
     }
   }
 `;

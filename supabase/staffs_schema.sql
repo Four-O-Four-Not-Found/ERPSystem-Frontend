@@ -4,7 +4,7 @@ create table if not exists public.staffs (
   staff_id text primary key,
   staff_type text not null check (staff_type in ('admin', 'cashier', 'inventory_manager')),
   email text not null unique,
-  password text not null,
+  password_hash text not null,
   status text not null default 'active' check (status in ('active', 'inactive'))
 );
 
@@ -30,7 +30,7 @@ select
   staff_type,
   email,
   status,
-  ''::text as password
+  ''::text as password_hash
 from public.staffs;
 
 alter table public.staffs enable row level security;
@@ -56,7 +56,7 @@ returns table (
 )
 language sql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
   select
     s.staff_id,
@@ -68,7 +68,7 @@ as $$
   join public.staff_information si on si.staff_id = s.staff_id
   where
     (lower(s.email) = lower(login_identifier) or lower(s.staff_id) = lower(login_identifier))
-    and s.password = extensions.crypt(login_password, s.password)
+    and s.password_hash = encode(digest(login_password, 'sha256'), 'hex')
     and s.status = 'active'
   limit 1;
 $$;
@@ -94,15 +94,15 @@ returns table (
 )
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 begin
-  insert into public.staffs (staff_id, staff_type, email, password, status)
+  insert into public.staffs (staff_id, staff_type, email, password_hash, status)
   values (
     new_staff_id,
     new_staff_type,
     lower(new_email),
-    extensions.crypt(new_password, extensions.gen_salt('bf')),
+    encode(digest(new_password, 'sha256'), 'hex'),
     new_status
   );
 
@@ -219,7 +219,7 @@ create or replace function public.change_staff_password(
 returns boolean
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   matched_staff_id text;
@@ -229,7 +229,7 @@ begin
   from public.staffs s
   where
     s.staff_id = target_staff_id
-    and s.password = extensions.crypt(current_password, s.password)
+    and s.password_hash = encode(digest(current_password, 'sha256'), 'hex')
     and s.status = 'active'
   limit 1;
 
@@ -238,7 +238,7 @@ begin
   end if;
 
   update public.staffs
-  set password = extensions.crypt(next_password, extensions.gen_salt('bf'))
+  set password_hash = encode(digest(next_password, 'sha256'), 'hex')
   where public.staffs.staff_id = target_staff_id;
 
   return true;
@@ -293,16 +293,16 @@ $$;
 
 grant execute on function public.delete_staff_account(text) to anon, authenticated;
 
-insert into public.staffs (staff_id, staff_type, email, password)
+insert into public.staffs (staff_id, staff_type, email, password_hash)
 values
-  ('STF-ADMIN-001', 'admin', 'admin@toolhub.com', extensions.crypt('Admin123!', extensions.gen_salt('bf'))),
-  ('STF-CASH-001', 'cashier', 'cashier@toolhub.com', extensions.crypt('Cashier123!', extensions.gen_salt('bf'))),
-  ('STF-INV-001', 'inventory_manager', 'inventory@toolhub.com', extensions.crypt('Inventory123!', extensions.gen_salt('bf')))
+  ('STF-ADMIN-001', 'admin', 'boss@carcarhardware.ph', encode(digest('NewPassword123', 'sha256'), 'hex')),
+  ('STF-CASH-001', 'cashier', 'maria.c@carcarhardware.ph', encode(digest('NewPassword123', 'sha256'), 'hex')),
+  ('STF-INV-001', 'inventory_manager', 'jun.p@carcarhardware.ph', encode(digest('NewPassword123', 'sha256'), 'hex'))
 on conflict (staff_id) do update
 set
   staff_type = excluded.staff_type,
   email = excluded.email,
-  password = excluded.password,
+  password_hash = excluded.password_hash,
   status = 'active';
 
 insert into public.staff_information (staff_id, firstname, lastname, middlename, address, phone_number, resume)

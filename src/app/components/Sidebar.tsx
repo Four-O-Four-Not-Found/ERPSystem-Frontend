@@ -8,11 +8,12 @@ import { getRoleDisplayName, getRoleInitial } from "../../core/utils/authUtils";
 
 interface SidebarProps {
 	collapsed: boolean;
+	mobileOpen?: boolean;
 	onToggle: () => void;
 	navItems: any[];
 }
 
-const Sidebar = ({ collapsed, onToggle, navItems }: SidebarProps) => {
+const Sidebar = ({ collapsed, mobileOpen, onToggle, navItems }: SidebarProps) => {
 	const [roleDropdownOpen, setRoleDropdownOpen] = useState(false);
 	const location = useLocation();
 	const navigate = useNavigate();
@@ -21,20 +22,20 @@ const Sidebar = ({ collapsed, onToggle, navItems }: SidebarProps) => {
 	if (!user) return null;
 
 	return (
-		<S.Sidebar $collapsed={collapsed}>
+		<S.Sidebar $collapsed={collapsed} $mobileOpen={mobileOpen}>
 			<S.SidebarHeader>
 				{!collapsed && (
 					<S.LogoContainer>
-						<S.LogoImage src="/logo.jpg" alt="Hardware ERP logo" />
+						<S.LogoImage src="/logo.jpg" alt="WareSense logo" />
 						<div>
 							<span className="block font-semibold text-slate-900 text-sm xl:text-base">
-								FLOREMI
+								WareSense
 							</span>
 						</div>
 					</S.LogoContainer>
 				)}
 				{collapsed && (
-					<S.LogoImage src="/logo.jpg" alt="Hardware ERP logo" />
+					<S.LogoImage src="/logo.jpg" alt="WareSense logo" />
 				)}
 				<button
 					onClick={onToggle}

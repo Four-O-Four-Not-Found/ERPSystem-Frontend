@@ -7,9 +7,13 @@ import {
     clearCart,
 } from "../redux/posSlice";
 import { useGetProductsQuery } from "../../inventory/api/inventoryApi";
-import { useGetTransactionHistoryQuery } from "../api/posApi";
+import { 
+    useGetTransactionHistoryQuery, 
+    useCreateTransactionMutation,
+    useVoidTransactionMutation
+} from "../api/posApi";
 import { Product } from "../../../core/types/inventory";
-import { Order } from "../../../core/types/pos";
+import { Order, OrderItem } from "../../../core/types/pos";
 import { toast } from "sonner";
 
 export function usePOSPage() {
@@ -71,7 +75,8 @@ export function usePOSPage() {
     const getAvailableStocks = (productId: number) => {
         const product = products.find((p: Product) => p.product_id === productId);
         const inCart = cart.find(i => i.product_id === productId)?.quantity || 0;
-        return (product?.stocks || 0) - inCart;
+        const totalStock = product?.inventory_levels?.reduce((sum, level) => sum + level.quantity, 0) || 0;
+        return totalStock - inCart;
     };
 
     const handleCheckout = () => {
@@ -92,14 +97,52 @@ export function usePOSPage() {
         }
     };
 
+    const [createTransaction, { isLoading: isCreating }] = useCreateTransactionMutation();
+    const [voidTransaction] = useVoidTransactionMutation();
+
+    const handleVoidReceipt = async (id: string | number) => {
+        try {
+            await voidTransaction(String(id)).unwrap();
+            toast.success("Transaction voided successfully");
+            setShowVoidModal(false);
+        } catch (err: any) {
+            toast.error(err.data?.message || "Failed to void transaction");
+        }
+    };
+
     const handleFinalizeOrder = async (cashierId: string) => {
         if (!pendingOrderType) return;
 
-        // Transaction creation will be refactored to mutations in Phase 4
-        toast.info("Finalizing transaction...");
-        setShowPaymentModal(false);
-        dispatch(clearCart());
-        toast.success("Order completed successfully");
+        try {
+            const orderData: Partial<Order> = {
+                order_type: pendingOrderType,
+                payment_status: "paid",
+                fulfillment_warehouse_id: 1, // Defaulting to Main Storefront Warehouse
+                cashier_id: cashierId,
+                subtotal,
+                tax_amount: tax,
+                delivery_fee: 0, // Should be calculated if delivery
+                total_amount: subtotal + tax,
+                is_void: false,
+                date_time: new Date().toISOString(),
+                order_items: cart.map(item => ({
+                    product_id: item.product_id,
+                    quantity: item.quantity,
+                    unit_price: item.price
+                }))
+            };
+
+            await createTransaction(orderData).unwrap();
+            
+            toast.success("Order completed successfully");
+            setShowPaymentModal(false);
+            dispatch(clearCart());
+            setAmountReceived("");
+            setPendingOrderType(null);
+        } catch (err: any) {
+            toast.error(err.data?.message || "Transaction failed");
+            console.error(err);
+        }
     };
 
     return {
@@ -134,7 +177,8 @@ export function usePOSPage() {
         onUpdateQuantity: (id: number, delta: number) => dispatch(updateCartQuantity({ product_id: id, delta })),
         onRemoveItem: (id: number) => dispatch(removeFromCart(id)),
         onClearCart: () => dispatch(clearCart()),
-        recentHistory: historyData?.data.map(o => ({ ...o, id: o.orderId })) || [],
+        handleVoidReceipt,
+        recentHistory: historyData?.data.map((o: any) => ({ ...o, id: o.order_id })) || [],
         loading: inventoryLoading || posLoading || historyLoading,
         error: null,
     };

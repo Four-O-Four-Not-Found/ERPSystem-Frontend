@@ -1,4 +1,6 @@
-import { ShoppingBag, Package, DollarSign, TrendingUp, Download, ChevronUp, ChevronDown } from "lucide-react";
+import { useState, useMemo } from "react";
+import { ShoppingBag, Package, DollarSign, TrendingUp, Download, ChevronUp, ChevronDown, ExternalLink, Search } from "lucide-react";
+import { useNavigate } from "react-router";
 import * as S from "../Dashboard.styles";
 import * as B from "../../../core/styles/BaseComponents.styles";
 
@@ -21,211 +23,209 @@ const DashboardReports = ({
   financialData,
   supplierData,
 }: DashboardReportsProps) => {
+  const navigate = useNavigate();
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const handleNavigate = (path: string) => {
+    navigate(path);
+  };
+
+  const reports = useMemo(() => [
+    {
+      id: "sales",
+      title: "Sales Summary Report",
+      description: "Revenue and order statistics",
+      icon: <ShoppingBag size={20} />,
+      color: "blue",
+      path: "/transactions",
+      data: salesData,
+      render: (data: any[]) => (
+        <S.StyledTable>
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th className="text-right">Revenue</th>
+              <th className="text-right">Orders</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.map((item) => (
+              <tr key={item.month}>
+                <td>{item.month}</td>
+                <td className="text-right font-medium">₱{(item.revenue || 0).toLocaleString()}</td>
+                <td className="text-right">{item.orders}</td>
+              </tr>
+            ))}
+          </tbody>
+        </S.StyledTable>
+      )
+    },
+    {
+      id: "inventory",
+      title: "Inventory Report",
+      description: "Stock levels and warehouse nodes",
+      icon: <Package size={20} />,
+      color: "purple",
+      path: "/inventory",
+      data: inventoryData,
+      render: (data: any[]) => (
+        <S.StyledTable>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Product Name</th>
+              <th className="text-right">Stock</th>
+              <th>Warehouse</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.map((item) => (
+              <tr key={item.sku}>
+                <td className="font-mono">{item.sku}</td>
+                <td>{item.name}</td>
+                <td className="text-right font-medium">{item.stock}</td>
+                <td>{item.warehouse}</td>
+                <td><S.StatusBadge status={item.status}>{item.status}</S.StatusBadge></td>
+              </tr>
+            ))}
+          </tbody>
+        </S.StyledTable>
+      )
+    },
+    {
+      id: "financial",
+      title: "Financial Report",
+      description: "Revenue, expenses, and profit breakdown",
+      icon: <DollarSign size={20} />,
+      color: "green",
+      path: "/finance",
+      data: financialData,
+      render: (data: any[]) => (
+        <S.StyledTable>
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th className="text-right">Revenue</th>
+              <th className="text-right">Expenses</th>
+              <th className="text-right">Profit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.map((item) => (
+              <tr key={item.month || item.id}>
+                <td>{item.month}</td>
+                <td className="text-right font-medium text-green-600">₱{(item.revenue || 0).toLocaleString()}</td>
+                <td className="text-right font-medium text-red-600">₱{(item.expenses || 0).toLocaleString()}</td>
+                <td className="text-right font-semibold">₱{(item.profit || 0).toLocaleString()}</td>
+              </tr>
+            ))}
+          </tbody>
+        </S.StyledTable>
+      )
+    },
+    {
+      id: "supplier",
+      title: "Supplier Performance",
+      description: "Ratings and delivery metrics",
+      icon: <TrendingUp size={20} />,
+      color: "orange",
+      path: "/suppliers",
+      data: supplierData,
+      render: (data: any[]) => (
+        <S.StyledTable>
+          <thead>
+            <tr>
+              <th>Supplier ID</th>
+              <th>Supplier Name</th>
+              <th className="text-right">Rating</th>
+              <th>Lead Time</th>
+              <th className="text-right">Total Orders</th>
+              <th className="text-right">On-Time %</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.map((supplier) => (
+              <tr key={supplier.id}>
+                <td className="font-mono">{supplier.id}</td>
+                <td>{supplier.name}</td>
+                <td className="text-right font-medium">{supplier.rating}/5.0</td>
+                <td>{supplier.leadTime}</td>
+                <td className="text-right">{supplier.orders}</td>
+                <td className="text-right font-medium">{supplier.onTime}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </S.StyledTable>
+      )
+    }
+  ], [salesData, inventoryData, financialData, supplierData]);
+
+  const filteredReports = reports.filter(r => 
+    r.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+    r.description.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
-    <div className="space-y-4">
-      {/* Sales Summary Report */}
-      <S.ReportCard>
-        <S.ReportHeader>
-          <div className="flex items-center gap-3">
-            <S.ReportIconBox color="blue">
-              <ShoppingBag size={20} />
-            </S.ReportIconBox>
-            <div>
-              <h3 className="font-medium text-gray-900">Sales Summary Report</h3>
-              <p className="text-xs text-gray-500 mt-0.5">Monthly revenue and order statistics</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <B.Button variant="primary" onClick={() => onGenerateReport("Sales Summary")}>
-              <Download size={16} />
-              Export CSV
-            </B.Button>
-            <B.IconButton onClick={() => toggleReport("sales")}>
-              {expandedReports.includes("sales") ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
-            </B.IconButton>
-          </div>
-        </S.ReportHeader>
-        {expandedReports.includes("sales") && (
-          <div className="p-5">
-            <div className="overflow-x-auto">
-              <S.StyledTable>
-                <thead>
-                  <tr>
-                    <th>Month</th>
-                    <th className="text-right">Revenue</th>
-                    <th className="text-right">Orders</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {salesData.map((item) => (
-                    <tr key={item.month}>
-                      <td>{item.month}</td>
-                      <td className="text-right font-medium">₱{(item.revenue || 0).toLocaleString()}</td>
-                      <td className="text-right">{item.orders}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </S.StyledTable>
-            </div>
-          </div>
-        )}
-      </S.ReportCard>
+    <div className="space-y-6">
+      <div className="flex items-center justify-between gap-4">
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+          <B.Input 
+            placeholder="Search reports (Inventory, Sales, Finance...)" 
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-10 h-11 text-xs font-black uppercase tracking-widest border-slate-200 bg-white shadow-sm"
+          />
+        </div>
+        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+          Showing {filteredReports.length} of {reports.length} Reports
+        </p>
+      </div>
 
-      {/* Inventory Report */}
-      <S.ReportCard>
-        <S.ReportHeader>
-          <div className="flex items-center gap-3">
-            <S.ReportIconBox color="purple">
-              <Package size={20} />
-            </S.ReportIconBox>
-            <div>
-              <h3 className="font-medium text-gray-900">Inventory Report</h3>
-              <p className="text-xs text-gray-500 mt-0.5">Current stock levels and warehouse locations</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <B.Button variant="primary" onClick={() => onGenerateReport("Inventory Report")}>
-              <Download size={16} />
-              Export CSV
-            </B.Button>
-            <B.IconButton onClick={() => toggleReport("inventory")}>
-              {expandedReports.includes("inventory") ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
-            </B.IconButton>
-          </div>
-        </S.ReportHeader>
-        {expandedReports.includes("inventory") && (
-          <div className="p-5">
-            <div className="overflow-x-auto">
-              <S.StyledTable>
-                <thead>
-                  <tr>
-                    <th>SKU</th>
-                    <th>Product Name</th>
-                    <th className="text-right">Stock</th>
-                    <th>Warehouse</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {inventoryData.map((item) => (
-                    <tr key={item.sku}>
-                      <td className="font-mono">{item.sku}</td>
-                      <td>{item.name}</td>
-                      <td className="text-right font-medium">{item.stock}</td>
-                      <td>{item.warehouse}</td>
-                      <td><S.StatusBadge status={item.status}>{item.status}</S.StatusBadge></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </S.StyledTable>
-            </div>
-          </div>
-        )}
-      </S.ReportCard>
+      <div className="space-y-4">
+        {filteredReports.map((report) => (
+          <S.ReportCard key={report.id}>
+            <S.ReportHeader>
+              <div className="flex items-center gap-3 cursor-pointer group" onClick={() => handleNavigate(report.path)}>
+                <S.ReportIconBox color={report.color as any}>
+                  {report.icon}
+                </S.ReportIconBox>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-black text-[10px] uppercase tracking-widest text-slate-400 group-hover:text-slate-900 transition-colors">{report.title}</h3>
+                    <ExternalLink size={12} className="text-slate-300 group-hover:text-slate-900 transition-colors" />
+                  </div>
+                  <p className="text-xs font-black text-slate-900 mt-0.5">{report.description}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <B.Button variant="outline" size="sm" onClick={(e) => { e.stopPropagation(); onGenerateReport(report.title); }}>
+                  <Download size={14} />
+                  CSV
+                </B.Button>
+                <B.IconButton onClick={(e) => { e.stopPropagation(); toggleReport(report.id); }}>
+                  {expandedReports.includes(report.id) ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+                </B.IconButton>
+              </div>
+            </S.ReportHeader>
+            {expandedReports.includes(report.id) && (
+              <div className="p-5">
+                <div className="overflow-x-auto">
+                  {report.render(report.data)}
+                </div>
+              </div>
+            )}
+          </S.ReportCard>
+        ))}
 
-      {/* Financial Report */}
-      <S.ReportCard>
-        <S.ReportHeader>
-          <div className="flex items-center gap-3">
-            <S.ReportIconBox color="green">
-              <DollarSign size={20} />
-            </S.ReportIconBox>
-            <div>
-              <h3 className="font-medium text-gray-900">Financial Report</h3>
-              <p className="text-xs text-gray-500 mt-0.5">Revenue, expenses, and profit breakdown</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <B.Button variant="primary" onClick={() => onGenerateReport("Financial Report")}>
-              <Download size={16} />
-              Export CSV
-            </B.Button>
-            <B.IconButton onClick={() => toggleReport("financial")}>
-              {expandedReports.includes("financial") ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
-            </B.IconButton>
-          </div>
-        </S.ReportHeader>
-        {expandedReports.includes("financial") && (
-          <div className="p-5">
-            <div className="overflow-x-auto">
-              <S.StyledTable>
-                <thead>
-                  <tr>
-                    <th>Month</th>
-                    <th className="text-right">Revenue</th>
-                    <th className="text-right">Expenses</th>
-                    <th className="text-right">Profit</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {financialData.map((item) => (
-                    <tr key={item.month || item.id}>
-                      <td>{item.month}</td>
-                      <td className="text-right font-medium text-green-600">₱{(item.revenue || 0).toLocaleString()}</td>
-                      <td className="text-right font-medium text-red-600">₱{(item.expenses || 0).toLocaleString()}</td>
-                      <td className="text-right font-semibold">₱{(item.profit || 0).toLocaleString()}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </S.StyledTable>
-            </div>
+        {filteredReports.length === 0 && (
+          <div className="py-20 text-center bg-slate-50 rounded-[2rem] border border-dashed border-slate-200">
+            <Search className="mx-auto text-slate-300 mb-4" size={32} />
+            <p className="text-xs font-black uppercase tracking-widest text-slate-400">No reports match your search criteria</p>
           </div>
         )}
-      </S.ReportCard>
-
-      {/* Supplier Performance Report */}
-      <S.ReportCard>
-        <S.ReportHeader>
-          <div className="flex items-center gap-3">
-            <S.ReportIconBox color="orange">
-              <TrendingUp size={20} />
-            </S.ReportIconBox>
-            <div>
-              <h3 className="font-medium text-gray-900">Supplier Performance Report</h3>
-              <p className="text-xs text-gray-500 mt-0.5">Ratings, lead times, and delivery metrics</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <B.Button variant="primary" onClick={() => onGenerateReport("Supplier Performance")}>
-              <Download size={16} />
-              Export CSV
-            </B.Button>
-            <B.IconButton onClick={() => toggleReport("supplier")}>
-              {expandedReports.includes("supplier") ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
-            </B.IconButton>
-          </div>
-        </S.ReportHeader>
-        {expandedReports.includes("supplier") && (
-          <div className="p-5">
-            <div className="overflow-x-auto">
-              <S.StyledTable>
-                <thead>
-                  <tr>
-                    <th>Supplier ID</th>
-                    <th>Supplier Name</th>
-                    <th className="text-right">Rating</th>
-                    <th>Lead Time</th>
-                    <th className="text-right">Total Orders</th>
-                    <th className="text-right">On-Time %</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {supplierData.map((supplier) => (
-                    <tr key={supplier.id}>
-                      <td className="font-mono">{supplier.id}</td>
-                      <td>{supplier.name}</td>
-                      <td className="text-right font-medium">{supplier.rating}/5.0</td>
-                      <td>{supplier.leadTime}</td>
-                      <td className="text-right">{supplier.orders}</td>
-                      <td className="text-right font-medium">{supplier.onTime}%</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </S.StyledTable>
-            </div>
-          </div>
-        )}
-      </S.ReportCard>
+      </div>
     </div>
   );
 };

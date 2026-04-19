@@ -1,7 +1,7 @@
-import type { Product } from "../types/inventory";
+import type { ProductView } from "../types/inventory";
 
 export const exportService = {
-  async exportInventoryToPDF(products: Product[]) {
+  async exportInventoryToPDF(products: ProductView[]) {
     // Dynamically import jspdf and jspdf-autotable to keep the main bundle thin
     const { jsPDF } = await import("jspdf");
     const { default: autoTable } = await import("jspdf-autotable");

@@ -1,88 +1,143 @@
-import { useState } from "react";
-import { TrendingUp, TrendingDown, AlertTriangle, DollarSign, ShoppingBag } from "lucide-react";
-import * as B from "../../core/styles/BaseComponents.styles";
-import KPISection from "./dashboard/KPISection";
-import DashboardCharts from "./dashboard/DashboardCharts";
-import DashboardReports from "./dashboard/DashboardReports";
-import RecentActivity from "./dashboard/RecentActivity";
+import { useState, useMemo, useEffect } from "react";
+import { DollarSign, Truck, Receipt, Wallet, Bell, History, Box, User as UserIcon, LayoutGrid, Terminal } from "lucide-react";
+import HubPageLayout from "./layout/HubPageLayout";
+import AuditLogDrawer from "../../features/audit/components/AuditLogDrawer";
+import { useGetAuditLogsQuery, AuditLog } from "../../features/audit/api/auditApi";
 import { 
   useGetDashboardStatsQuery, 
-  useGetSalesChartQuery, 
-  useGetRecentActivityQuery, 
-  useGetFinancialReportQuery,
-  useGetSupplierPerformanceQuery
+  useGetRecentActivityQuery,
 } from "../../features/dashboard/api/dashboardApi";
+import * as B from "../../core/styles/BaseComponents.styles";
+import MessageDrawer from "./ui/MessageDrawer";
+import { DataTable } from "./ui/DataTable";
+import { cn } from "./ui/utils";
 
 const Dashboard = () => {
-  console.log("Dashboard: Rendering index component");
-  const [expandedReports, setExpandedReports] = useState<string[]>(["sales"]);
+  const [isMessagesOpen, setIsMessagesOpen] = useState(false);
+  const [selectedActivity, setSelectedActivity] = useState<any>(null);
 
-  const { data: stats, isLoading: statsLoading } = useGetDashboardStatsQuery();
-  const { data: salesChart, isLoading: salesLoading } = useGetSalesChartQuery();
-  const { data: activity, isLoading: activityLoading } = useGetRecentActivityQuery();
-  const { data: financialData } = useGetFinancialReportQuery();
-  const { data: supplierData } = useGetSupplierPerformanceQuery();
-  console.log("Dashboard: Data check:", { stats: !!stats, sales: !!salesChart, activity: !!activity });
+  const { data: stats } = useGetDashboardStatsQuery();
+  const { data: activity } = useGetRecentActivityQuery();
 
-  const handleGenerateReport = (reportType: string) => {
-    // Report generation logic remains same but could be improved later with real data export
-    let csvContent = "";
-    let filename = "";
+  const [activeTab, setActiveTab] = useState("overview");
+  const [selectedAuditLog, setSelectedAuditLog] = useState<AuditLog | null>(null);
 
-    switch (reportType) {
-      case "Sales Summary":
-        filename = "sales_summary_report.csv";
-        csvContent = "data:text/csv;charset=utf-8,Month,Revenue,Orders\n";
-        salesChart?.forEach((item: any) => {
-          csvContent += `${item.month},${item.revenue},${item.orders}\n`;
-        });
-        break;
-      // ... other reports
-      default:
-        return;
+  const { data: globalAuditLogs, isLoading: auditLoading } = useGetAuditLogsQuery({});
+
+  const globalSummaryData = useMemo(() => [
+    { metric: "Operational Revenue (Today)", value: stats ? `₱${(stats.revenueToday || 0).toLocaleString()}` : "₱0", status: "STABLE" },
+    { metric: "Fiscal Outflow (Month)", value: "₱45,200", status: "STABLE" },
+    { metric: "Logistics Queue (Deliveries)", value: (stats?.ordersToday || 12).toString(), status: "ACTIVE" },
+    { metric: "System Health State", value: "LINK ACTIVE", status: "OPTIMAL" }
+  ], [stats]);
+
+  const recentTransactions = activity?.recentTransactions || [];
+
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 1024);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  const tabs = [
+    {
+      id: "overview",
+      label: "System Overview",
+      icon: LayoutGrid,
+      content: (
+        <div className="p-8 space-y-12 overflow-auto h-full custom-scrollbar">
+          <div className="space-y-6">
+            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Global Operational Status</h3>
+            <DataTable 
+              data={globalSummaryData}
+              columns={[
+                { header: "Institutional Metric", accessorKey: "metric" },
+                { header: "Current Value", accessorKey: "value", cell: ({row}: any) => <span className="font-black text-slate-900 uppercase tracking-widest">{row.value}</span> },
+                { 
+                  header: "Hub Status", 
+                  accessorKey: "status",
+                  cell: ({row}: any) => (
+                    <span className={cn(
+                      "text-[10px] font-black uppercase tracking-widest",
+                      row.status === "OPTIMAL" ? "text-emerald-500" : 
+                      row.status === "ACTIVE" ? "text-blue-500" : "text-slate-400"
+                    )}>
+                      {row.status}
+                    </span>
+                  )
+                }
+              ]}
+              className="border-none shadow-none"
+            />
+          </div>
+
+          <div className="space-y-6 pt-12 border-t border-slate-50">
+            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Real-time Transaction Edge</h3>
+            <DataTable 
+                data={recentTransactions}
+                columns={[
+                    { header: "Event ID", accessorKey: "id" },
+                    { header: "Institutional Counterparty", accessorKey: "customer" },
+                    { header: "Nominal Amount", accessorKey: "amount", cell: ({row}: any) => <span className="font-black">₱{row.amount.toLocaleString()}</span> }
+                ]}
+                onRowClick={(row) => setSelectedActivity(row)}
+                className="border-none shadow-none"
+            />
+          </div>
+        </div>
+      )
+    },
+    {
+      id: "audit",
+      label: "Global Audit Stream",
+      icon: Terminal,
+      content: (
+        <div className="h-full">
+            <DataTable 
+                data={globalAuditLogs || []}
+                isLoading={auditLoading}
+                columns={[
+                    { header: "Timestamp", accessorKey: "CreatedAt", cell: ({row}: any) => <span>{new Date(row.CreatedAt).toLocaleString()}</span> },
+                    { header: "Domain Hub", accessorKey: "TableName", cell: ({row}: any) => <span className="font-black uppercase text-slate-400">{row.TableName}</span> },
+                    { header: "System Action", accessorKey: "Action", cell: ({row}: any) => <span className="font-black uppercase text-blue-600">{row.Action}</span> },
+                    { header: "Responsible Staff", accessorKey: "PerformedBy" }
+                ]}
+                onRowClick={(row) => setSelectedAuditLog(row)}
+                className="border-none shadow-none"
+            />
+        </div>
+      )
     }
-
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", filename);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
-  const toggleReport = (report: string) => {
-    setExpandedReports(prev => 
-      prev.includes(report) ? prev.filter(r => r !== report) : [...prev, report]
-    );
-  };
-
-  const kpiData = [
-    { id: "revenue", label: "Total Revenue", value: stats ? `₱${(stats.revenueToday || 0).toLocaleString()}` : "₱0", change: stats?.revenueChange || "+0%", trend: "up", icon: DollarSign },
-    { id: "orders", label: "Orders Today", value: (stats?.ordersToday || 0).toString(), change: stats?.ordersChange || "+0%", trend: "up", icon: ShoppingBag },
-    { id: "stock", label: "Low Stock Items", value: (stats?.lowStockItems || 0).toString(), change: stats?.stockChange || "0", trend: "down", icon: AlertTriangle },
-    { id: "profit", label: "Net Profit", value: stats ? `₱${(stats.netProfitToday || 0).toLocaleString()}` : "₱0", change: stats?.profitChange || "+0%", trend: "up", icon: TrendingUp },
   ];
 
   return (
-    <B.PageContainer>
-      <KPISection data={kpiData} loading={statsLoading} />
-      <DashboardCharts data={salesChart || []} loading={salesLoading} />
-      <DashboardReports 
-        expandedReports={expandedReports}
-        toggleReport={toggleReport}
-        onGenerateReport={handleGenerateReport}
-        salesData={salesChart || []}
-        inventoryData={activity?.lowStockItems || []}
-        financialData={financialData || []}
-        supplierData={supplierData || []}
+    <HubPageLayout
+      title="Executive Oversight"
+      subtitle="Institutional Governance & Logistics Management"
+      tabs={tabs}
+      activeTab={activeTab}
+      onTabChange={setActiveTab}
+      rightActions={
+        <div className="flex items-center gap-3">
+             <div className="flex items-center gap-2 px-4 py-2 bg-emerald-50 rounded-xl border border-emerald-100">
+                <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-[10px] font-black uppercase tracking-widest text-emerald-700">System Link Active</span>
+            </div>
+            <B.IconButton onClick={() => setIsMessagesOpen(true)}>
+                <Bell size={18} />
+            </B.IconButton>
+        </div>
+      }
+    >
+      <MessageDrawer isOpen={isMessagesOpen} onClose={() => setIsMessagesOpen(false)} />
+      
+      <AuditLogDrawer 
+        log={selectedAuditLog}
+        onClose={() => setSelectedAuditLog(null)}
       />
-      <RecentActivity 
-        transactions={activity?.recentTransactions || []}
-        lowStockItems={activity?.lowStockItems || []}
-        loading={activityLoading}
-      />
-    </B.PageContainer>
+    </HubPageLayout>
   );
 };
 

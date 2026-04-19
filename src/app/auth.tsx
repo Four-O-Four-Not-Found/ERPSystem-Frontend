@@ -7,19 +7,41 @@ import {
   useState,
 } from "react";
 import { supabase } from "../lib/supabase";
+import { auditApi } from "../features/audit/api/auditApi";
 
 export type UserRole = "admin" | "cashier" | "inventory_manager";
 
 export const roleDefaultRoute: Record<UserRole, string> = {
   admin: "/",
   cashier: "/pos",
-  inventory_manager: "/inventory",
+  inventory_manager: "/",
 };
 
 export const roleAllowedRoutes: Record<UserRole, string[]> = {
-  admin: ["/", "/transactions", "/inventory", "/suppliers", "/finance", "/users", "/profile"],
-  cashier: ["/pos", "/transactions", "/profile"],
-  inventory_manager: ["/inventory", "/suppliers", "/profile"],
+  admin: [
+    "/", 
+    "/admin/inventory", 
+    "/admin/suppliers", 
+    "/admin/finance", 
+    "/admin/users", 
+    "/admin/transactions", 
+    "/admin/settings",
+    "/profile", 
+    "/pos", 
+    "/warehouse", 
+    "/dispatch"
+  ],
+  cashier: ["/pos", "/admin/transactions", "/profile"],
+  inventory_manager: [
+    "/",
+    "/admin/inventory", 
+    "/admin/suppliers", 
+    "/admin/transactions",
+    "/profile", 
+    "/warehouse", 
+    "/dispatch",
+    "/pos"
+  ],
 };
 
 type AuthUser = {
@@ -55,7 +77,7 @@ type AuthContextValue = {
   updateUserProfile: (profile: Partial<Pick<AuthUser, "firstname" | "lastname">>) => void;
 };
 
-const AUTH_STORAGE_KEY = "hardware-erp-auth";
+const AUTH_STORAGE_KEY = "waresense-auth";
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
@@ -65,6 +87,7 @@ function isUserRole(value: unknown): value is UserRole {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [createAuditLog] = auditApi.useCreateAuditLogMutation();
   console.log("AuthProvider: Current user state:", user);
 
   useEffect(() => {
@@ -141,6 +164,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setUser(nextUser);
       window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
+      
+      // Fire and forget audit log
+      createAuditLog({
+        Action: "LOGIN",
+        PerformedBy: nextUser.staff_id,
+        TableName: "Staff",
+        RecordId: nextUser.staff_id,
+        NewData: JSON.stringify({ email: nextUser.email, role: nextUser.staff_type })
+      });
+
       return { success: true, role: nextUser.staff_type };
     } catch (error) {
       console.error("Login connection error:", error);
@@ -152,6 +185,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = () => {
+    if (user) {
+      createAuditLog({
+        Action: "LOGOUT",
+        PerformedBy: user.staff_id,
+        TableName: "Staff",
+        RecordId: user.staff_id
+      });
+    }
     setUser(null);
     window.localStorage.removeItem(AUTH_STORAGE_KEY);
   };

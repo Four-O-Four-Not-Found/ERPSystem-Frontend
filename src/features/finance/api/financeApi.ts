@@ -1,10 +1,11 @@
 import { baseApi } from "../../../core/api/baseApi";
+import { PaginatedResponse, PaginationParams } from "../../../core/api/types";
 
 export interface FinanceSummary {
-  totalRevenue: number;
-  totalExpenses: number;
-  netProfit: number;
-  cashBalance: number;
+  total_revenue: number;
+  total_expenses: number;
+  net_profit: number;
+  cash_balance: number;
 }
 
 export interface FinanceChartEntry {
@@ -38,6 +39,22 @@ export const financeApi = baseApi.injectEndpoints({
       }),
       providesTags: ['Finance'],
     }),
+    createExpense: builder.mutation<Transaction, Partial<Transaction>>({
+      query: (expense) => ({
+        url: '/finance/expense',
+        method: 'POST',
+        body: expense,
+      }),
+      invalidatesTags: ['Finance'],
+    }),
+    updateExpenseStatus: builder.mutation<void, { id: string | number; status: string }>({
+      query: ({ id, status }) => ({
+        url: `/finance/expense/${id}/status`,
+        method: 'PATCH',
+        body: { status },
+      }),
+      invalidatesTags: ['Finance'],
+    }),
   }),
 });
 
@@ -45,4 +62,6 @@ export const {
   useGetFinanceSummaryQuery,
   useGetRevenueExpenseReportQuery,
   useGetTransactionsQuery,
+  useCreateExpenseMutation,
+  useUpdateExpenseStatusMutation,
 } = financeApi;

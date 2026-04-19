@@ -3,33 +3,30 @@ import { theme } from '../../../core/styles/theme';
 
 export const FinanceContainer = styled.div`
   display: flex;
-  height: 100%;
   flex-direction: column;
+  height: calc(100vh - 64px);
+  max-height: calc(100vh - 64px);
   background-color: ${theme.colors.gray[50]};
-  padding: 2rem 1.5rem;
-  gap: 2rem;
-  
-  @media (min-width: 768px) {
-    padding: 2.5rem 2rem;
-  }
+  padding: 1rem;
+  gap: 1rem;
+  overflow: hidden;
 `;
 
 export const PageHeader = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.125rem;
   
   h1 {
-    font-size: 1.875rem;
+    font-size: 1rem;
+    text-transform: uppercase;
     font-weight: 900;
     color: ${theme.colors.gray[900]};
-    letter-spacing: -0.025em;
+    letter-spacing: 0.05em;
   }
   
   p {
-    font-size: 0.875rem;
-    font-weight: ${theme.typography.fontWeight.medium};
-    color: ${theme.colors.gray[500]};
+    display: none;
   }
 `;
 

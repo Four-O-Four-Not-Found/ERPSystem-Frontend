@@ -1,5 +1,5 @@
 import { baseApi } from "../../../core/api/baseApi";
-import { Product, InventoryHistoryEntry, RestockRequest } from "../../../core/types/inventory";
+import { Product, InventoryHistoryEntry, RestockRequest, Warehouse } from "../../../core/types/inventory";
 import { PaginatedResponse, PaginationParams } from "../../../core/api/types";
 
 export const inventoryApi = baseApi.injectEndpoints({
@@ -48,13 +48,67 @@ export const inventoryApi = baseApi.injectEndpoints({
       },
       invalidatesTags: (result: any, error: any, { id }: { id: number }) => [{ type: 'Inventory', id }],
     }),
-    getInventoryHistory: builder.query<InventoryHistoryEntry[], void>({
-      query: () => '/inventory/history',
+    getInventoryHistory: builder.query<PaginatedResponse<InventoryHistoryEntry>, PaginationParams>({
+      query: (params) => ({
+        url: '/inventory/history',
+        params,
+      }),
       providesTags: ['Inventory'],
     }),
-    getRestockRequests: builder.query<RestockRequest[], void>({
-      query: () => '/inventory/restock-requests',
+    getRestockRequests: builder.query<PaginatedResponse<RestockRequest>, PaginationParams>({
+      query: (params) => ({
+        url: '/inventory/restock-requests',
+        params,
+      }),
       providesTags: ['Inventory'],
+    }),
+    getWarehouses: builder.query<Warehouse[], void>({
+      query: () => '/inventory/warehouses',
+      providesTags: ['Inventory'],
+    }),
+    createWarehouse: builder.mutation<Warehouse, Partial<Warehouse>>({
+      query: (warehouse) => ({
+        url: '/inventory/warehouses',
+        method: 'POST',
+        body: warehouse,
+      }),
+      invalidatesTags: ['Inventory'],
+    }),
+    updateWarehouse: builder.mutation<void, { id: number; warehouse: Partial<Warehouse> }>({
+      query: ({ id, warehouse }) => ({
+        url: `/inventory/warehouses/${id}`,
+        method: 'PUT',
+        body: warehouse,
+      }),
+      invalidatesTags: ['Inventory'],
+    }),
+    uploadProductsCsv: builder.mutation<any, File>({
+      query: (file: File) => {
+        const formData = new FormData();
+        formData.append('file', file);
+        return {
+          url: '/inventory/products/bulk-upload',
+          method: 'POST',
+          body: formData,
+        };
+      },
+      invalidatesTags: [{ type: 'Inventory', id: 'LIST' }],
+    }),
+    uploadWarehousesCsv: builder.mutation<any, File>({
+      query: (file: File) => {
+        const formData = new FormData();
+        formData.append('file', file);
+        return {
+          url: '/inventory/warehouses/bulk-upload',
+          method: 'POST',
+          body: formData,
+        };
+      },
+      invalidatesTags: ['Inventory'],
+    }),
+    getProductBySku: builder.query<Product, string>({
+      query: (sku) => `/inventory/sku/${sku}`,
+      providesTags: (result, error, sku) => [{ type: 'Inventory', id: `SKU-${sku}` }],
     }),
   }),
 });
@@ -65,4 +119,10 @@ export const {
   useUpdateProductMutation,
   useGetInventoryHistoryQuery,
   useGetRestockRequestsQuery,
+  useGetWarehousesQuery,
+  useCreateWarehouseMutation,
+  useUpdateWarehouseMutation,
+  useUploadProductsCsvMutation,
+  useUploadWarehousesCsvMutation,
+  useGetProductBySkuQuery,
 } = inventoryApi;

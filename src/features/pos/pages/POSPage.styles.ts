@@ -4,45 +4,38 @@ import { theme } from '../../../core/styles/theme';
 export const POSLayout = styled.div`
   display: grid;
   height: 100%;
+  background-color: ${theme.colors.dark.background};
+  color: ${theme.colors.dark.foreground};
   
   @media (min-width: 1024px) {
-    grid-template-columns: minmax(0, 1fr) 26rem;
-  }
-  
-  @media (min-width: 1280px) {
-    grid-template-columns: minmax(0, 1fr) 28rem;
+    /* 70/30 Split for expert high-density usage */
+    grid-template-columns: 70% 30%;
   }
 `;
 
 export const MainArea = styled.div`
   display: flex;
   flex-direction: column;
-  background-color: ${theme.colors.gray[50]};
+  background-color: ${theme.colors.dark.background};
   overflow: hidden;
 `;
 
 export const POSHeader = styled.div`
-  border-bottom: 1px solid ${theme.colors.gray[200]};
-  background-color: ${theme.colors.white};
-  padding: 1.5rem;
-  box-shadow: ${theme.shadows.sm};
+  border-bottom: 1px solid ${theme.colors.dark.border};
+  background-color: ${theme.colors.dark.background};
+  padding: 2rem;
 `;
 
 export const HeaderContent = styled.div`
   display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  
-  @media (min-width: 640px) {
-    flex-direction: row;
-    align-items: center;
-  }
+  align-items: center;
+  gap: 1.5rem;
 `;
 
 export const CategoryNav = styled.div`
-  border-bottom: 1px solid ${theme.colors.gray[200]};
-  background-color: ${theme.colors.white};
-  padding: 1rem 1.5rem;
+  border-bottom: 1px solid ${theme.colors.dark.border};
+  background-color: ${theme.colors.dark.muted};
+  padding: 1rem 2rem;
 `;
 
 export const CategoryList = styled.div`
@@ -51,7 +44,6 @@ export const CategoryList = styled.div`
   overflow-x: auto;
   padding-bottom: 0.25rem;
   
-  /* Custom scrollbar */
   &::-webkit-scrollbar {
     height: 4px;
   }
@@ -59,7 +51,7 @@ export const CategoryList = styled.div`
     background: transparent;
   }
   &::-webkit-scrollbar-thumb {
-    background: ${theme.colors.gray[200]};
+    background: ${theme.colors.dark.border};
     border-radius: ${theme.borderRadius.full};
   }
 `;
@@ -67,11 +59,13 @@ export const CategoryList = styled.div`
 export const CategoryButton = styled.button<{ active: boolean }>`
   border-radius: ${theme.borderRadius.xl};
   padding: 0.625rem 1.5rem;
-  font-size: 0.875rem;
+  font-size: 0.75rem;
   font-weight: ${theme.typography.fontWeight.bold};
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
   transition: all 0.2s ease;
   white-space: nowrap;
-  border: none;
+  border: 1px solid transparent;
   cursor: pointer;
   
   &:active {
@@ -79,15 +73,16 @@ export const CategoryButton = styled.button<{ active: boolean }>`
   }
   
   ${props => props.active ? `
-    background-color: ${theme.colors.gray[900]};
+    background-color: ${theme.colors.status.info};
     color: ${theme.colors.white};
-    box-shadow: 0 4px 6px -1px ${theme.colors.black}1a, 0 2px 4px -1px ${theme.colors.black}0f;
+    box-shadow: 0 4px 12px ${theme.colors.status.info}40;
   ` : `
-    background-color: ${theme.colors.gray[100]};
-    color: ${theme.colors.gray[500]};
+    background-color: ${theme.colors.dark.muted};
+    color: ${theme.colors.dark.mutedForeground};
+    border-color: ${theme.colors.dark.border};
     &:hover {
-      background-color: ${theme.colors.gray[200]};
-      color: ${theme.colors.gray[700]};
+      background-color: ${theme.colors.dark.border};
+      color: ${theme.colors.dark.foreground};
     }
   `}
 `;
@@ -95,13 +90,9 @@ export const CategoryButton = styled.button<{ active: boolean }>`
 export const ProductArea = styled.div`
   flex: 1;
   overflow-y: auto;
-  padding: 1.5rem;
+  padding: 2rem;
+  background-color: ${theme.colors.dark.background};
   
-  @media (min-width: 768px) {
-    padding: 2rem;
-  }
-  
-  /* Custom scrollbar */
   &::-webkit-scrollbar {
     width: 6px;
   }
@@ -109,7 +100,7 @@ export const ProductArea = styled.div`
     background: transparent;
   }
   &::-webkit-scrollbar-thumb {
-    background: ${theme.colors.gray[200]};
+    background: ${theme.colors.dark.border};
     border-radius: ${theme.borderRadius.full};
   }
 `;
@@ -120,11 +111,26 @@ export const SearchBox = styled.div`
   
   svg {
     position: absolute;
-    left: 1rem;
+    left: 1.5rem;
     top: 50%;
     transform: translateY(-50%);
-    color: ${theme.colors.gray[400]};
+    color: ${theme.colors.dark.mutedForeground};
     pointer-events: none;
+  }
+
+  input {
+    background-color: ${theme.colors.dark.muted} !important;
+    border: 2px solid ${theme.colors.dark.border} !important;
+    color: ${theme.colors.white} !important;
+    padding-left: 4.5rem !important;
+    height: 4.5rem !important;
+    font-size: 1.5rem !important;
+    border-radius: 2rem !important;
+
+    &:focus {
+      border-color: ${theme.colors.status.info} !important;
+      box-shadow: 0 0 20px ${theme.colors.status.info}20 !important;
+    }
   }
 `;
 
@@ -134,21 +140,44 @@ export const VoidButton = styled.button`
   justify-content: center;
   gap: 0.5rem;
   border-radius: ${theme.borderRadius.xl};
-  border: 1px solid ${theme.colors.red[100]};
-  background-color: ${theme.colors.red[50]};
-  padding: 0.875rem 1.5rem;
-  font-size: 0.875rem;
+  border: 1px solid ${theme.colors.red[700]}40;
+  background-color: ${theme.colors.red[700]}20;
+  padding: 0.75rem 1.25rem;
+  font-size: 0.75rem;
   font-weight: ${theme.typography.fontWeight.bold};
-  color: ${theme.colors.red[500]};
+  color: ${theme.colors.red[400]};
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
   transition: all 0.2s ease;
   cursor: pointer;
   
   &:hover {
-    background-color: ${theme.colors.red[100]};
-    color: ${theme.colors.red[700]};
+    background-color: ${theme.colors.red[700]}40;
+    color: ${theme.colors.red[300]};
   }
-  
-  &:active {
-    transform: scale(0.95);
-  }
+`;
+
+export const CartArea = styled.div`
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: ${theme.colors.dark.muted};
+  border-left: 1px solid ${theme.colors.dark.border};
+`;
+
+export const CartHeader = styled.div`
+  padding: 2rem;
+  border-bottom: 1px solid ${theme.colors.dark.border};
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+`;
+
+export const CartFooter = styled.div`
+  padding: 2rem;
+  background-color: ${theme.colors.dark.background};
+  border-top: 1px solid ${theme.colors.dark.border};
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 `;
