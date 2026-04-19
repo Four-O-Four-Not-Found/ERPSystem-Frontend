@@ -139,8 +139,16 @@ export function DataTable<T>({
               ))
             ) : sortedData.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="px-6 py-20 text-center">
-                  <p className="text-xs font-black uppercase tracking-widest text-slate-400">No records found</p>
+                <td colSpan={columns.length} className="px-6 py-24 text-center">
+                  <div className="flex flex-col items-center justify-center gap-4 max-w-[240px] mx-auto">
+                    <div className="h-16 w-16 rounded-full bg-slate-50 flex items-center justify-center text-slate-200">
+                      <Search size={32} />
+                    </div>
+                    <div>
+                      <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400">Registry Is Empty</h3>
+                      <p className="text-[9px] font-bold uppercase tracking-widest text-slate-300 mt-2 leading-relaxed">No institutional records were detected for this segment</p>
+                    </div>
+                  </div>
                 </td>
               </tr>
             ) : (

@@ -1,47 +1,27 @@
 import { useState, useMemo } from "react";
 import { 
-    Tabs,
-    TabsList,
-    TabsTrigger,
-    TabsContent
-} from "../../../app/components/ui/tabs";
+    LayoutGrid,
+    History,
+    Users,
+    ClipboardList,
+    ShieldCheck
+} from "lucide-react";
 import { DataTable } from "../../../app/components/ui/DataTable";
 import { cn } from "../../../app/components/ui/utils";
-import { 
-  Building,
-  ClipboardList,
-  History,
-  LayoutGrid,
-  ShieldCheck,
-  Truck,
-  Users
-} from "lucide-react";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
 import { useGetAuditLogsQuery, AuditLog } from "../../audit/api/auditApi";
 import { Supplier } from "../api/supplierApi";
-
 import SupplierTable from "../components/SupplierTable";
-import SupplierDetails from "../components/SupplierDetails";
-import SupplierPurchaseOrders from "../components/SupplierPurchaseOrders";
 import POKanbanBoard from "../components/POKanbanBoard";
-import PODetailDrawer from "../components/PODetailDrawer";
-import RightDrawer from "../../../app/components/ui/RightDrawer";
-import PageLayout7030 from "../../../app/components/layout/PageLayout7030";
-import * as B from "../../../core/styles/BaseComponents.styles";
-
 import { useSuppliersPage } from "../hooks/useSuppliersPage";
 
 export default function ProcurementPage() {
-  const [activeView, setActiveView] = useState("registry");
   const [selectedPOId, setSelectedPOId] = useState<string | null>(null);
   const [isDetailDrawerOpen, setIsDetailDrawerOpen] = useState(false);
 
   const {
     suppliers,
-    selectedSupplier,
-    selectedPerformance,
-    linkedProductsCount,
     purchaseOrders,
     selectedSupplierId,
     setSelectedSupplierId,
@@ -57,35 +37,15 @@ export default function ProcurementPage() {
 
   const vendorSummary = useMemo(() => [
     { metric: "Strategic Vendor Depth", value: suppliers.length.toString(), status: "OPTIMAL" },
-    { metric: "Network Reliability Index", value: "94.2%", status: "STABLE" },
+    { metric: "Network Reliability Index", value: "N/A", status: "SYSTEM" },
     { metric: "Pending Vouchers (Active)", value: purchaseOrders.length.toString(), status: "PENDING" },
-    { metric: "Supply Chain Latency", value: "2.4 Days", status: "NORMAL" }
+    { metric: "Supply Chain Latency", value: "N/A", status: "SYSTEM" }
   ], [suppliers, purchaseOrders]);
 
   const handleViewDetails = (supplier: Supplier) => {
     setSelectedSupplierId(supplier.supplier_id);
     setIsDetailDrawerOpen(true);
   };
-
-  const mockAllPOsForKanban = useMemo(() => {
-    const statuses: ('draft' | 'ordered' | 'received')[] = ['draft', 'ordered', 'received'];
-    const mockPOs = instructors_mock_pos.map((m, i) => ({
-        ...m,
-        po_id: m.id,
-        status: statuses[i % 3]
-    }));
-    return purchaseOrders.length > 0 ? purchaseOrders : mockPOs;
-  }, [purchaseOrders]);
-
-  const selectedPO = useMemo(() => 
-    (allPurchaseOrders as any[]).find(po => po.po_id === selectedPOId || po.id === selectedPOId) || null
-  , [allPurchaseOrders, selectedPOId]);
-
-  const supplierStats = [
-      { label: "Active Vendors", value: suppliers.length.toString(), icon: Users, color: "text-blue-500", bg: "bg-blue-50" },
-      { label: "Reliability Index", value: "94.2%", icon: ShieldCheck, color: "text-emerald-500", bg: "bg-emerald-50" },
-      { label: "Pending Vouchers", value: purchaseOrders.length.toString(), icon: ClipboardList, color: "text-amber-500", bg: "bg-amber-50" },
-  ];
 
   const tabs = [
     {
@@ -109,7 +69,7 @@ export default function ProcurementPage() {
                                row.status === "STABLE" ? "text-blue-500" : 
                                row.status === "PENDING" ? "text-amber-500" : "text-slate-400"
                            )}>
-                               {row.status}
+                               ({row.status})
                            </span>
                        )
                    }
@@ -192,10 +152,3 @@ export default function ProcurementPage() {
     </HubPageLayout>
   );
 }
-
-const instructors_mock_pos = [
-    { id: 'VCH-1002', supplier_name: 'Industrial Hardware Inc.', total_amount: 45000, item_count: 12, date: '2026-10-24' },
-    { id: 'VCH-1005', supplier_name: 'Global Electronics', total_amount: 82100, item_count: 5, date: '2026-10-25' },
-    { id: 'VCH-1008', supplier_name: 'Metro Steel Co.', total_amount: 12400, item_count: 24, date: '2026-10-26' },
-    { id: 'VCH-1012', supplier_name: 'Advance Paints', total_amount: 33200, item_count: 8, date: '2026-10-27' },
-];

@@ -50,8 +50,7 @@ export default function FinancePage() {
     const fiscalSummary = useMemo(() => [
         { metric: "Institutional Liquidity", value: `₱${liquidityForecast.net_forecast.toLocaleString()}`, status: "OPTIMAL" },
         { metric: "Accounts Receivable (Total)", value: `₱${accountsReceivable.reduce((acc: number, currValue: any) => acc + currValue.amount, 0).toLocaleString()}`, status: "INFLOW" },
-        { metric: "Accounts Payable (Total)", value: `₱${accountsPayable.reduce((acc: number, currValue: any) => acc + currValue.amount, 0).toLocaleString()}`, status: "LIABILITY" },
-        { metric: "Monthly Burn Rate", value: "₱124,500", status: "STABLE" }
+        { metric: "Accounts Payable (Total)", value: `₱${accountsPayable.reduce((acc: number, currValue: any) => acc + currValue.amount, 0).toLocaleString()}`, status: "LIABILITY" }
     ], [liquidityForecast, accountsReceivable, accountsPayable]);
 
 

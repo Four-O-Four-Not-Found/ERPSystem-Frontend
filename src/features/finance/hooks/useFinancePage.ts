@@ -31,21 +31,12 @@ export function useFinancePage() {
     }
   };
 
-  const accountsReceivable = [
-    { customer: "Luxe Retail Group", amount: 145000, due_date: "2024-04-25", status: "pending" as const },
-    { customer: "Tech Horizon Co", amount: 28000, due_date: "2024-04-20", status: "overdue" as const },
-    { customer: "Urban Markets", amount: 62000, due_date: "2024-05-02", status: "pending" as const },
-  ];
+  const accountsReceivable: any[] = [];
+  const accountsPayable: any[] = [];
 
-  const accountsPayable = [
-    { vendor: "Global Logistics", amount: 52000, due_date: "2024-04-22", status: "pending" as const },
-    { vendor: "Prime Supplies", amount: 15400, due_date: "2024-04-18", status: "overdue" as const },
-    { vendor: "Mega Power Corp", amount: 89000, due_date: "2024-05-10", status: "pending" as const },
-  ];
-
-  const totalAR = accountsReceivable.reduce((acc, curr) => acc + curr.amount, 0);
-  const totalAP = accountsPayable.reduce((acc, curr) => acc + curr.amount, 0);
-  const cashOnHand = summary?.cash_balance || 4800000;
+  const totalAR = accountsReceivable.reduce((acc, curr) => acc + (curr.amount || 0), 0);
+  const totalAP = accountsPayable.reduce((acc, curr) => acc + (curr.amount || 0), 0);
+  const cashOnHand = summary?.cash_balance || 0;
   const netLiquidity = cashOnHand + totalAR - totalAP;
 
   const summaryData = [
