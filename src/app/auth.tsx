@@ -197,6 +197,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     window.localStorage.removeItem(AUTH_STORAGE_KEY);
     window.localStorage.removeItem("token");
+    // Clear any other diagnostic or temporary session items
+    window.sessionStorage.clear();
   };
 
   const switchRole = (role: UserRole) => {
