@@ -2,6 +2,10 @@ import { useState, useMemo, useEffect } from "react";
 import {
 	Box,
 	History,
+    Activity,
+    Bell,
+    Check,
+    X
 } from "lucide-react";
 import InventoryTable from "../components/InventoryTable";
 import { useInventoryPage } from "../hooks/useInventoryPage";
@@ -17,7 +21,7 @@ import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
 import { useGetAuditLogsQuery, AuditLog } from "../../audit/api/auditApi";
 import { useUploadProductsCsvMutation, useUploadWarehousesCsvMutation } from "../api/inventoryApi";
 import { DataTable } from "../../../app/components/ui/DataTable";
-import { cn } from "../../../app/components/ui/utils";
+import { cn, formatCurrencyValue } from "../../../app/components/ui/utils";
 
 export default function GlobalInventoryHub() {
 	const { user } = useAuth();
@@ -57,6 +61,27 @@ export default function GlobalInventoryHub() {
     const [selectedAuditLog, setSelectedAuditLog] = useState<AuditLog | null>(null);
 
     const { data: auditLogs, isLoading: auditLoading } = useGetAuditLogsQuery({ tableName: "products" });
+
+    // Mock Inventory Transactions
+    const [transactions] = useState([
+        { transaction_id: 1, product_id: 104, warehouse_id: 1, transaction_type: "restock", quantity_change: 500, reference_id: "PO-2001", transaction_date: "2026-04-18T14:00:00Z" },
+        { transaction_id: 2, product_id: 102, warehouse_id: 2, transaction_type: "sale", quantity_change: -12, reference_id: "ORD-1021", transaction_date: "2026-04-19T09:12:00Z" },
+        { transaction_id: 3, product_id: 105, warehouse_id: 1, transaction_type: "transfer_out", quantity_change: -50, reference_id: "TRF-001", transaction_date: "2026-04-19T11:45:00Z" }
+    ]);
+
+    // Mock Restock Requests
+    const [restockRequests, setRestockRequests] = useState([
+        { request_id: "REQ-001", product_id: 108, supplier_id: 2, quantity: 100, amount: 4500, notes: "Urgent for Q3", requested_by: "EMP-003", requested_at: "2026-04-18T16:00:00Z", status: "pending", admin_reason: "", date_to_deliver: null },
+        { request_id: "REQ-002", product_id: 110, supplier_id: 1, quantity: 50, amount: 2000, notes: "Low stock alert", requested_by: "EMP-001", requested_at: "2026-04-19T10:00:00Z", status: "approved", admin_reason: "Approved per budget", date_to_deliver: "2026-04-25T00:00:00Z" }
+    ]);
+
+    const handleApproveRestock = (id: string) => {
+        setRestockRequests(prev => prev.map(r => r.request_id === id ? { ...r, status: "approved", admin_reason: "Approved by Admin" } : r));
+    };
+
+    const handleRejectRestock = (id: string) => {
+        setRestockRequests(prev => prev.map(r => r.request_id === id ? { ...r, status: "rejected", admin_reason: "Declined by Admin" } : r));
+    };
 
     const stockSummaryData = useMemo(() => [
         { category: "In Stock Assets", count: inventoryHealth.filter(p => p.health_status === 'in_stock').length, status: "OPTIMAL" },
@@ -130,6 +155,82 @@ export default function GlobalInventoryHub() {
             )
         },
         {
+            id: "transactions",
+            label: "Movement Pipeline",
+            icon: Activity,
+            content: (
+                <div className="h-full p-8 bg-slate-50/20">
+                    <DataTable 
+                        data={transactions}
+                        columns={[
+                            { header: "Txn ID", accessorKey: "transaction_id", cell: ({row}: any) => <span className="font-mono text-xs font-black text-slate-400">#{row.transaction_id}</span> },
+                            { header: "Product ID", accessorKey: "product_id", cell: ({row}: any) => <span className="font-bold text-slate-900">{row.product_id}</span> },
+                            { header: "Warehouse", accessorKey: "warehouse_id" },
+                            { header: "Type", accessorKey: "transaction_type", cell: ({row}: any) => (
+                                <span className={`px-2 py-0.5 text-[10px] font-black uppercase tracking-widest rounded border ${
+                                    row.transaction_type === 'restock' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
+                                    row.transaction_type === 'sale' ? 'bg-blue-50 text-blue-600 border-blue-100' : 'bg-orange-50 text-orange-600 border-orange-100'
+                                }`}>{row.transaction_type}</span>
+                            )},
+                            { header: "Qty Change", accessorKey: "quantity_change", cell: ({row}: any) => (
+                                <span className={`font-mono text-xs font-black ${row.quantity_change > 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
+                                    {row.quantity_change > 0 ? `+${row.quantity_change}` : row.quantity_change}
+                                </span>
+                            )},
+                            { header: "Ref ID", accessorKey: "reference_id" },
+                            { header: "Date", accessorKey: "transaction_date", cell: ({row}: any) => <span className="text-xs text-slate-500">{new Date(row.transaction_date).toLocaleString()}</span> }
+                        ]}
+                        className="bg-white rounded-xl shadow-sm border border-slate-100"
+                    />
+                </div>
+            )
+        },
+        {
+            id: "restock",
+            label: "Restock Queue",
+            icon: Bell,
+            content: (
+                <div className="h-full p-8 bg-slate-50/20">
+                    <DataTable 
+                        data={restockRequests}
+                        columns={[
+                            { header: "Req ID", accessorKey: "request_id", cell: ({row}: any) => <span className="font-mono text-xs font-black text-slate-900">{row.request_id}</span> },
+                            { header: "Product", accessorKey: "product_id" },
+                            { header: "Qty", accessorKey: "quantity", cell: ({row}: any) => <span className="font-bold font-mono">{row.quantity}</span> },
+                            { header: "Amount", accessorKey: "amount", cell: ({row}: any) => <span className="font-black text-slate-900">₱{row.amount.toLocaleString()}</span> },
+                            { header: "Notes", accessorKey: "notes", cell: ({row}: any) => <span className="text-xs text-slate-500 italic max-w-[150px] truncate block">{row.notes}</span> },
+                            { header: "Requested By", accessorKey: "requested_by" },
+                            { header: "Status", accessorKey: "status", cell: ({row}: any) => (
+                                <span className={`px-2 py-0.5 text-[10px] font-black uppercase tracking-widest rounded-full border ${
+                                    row.status === 'approved' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
+                                    row.status === 'rejected' ? 'bg-rose-50 text-rose-600 border-rose-100' : 'bg-amber-50 text-amber-600 border-amber-100'
+                                }`}>{row.status}</span>
+                            )},
+                            {
+                                header: "Actions",
+                                accessorKey: "actions",
+                                cell: ({row}: any) => (
+                                    <div className="flex items-center gap-2">
+                                        {row.status === "pending" && (
+                                            <>
+                                                <button onClick={() => handleApproveRestock(row.request_id)} className="h-7 w-7 rounded border border-emerald-200 text-emerald-500 hover:bg-emerald-50 flex items-center justify-center transition-colors">
+                                                    <Check size={14} />
+                                                </button>
+                                                <button onClick={() => handleRejectRestock(row.request_id)} className="h-7 w-7 rounded border border-rose-200 text-rose-500 hover:bg-rose-50 flex items-center justify-center transition-colors">
+                                                    <X size={14} />
+                                                </button>
+                                            </>
+                                        )}
+                                    </div>
+                                )
+                            }
+                        ]}
+                        className="bg-white rounded-xl shadow-sm border border-slate-100"
+                    />
+                </div>
+            )
+        },
+        {
             id: "audit",
             label: "Audit Stream",
             icon: History,
@@ -173,11 +274,11 @@ export default function GlobalInventoryHub() {
                 {selectedProduct && (
                     <div className="space-y-8">
                         <div className="flex flex-col items-center text-center p-8 bg-slate-50 rounded-xl border border-slate-100">
-                            <div className="h-24 w-24 rounded-xl bg-white border-2 border-slate-200 flex items-center justify-center text-slate-400 mb-6 shadow-sm">
+                            <div className="h-24 w-24 rounded-xl bg-white border-2 border-slate-200 flex items-center justify-center text-slate-500 mb-6 shadow-sm">
                                 <Box size={40} />
                             </div>
                             <h3 className="text-lg font-black text-slate-900 uppercase tracking-tight">{selectedProduct.product_name}</h3>
-                            <p className="text-[9px] font-black uppercase tracking-[0.2em] text-blue-500 mt-2">SKU: {selectedProduct.sku}</p>
+                            <p className="text-[9px] font-black uppercase tracking-[0.2em] text-blue-600 mt-2">SKU: {selectedProduct.sku}</p>
                         </div>
 
                         <div className="grid grid-cols-1 gap-3">
@@ -262,10 +363,10 @@ export default function GlobalInventoryHub() {
                         <div className="space-y-2">
                             <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Price</label>
                             <B.Input 
-                                type="number" 
-                                placeholder="0.00" 
-                                value={productForm.price}
-                                onChange={(e) => setProductForm({ ...productForm, price: e.target.value })}
+                                type="text" 
+                                placeholder="₱0.00" 
+                                value={productForm.price || ""}
+                                onChange={(e) => setProductForm({ ...productForm, price: formatCurrencyValue(e.target.value) })}
                             />
                         </div>
                     </div>

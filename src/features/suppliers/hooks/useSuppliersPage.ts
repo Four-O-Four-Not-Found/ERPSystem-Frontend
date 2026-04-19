@@ -94,6 +94,7 @@ export function useSuppliersPage() {
         suppliers: filteredSuppliers,
         selectedSupplier,
         selectedPerformance,
+        performanceList,
         linkedProductsCount,
         purchaseOrders: supplierPurchaseOrders,
         allPurchaseOrders: purchaseOrdersData,

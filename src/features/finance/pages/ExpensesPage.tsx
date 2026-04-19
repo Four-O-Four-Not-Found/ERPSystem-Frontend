@@ -10,6 +10,7 @@ import PODetailDrawer from "../../suppliers/components/PODetailDrawer";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { exportService } from "../../../core/services/exportService";
+import { formatCurrencyValue } from "../../../app/components/ui/utils";
 
 // Hooks & API
 import { useFinancePage } from "../hooks/useFinancePage";
@@ -167,7 +168,8 @@ export default function ExpensesPage({
                                 toast.error("Description and amount are required");
                                 return;
                             }
-                            onCreateExpense({ ...expenseForm, amount: Number(expenseForm.amount) });
+                            const rawNumber = Number(expenseForm.amount.replace(/[^0-9.]/g, ""));
+                            onCreateExpense({ ...expenseForm, amount: rawNumber });
                             setIsExpenseModalOpen(false);
                             setExpenseForm({ description: "", amount: "", type: "expense", status: "pending" });
                         }} className="flex-1">Submit Liability</B.Button>
@@ -186,10 +188,10 @@ export default function ExpensesPage({
                     <div className="space-y-2">
                         <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Declared Value (PHP)</label>
                         <B.Input 
-                            type="number"
-                            placeholder="0.00" 
+                            type="text"
+                            placeholder="₱0.00" 
                             value={expenseForm.amount}
-                            onChange={(e) => setExpenseForm({ ...expenseForm, amount: e.target.value })}
+                            onChange={(e) => setExpenseForm({ ...expenseForm, amount: formatCurrencyValue(e.target.value) })}
                         />
                     </div>
                     <div className="p-4 bg-amber-50 border border-amber-100 rounded-xl text-amber-700 text-xs font-bold flex gap-3">

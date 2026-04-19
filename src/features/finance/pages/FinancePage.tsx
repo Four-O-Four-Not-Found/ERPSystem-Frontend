@@ -78,6 +78,22 @@ export default function FinancePage() {
             icon: LayoutGrid,
             content: (
                 <div className="p-5 overflow-auto h-full custom-scrollbar bg-slate-50/20">
+                    <div className="grid grid-cols-4 gap-4 mb-6">
+                        {summaryData.map((item: any, idx: number) => {
+                            const Icon = item.icon;
+                            return (
+                                <div key={idx} className="p-5 bg-white border border-slate-200 rounded-xl flex flex-col gap-3 shadow-sm hover:border-slate-300 transition-all">
+                                    <div className="flex items-center justify-between text-slate-500">
+                                        <span className="text-[10px] font-black uppercase tracking-widest">{item.label}</span>
+                                        <Icon size={14} />
+                                    </div>
+                                    <div className="font-black text-2xl text-slate-900 tracking-tight">
+                                        {item.value}
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
                     <DataTable 
                             data={fiscalSummary}
                             columns={[
@@ -89,11 +105,11 @@ export default function FinancePage() {
                                             <span className="font-medium text-slate-600">{row.metric}</span>
                                             <Tooltip>
                                                 <TooltipTrigger asChild>
-                                                    <button className="text-slate-300 hover:text-slate-500 transition-colors">
-                                                        <Info size={10} />
+                                                    <button className="text-slate-400 hover:text-slate-600 transition-colors">
+                                                        <Info size={14} />
                                                     </button>
                                                 </TooltipTrigger>
-                                                <TooltipContent side="right" className="max-w-[200px] text-[10px] font-medium leading-relaxed">
+                                                <TooltipContent side="right" className="max-w-[200px] text-[10px] font-medium leading-relaxed bg-slate-900 text-white">
                                                     {row.description}
                                                 </TooltipContent>
                                             </Tooltip>
