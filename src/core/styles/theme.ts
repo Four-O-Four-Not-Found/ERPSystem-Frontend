@@ -1,32 +1,32 @@
 export const theme = {
   colors: {
-    primary: '#030213',
-    primaryForeground: 'oklch(1 0 0)',
-    secondary: 'oklch(0.95 0.0058 264.53)',
-    secondaryForeground: '#030213',
+    primary: '#0F044C',
+    primaryForeground: '#EEEEEE',
+    secondary: '#141E61',
+    secondaryForeground: '#EEEEEE',
     // 80/20 Color Rule: 80% Neutrals
-    background: '#ffffff',
-    foreground: '#0f172a',
-    muted: '#f1f5f9',
-    mutedForeground: '#64748b',
-    border: '#e2e8f0',
+    background: '#EEEEEE',
+    foreground: '#000000',
+    muted: '#d1d5db',
+    mutedForeground: '#787A91',
+    border: '#cbd5e1',
     
     // Semantic Status Colors (Reserve strictly for status)
     status: {
-      success: '#10b981', // Green: Success/Paid/Delivered
-      error: '#ef4444',   // Red: Alert/Low Stock/Void
-      warning: '#f59e0b', // Yellow: Pending/Draft
-      info: '#3b82f6',    // Primary Blue: Main Call to Action
+      success: '#10b981', // Green: Add, Create
+      error: '#ef4444',   // Red: Archive, Delete, Close, Deactivate, Void
+      warning: '#f97316', // Orange: Update, Edit
+      info: '#141E61',    // Navy Blue: Main Actions
     },
 
-    // Soft Dark Mode (for POS and dark variants)
+    // Premium Dark variant
     dark: {
-      background: '#0f172a',
-      foreground: '#f8fafc',
-      muted: '#1e293b',
-      mutedForeground: '#94a3b8',
-      border: '#334155',
-      accent: '#3b82f6',
+      background: '#0F044C',
+      foreground: '#EEEEEE',
+      muted: '#141E61',
+      mutedForeground: '#787A91',
+      border: '#787A91',
+      accent: '#EEEEEE',
     },
     
     // Palette remains available for specific refinements

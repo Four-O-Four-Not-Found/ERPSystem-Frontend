@@ -6,19 +6,19 @@ export const LayoutWrapper = styled.div`
   display: flex;
   height: 100vh;
   width: 100vw;
-  background-color: ${theme.colors.gray[50]};
+  background-color: ${theme.colors.background};
   overflow: hidden;
 `;
 
 export const Sidebar = styled.aside<{ $collapsed: boolean; $mobileOpen?: boolean }>`
-  border-right: 1px solid ${theme.colors.gray[100]};
-  background-color: white;
+  border-right: 1px solid ${theme.colors.secondary};
+  background-color: ${theme.colors.dark.background};
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   flex-direction: column;
   width: ${props => props.$collapsed ? '5rem' : '18rem'};
   z-index: 1001;
-  box-shadow: 10px 0 30px -15px rgba(0,0,0,0.05);
+  box-shadow: 10px 0 30px -15px rgba(0,0,0,0.2);
 
   @media (max-width: 1023px) {
     position: fixed;
@@ -49,10 +49,10 @@ export const SidebarOverlay = styled.div<{ $show: boolean }>`
 export const SidebarHeader = styled.div`
   height: 4rem;
   display: flex;
-  items-center: center;
+  align-items: center;
   justify-content: space-between;
   padding: 0 0.75rem;
-  border-bottom: 1px solid ${theme.colors.emerald[100]};
+  border-bottom: 1px solid ${theme.colors.secondary};
   
   @media (min-width: 640px) {
     padding: 0 1rem;
@@ -69,7 +69,7 @@ export const LogoImage = styled.img`
   height: 2.5rem;
   width: 2.5rem;
   border-radius: ${theme.borderRadius.xl};
-  border: 1px solid ${theme.colors.emerald[100]};
+  border: 1px solid ${theme.colors.secondary};
   object-fit: cover;
 `;
 
@@ -89,22 +89,27 @@ export const StyledNavLink = styled(Link, {
   gap: 0.75rem;
   padding: 0.625rem 0.75rem;
   border-radius: ${theme.borderRadius.lg};
-  transition: background-color 0.2s ease;
+  transition: all 0.2s ease;
   text-decoration: none;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.625rem;
   
   ${props => props.$active ? `
-    background-color: ${theme.colors.emerald[50]};
-    color: ${theme.colors.emerald[700]};
+    background-color: ${theme.colors.secondary};
+    color: white;
   ` : `
-    color: ${theme.colors.slate[700]};
+    color: ${theme.colors.mutedForeground};
     &:hover {
-      background-color: ${theme.colors.red[50]};
+      background-color: ${theme.colors.secondary}44;
+      color: white;
     }
   `}
 `;
 
 export const UserProfileCard = styled.div`
-  border-top: 1px solid ${theme.colors.emerald[100]};
+  border-top: 1px solid ${theme.colors.secondary};
   padding: 0.75rem;
 `;
 
@@ -114,14 +119,15 @@ export const RoleButton = styled.button`
   align-items: center;
   gap: 0.75rem;
   border-radius: ${theme.borderRadius.xl};
-  border: 1px solid ${theme.colors.emerald[100]};
-  background-color: ${theme.colors.white};
+  border: 1px solid ${theme.colors.secondary};
+  background-color: ${theme.colors.dark.background};
+  color: white;
   padding: 0.5rem 0.75rem;
   transition: background-color 0.2s ease;
   cursor: pointer;
   
   &:hover {
-    background-color: ${theme.colors.emerald[50]};
+    background-color: ${theme.colors.secondary};
   }
 `;
 
@@ -129,7 +135,7 @@ export const Avatar = styled.div`
   width: 2.25rem;
   height: 2.25rem;
   border-radius: 50%;
-  background: linear-gradient(to bottom right, ${theme.colors.emerald[600]}, ${theme.colors.red[600]});
+  background: linear-gradient(to bottom right, ${theme.colors.primary}, ${theme.colors.secondary});
   display: flex;
   align-items: center;
   justify-content: center;
@@ -151,10 +157,10 @@ export const MainContent = styled.div`
 
 export const Header = styled.header`
   height: 4.5rem;
-  background-color: rgba(255, 255, 255, 0.8);
+  background-color: rgba(238, 238, 238, 0.8); /* Match #EEEEEE with glass */
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid ${theme.colors.gray[100]};
+  border-bottom: 1px solid ${theme.colors.secondary}22;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -210,14 +216,14 @@ export const DropdownItem = styled.button<{ $variant?: 'danger' | 'default' }>`
   cursor: pointer;
   
   ${props => props.$variant === 'danger' ? `
-    color: ${theme.colors.red[700]};
-    &:hover { background-color: ${theme.colors.red[50]}; }
+    color: ${theme.colors.status.error};
+    &:hover { background-color: ${theme.colors.status.error}22; }
   ` : `
-    color: ${theme.colors.slate[700]};
-    &:hover { background-color: ${theme.colors.emerald[50]}; }
+    color: ${theme.colors.dark.foreground};
+    &:hover { background-color: ${theme.colors.secondary}; }
   `}
   
   &:not(:last-child) {
-    border-bottom: 1px solid ${theme.colors.emerald[100]};
+    border-bottom: 1px solid ${theme.colors.secondary};
   }
 `;

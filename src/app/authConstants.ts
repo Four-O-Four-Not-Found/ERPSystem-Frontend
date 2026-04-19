@@ -1,0 +1,34 @@
+export type UserRole = "admin" | "cashier" | "inventory_manager";
+
+export const roleDefaultRoute: Record<UserRole, string> = {
+  admin: "/",
+  cashier: "/pos",
+  inventory_manager: "/",
+};
+
+export const roleAllowedRoutes: Record<UserRole, string[]> = {
+  admin: [
+    "/", 
+    "/admin/inventory", 
+    "/admin/suppliers", 
+    "/admin/finance", 
+    "/admin/users", 
+    "/admin/transactions", 
+    "/admin/settings",
+    "/profile", 
+    "/pos", 
+    "/warehouse", 
+    "/dispatch"
+  ],
+  cashier: ["/pos", "/admin/transactions", "/profile"],
+  inventory_manager: [
+    "/",
+    "/admin/inventory", 
+    "/admin/suppliers", 
+    "/admin/transactions",
+    "/profile", 
+    "/warehouse", 
+    "/dispatch",
+    "/pos"
+  ],
+};

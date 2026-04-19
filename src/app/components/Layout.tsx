@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
 import { Outlet, Navigate, useLocation } from "react-router";
-import {
-	roleAllowedRoutes,
-	roleDefaultRoute,
-	useAuth,
-} from "../auth";
+import { useAuth } from "../auth";
+import { roleAllowedRoutes, roleDefaultRoute } from "../authConstants";
+
 import * as S from "./Layout.styles";
 import { navItems, pageMeta } from "./layout/layoutConfig";
 import Sidebar from "./Sidebar";

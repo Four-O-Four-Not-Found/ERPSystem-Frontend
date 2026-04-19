@@ -43,19 +43,19 @@ const Header = ({ title, subtitle, showNotifications, showProfile, onOpenMessage
 			</S.MobileHamburger>
 			
 			<div className="min-w-0 flex-1 pr-4">
-				<div className="truncate text-[10px] font-black text-slate-900 uppercase tracking-[0.2em]">
+				<div className="truncate text-[10px] font-black text-[#0F044C] uppercase tracking-[0.2em]">
 					{title}
 				</div>
-				<div className="truncate text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
+				<div className="truncate text-[9px] font-bold text-[#787A91] uppercase tracking-widest mt-0.5">
 					{subtitle}
 				</div>
 			</div>
 
 			<div className="flex items-center gap-6">
 				{/* System Clock */}
-				<div className="flex items-center gap-2 px-4 py-2 bg-slate-50 rounded-xl border border-slate-100 hidden md:flex">
-					<Clock size={14} className="text-blue-500" />
-					<span className="text-[11px] font-black text-slate-700 tracking-widest tabular-nums">
+				<div className="flex items-center gap-2 px-4 py-2 bg-white/40 rounded-xl border border-white/60 hidden md:flex">
+					<Clock size={14} className="text-[#141E61]" />
+					<span className="text-[11px] font-black text-[#0F044C] tracking-widest tabular-nums">
 						{formatTime(currentTime)}
 					</span>
 				</div>
@@ -75,14 +75,14 @@ const Header = ({ title, subtitle, showNotifications, showProfile, onOpenMessage
 							>
 								<S.Avatar>{getRoleInitial(user.staff_type)}</S.Avatar>
 								<div className="hidden min-w-0 text-left sm:block">
-									<div className="text-[11px] font-black text-slate-900 truncate uppercase tracking-tight">
+									<div className="text-[11px] font-black text-[#0F044C] truncate uppercase tracking-tight">
 										{`${user.firstname} ${user.lastname}`.trim()}
 									</div>
-									<div className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
+									<div className="text-[9px] font-bold text-[#787A91] uppercase tracking-widest">
 										{getRoleDisplayName(user.staff_type)}
 									</div>
 								</div>
-								<ChevronDown size={14} className="text-slate-400" />
+								<ChevronDown size={14} className="text-[#787A91]" />
 							</S.RoleButton>
 
 							{roleDropdownOpen && (
