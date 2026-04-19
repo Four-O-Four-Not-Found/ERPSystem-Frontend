@@ -32,7 +32,11 @@ function getHeaders(): HeadersInit {
 
 export const apiClient = {
   async get<T>(path: string, params?: Record<string, any>): Promise<T> {
-    const url = new URL(`${BASE_URL}${path}`);
+    const cleanPath = path.startsWith('/api') && BASE_URL.endsWith('/api') 
+      ? path.replace('/api', '') 
+      : path;
+      
+    const url = new URL(`${BASE_URL}${cleanPath.startsWith('/') ? '' : '/'}${cleanPath}`);
     if (params) {
       Object.keys(params).forEach((key) =>
         url.searchParams.append(key, String(params[key]))
@@ -48,7 +52,11 @@ export const apiClient = {
   },
 
   async post<T>(path: string, data: any): Promise<T> {
-    const response = await fetch(`${BASE_URL}${path}`, {
+    const cleanPath = path.startsWith('/api') && BASE_URL.endsWith('/api') 
+      ? path.replace('/api', '') 
+      : path;
+
+    const response = await fetch(`${BASE_URL}${cleanPath.startsWith('/') ? '' : '/'}${cleanPath}`, {
       method: "POST",
       headers: getHeaders(),
       body: JSON.stringify(data),
@@ -58,7 +66,11 @@ export const apiClient = {
   },
 
   async put<T>(path: string, data: any): Promise<T> {
-    const response = await fetch(`${BASE_URL}${path}`, {
+    const cleanPath = path.startsWith('/api') && BASE_URL.endsWith('/api') 
+      ? path.replace('/api', '') 
+      : path;
+
+    const response = await fetch(`${BASE_URL}${cleanPath.startsWith('/') ? '' : '/'}${cleanPath}`, {
       method: "PUT",
       headers: getHeaders(),
       body: JSON.stringify(data),
@@ -68,7 +80,11 @@ export const apiClient = {
   },
 
   async delete<T>(path: string): Promise<T> {
-    const response = await fetch(`${BASE_URL}${path}`, {
+    const cleanPath = path.startsWith('/api') && BASE_URL.endsWith('/api') 
+      ? path.replace('/api', '') 
+      : path;
+
+    const response = await fetch(`${BASE_URL}${cleanPath.startsWith('/') ? '' : '/'}${cleanPath}`, {
       method: "DELETE",
       headers: getHeaders(),
     });

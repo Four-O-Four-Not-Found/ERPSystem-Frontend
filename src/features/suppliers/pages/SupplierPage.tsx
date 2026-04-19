@@ -6,17 +6,20 @@ import {
     TabsContent
 } from "../../../app/components/ui/tabs";
 import { DataTable } from "../../../app/components/ui/DataTable";
+import { cn } from "../../../app/components/ui/utils";
 import { 
-  Plus, 
-  Search, 
-  Users, 
-  ClipboardList, 
-  Truck,
-  ArrowRight,
-  TrendingUp,
+  Building,
+  ClipboardList,
+  History,
+  LayoutGrid,
   ShieldCheck,
-  Building
+  Truck,
+  Users
 } from "lucide-react";
+import HubPageLayout from "../../../app/components/layout/HubPageLayout";
+import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
+import { useGetAuditLogsQuery, AuditLog } from "../../audit/api/auditApi";
+import { Supplier } from "../api/supplierApi";
 
 import SupplierTable from "../components/SupplierTable";
 import SupplierDetails from "../components/SupplierDetails";
@@ -47,7 +50,19 @@ export default function ProcurementPage() {
     allPurchaseOrders,
   } = useSuppliersPage();
 
-  const handleViewDetails = (supplier: any) => {
+  const [activeTab, setActiveTab] = useState("overview");
+  const [selectedAuditLog, setSelectedAuditLog] = useState<AuditLog | null>(null);
+
+  const { data: auditLogs, isLoading: auditLoading } = useGetAuditLogsQuery({ tableName: "suppliers" });
+
+  const vendorSummary = useMemo(() => [
+    { metric: "Strategic Vendor Depth", value: suppliers.length.toString(), status: "OPTIMAL" },
+    { metric: "Network Reliability Index", value: "94.2%", status: "STABLE" },
+    { metric: "Pending Vouchers (Active)", value: purchaseOrders.length.toString(), status: "PENDING" },
+    { metric: "Supply Chain Latency", value: "2.4 Days", status: "NORMAL" }
+  ], [suppliers, purchaseOrders]);
+
+  const handleViewDetails = (supplier: Supplier) => {
     setSelectedSupplierId(supplier.supplier_id);
     setIsDetailDrawerOpen(true);
   };
@@ -72,127 +87,112 @@ export default function ProcurementPage() {
       { label: "Pending Vouchers", value: purchaseOrders.length.toString(), icon: ClipboardList, color: "text-amber-500", bg: "bg-amber-50" },
   ];
 
-  const tableSlot = (
-    <Tabs value={activeView} onValueChange={setActiveView} className="flex-1 flex flex-col min-h-0 bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm">
-        <div className="p-8 border-b border-slate-50 flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-12">
-                <div>
-                    <h2 className="text-xl font-black text-slate-900 uppercase tracking-tight">Supply Chain Governance</h2>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-1">Cross-Reference Supplier Metadata</p>
-                </div>
-                <TabsList className="bg-slate-50 p-1 rounded-lg">
-                    <TabsTrigger value="registry" className="px-6 py-2 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm">Vendor Registry</TabsTrigger>
-                    <TabsTrigger value="performance" className="px-6 py-2 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm">Performance Analysis</TabsTrigger>
-                    <TabsTrigger value="kanban" className="px-6 py-2 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm">PO Kanban Board</TabsTrigger>
-                </TabsList>
-            </div>
+  const tabs = [
+    {
+      id: "overview",
+      label: "Overview",
+      icon: LayoutGrid,
+      content: (
+        <div className="p-8 space-y-12 overflow-auto h-full custom-scrollbar">
+          <div className="space-y-6">
+            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Hub Strategic Summary</h3>
+            <DataTable 
+               data={vendorSummary}
+               columns={[
+                   { header: "Governance Metric", accessorKey: "metric" },
+                   { header: "Operational Value", accessorKey: "value", cell: ({row}: any) => <span className="font-black text-slate-900 uppercase tracking-widest">{row.value}</span> },
+                   { 
+                       header: "Status", 
+                       accessorKey: "status",
+                       cell: ({row}: any) => (
+                           <span className={cn(
+                               "text-[10px] font-black uppercase tracking-widest",
+                               row.status === "OPTIMAL" ? "text-emerald-500" : 
+                               row.status === "STABLE" ? "text-blue-500" : 
+                               row.status === "PENDING" ? "text-amber-500" : "text-slate-400"
+                           )}>
+                               {row.status}
+                           </span>
+                       )
+                   }
+               ]}
+               className="border-none shadow-none"
+            />
+          </div>
         </div>
-
-        <div className="flex-1 min-h-0">
-            <TabsContent value="registry" className="h-full m-0">
-                <SupplierTable 
-                    suppliers={suppliers}
-                    selectedId={selectedSupplierId}
-                    onSelect={(id) => {
-                        setSelectedSupplierId(id);
-                        setIsDetailDrawerOpen(true);
-                    }}
-                    onViewDetails={handleViewDetails}
-                    searchQuery={searchQuery}
-                    onSearchChange={setSearchQuery}
-                    isLoading={false}
-                />
-            </TabsContent>
-            <TabsContent value="performance" className="h-full m-0 p-8 overflow-auto custom-scrollbar">
-                <div className="max-w-4xl mx-auto space-y-12">
-                    <div className="space-y-6">
-                        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Strategic Performance Pulse</h3>
-                        <div className="p-8 bg-slate-900 rounded-xl text-white shadow-xl shadow-slate-200">
-                            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">Global Supply Pulse</span>
-                            <h3 className="text-4xl font-black mt-2">OPTIMAL</h3>
-                            <p className="text-[10px] font-medium text-slate-400 mt-1 uppercase tracking-widest">Network Stability Score</p>
-                            <div className="mt-8 h-1 w-full bg-slate-800 rounded-full overflow-hidden">
-                                <div className="h-full bg-emerald-500 w-[94%]" />
-                            </div>
-                        </div>
-                        <DataTable 
-                           data={supplierStats}
-                           columns={[
-                               { header: "Metric Component", accessorKey: "label" },
-                               { header: "Performance Value", accessorKey: "value", cell: ({row}: any) => <span className="font-black text-slate-900 tracking-widest">{row.value}</span> }
-                           ]}
-                           className="border-none shadow-none"
-                        />
-                    </div>
-                    <div className="space-y-6">
-                        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Operational Node Insights</h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="p-6 bg-white border border-slate-100 rounded-xl flex items-center justify-between">
-                                <div className="flex items-center gap-3">
-                                    <TrendingUp size={16} className="text-blue-500" />
-                                    <span className="text-[10px] font-bold text-slate-700 uppercase tracking-widest">Predictive Lead Time</span>
-                                </div>
-                                <span className="text-sm font-black text-slate-900">2.4 Days</span>
-                            </div>
-                            <div className="p-6 bg-white border border-slate-100 rounded-xl flex items-center justify-between">
-                                <div className="flex items-center gap-3">
-                                    <Building size={16} className="text-slate-400" />
-                                    <span className="text-[10px] font-bold text-slate-700 uppercase tracking-widest">Primary Node</span>
-                                </div>
-                                <span className="text-sm font-black text-slate-900 uppercase">North Sector</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </TabsContent>
-            <TabsContent value="kanban" className="h-full m-0 p-8 overflow-auto custom-scrollbar">
-                <POKanbanBoard 
-                    orders={allPurchaseOrders.map((o: any) => ({ ...o, id: o.po_id || o.id, date: o.date_time }))} 
-                    onOrderClick={setSelectedPOId} 
-                />
-            </TabsContent>
+      )
+    },
+    {
+      id: "registry",
+      label: "Vendor Registry",
+      icon: Users,
+      content: (
+        <div className="h-full">
+            <SupplierTable 
+                suppliers={suppliers}
+                selectedId={selectedSupplierId}
+                onSelect={(id: number) => {
+                    setSelectedSupplierId(id);
+                    setIsDetailDrawerOpen(true);
+                }}
+                onViewDetails={handleViewDetails}
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                onOnboardClick={() => console.log("Add Supplier Modal")}
+                isLoading={false}
+            />
         </div>
-    </Tabs>
-  );
+      )
+    },
+    {
+      id: "kanban",
+      label: "PO Kanban Board",
+      icon: ClipboardList,
+      content: (
+        <div className="h-full p-8 overflow-auto custom-scrollbar">
+            <POKanbanBoard 
+                orders={allPurchaseOrders.map((o: any) => ({ ...o, id: o.po_id || o.id, date: o.date_time }))} 
+                onOrderClick={setSelectedPOId} 
+            />
+        </div>
+      )
+    },
+    {
+      id: "audit",
+      label: "Audit Stream",
+      icon: History,
+      content: (
+        <div className="h-full">
+            <DataTable 
+                data={auditLogs || []}
+                isLoading={auditLoading}
+                columns={[
+                    { header: "Timestamp", accessorKey: "CreatedAt", cell: ({row}: any) => <span>{new Date(row.CreatedAt).toLocaleString()}</span> },
+                    { header: "Action", accessorKey: "Action", cell: ({row}: any) => <span className="font-black uppercase text-slate-900">{row.Action}</span> },
+                    { header: "Operator", accessorKey: "PerformedBy" },
+                    { header: "Record Type", accessorKey: "TableName" }
+                ]}
+                onRowClick={(row) => setSelectedAuditLog(row)}
+                className="border-none shadow-none"
+            />
+        </div>
+      )
+    }
+  ];
 
   return (
-    <B.PageContainer className="overflow-hidden">
-      <div className="flex items-center justify-end mb-6 shrink-0">
-        <B.Button 
-            variant="primary"
-            size="sm"
-            onClick={() => console.log("Add Supplier Modal")}
-            className="h-10"
-          >
-            <Plus size={14} />
-            Onboard Vendor
-        </B.Button>
-      </div>
-
-      <div className="flex-1 min-h-0 overflow-hidden">
-        {tableSlot}
-      </div>
-
-      <RightDrawer
-        isOpen={isDetailDrawerOpen}
-        onClose={setIsDetailDrawerOpen}
-        title="Supplier Strategic Profile"
-        description={`${selectedSupplier?.supplier_name || 'Vendor'} Indexing & Performance Analysis`}
-      >
-        <SupplierDetails 
-          supplier={selectedSupplier}
-          performance={selectedPerformance}
-          linkedProductsCount={linkedProductsCount}
-        />
-      </RightDrawer>
-
-      <PODetailDrawer 
-        isOpen={!!selectedPOId}
-        onClose={() => setSelectedPOId(null)}
-        order={selectedPO}
-        onStatusChange={(id, status) => console.log("Status update:", id, status)}
+    <HubPageLayout
+        title="Supply Chain Hub"
+        subtitle="Cross-Reference Supplier Metadata & Logistics"
+        tabs={tabs}
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+    >
+      <AuditLogDrawer 
+        log={selectedAuditLog}
+        onClose={() => setSelectedAuditLog(null)}
       />
-    </B.PageContainer>
+    </HubPageLayout>
   );
 }
 

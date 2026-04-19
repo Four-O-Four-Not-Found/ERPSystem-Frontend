@@ -2,7 +2,8 @@ import * as React from "react";
 import { DataTable, Column } from "../../../app/components/ui/DataTable";
 import { Supplier } from "../../../core/types/supplier";
 import { Badge } from "../../../app/components/ui/badge";
-import { Eye } from "lucide-react";
+import { Eye, Plus } from "lucide-react";
+import * as B from "../../../core/styles/BaseComponents.styles";
 
 interface SupplierTableProps {
   suppliers: Supplier[];
@@ -11,6 +12,7 @@ interface SupplierTableProps {
   onViewDetails: (supplier: Supplier) => void;
   searchQuery: string;
   onSearchChange: (val: string) => void;
+  onOnboardClick?: () => void;
   isLoading?: boolean;
 }
 
@@ -21,6 +23,7 @@ export default function SupplierTable({
   onViewDetails,
   searchQuery,
   onSearchChange,
+  onOnboardClick,
   isLoading
 }: SupplierTableProps) {
   const columns: Column<Supplier>[] = [
@@ -63,6 +66,18 @@ export default function SupplierTable({
     }
   ];
 
+  const rightActions = (
+    <B.Button
+      variant="primary"
+      size="sm"
+      onClick={onOnboardClick}
+      className="bg-slate-900 border-slate-900 hover:bg-slate-800 h-9 px-4 text-[10px] shadow-sm uppercase font-black tracking-widest"
+    >
+      <Plus size={14} />
+      Onboard Vendor
+    </B.Button>
+  );
+
   return (
     <DataTable 
       data={suppliers}
@@ -74,6 +89,7 @@ export default function SupplierTable({
       selectedId={selectedId ?? undefined}
       rowIdAccessor="supplier_id"
       isLoading={isLoading}
+      rightActions={rightActions}
       className="border-t-4 border-t-slate-900"
     />
   );

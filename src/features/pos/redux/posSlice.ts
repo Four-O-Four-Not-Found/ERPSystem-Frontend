@@ -11,15 +11,36 @@ interface CartItem {
   quantity: number;
 }
 
+interface SuspendedOrder {
+  id: string;
+  cart: CartItem[];
+  timestamp: string;
+}
+
 interface POSState {
   orders: Order[];
   totalRecords: number;
   totalPages: number;
   currentPage: number;
   cart: CartItem[];
+  suspendedOrders: SuspendedOrder[];
+  lastTransaction: Order | null;
   loading: boolean;
   error: string | null;
 }
+
+const loadSuspendedOrders = (): SuspendedOrder[] => {
+  try {
+    const saved = localStorage.getItem('pos_suspended_orders');
+    return saved ? JSON.parse(saved) : [];
+  } catch {
+    return [];
+  }
+};
+
+const saveSuspendedOrders = (orders: SuspendedOrder[]) => {
+  localStorage.setItem('pos_suspended_orders', JSON.stringify(orders));
+};
 
 const initialState: POSState = {
   orders: [],
@@ -27,6 +48,8 @@ const initialState: POSState = {
   totalPages: 0,
   currentPage: 1,
   cart: [],
+  suspendedOrders: loadSuspendedOrders(),
+  lastTransaction: null,
   loading: false,
   error: null,
 };
@@ -77,6 +100,36 @@ const posSlice = createSlice({
     setCurrentPage: (state, action: PayloadAction<number>) => {
       state.currentPage = action.payload;
     },
+    suspendOrder: (state) => {
+      if (state.cart.length === 0) return;
+      
+      const suspended: SuspendedOrder = {
+        id: `SUSP-${Date.now()}`,
+        cart: [...state.cart],
+        timestamp: new Date().toISOString(),
+      };
+      
+      state.suspendedOrders.push(suspended);
+      state.cart = [];
+      saveSuspendedOrders(state.suspendedOrders);
+    },
+    resumeOrder: (state, action: PayloadAction<string>) => {
+      const order = state.suspendedOrders.find(o => o.id === action.payload);
+      if (order) {
+        // If current cart is not empty, suspend it first or just overwrite?
+        // Standard POS practice is to either merge or overwrite. We'll overwrite for clarity.
+        state.cart = order.cart;
+        state.suspendedOrders = state.suspendedOrders.filter(o => o.id !== action.payload);
+        saveSuspendedOrders(state.suspendedOrders);
+      }
+    },
+    removeSuspendedOrder: (state, action: PayloadAction<string>) => {
+      state.suspendedOrders = state.suspendedOrders.filter(o => o.id !== action.payload);
+      saveSuspendedOrders(state.suspendedOrders);
+    },
+    setLastTransaction: (state, action: PayloadAction<Order>) => {
+      state.lastTransaction = action.payload;
+    }
   },
   extraReducers: (builder) => {
     builder
@@ -114,6 +167,8 @@ const posSlice = createSlice({
 });
 
 export const { 
-    addToCart, removeFromCart, updateCartQuantity, clearCart, setCurrentPage 
+    addToCart, removeFromCart, updateCartQuantity, clearCart, 
+    setCurrentPage, suspendOrder, resumeOrder, removeSuspendedOrder,
+    setLastTransaction
 } = posSlice.actions;
 export default posSlice.reducer;

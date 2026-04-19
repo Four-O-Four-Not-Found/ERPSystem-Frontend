@@ -9,7 +9,9 @@ import { useUsersPage } from "../hooks/useUsersPage";
 import * as S from "./UserManagementPage.styles";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
-import PageLayout7030 from "../../../app/components/layout/PageLayout7030";
+import HubPageLayout from "../../../app/components/layout/HubPageLayout";
+import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
+import { useGetAuditLogsQuery, AuditLog } from "../../audit/api/auditApi";
 import {
 	Tabs,
 	TabsContent,
@@ -48,6 +50,11 @@ export default function UserManagementPage() {
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [uploadStaffCsv, { isLoading: isUploadingStaff }] = useUploadStaffCsvMutation();
 
+  const [activeTab, setActiveTab] = useState("registry");
+  const [selectedAuditLog, setSelectedAuditLog] = useState<AuditLog | null>(null);
+
+  const { data: auditLogs, isLoading: auditLoading } = useGetAuditLogsQuery({ tableName: "staffs" });
+
   const handleOpenAddModal = () => {
     setEditingUserId(null);
     setFormValues({ 
@@ -73,89 +80,109 @@ export default function UserManagementPage() {
     setIsModalOpen(true);
   };
 
-  const tableSlot = (
-    <Tabs value={activeView} onValueChange={setActiveView} className="flex-1 flex flex-col min-h-0 bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm">
-        <div className="p-8 border-b border-slate-50 flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-12">
-                <div>
-                    <h2 className="text-xl font-black text-slate-900 uppercase tracking-tight">Staff Management</h2>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-1">Institutional Human Capital Oversight</p>
+  const tabs = [
+    {
+      id: "registry",
+      label: "Registry",
+      icon: UsersIcon,
+      content: (
+        <div className="h-full">
+            <UsersTable 
+                users={users}
+                isLoading={isLoading}
+                onEdit={handleOpenEditModal}
+                onStatusToggle={onStatusToggle}
+                onDelete={(user) => setDeleteTarget(user)}
+                onAdd={handleOpenAddModal}
+                onImport={() => setIsImportOpen(true)}
+                onSelect={(user) => setSelectedUser(user)}
+            />
+        </div>
+      )
+    },
+    {
+      id: "governance",
+      label: "Governance & Stats",
+      icon: Shield,
+      content: (
+        <div className="h-full p-8 overflow-auto custom-scrollbar">
+            <div className="max-w-4xl mx-auto space-y-12">
+                <div className="space-y-6">
+                    <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Security Parameters</h3>
+                    <DataTable 
+                        data={[
+                            { metric: "Security Health Index", value: "100%", status: "OPTIMAL" },
+                            { metric: "Encryption Protocol", value: "AES-256", status: "VERIFIED" },
+                            { metric: "MFA Adoption", value: "98.4%", status: "BASELINE" },
+                            { metric: "Governance Latency", value: "1.2ms", status: "STABLE" }
+                        ]}
+                        columns={[
+                            { header: "Parameter", accessorKey: "metric" },
+                            { header: "Value", accessorKey: "value" },
+                            { 
+                                header: "Status", 
+                                accessorKey: "status",
+                                cell: ({row}: any) => (
+                                    <span className="text-[10px] font-black text-emerald-500 uppercase">{row.status}</span>
+                                )
+                            }
+                        ]}
+                        className="border-none shadow-none"
+                    />
                 </div>
-                <TabsList className="bg-slate-50 p-1 rounded-lg">
-                    <TabsTrigger value="registry" className="px-6 py-2 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm">Registry</TabsTrigger>
-                    <TabsTrigger value="governance" className="px-6 py-2 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm">Governance & Stats</TabsTrigger>
-                </TabsList>
+                <div className="space-y-6">
+                    <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Personnel Insights</h3>
+                    <DataTable 
+                        data={Object.entries(stats || {}).map(([key, value]) => ({
+                            label: key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase()),
+                            value: value
+                        }))}
+                        columns={[
+                            { header: "Metric", accessorKey: "label" },
+                            { header: "Current", accessorKey: "value", cell: ({row}: any) => <span className="font-black">{row.value}</span> }
+                        ]}
+                        className="border-none shadow-none"
+                    />
+                     <div className="mt-8 p-6 bg-slate-50 border border-slate-100 rounded-xl flex items-center gap-4 text-slate-400 italic text-xs">
+                        <LayoutGrid size={16} />
+                        Personnel nodes operating within baseline parameters.
+                    </div>
+                </div>
             </div>
         </div>
-
-        <div className="flex-1 min-h-0">
-            <TabsContent value="registry" className="h-full m-0">
-                <UsersTable 
-                    users={users}
-                    isLoading={isLoading}
-                    onEdit={handleOpenEditModal}
-                    onStatusToggle={onStatusToggle}
-                    onDelete={(user) => setDeleteTarget(user)}
-                    onAdd={handleOpenAddModal}
-                    onImport={() => setIsImportOpen(true)}
-                    onSelect={(user) => setSelectedUser(user)}
-                />
-            </TabsContent>
-            <TabsContent value="governance" className="h-full m-0 p-8 overflow-auto custom-scrollbar">
-                <div className="max-w-4xl mx-auto space-y-12">
-                    <div className="space-y-6">
-                        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Security Parameters</h3>
-                        <DataTable 
-                            data={[
-                                { metric: "Security Health Index", value: "100%", status: "OPTIMAL" },
-                                { metric: "Encryption Protocol", value: "AES-256", status: "VERIFIED" },
-                                { metric: "MFA Adoption", value: "98.4%", status: "BASELINE" },
-                                { metric: "Governance Latency", value: "1.2ms", status: "STABLE" }
-                            ]}
-                            columns={[
-                                { header: "Parameter", accessorKey: "metric" },
-                                { header: "Value", accessorKey: "value" },
-                                { 
-                                    header: "Status", 
-                                    accessorKey: "status",
-                                    cell: ({row}: any) => (
-                                        <span className="text-[10px] font-black text-emerald-500 uppercase">{row.status}</span>
-                                    )
-                                }
-                            ]}
-                            className="border-none shadow-none"
-                        />
-                    </div>
-                    <div className="space-y-6">
-                        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Personnel Insights</h3>
-                        <DataTable 
-                            data={Object.entries(stats || {}).map(([key, value]) => ({
-                                label: key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase()),
-                                value: value
-                            }))}
-                            columns={[
-                                { header: "Metric", accessorKey: "label" },
-                                { header: "Current", accessorKey: "value", cell: ({row}: any) => <span className="font-black">{row.value}</span> }
-                            ]}
-                            className="border-none shadow-none"
-                        />
-                         <div className="mt-8 p-6 bg-slate-50 border border-slate-100 rounded-xl flex items-center gap-4 text-slate-400 italic text-xs">
-                            <LayoutGrid size={16} />
-                            Personnel nodes operating within baseline parameters.
-                        </div>
-                    </div>
-                </div>
-            </TabsContent>
+      )
+    },
+    {
+      id: "audit",
+      label: "Personnel Audit",
+      icon: History,
+      content: (
+        <div className="h-full">
+            <DataTable 
+                data={auditLogs || []}
+                isLoading={auditLoading}
+                columns={[
+                    { header: "Timestamp", accessorKey: "CreatedAt", cell: ({row}: any) => <span>{new Date(row.CreatedAt).toLocaleString()}</span> },
+                    { header: "Action", accessorKey: "Action", cell: ({row}: any) => <span className="font-black uppercase text-rose-600">{row.Action}</span> },
+                    { header: "Operator", accessorKey: "PerformedBy" },
+                    { header: "Target ID", accessorKey: "RecordId" }
+                ]}
+                onRowClick={(row) => setSelectedAuditLog(row)}
+                className="border-none shadow-none"
+            />
         </div>
-    </Tabs>
-  );
+      )
+    }
+  ];
 
   return (
-    <B.PageContainer className="overflow-hidden">
-      <div className="flex-1 min-h-0 overflow-hidden">
-        {tableSlot}
-      </div>
-
+    <HubPageLayout
+        title="Staff Management"
+        subtitle="Institutional Human Capital Oversight & Security Governance"
+        tabs={tabs}
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+    >
       <UserFormModal 
         isOpen={isModalOpen}
         isEditing={isEditing}
@@ -258,6 +285,11 @@ export default function UserManagementPage() {
             await uploadStaffCsv(file).unwrap();
         }}
       />
-    </B.PageContainer>
+
+       <AuditLogDrawer 
+          log={selectedAuditLog}
+          onClose={() => setSelectedAuditLog(null)}
+      />
+    </HubPageLayout>
   );
 }

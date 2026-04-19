@@ -11,7 +11,7 @@ import DeviceGuard from "./components/layout/DeviceGuard";
 
 
 // Lazy loaded feature pages
-const POSPage = lazy(() => import("../features/pos/pages/POSPageV2"));
+const POSPage = lazy(() => import("../features/pos/pages/POSTerminalV3"));
 const InventoryPage = lazy(() => import("../features/inventory/pages/InventoryPage"));
 const MobileInventoryView = lazy(() => import("../features/inventory/pages/MobileInventoryView"));
 const DeliveryBoard = lazy(() => import("../features/delivery/pages/DeliveryBoard"));

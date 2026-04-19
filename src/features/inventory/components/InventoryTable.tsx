@@ -139,25 +139,12 @@ export default function InventoryTable({
 		},
 	];
 
-	const rightActions = (
-		<B.Button
-			variant="primary"
-			size="sm"
-			onClick={onOpenAddModal}
-			className="bg-emerald-600 hover:bg-emerald-700 shadow-emerald-100"
-		>
-			<Plus size={16} />
-			Provision Product
-		</B.Button>
-	);
-
 	return (
 		<DataTable
 			data={products}
 			columns={columns}
 			isLoading={loading}
 			onRowClick={onSelect}
-			rightActions={rightActions}
 			searchPlaceholder="Filter inventory catalog..."
 			className="border-t-4 border-t-emerald-600"
 			rowIdAccessor="product_id"

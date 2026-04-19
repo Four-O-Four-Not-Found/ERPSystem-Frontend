@@ -16,14 +16,13 @@ import * as B from "../../../core/styles/BaseComponents.styles";
 import PageLayout7030 from "../../../app/components/layout/PageLayout7030";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import UniversalTableHeader from "../../../app/components/ui/UniversalTableHeader";
-import {
-	Tabs,
-	TabsContent,
-	TabsList,
-	TabsTrigger,
-} from "../../../app/components/ui/tabs";
 import CSVImporter from "../../../app/components/ui/CSVImporter";
+import HubPageLayout from "../../../app/components/layout/HubPageLayout";
+import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
+import { useGetAuditLogsQuery, AuditLog } from "../../audit/api/auditApi";
 import { useUploadProductsCsvMutation, useUploadWarehousesCsvMutation } from "../api/inventoryApi";
+import { DataTable } from "../../../app/components/ui/DataTable";
+import { cn } from "../../../app/components/ui/utils";
 
 export default function GlobalInventoryHub() {
 	const { user } = useAuth();
@@ -56,64 +55,76 @@ export default function GlobalInventoryHub() {
 	const isAdmin = user?.staff_type === "admin";
 	const isInventoryManager = user?.staff_type === "inventory_manager";
 
-    const stockStats = useMemo(() => [
-        { label: "Healthy Stock", value: filteredProducts.filter(p => p.status === 'in_stock').length.toString(), icon: CheckCircle2, color: "text-emerald-500", bg: "bg-emerald-50" },
-        { label: "Low Stock Alert", value: filteredProducts.filter(p => p.status === 'low').length.toString(), icon: AlertTriangle, color: "text-amber-500", bg: "bg-amber-50" },
-        { label: "Out of Stock", value: filteredProducts.filter(p => p.status === 'out').length.toString(), icon: Box, color: "text-rose-500", bg: "bg-rose-50" },
+    const [activeTab, setActiveTab] = useState("overview");
+    const [selectedAuditLog, setSelectedAuditLog] = useState<AuditLog | null>(null);
+
+    const { data: auditLogs, isLoading: auditLoading } = useGetAuditLogsQuery({ tableName: "products" });
+
+    const stockSummaryData = useMemo(() => [
+        { category: "In Stock Assets", count: filteredProducts.filter(p => p.status === 'in_stock').length, status: "OPTIMAL" },
+        { category: "Low Stock Criticality", count: filteredProducts.filter(p => p.status === 'low').length, status: "WARNING" },
+        { category: "Stock Outage", count: filteredProducts.filter(p => p.status === 'out').length, status: "CRITICAL" },
+        { category: "Total Active SKUs", count: filteredProducts.length, status: "SYSTEM" }
     ], [filteredProducts]);
 
-    const tableSlot = (
-        <Tabs defaultValue="stocks" className="flex-1 min-h-0 flex flex-col bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm m-0">
-            <div className="p-8 border-b border-slate-50 flex items-center justify-between shrink-0">
-                <div className="flex items-center gap-12">
-                    <div>
-                        <h2 className="text-xl font-black text-slate-900 uppercase tracking-tight">Inventory Hub</h2>
-                        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-1">Institutional Material Resource Governance</p>
+    const tabs = [
+        {
+            id: "overview",
+            label: "Overview",
+            icon: Box,
+            content: (
+                <div className="p-8 space-y-12 overflow-auto h-full custom-scrollbar">
+                    <div className="space-y-6">
+                        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Inventory Health Pulse</h3>
+                        <DataTable 
+                            data={stockSummaryData}
+                            columns={[
+                                { header: "Resource Category", accessorKey: "category" },
+                                { header: "Node Count", accessorKey: "count", cell: ({row}: any) => <span className="font-black text-slate-900">{row.count}</span> },
+                                { 
+                                    header: "System Status", 
+                                    accessorKey: "status",
+                                    cell: ({row}: any) => (
+                                        <span className={cn(
+                                            "text-[10px] font-black uppercase tracking-widest",
+                                            row.status === "OPTIMAL" ? "text-emerald-500" : 
+                                            row.status === "WARNING" ? "text-amber-500" : 
+                                            row.status === "CRITICAL" ? "text-rose-500" : "text-slate-400"
+                                        )}>
+                                            {row.status}
+                                        </span>
+                                    )
+                                }
+                            ]}
+                            className="border-none shadow-none"
+                        />
                     </div>
-                    <TabsList className="bg-slate-50 p-1 rounded-xl">
-                        <TabsTrigger 
-                            value="stocks" 
-                            className="px-6 py-2 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm"
-                        >
-                            Master Stock
-                        </TabsTrigger>
-                        <TabsTrigger 
-                            value="history" 
-                            className="px-6 py-2 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm"
-                        >
-                            Audit Ledger
-                        </TabsTrigger>
-                        <TabsTrigger 
-                            value="intelligence" 
-                            className="px-6 py-2 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm"
-                        >
-                            Intelligence
-                        </TabsTrigger>
-                    </TabsList>
                 </div>
-            </div>
-
-            <TabsContent
-                value="stocks"
-                className="flex-1 min-h-0 flex flex-col p-6 m-0"
-            >
+            )
+        },
+        {
+            id: "stocks",
+            label: "Master Registry",
+            icon: History,
+            content: (
                 <div className="flex flex-col h-full">
-                    <UniversalTableHeader 
-                        searchTerm={searchQuery}
-                        onSearchChange={setSearchQuery}
-                        onExportClick={handleExportPDF}
-                        onImportClick={() => setIsProductImportOpen(true)}
-                        onAddClick={() => setIsAddingProduct(true)}
-                        searchPlaceholder="Filter SKU or Item Name..."
-                    />
-
-                    <div className="flex-1 min-h-0 mt-6">
-                        <InventoryTable
+                    <div className="px-8 py-4 border-b border-slate-50">
+                        <UniversalTableHeader 
+                            searchTerm={searchQuery}
+                            onSearchChange={setSearchQuery}
+                            onExportClick={handleExportPDF}
+                            onImportClick={() => setIsProductImportOpen(true)}
+                            onAddClick={() => setIsAddingProduct(true)}
+                            searchPlaceholder="Filter SKU or Item Name..."
+                        />
+                    </div>
+                    <div className="flex-1 min-h-0">
+                        <InventoryTable 
                             products={filteredProducts}
                             isAdmin={isAdmin}
                             isInventoryManager={isInventoryManager}
-                            onOpenRestockModal={() => {}}
                             onOpenEditModal={(p) => setSelectedProduct(p)}
+                            onOpenRestockModal={() => {}}
                             onDeleteProduct={() => {}}
                             onOpenAddModal={() => setIsAddingProduct(true)}
                             onSelect={(p) => setSelectedProduct(p)}
@@ -121,67 +132,39 @@ export default function GlobalInventoryHub() {
                         />
                     </div>
                 </div>
-            </TabsContent>
-
-            <TabsContent value="history" className="flex-1 min-h-0 m-0 p-6">
+            )
+        },
+        {
+            id: "audit",
+            label: "Audit Stream",
+            icon: History,
+            content: (
                 <div className="h-full">
-                    <InventoryHistoryTable
-                        data={history}
-                        page_number={historyPagination.page_number}
-                        total_pages={historyPagination.total_pages}
-                        total_records={historyPagination.total_records}
-                        onPageChange={setHistoryPage}
-                        loading={loading}
+                    <DataTable 
+                        data={auditLogs || []}
+                        isLoading={auditLoading}
+                        columns={[
+                            { header: "Timestamp", accessorKey: "CreatedAt", cell: ({row}: any) => <span>{new Date(row.CreatedAt).toLocaleString()}</span> },
+                            { header: "Action", accessorKey: "Action", cell: ({row}: any) => <span className="font-black uppercase text-blue-600">{row.Action}</span> },
+                            { header: "Operator", accessorKey: "PerformedBy" },
+                            { header: "Entity ID", accessorKey: "RecordId" }
+                        ]}
+                        onRowClick={(row) => setSelectedAuditLog(row)}
+                        className="border-none shadow-none"
                     />
                 </div>
-            </TabsContent>
-
-            <TabsContent value="intelligence" className="flex-1 min-h-0 m-0 p-8 overflow-auto custom-scrollbar">
-                <div className="max-w-4xl mx-auto space-y-12">
-                    <div className="space-y-6">
-                        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Warehouse Network Pulse</h3>
-                        <div className="p-8 bg-slate-900 rounded-xl text-white shadow-xl shadow-slate-200">
-                            <WarehouseNodes warehouses={warehouses} loading={loading} />
-                        </div>
-                    </div>
-                    <div className="space-y-6">
-                        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Inventory Health Metrics</h3>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            {stockStats.map((stat, i) => (
-                                <div key={i} className="p-6 bg-white border border-slate-100 rounded-xl flex items-center justify-between">
-                                    <div>
-                                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">{stat.label}</span>
-                                        <p className="text-xl font-black text-slate-900 mt-1">{stat.value}</p>
-                                    </div>
-                                    <div className={`h-12 w-12 rounded-lg ${stat.bg} ${stat.color} flex items-center justify-center`}>
-                                        <stat.icon size={18} />
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                         <div className="p-8 bg-slate-50 border border-slate-100 rounded-xl">
-                            <div className="flex items-center justify-between mb-6">
-                                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Network Status Registry</h4>
-                                <div className="flex gap-2">
-                                     <B.Button variant="outline" size="sm" onClick={() => setIsWarehouseImportOpen(true)} className="h-8 text-[9px]">Import CSV</B.Button>
-                                     <B.Button variant="primary" size="sm" className="h-8 text-[9px]">Add Node</B.Button>
-                                </div>
-                            </div>
-                            <WarehouseTable warehouses={warehouses} loading={loading} />
-                        </div>
-                    </div>
-                </div>
-            </TabsContent>
-        </Tabs>
-    );
-
+            )
+        }
+    ];
 
 	return (
-    <B.PageContainer className="overflow-hidden">
-      <div className="flex-1 min-h-0 overflow-hidden">
-        {tableSlot}
-      </div>
-
+    <HubPageLayout
+        title="Inventory Hub"
+        subtitle="Institutional Material Resource Governance"
+        tabs={tabs}
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+    >
       {/* Details Side Panel */}
       <RightDrawer
         isOpen={!!selectedProduct}
@@ -294,6 +277,11 @@ export default function GlobalInventoryHub() {
             await uploadWarehousesCsv(file).unwrap();
         }}
       />
-    </B.PageContainer>
+      
+      <AuditLogDrawer 
+          log={selectedAuditLog}
+          onClose={() => setSelectedAuditLog(null)}
+      />
+    </HubPageLayout>
 	);
 }

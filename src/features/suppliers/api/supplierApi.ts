@@ -51,6 +51,22 @@ export const supplierApi = baseApi.injectEndpoints({
             query: (id) => `/purchase-orders/${id}`,
             providesTags: (result, error, id) => [{ type: 'Suppliers', id: `PO-${id}` }],
         }),
+        createSupplier: builder.mutation<Supplier, Partial<Supplier>>({
+            query: (body) => ({
+                url: '/suppliers',
+                method: 'POST',
+                body,
+            }),
+            invalidatesTags: [{ type: 'Suppliers', id: 'LIST' }],
+        }),
+        updateSupplier: builder.mutation<void, { id: number; supplier: Partial<Supplier> }>({
+            query: ({ id, supplier }) => ({
+                url: `/suppliers/${id}`,
+                method: 'PUT',
+                body: supplier,
+            }),
+            invalidatesTags: (result, error, { id }) => [{ type: 'Suppliers', id }, { type: 'Suppliers', id: 'LIST' }],
+        }),
     }),
 });
 
@@ -62,4 +78,6 @@ export const {
     useUpdatePurchaseOrderStatusMutation,
     useGetPurchaseOrdersQuery,
     useGetPurchaseOrderByIdQuery,
+    useCreateSupplierMutation,
+    useUpdateSupplierMutation,
 } = supplierApi;
