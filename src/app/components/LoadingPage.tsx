@@ -16,7 +16,8 @@ export function LoadingPage() {
                 // Delay slightly for visual feedback
                 await new Promise(resolve => setTimeout(resolve, 800));
                 logout();
-                navigate("/login", { replace: true });
+                // Ensure a full page refresh to clear all in-memory caches (Redux, Audit, etc.)
+                window.location.replace("/login");
             } else {
                 // Default fallback
                 const timer = setTimeout(() => navigate("/", { replace: true }), 1500);

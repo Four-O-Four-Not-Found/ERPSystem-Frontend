@@ -1,9 +1,14 @@
 import { ApiError } from "./types";
 
-const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5257";
+const BASE_URL = "https://waresense-fcfvgzhgfxf3evd3.eastasia-01.azurewebsites.net/api";
 
 async function handleResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
+    if (response.status === 401) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("waresense-auth");
+      window.location.replace("/login");
+    }
     const errorData: ApiError = await response.json().catch(() => ({
       message: response.statusText,
     }));

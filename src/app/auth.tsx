@@ -89,9 +89,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(() => {
     // Synchronous initialization to prevent redirect loops on refresh
     const storedUser = window.localStorage.getItem(AUTH_STORAGE_KEY);
+    const token = window.localStorage.getItem("token");
     
-    // We don't strictly require a token yet as the backend is in transition
-    if (!storedUser) return null;
+    // Strict requirement: Both session metadata and bearer token must exist
+    if (!storedUser || !token) {
+      if (storedUser || token) {
+        window.localStorage.removeItem(AUTH_STORAGE_KEY);
+        window.localStorage.removeItem("token");
+      }
+      return null;
+    }
 
     try {
       const parsedUser = JSON.parse(storedUser) as Partial<AuthUser> & LegacyAuthUser;
@@ -121,11 +128,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loginApi] = staffApi.useLoginMutation();
 
   useEffect(() => {
-    // Storage sync check - only logout if the user object itself is purged
-    const storedUser = window.localStorage.getItem(AUTH_STORAGE_KEY);
-    if (!storedUser && user) {
-      setUser(null);
-    }
+    // Storage sync check - logout if either the metadata or token is removed
+    const syncCheck = () => {
+      const storedUser = window.localStorage.getItem(AUTH_STORAGE_KEY);
+      const token = window.localStorage.getItem("token");
+      if ((!storedUser || !token) && user) {
+        setUser(null);
+      }
+    };
+    
+    window.addEventListener("storage", syncCheck);
+    return () => window.removeEventListener("storage", syncCheck);
   }, [user]);
 
   const login = async ({ username, password }: LoginCredentials) => {
@@ -197,6 +210,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     window.localStorage.removeItem(AUTH_STORAGE_KEY);
     window.localStorage.removeItem("token");
+    // Clear any other diagnostic or temporary session items
+    window.sessionStorage.clear();
   };
 
   const switchRole = (role: UserRole) => {
