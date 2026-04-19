@@ -80,7 +80,7 @@ const Dashboard = () => {
                 columns={[
                     { header: "Event ID", accessorKey: "id" },
                     { header: "Institutional Counterparty", accessorKey: "customer" },
-                    { header: "Nominal Amount", accessorKey: "amount", cell: ({row}: any) => <span className="font-black">₱{row.amount.toLocaleString()}</span> }
+                    { header: "Nominal Amount", accessorKey: "amount", cell: ({row}: any) => <span className="font-black">₱{(row.amount ?? 0).toLocaleString()}</span> }
                 ]}
                 onRowClick={(row: any) => setSelectedActivity(row)}
                 className="border-none shadow-none"

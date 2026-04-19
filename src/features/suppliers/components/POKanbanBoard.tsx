@@ -73,7 +73,7 @@ const POColumn: React.FC<POColumnProps> = ({ title, status, orders, icon, colorC
              <div className="flex items-center justify-between pt-3 border-t border-slate-50">
                 <div className="flex flex-col">
                   <span className="text-[9px] font-bold text-slate-400 uppercase">Value</span>
-                  <span className="text-xs font-black text-slate-900">₱{po.total_amount.toLocaleString()}</span>
+                  <span className="text-xs font-black text-slate-900">₱{(po.total_amount ?? 0).toLocaleString()}</span>
                 </div>
                 <div className="flex flex-col items-end">
                   <span className="text-[9px] font-bold text-slate-400 uppercase">Lead</span>

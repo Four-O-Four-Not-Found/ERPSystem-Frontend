@@ -80,7 +80,7 @@ export default function ExpenseLedger({
             cell: ({ row }: any) => (
                 <div className="flex items-center gap-1.5 text-rose-600">
                   <ArrowDownRight size={14} className="text-rose-500" />
-                  <span className="text-sm font-black">₱{parseFloat(row.amount).toLocaleString()}</span>
+                  <span className="text-sm font-black">₱{parseFloat(row.amount ?? 0).toLocaleString()}</span>
                 </div>
             )
           },

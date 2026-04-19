@@ -81,7 +81,7 @@ const TransactionTable = ({
       cell: ({ row }: { row: any }) => (
         <div className="text-right">
           <span className={`text-sm font-black transition-colors ${selectedId === row.id ? 'text-blue-600' : 'text-slate-900'}`}>
-            ₱ {row.total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            ₱ {(row.total ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
         </div>
       )

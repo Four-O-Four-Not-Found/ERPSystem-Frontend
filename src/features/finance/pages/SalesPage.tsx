@@ -134,7 +134,7 @@ export default function SalesPage() {
                                 return <span className="text-xs font-black text-slate-700">{cashier ? `${cashier.information?.firstname} ${cashier.information?.lastname}` : row.cashier_id}</span>
                             }
                         },
-                        { header: "Amount", accessorKey: "total", cell: ({ row }: any) => <span className="text-xs font-black text-slate-900">₱{row.total.toLocaleString()}</span> }
+                        { header: "Amount", accessorKey: "total", cell: ({ row }: any) => <span className="text-xs font-black text-slate-900">₱{(row.total ?? 0).toLocaleString()}</span> }
                     ]}
                     selectedId={selectedTransactionId ?? undefined}
                     onRowClick={(row: any) => setSelectedTransactionId(row.id)}

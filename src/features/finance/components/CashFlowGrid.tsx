@@ -65,7 +65,7 @@ export default function CashFlowGrid({
                                 { 
                                     header: "Amount", 
                                     accessorKey: "amount",
-                                    cell: ({row}: any) => `₱${row.amount.toLocaleString()}`
+                                    cell: ({row}: any) => `₱${(row.amount ?? 0).toLocaleString()}`
                                 },
                                 {
                                     header: "Status",
@@ -109,7 +109,7 @@ export default function CashFlowGrid({
                                 { 
                                     header: "Amount", 
                                     accessorKey: "amount",
-                                    cell: ({row}: any) => `₱${row.amount.toLocaleString()}`
+                                    cell: ({row}: any) => `₱${(row.amount ?? 0).toLocaleString()}`
                                 },
                                 {
                                     header: "Status",
