@@ -24,7 +24,19 @@ export const auditApi = baseApi.injectEndpoints({
     getAuditLogById: builder.query<AuditLog, string>({
       query: (id) => `/audit-logs/${id}`,
     }),
+    createAuditLog: builder.mutation<void, Partial<AuditLog>>({
+      query: (log) => ({
+        url: "/audit-logs/event",
+        method: "POST",
+        body: log,
+      }),
+      invalidatesTags: ["Staff"],
+    }),
   }),
 });
 
-export const { useGetAuditLogsQuery, useGetAuditLogByIdQuery } = auditApi;
+export const { 
+  useGetAuditLogsQuery, 
+  useGetAuditLogByIdQuery, 
+  useCreateAuditLogMutation 
+} = auditApi;

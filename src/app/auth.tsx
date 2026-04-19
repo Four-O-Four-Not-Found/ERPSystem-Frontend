@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import { supabase } from "../lib/supabase";
+import { auditApi } from "../features/audit/api/auditApi";
 
 export type UserRole = "admin" | "cashier" | "inventory_manager";
 
@@ -86,6 +87,7 @@ function isUserRole(value: unknown): value is UserRole {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [createAuditLog] = auditApi.useCreateAuditLogMutation();
   console.log("AuthProvider: Current user state:", user);
 
   useEffect(() => {
@@ -162,6 +164,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setUser(nextUser);
       window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
+      
+      // Fire and forget audit log
+      createAuditLog({
+        Action: "LOGIN",
+        PerformedBy: nextUser.staff_id,
+        TableName: "Staff",
+        RecordId: nextUser.staff_id,
+        NewData: JSON.stringify({ email: nextUser.email, role: nextUser.staff_type })
+      });
+
       return { success: true, role: nextUser.staff_type };
     } catch (error) {
       console.error("Login connection error:", error);
@@ -173,6 +185,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = () => {
+    if (user) {
+      createAuditLog({
+        Action: "LOGOUT",
+        PerformedBy: user.staff_id,
+        TableName: "Staff",
+        RecordId: user.staff_id
+      });
+    }
     setUser(null);
     window.localStorage.removeItem(AUTH_STORAGE_KEY);
   };

@@ -21,6 +21,7 @@ const UserManagementPage = lazy(() => import("../features/users/pages/UserManage
 const SystemSettings = lazy(() => import("../features/settings/pages/SystemSettings"));
 const LoginScreen = lazy(() => import("./components/LoginScreen"));
 const ProfileScreen = lazy(() => import("./components/ProfileScreen"));
+import { LoadingPage } from "./components/LoadingPage";
 
 function SuspenseLayout() {
   return (
@@ -61,6 +62,10 @@ export const router = createBrowserRouter([
                 <POSPage />
               </DeviceGuard>
             )
+          },
+          { 
+            path: "loading", 
+            element: <LoadingPage />
           },
           { 
             path: "warehouse", 
