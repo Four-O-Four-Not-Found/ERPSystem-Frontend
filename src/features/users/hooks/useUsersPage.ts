@@ -34,7 +34,7 @@ export function useUsersPage() {
             email: s.email,
             phone: s.information?.phone_number || "",
             role: s.staff_type === "inventory_manager" ? "Inventory Manager" : s.staff_type === "admin" ? "Admin" : "Cashier",
-            status: s.status === "active" ? "Active" : "Inactive"
+            status: s.status ? s.status.charAt(0).toUpperCase() + s.status.slice(1) : "Unknown"
         }));
     }, [pagedStaff]);
 
@@ -80,10 +80,19 @@ export function useUsersPage() {
 
     const onStatusToggle = async (user: any) => {
         try {
-            await toggleStatus(user.id).unwrap();
+            await toggleStatus({ id: user.id }).unwrap();
             toast.success(`Status updated for ${user.name}`);
         } catch (err) {
             toast.error("Failed to update status");
+        }
+    };
+
+    const onArchiveUser = async (userId: string) => {
+        try {
+            await toggleStatus({ id: userId, nextStatus: "archived" }).unwrap();
+            toast.success("User archived successfully");
+        } catch (err) {
+            toast.error("Failed to archive user");
         }
     };
 
@@ -107,5 +116,6 @@ export function useUsersPage() {
         handleFieldChange,
         handleSubmit,
         onStatusToggle,
+        onArchiveUser,
     };
 }

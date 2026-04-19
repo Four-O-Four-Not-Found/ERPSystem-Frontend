@@ -351,7 +351,11 @@ export default function GlobalInventoryHub() {
                     <div className="grid grid-cols-2 gap-4 mt-4">
                         <div className="space-y-2">
                             <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Target Warehouse</label>
-                            <select className="w-full p-4 border border-slate-100 rounded-2xl bg-slate-50 text-xs font-bold uppercase" defaultValue="">
+                            <select 
+                                className="w-full p-4 border border-slate-100 rounded-2xl bg-slate-50 text-xs font-bold uppercase" 
+                                value={productForm.warehouse_id}
+                                onChange={(e) => setProductForm({ ...productForm, warehouse_id: e.target.value })}
+                            >
                                 <option value="" disabled>Select Warehouse</option>
                                 {warehouses.map(w => (
                                     <option key={w.warehouse_id} value={w.warehouse_id}>{w.warehouse_name}</option>

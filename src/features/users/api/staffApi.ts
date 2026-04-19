@@ -36,10 +36,11 @@ export const staffApi = baseApi.injectEndpoints({
 			}),
 			invalidatesTags: ["Staff"],
 		}),
-		toggleStaffStatus: builder.mutation<Staff, string>({
-			query: (id) => ({
+		toggleStaffStatus: builder.mutation<Staff, { id: string; nextStatus?: string }>({
+			query: ({ id, nextStatus }) => ({
 				url: `staff/${id}/status`,
 				method: "PATCH",
+				params: nextStatus ? { nextStatus } : undefined,
 			}),
 			invalidatesTags: ["Staff"],
 		}),

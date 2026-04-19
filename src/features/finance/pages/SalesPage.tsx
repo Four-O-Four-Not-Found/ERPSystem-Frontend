@@ -27,6 +27,7 @@ import {
 	useGetProductsQuery,
 	useGetInventoryHistoryQuery,
 } from "../../inventory/api/inventoryApi";
+import { useVoidTransactionMutation } from "../../pos/api/posApi";
 import { setTaxConfiguration, setTaxHistory } from "../redux/financeSlice";
 
 export default function SalesPage() {
@@ -59,6 +60,8 @@ export default function SalesPage() {
 	const [selectedTransactionId, setSelectedTransactionId] = useState<
 		string | null
 	>(null);
+	const [voidTransaction, { isLoading: isVoidingTxn }] =
+		useVoidTransactionMutation();
 	const [isVoiding, setIsVoiding] = useState(false);
 	const [voidReason, setVoidReason] = useState("");
 
@@ -131,19 +134,22 @@ export default function SalesPage() {
 	);
 
 	// -- HANDLERS --
-	const handleVoidTransaction = () => {
+	const handleVoidTransaction = async () => {
 		if (!voidReason) {
 			toast.error("Please provide a reason for voiding this transaction.");
 			return;
 		}
-		// TODO: Integrate with real API void endpoint when ready
-		console.log(
-			`Voiding Transaction ${selectedTransactionId} with reason: ${voidReason}`,
-		);
-		toast.success("Transaction voided and logged to audit trail.");
-		setIsVoiding(false);
-		setVoidReason("");
-		setSelectedTransactionId(null);
+
+		try {
+			if (!selectedTransactionId) return;
+			await voidTransaction(selectedTransactionId).unwrap();
+			toast.success("Transaction voided and items restocked.");
+			setIsVoiding(false);
+			setVoidReason("");
+			setSelectedTransactionId(null);
+		} catch (err: any) {
+			toast.error(err.data?.message || "Failed to void transaction");
+		}
 	};
 
 	return (
@@ -276,15 +282,16 @@ export default function SalesPage() {
 							<Printer size={16} />
 							Print Receipt
 						</B.Button>
-						{!selectedTransaction?.is_void && (
+						{user?.staff_type === "admin" && !selectedTransaction?.is_void && (
 							<B.Button
 								variant="danger"
 								size="md"
 								className="flex-1"
 								onClick={() => setIsVoiding(true)}
+								disabled={isVoidingTxn}
 							>
 								<Ban size={16} />
-								Void
+								{isVoidingTxn ? "Voiding..." : "Void"}
 							</B.Button>
 						)}
 					</div>

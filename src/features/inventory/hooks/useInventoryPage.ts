@@ -10,6 +10,7 @@ import {
   useGetInventoryHealthQuery,
   useGetWarehouseValuationsQuery
 } from "../api/inventoryApi";
+import { useRestockMutation } from "../../suppliers/api/supplierApi";
 import { useAppSelector } from "../../../app/store";
 import { Product, ProductStatus, ProductView } from "../../../core/types/inventory";
 import { toast } from "sonner";
@@ -29,6 +30,7 @@ const defaultProductForm = {
   supplier_id: "",
   unit_of_measure: "piece",
   weight_kg: "0",
+  warehouse_id: "",
 };
 
 export function useInventoryPage() {
@@ -56,6 +58,7 @@ export function useInventoryPage() {
   
   const [createProduct] = useCreateProductMutation();
   const [updateProduct] = useUpdateProductMutation();
+  const [restock] = useRestockMutation();
   
   const { suppliers } = useAppSelector((state) => state.suppliers);
   const { users } = useAppSelector((state) => state.users);
@@ -122,7 +125,7 @@ export function useInventoryPage() {
       supplier_id: sanitizedForm.supplier_id ? Number(sanitizedForm.supplier_id) : null,
       unit_of_measure: sanitizedForm.unit_of_measure,
       weight_kg: Number(sanitizedForm.weight_kg) || 0,
-      warehouse_id: 1, // Defaulting to Main Warehouse
+      warehouse_id: Number(sanitizedForm.warehouse_id) || 1,
     };
 
     try {
@@ -149,9 +152,24 @@ export function useInventoryPage() {
     if (!restockTarget) return;
     try {
         toast.info("Sending restock request...");
+        await restock({
+            id: data.supplierId,
+            request: {
+                AdminId: user?.staff_id,
+                EstimatedCost: data.quantity * data.unitCost,
+                Items: [
+                    {
+                        ProductId: restockTarget.product_id,
+                        Quantity: data.quantity,
+                        UnitCost: data.unitCost
+                    }
+                ]
+            }
+        }).unwrap();
+        
         setIsRestockModalOpen(false);
         setRestockTarget(null);
-        toast.success("Restock order sent!");
+        toast.success("Restock order sent and PO generated!");
     } catch (err: any) {
         toast.error(err.message || "Failed to send restock order");
     }
@@ -187,6 +205,7 @@ export function useInventoryPage() {
       supplier_id: p.supplier_id ? String(p.supplier_id) : "",
       unit_of_measure: p.unit_of_measure || "piece",
       weight_kg: String(p.weight_kg || 0),
+      warehouse_id: String(p.inventory_levels?.[0]?.warehouse_id || ""),
     });
     setIsProductModalOpen(true);
   };
