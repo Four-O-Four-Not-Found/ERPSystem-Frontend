@@ -2,18 +2,12 @@ import { useState, useMemo, useEffect } from "react";
 import {
 	Box,
 	History,
-	CheckCircle2,
-	AlertTriangle
 } from "lucide-react";
 import InventoryTable from "../components/InventoryTable";
-import InventoryHistoryTable from "../components/InventoryHistoryTable";
-import WarehouseNodes from "../components/WarehouseNodes";
-import WarehouseTable from "../components/WarehouseTable";
 import { useInventoryPage } from "../hooks/useInventoryPage";
 import { ProductView } from "../../../core/types/inventory";
 import { useAuth } from "../../../app/auth";
 import * as B from "../../../core/styles/BaseComponents.styles";
-import PageLayout7030 from "../../../app/components/layout/PageLayout7030";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import UniversalTableHeader from "../../../app/components/ui/UniversalTableHeader";
 import CSVImporter from "../../../app/components/ui/CSVImporter";
@@ -35,22 +29,12 @@ export default function GlobalInventoryHub() {
     const [uploadWarehousesCsv, { isLoading: isUploadingWarehouses }] = useUploadWarehousesCsvMutation();
 	const {
 		filteredProducts,
-		history,
-		historyPagination,
 		searchQuery,
 		setSearchQuery,
 		handleExportPDF,
-		setHistoryPage,
 		warehouses,
 		loading,
 	} = useInventoryPage();
-
-    const [isMobile, setIsMobile] = useState(false);
-    useEffect(() => {
-        const checkMobile = () => window.innerWidth < 1024;
-        setIsMobile(checkMobile());
-        window.addEventListener('resize', () => setIsMobile(checkMobile()));
-    }, []);
 
 	const isAdmin = user?.staff_type === "admin";
 	const isInventoryManager = user?.staff_type === "inventory_manager";
@@ -73,32 +57,29 @@ export default function GlobalInventoryHub() {
             label: "Overview",
             icon: Box,
             content: (
-                <div className="p-8 space-y-12 overflow-auto h-full custom-scrollbar">
-                    <div className="space-y-6">
-                        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Inventory Health Pulse</h3>
-                        <DataTable 
-                            data={stockSummaryData}
-                            columns={[
-                                { header: "Resource Category", accessorKey: "category" },
-                                { header: "Node Count", accessorKey: "count", cell: ({row}: any) => <span className="font-black text-slate-900">{row.count}</span> },
-                                { 
-                                    header: "System Status", 
-                                    accessorKey: "status",
-                                    cell: ({row}: any) => (
-                                        <span className={cn(
-                                            "text-[10px] font-black uppercase tracking-widest",
-                                            row.status === "OPTIMAL" ? "text-emerald-500" : 
-                                            row.status === "WARNING" ? "text-amber-500" : 
-                                            row.status === "CRITICAL" ? "text-rose-500" : "text-slate-400"
-                                        )}>
-                                            {row.status}
-                                        </span>
-                                    )
-                                }
-                            ]}
-                            className="border-none shadow-none"
-                        />
-                    </div>
+                <div className="p-5 overflow-auto h-full custom-scrollbar bg-slate-50/20">
+                    <DataTable 
+                        data={stockSummaryData}
+                        columns={[
+                            { header: "Resource Category", accessorKey: "category" },
+                            { header: "Node Count", accessorKey: "count", cell: ({row}: any) => <span className="font-black text-slate-900">{row.count}</span> },
+                            { 
+                                header: "System Status", 
+                                accessorKey: "status",
+                                cell: ({row}: any) => (
+                                    <span className={cn(
+                                        "text-[10px] font-black uppercase tracking-widest",
+                                        row.status === "OPTIMAL" ? "text-emerald-500" : 
+                                        row.status === "WARNING" ? "text-amber-500" : 
+                                        row.status === "CRITICAL" ? "text-rose-500" : "text-slate-400"
+                                    )}>
+                                        {row.status}
+                                    </span>
+                                )
+                            }
+                        ]}
+                        className="border-none shadow-none"
+                    />
                 </div>
             )
         },
@@ -158,130 +139,129 @@ export default function GlobalInventoryHub() {
     ];
 
 	return (
-    <HubPageLayout
-        title="Inventory Hub"
-        subtitle="Institutional Material Resource Governance"
-        tabs={tabs}
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-    >
-      {/* Details Side Panel */}
-      <RightDrawer
-        isOpen={!!selectedProduct}
-        onClose={() => setSelectedProduct(null)}
-        title="Inventory Item Detail"
-        description={`${selectedProduct?.product_name || 'Item'} SKU: ${selectedProduct?.sku || 'N/A'}`}
-        footer={
-            <div className="flex gap-3">
-                <B.Button variant="outline" size="md" className="flex-1">Edit Metadata</B.Button>
-                <B.Button variant="primary" size="md" className="flex-1">Stock Adjustment</B.Button>
-            </div>
-        }
-      >
-        {selectedProduct && (
-          <div className="space-y-8">
-            <div className="flex flex-col items-center text-center p-8 bg-slate-50 rounded-xl border border-slate-100">
-               <div className="h-24 w-24 rounded-xl bg-white border-2 border-slate-200 flex items-center justify-center text-slate-400 mb-6 shadow-sm">
-                  <Box size={40} />
-               </div>
-               <h3 className="text-lg font-black text-slate-900 uppercase tracking-tight">{selectedProduct.product_name}</h3>
-               <p className="text-[9px] font-black uppercase tracking-[0.2em] text-blue-500 mt-2">SKU: {selectedProduct.sku}</p>
-            </div>
+        <HubPageLayout
+            title="Inventory Hub"
+            subtitle="Institutional Material Resource Governance"
+            tabs={tabs}
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+        >
+            <RightDrawer
+                isOpen={!!selectedProduct}
+                onClose={() => setSelectedProduct(null)}
+                title="Inventory Item Detail"
+                description={`${selectedProduct?.product_name || 'Item'} SKU: ${selectedProduct?.sku || 'N/A'}`}
+                footer={
+                    <div className="flex gap-3">
+                        <B.Button variant="outline" size="md" className="flex-1">Edit Metadata</B.Button>
+                        <B.Button variant="primary" size="md" className="flex-1">Stock Adjustment</B.Button>
+                    </div>
+                }
+            >
+                {selectedProduct && (
+                    <div className="space-y-8">
+                        <div className="flex flex-col items-center text-center p-8 bg-slate-50 rounded-xl border border-slate-100">
+                            <div className="h-24 w-24 rounded-xl bg-white border-2 border-slate-200 flex items-center justify-center text-slate-400 mb-6 shadow-sm">
+                                <Box size={40} />
+                            </div>
+                            <h3 className="text-lg font-black text-slate-900 uppercase tracking-tight">{selectedProduct.product_name}</h3>
+                            <p className="text-[9px] font-black uppercase tracking-[0.2em] text-blue-500 mt-2">SKU: {selectedProduct.sku}</p>
+                        </div>
 
-            <div className="grid grid-cols-1 gap-3">
-               <div className="p-5 bg-white border border-slate-100 rounded-lg flex items-center justify-between">
-                  <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">Available Stock</span>
-                  <span className="text-sm font-black text-slate-900">{selectedProduct.stocks} (Units)</span>
-               </div>
-               <div className="p-5 bg-white border border-slate-100 rounded-lg flex items-center justify-between">
-                  <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">Health State</span>
-                  <div className={`flex items-center gap-2 font-black uppercase text-[10px] ${
-                    selectedProduct.status === 'in_stock' ? 'text-emerald-500' : 'text-rose-500'
-                  }`}>
-                     <div className={`h-1.5 w-1.5 rounded-full ${
-                         selectedProduct.status === 'in_stock' ? 'bg-emerald-500' : 'bg-rose-500'
-                     }`} />
-                     {selectedProduct.status}
-                  </div>
-               </div>
-            </div>
+                        <div className="grid grid-cols-1 gap-3">
+                            <div className="p-5 bg-white border border-slate-100 rounded-lg flex items-center justify-between">
+                                <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">Available Stock</span>
+                                <span className="text-sm font-black text-slate-900">{selectedProduct.stocks} (Units)</span>
+                            </div>
+                            <div className="p-5 bg-white border border-slate-100 rounded-lg flex items-center justify-between">
+                                <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">Health State</span>
+                                <div className={`flex items-center gap-2 font-black uppercase text-[10px] ${
+                                    selectedProduct.status === 'in_stock' ? 'text-emerald-500' : 'text-rose-500'
+                                }`}>
+                                    <div className={`h-1.5 w-1.5 rounded-full ${
+                                        selectedProduct.status === 'in_stock' ? 'bg-emerald-500' : 'bg-rose-500'
+                                    }`} />
+                                    {selectedProduct.status}
+                                </div>
+                            </div>
+                        </div>
 
-             <div className="space-y-4">
-                <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Audit Pulse</h4>
-                <div className="flex items-center gap-4 pl-2 text-slate-400 italic text-[10px] border-l-2 border-slate-100">
-                   <History size={14} />
-                   SKU movement cycles are being synchronized with centralized audit logs.
+                        <div className="space-y-4">
+                            <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Audit Pulse</h4>
+                            <div className="flex items-center gap-4 pl-2 text-slate-400 italic text-[10px] border-l-2 border-slate-100">
+                                <History size={14} />
+                                SKU movement cycles are being synchronized with centralized audit logs.
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </RightDrawer>
+
+            <RightDrawer
+                isOpen={isAddingProduct}
+                onClose={() => setIsAddingProduct(false)}
+                title="Add New Inventory Item"
+                description="Register a new SKU into the global catalog"
+                footer={
+                    <div className="flex gap-3">
+                        <B.Button variant="secondary" onClick={() => setIsAddingProduct(false)} className="flex-1">Cancel</B.Button>
+                        <B.Button variant="primary" className="flex-1">Confirm Registration</B.Button>
+                    </div>
+                }
+            >
+                <div className="space-y-6">
+                    <div className="space-y-2">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Product Name</label>
+                        <B.Input placeholder="e.g. Premium Cement 40kg" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">SKU Code</label>
+                            <B.Input placeholder="SKU-XXX-000" />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Initial Stock</label>
+                            <B.Input type="number" placeholder="0" />
+                        </div>
+                    </div>
+                    <div className="space-y-2">
+                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Target Warehouse</label>
+                        <select className="w-full p-4 border border-slate-100 rounded-2xl bg-slate-50 text-xs font-bold uppercase" defaultValue="">
+                            <option value="" disabled>Select Warehouse</option>
+                            {warehouses.map(w => (
+                                <option key={w.warehouse_id} value={w.warehouse_id}>{w.warehouse_name}</option>
+                            ))}
+                        </select>
+                    </div>
                 </div>
-             </div>
-          </div>
-        )}
-      </RightDrawer>
+            </RightDrawer>
 
-      {/* Add Product Side Panel */}
-      <RightDrawer
-        isOpen={isAddingProduct}
-        onClose={() => setIsAddingProduct(false)}
-        title="Add New Inventory Item"
-        description="Register a new SKU into the global catalog"
-        footer={
-            <div className="flex gap-3">
-                 <B.Button variant="secondary" onClick={() => setIsAddingProduct(false)} className="flex-1">Cancel</B.Button>
-                 <B.Button variant="primary" className="flex-1">Confirm Registration</B.Button>
-            </div>
-        }
-      >
-          <div className="space-y-6">
-              <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Product Name</label>
-                  <B.Input placeholder="e.g. Premium Cement 40kg" />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">SKU Code</label>
-                        <B.Input placeholder="SKU-XXX-000" />
-                  </div>
-                  <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Initial Stock</label>
-                        <B.Input type="number" placeholder="0" />
-                  </div>
-              </div>
-              <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Target Warehouse</label>
-                  <select className="w-full p-4 border border-slate-100 rounded-2xl bg-slate-50 text-xs font-bold uppercase">
-                      {warehouses.map(w => (
-                          <option key={w.warehouse_id} value={w.warehouse_id}>{w.warehouse_name}</option>
-                      ))}
-                  </select>
-              </div>
-          </div>
-      </RightDrawer>
+            <CSVImporter 
+                isOpen={isProductImportOpen}
+                onClose={() => setIsProductImportOpen(false)}
+                title="Import Products"
+                templateUrl="/templates/products_template.csv"
+                isUploading={isUploadingProducts}
+                onUpload={async (file) => {
+                    await uploadProductsCsv(file).unwrap();
+                }}
+            />
 
-      <CSVImporter 
-        isOpen={isProductImportOpen}
-        onClose={() => setIsProductImportOpen(false)}
-        title="Import Products"
-        templateUrl="/templates/products_template.csv"
-        isUploading={isUploadingProducts}
-        onUpload={async (file) => {
-            await uploadProductsCsv(file).unwrap();
-        }}
-      />
-
-      <CSVImporter 
-        isOpen={isWarehouseImportOpen}
-        onClose={() => setIsWarehouseImportOpen(false)}
-        title="Import Warehouses"
-        templateUrl="/templates/warehouses_template.csv"
-        isUploading={isUploadingWarehouses}
-        onUpload={async (file) => {
-            await uploadWarehousesCsv(file).unwrap();
-        }}
-      />
-      
-      <AuditLogDrawer 
-          log={selectedAuditLog}
-          onClose={() => setSelectedAuditLog(null)}
-      />
-    </HubPageLayout>
+            <CSVImporter 
+                isOpen={isWarehouseImportOpen}
+                onClose={() => setIsWarehouseImportOpen(false)}
+                title="Import Warehouses"
+                templateUrl="/templates/warehouses_template.csv"
+                isUploading={isUploadingWarehouses}
+                onUpload={async (file) => {
+                    await uploadWarehousesCsv(file).unwrap();
+                }}
+            />
+            
+            <AuditLogDrawer 
+                log={selectedAuditLog}
+                onClose={() => setSelectedAuditLog(null)}
+            />
+        </HubPageLayout>
 	);
 }

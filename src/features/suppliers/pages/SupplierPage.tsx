@@ -93,10 +93,8 @@ export default function ProcurementPage() {
       label: "Overview",
       icon: LayoutGrid,
       content: (
-        <div className="p-8 space-y-12 overflow-auto h-full custom-scrollbar">
-          <div className="space-y-6">
-            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Hub Strategic Summary</h3>
-            <DataTable 
+        <div className="p-5 overflow-auto h-full custom-scrollbar bg-slate-50/20">
+          <DataTable 
                data={vendorSummary}
                columns={[
                    { header: "Governance Metric", accessorKey: "metric" },
@@ -119,7 +117,6 @@ export default function ProcurementPage() {
                className="border-none shadow-none"
             />
           </div>
-        </div>
       )
     },
     {

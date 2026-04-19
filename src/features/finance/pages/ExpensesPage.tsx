@@ -22,7 +22,11 @@ interface ExpensesPageProps {
 	onCreateExpense: (expense: any) => void;
 }
 
-export default function ExpensesPage({ isAdmin, onUpdateStatus, onCreateExpense }: ExpensesPageProps) {
+export default function ExpensesPage({
+	isAdmin,
+	onUpdateStatus,
+	onCreateExpense,
+}: ExpensesPageProps) {
 	// -- DATA --
 	const { transactions: expenseTransactions, loading: financeLoading } =
 		useFinancePage();
@@ -40,30 +44,6 @@ export default function ExpensesPage({ isAdmin, onUpdateStatus, onCreateExpense 
 			(po) => po.po_id === selectedPOId || po.id === selectedPOId,
 		) || null;
 
-	const expenseStats = [
-		{
-			label: "Monthly Burn",
-			value: "₱ 425,100",
-			icon: TrendingDown,
-			color: "text-rose-500",
-			bg: "bg-rose-50",
-		},
-		{
-			label: "Active Vouchers",
-			value: purchaseOrders.length.toString(),
-			icon: Receipt,
-			color: "text-amber-500",
-			bg: "bg-amber-50",
-		},
-		{
-			label: "Pending Payouts",
-			value: "₱ 12,400",
-			icon: Wallet,
-			color: "text-slate-500",
-			bg: "bg-slate-50",
-		},
-	];
-
 	// -- HANDLERS --
 	const handleStatusChange = async (id: string, status: string) => {
 		try {
@@ -76,24 +56,6 @@ export default function ExpensesPage({ isAdmin, onUpdateStatus, onCreateExpense 
 
 	return (
 		<div className="flex flex-col h-full gap-6">
-			<div className="grid grid-cols-3 gap-6">
-				{expenseStats.map((stat, i) => (
-					<B.StatCard key={i}>
-						<div className="flex-1">
-							<p className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">
-								{stat.label}
-							</p>
-							<p className="text-2xl font-black text-slate-900">{stat.value}</p>
-						</div>
-						<div
-							className={`h-12 w-12 rounded-2xl ${stat.bg} ${stat.color} flex items-center justify-center`}
-						>
-							<stat.icon size={20} />
-						</div>
-					</B.StatCard>
-				))}
-			</div>
-
 			<div className="flex-1 flex flex-col min-h-0 bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm">
 				<Tabs.Root
 					defaultValue="ledger"

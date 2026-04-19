@@ -61,10 +61,8 @@ export default function FinancePage() {
             label: "Overview",
             icon: LayoutGrid,
             content: (
-                <div className="p-8 space-y-12 overflow-auto h-full custom-scrollbar">
-                    <div className="space-y-6">
-                        <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">Hub Strategic Summary</h3>
-                        <DataTable 
+                <div className="p-5 overflow-auto h-full custom-scrollbar bg-slate-50/20">
+                    <DataTable 
                             data={fiscalSummary}
                             columns={[
                                 { header: "Economic Component", accessorKey: "metric" },
@@ -87,7 +85,6 @@ export default function FinancePage() {
                             className="border-none shadow-none"
                         />
                     </div>
-                </div>
             )
         },
         {
@@ -96,10 +93,6 @@ export default function FinancePage() {
             icon: ArrowUpRight,
             content: (
                 <div className="h-full flex flex-col">
-                    <div className="px-8 py-6 border-b border-slate-50">
-                        <h2 className="text-sm font-black text-slate-900 uppercase tracking-widest">Accounts Receivable Ledger</h2>
-                        <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest mt-1">Institutional Inflow Cycle</p>
-                    </div>
                     <div className="flex-1 min-h-0 overflow-hidden">
                         <DataTable 
                             data={accountsReceivable}
@@ -136,10 +129,6 @@ export default function FinancePage() {
             icon: ArrowDownRight,
             content: (
                 <div className="h-full flex flex-col">
-                    <div className="px-8 py-6 border-b border-slate-50">
-                        <h2 className="text-sm font-black text-slate-900 uppercase tracking-widest">Accounts Payable Obligations</h2>
-                        <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest mt-1">Vendor Liability Governance</p>
-                    </div>
                     <div className="flex-1 min-h-0 overflow-hidden">
                         <DataTable 
                             data={accountsPayable}

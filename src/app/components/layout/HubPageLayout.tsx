@@ -42,20 +42,20 @@ export default function HubPageLayout({
         onValueChange={onTabChange} 
         className="flex-1 flex flex-col min-h-0 bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm"
       >
-        <div className="p-8 border-b border-slate-50 flex flex-col md:flex-row md:items-center justify-between shrink-0 gap-6">
-          <div className="flex flex-col md:flex-row md:items-center gap-8 lg:gap-12">
+        <div className="px-8 py-3 border-b border-slate-100 flex flex-nowrap items-center justify-between shrink-0 gap-6 bg-slate-50/30">
+          <div className="flex items-center gap-8 lg:gap-10">
             <div>
-              <h2 className="text-xl font-black text-slate-900 uppercase tracking-tight">{title}</h2>
-              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-1">{subtitle}</p>
+              <h2 className="text-[11px] font-black text-slate-800 uppercase tracking-[0.15em] leading-none">{title}</h2>
+              <p className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mt-1.5 leading-none">{subtitle}</p>
             </div>
-            <TabsList className="bg-slate-50 p-1 rounded-lg w-fit">
+            <TabsList className="bg-slate-100/50 p-0.5 rounded-lg w-fit h-9">
               {tabs.map((tab) => (
                 <TabsTrigger 
                   key={tab.id} 
                   value={tab.id} 
-                  className="px-6 py-2 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm flex items-center gap-2"
+                  className="px-4 py-1.5 text-[9px] font-black uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm flex items-center gap-2 h-7"
                 >
-                  {tab.icon && <tab.icon size={12} />}
+                  {tab.icon && <tab.icon size={11} />}
                   {tab.label}
                 </TabsTrigger>
               ))}
