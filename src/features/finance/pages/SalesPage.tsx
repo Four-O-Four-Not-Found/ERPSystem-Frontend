@@ -114,11 +114,11 @@ export default function SalesPage() {
     };
 
 	return (
-		<div className="h-full w-full p-8">
-			<div className="flex flex-col lg:flex-row h-full gap-8">
-				{/* LEFT COLUMN: TABLE (70%) */}
-				<div className="flex-[0_0_100%] lg:flex-[0_0_70%] flex flex-col min-h-0 bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
-					<div className="p-8 border-b border-slate-50 flex flex-col gap-6">
+		<div className="h-full w-full p-4 md:p-6 lg:p-8">
+			<div className="flex flex-col h-full gap-4 md:gap-6">
+				{/* DATA TABLE (FULL WIDTH) */}
+				<div className="flex-1 flex flex-col min-h-0 bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+					<div className="px-6 py-4 md:px-8 md:py-6 border-b border-slate-50 flex flex-col gap-4">
                         <UniversalTableHeader 
                             searchTerm={searchQuery}
                             onSearchChange={setSearchQuery}
@@ -135,47 +135,6 @@ export default function SalesPage() {
 							staffInformation={staffInformation}
 						/>
 					</div>
-				</div>
-
-				{/* RIGHT COLUMN: CARDS (30%) */}
-				<div className="hidden lg:flex lg:flex-[0_0_30%] flex-col gap-6 overflow-y-auto pr-2 custom-scrollbar">
-					<B.StatCard>
-						<div className="flex-1">
-							<p className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">
-								Institutional Sales
-							</p>
-							<p className="text-2xl font-black text-slate-900">₱ 2.4M</p>
-						</div>
-						<div className="h-12 w-12 rounded-2xl bg-emerald-50 text-emerald-500 flex items-center justify-center">
-							<DollarSign size={20} />
-						</div>
-					</B.StatCard>
-
-					<B.StatCard>
-						<div className="flex-1">
-							<p className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">
-								Orders Processed
-							</p>
-							<p className="text-2xl font-black text-slate-900">
-								{transactions.length}
-							</p>
-						</div>
-						<div className="h-12 w-12 rounded-2xl bg-blue-50 text-blue-500 flex items-center justify-center">
-							<Receipt size={20} />
-						</div>
-					</B.StatCard>
-
-					<B.StatCard>
-						<div className="flex-1">
-							<p className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">
-								Velocity Trend
-							</p>
-							<p className="text-2xl font-black text-slate-900">+12.4%</p>
-						</div>
-						<div className="h-12 w-12 rounded-2xl bg-purple-50 text-purple-500 flex items-center justify-center">
-							<TrendingUp size={20} />
-						</div>
-					</B.StatCard>
 				</div>
 			</div>
 

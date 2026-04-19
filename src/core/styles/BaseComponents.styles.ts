@@ -2,10 +2,10 @@ import styled from '@emotion/styled';
 import { theme } from './theme';
 
 export const PageContainer = styled.div`
-  padding: 1.5rem 0.75rem;
+  padding: 1rem 0.75rem;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1rem;
   height: calc(100vh - 4.25rem);
   width: 100%;
   overflow: hidden;
@@ -16,13 +16,13 @@ export const PageContainer = styled.div`
   }
   
   @media (min-width: 1024px) {
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
   }
 `;
 
 export const PageHeader = styled.div`
-  margin-bottom: 2rem;
+  margin-bottom: 1rem;
 `;
 
 export const UnifiedCard = styled.div<{ padding?: string }>`
