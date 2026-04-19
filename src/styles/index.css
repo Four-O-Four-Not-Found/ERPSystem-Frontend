@@ -1,40 +1,44 @@
-@import './fonts.css';
-@import './tailwind.css';
-@import './theme.css';
+@import "./fonts.css";
+@import "./tailwind.css";
+@import "./theme.css";
 
 /* Global Typography & Data Table Rules */
-td, th, span, p, div {
-  text-align: left;
+td,
+th,
+span,
+p,
+div {
+	text-align: left;
 }
 
 /* Numeric Data Alignment: Right-align prices/quantities */
 .numeric {
-  text-align: right !important;
-  font-variant-numeric: tabular-nums;
+	text-align: right !important;
+	font-variant-numeric: tabular-nums;
 }
 
 /* Sticky Headers for Long Tables */
 .sticky-header {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background-color: var(--background);
+	position: sticky;
+	top: 0;
+	z-index: 10;
+	background-color: var(--background);
 }
 
 .custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+	width: 6px;
+	height: 6px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
+	background: transparent;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 9999px;
+	background: var(--border);
+	border-radius: 9999px;
 }
 
 .no-scrollbar::-webkit-scrollbar {
-  display: none;
+	display: none;
 }

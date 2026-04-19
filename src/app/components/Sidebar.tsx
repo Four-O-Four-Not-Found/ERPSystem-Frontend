@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "react-router";
 import { Menu, ChevronLeft, ChevronDown, Eye, LogOut } from "lucide-react";
-import { type UserRole, useAuth } from "../auth";
+import { useAuth } from "../auth";
 import { useNavigate } from "react-router";
 import * as S from "./Layout.styles";
 import { getRoleDisplayName, getRoleInitial } from "../../core/utils/authUtils";
@@ -13,7 +13,12 @@ interface SidebarProps {
 	navItems: any[];
 }
 
-const Sidebar = ({ collapsed, mobileOpen, onToggle, navItems }: SidebarProps) => {
+const Sidebar = ({
+	collapsed,
+	mobileOpen,
+	onToggle,
+	navItems,
+}: SidebarProps) => {
 	const [roleDropdownOpen, setRoleDropdownOpen] = useState(false);
 	const location = useLocation();
 	const navigate = useNavigate();
@@ -23,10 +28,10 @@ const Sidebar = ({ collapsed, mobileOpen, onToggle, navItems }: SidebarProps) =>
 
 	return (
 		<S.Sidebar $collapsed={collapsed} $mobileOpen={mobileOpen}>
-			<S.SidebarHeader>
+			<S.SidebarHeader $collapsed={collapsed}>
 				{!collapsed && (
 					<S.LogoContainer>
-						<S.LogoImage src="/favicon.svg" alt="WareSense logo" />
+						<S.LogoImage src="/icons/favicon.svg" alt="WareSense logo" />
 						<div>
 							<span className="block font-black text-white text-sm xl:text-base uppercase tracking-widest">
 								WareSense
@@ -34,12 +39,9 @@ const Sidebar = ({ collapsed, mobileOpen, onToggle, navItems }: SidebarProps) =>
 						</div>
 					</S.LogoContainer>
 				)}
-				{collapsed && (
-					<S.LogoImage src="/favicon.svg" alt="WareSense logo" />
-				)}
 				<button
 					onClick={onToggle}
-					className="p-2 hover:bg-[#141E61] rounded-lg text-white"
+					className="p-2 hover:bg-white/10 rounded-lg text-white transition-colors"
 				>
 					{collapsed ? <Menu size={20} /> : <ChevronLeft size={20} />}
 				</button>
@@ -50,11 +52,7 @@ const Sidebar = ({ collapsed, mobileOpen, onToggle, navItems }: SidebarProps) =>
 					const Icon = item.icon;
 					const isActive = location.pathname === item.path;
 					return (
-						<S.StyledNavLink
-							key={item.path}
-							to={item.path}
-							$active={isActive}
-						>
+						<S.StyledNavLink key={item.path} to={item.path} $active={isActive}>
 							<Icon size={20} />
 							{!collapsed && <span>{item.label}</span>}
 						</S.StyledNavLink>
@@ -70,14 +68,14 @@ const Sidebar = ({ collapsed, mobileOpen, onToggle, navItems }: SidebarProps) =>
 						>
 							<S.Avatar>{getRoleInitial(user.staff_type)}</S.Avatar>
 							<div className="min-w-0 flex-1 text-left">
-								<div className="text-sm font-black text-white truncate uppercase tracking-tight">
+								<div className="text-sm font-semibold text-white truncate truncate tracking-tight">
 									{`${user.firstname} ${user.lastname}`.trim()}
 								</div>
-								<div className="text-[10px] font-bold text-[#787A91] uppercase tracking-widest">
+								<div className="text-[10px] font-medium text-white/60 uppercase tracking-widest">
 									{getRoleDisplayName(user.staff_type)}
 								</div>
 							</div>
-							<ChevronDown size={16} className="text-[#787A91]" />
+							<ChevronDown size={16} className="text-white/40" />
 						</S.RoleButton>
 
 						{roleDropdownOpen && (
@@ -86,7 +84,7 @@ const Sidebar = ({ collapsed, mobileOpen, onToggle, navItems }: SidebarProps) =>
 									className="fixed inset-0 z-10"
 									onClick={() => setRoleDropdownOpen(false)}
 								/>
-								<S.DropdownMenu>
+								<S.DropdownMenu $direction="up">
 									<S.DropdownItem
 										onClick={() => {
 											navigate("/profile");

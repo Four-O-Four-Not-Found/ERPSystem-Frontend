@@ -27,17 +27,16 @@ export const PageHeader = styled.div`
 `;
 
 export const UnifiedCard = styled.div<{ padding?: string }>`
-	background-color: rgba(255, 255, 255, 0.9);
-	backdrop-filter: blur(8px);
-	border-radius: 1.5rem;
-	border: 1px solid ${theme.colors.gray[200]};
+	background-color: ${theme.colors.card};
+	border-radius: ${theme.borderRadius.md};
+	border: 1px solid ${theme.colors.border};
 	padding: ${(props) => props.padding || "1.5rem"};
-	box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.02);
+	box-shadow: ${theme.shadows.md};
 	transition: ${theme.transitions.default};
 
 	&:hover {
-		box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
-		border-color: ${theme.colors.primary}44;
+		box-shadow: ${theme.shadows.lg};
+		border-color: ${theme.colors.primary}22;
 	}
 `;
 
@@ -56,18 +55,12 @@ export const StatCard = styled(UnifiedCard)`
 	display: flex;
 	align-items: flex-start;
 	justify-content: space-between;
-	background: rgba(255, 255, 255, 0.8);
-	backdrop-filter: blur(10px);
-	-webkit-backdrop-filter: blur(10px);
-	border: 1px solid rgba(255, 255, 255, 0.5);
+	background-color: ${theme.colors.card};
 	animation: slideInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 
 	&:hover {
 		transform: translateY(-4px);
-		background: white;
-		box-shadow:
-			0 20px 25px -5px rgba(0, 0, 0, 0.05),
-			0 10px 10px -5px rgba(0, 0, 0, 0.02);
+		box-shadow: ${theme.shadows.xl};
 	}
 
 	@keyframes slideInUp {
@@ -127,32 +120,32 @@ export const Badge = styled.span<{
 			case "success":
 				return `
           background-color: ${theme.colors.emerald[50]};
-          color: ${theme.colors.emerald[700]};
+          color: ${theme.colors.status.success};
           border: 1px solid ${theme.colors.emerald[100]};
         `;
 			case "info":
 				return `
-          background-color: ${theme.colors.blue[50]};
-          color: ${theme.colors.blue[700]};
-          border: 1px solid ${theme.colors.blue[100]};
+          background-color: ${theme.colors.secondary};
+          color: ${theme.colors.primary};
+          border: 1px solid ${theme.colors.border};
         `;
 			case "danger":
 				return `
           background-color: ${theme.colors.red[50]};
-          color: ${theme.colors.red[700]};
+          color: ${theme.colors.status.error};
           border: 1px solid ${theme.colors.red[100]};
         `;
 			case "warning":
 				return `
-          background-color: #fffbeb;
-          color: #b45309;
-          border: 1px solid #fde68a;
+          background-color: ${theme.colors.orange[50]};
+          color: ${theme.colors.status.warning};
+          border: 1px solid ${theme.colors.orange[100]};
         `;
 			default:
 				return `
-          background-color: ${theme.colors.gray[50]};
-          color: ${theme.colors.gray[600]};
-          border: 1px solid ${theme.colors.gray[200]};
+          background-color: ${theme.colors.slate[50]};
+          color: ${theme.colors.slate[600]};
+          border: 1px solid ${theme.colors.slate[200]};
         `;
 		}
 	}}
@@ -176,7 +169,7 @@ export const Button = styled.button<{
 	font-weight: 900;
 	text-transform: uppercase;
 	letter-spacing: 0.1em;
-	border-radius: 1.25rem;
+	border-radius: ${theme.borderRadius.md};
 	transition: ${theme.transitions.default};
 	cursor: pointer;
 	border: 1px solid transparent;
@@ -198,56 +191,55 @@ export const Button = styled.button<{
 				return `
           background-color: ${theme.colors.primary};
           color: white;
-          box-shadow: 0 10px 15px -3px ${theme.colors.primary}33;
-          &:hover { background-color: ${theme.colors.secondary}; transform: translateY(-1px); }
+          box-shadow: ${theme.shadows.md};
+          &:hover { background-color: ${theme.colors.slate[800]}; transform: translateY(-1px); box-shadow: ${theme.shadows.lg}; }
           &:active { transform: translateY(0); scale: 0.98; }
         `;
 			case "secondary":
 				return `
           background-color: ${theme.colors.secondary};
-          color: white;
-          &:hover { background-color: ${theme.colors.primary}; }
+          color: ${theme.colors.primary};
+          &:hover { background-color: ${theme.colors.slate[200]}; }
         `;
 			case "outline":
 				return `
           background-color: transparent;
-          border-color: ${theme.colors.secondary};
-          color: ${theme.colors.secondary};
-          box-shadow: ${theme.shadows.sm};
-          &:hover { background-color: ${theme.colors.secondary}11; border-color: ${theme.colors.primary}; color: ${theme.colors.primary}; }
+          border-color: ${theme.colors.border};
+          color: ${theme.colors.primary};
+          &:hover { background-color: ${theme.colors.secondary}; border-color: ${theme.colors.primary}; }
         `;
 			case "success":
 				return `
           background-color: ${theme.colors.status.success};
           color: white;
-          box-shadow: 0 10px 15px -3px ${theme.colors.status.success}33;
-          &:hover { opacity: 0.9; }
+          box-shadow: ${theme.shadows.md};
+          &:hover { opacity: 0.9; transform: translateY(-1px); }
         `;
 			case "danger":
 				return `
           background-color: ${theme.colors.status.error};
           color: white;
-          box-shadow: 0 10px 15px -3px ${theme.colors.status.error}33;
-          &:hover { opacity: 0.9; }
+          box-shadow: ${theme.shadows.md};
+          &:hover { opacity: 0.9; transform: translateY(-1px); }
         `;
 			case "warning":
 				return `
           background-color: ${theme.colors.status.warning};
           color: white;
-          box-shadow: 0 10px 15px -3px ${theme.colors.status.warning}33;
-          &:hover { opacity: 0.9; }
+          box-shadow: ${theme.shadows.md};
+          &:hover { opacity: 0.9; transform: translateY(-1px); }
         `;
 			case "ghost":
 				return `
           background-color: transparent;
           color: ${theme.colors.mutedForeground};
-          &:hover { background-color: ${theme.colors.gray[100]}; color: ${theme.colors.foreground}; }
+          &:hover { background-color: ${theme.colors.secondary}; color: ${theme.colors.foreground}; }
         `;
 			default:
 				return `
           background-color: ${theme.colors.primary};
           color: white;
-          &:hover { background-color: ${theme.colors.secondary}; }
+          &:hover { opacity: 0.9; }
         `;
 		}
 	}}
@@ -255,25 +247,23 @@ export const Button = styled.button<{
 
 export const Input = styled.input`
 	width: 100%;
-	padding: 0.75rem 1.25rem;
-	border: 1px solid ${theme.colors.gray[200]};
-	border-radius: 1.25rem;
-	font-size: 0.75rem;
-	font-weight: 700;
+	padding: 0.75rem 1rem;
+	border: 1px solid ${theme.colors.border};
+	border-radius: ${theme.borderRadius.md};
+	font-size: 0.8125rem;
+	font-weight: 400;
 	transition: ${theme.transitions.fast};
-	background-color: white;
+	background-color: ${theme.colors.white};
 
 	&::placeholder {
-		color: ${theme.colors.slate[300]};
-		font-weight: 500;
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
+		color: ${theme.colors.mutedForeground};
+		font-weight: 400;
 	}
 
 	&:focus {
 		outline: none;
-		border-color: ${theme.colors.blue[400]};
-		box-shadow: 0 0 0 4px ${theme.colors.blue[50]};
+		border-color: ${theme.colors.primary};
+		box-shadow: 0 0 0 3px ${theme.colors.primary}11;
 	}
 `;
 

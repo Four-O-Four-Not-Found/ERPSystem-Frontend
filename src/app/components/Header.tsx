@@ -14,7 +14,14 @@ interface HeaderProps {
 	onMenuClick?: () => void;
 }
 
-const Header = ({ title, subtitle, showNotifications, showProfile, onOpenMessages, onMenuClick }: HeaderProps) => {
+const Header = ({
+	title,
+	subtitle,
+	showNotifications,
+	showProfile,
+	onOpenMessages,
+	onMenuClick,
+}: HeaderProps) => {
 	const [roleDropdownOpen, setRoleDropdownOpen] = useState(false);
 	const [currentTime, setCurrentTime] = useState(new Date());
 	const navigate = useNavigate();
@@ -28,11 +35,11 @@ const Header = ({ title, subtitle, showNotifications, showProfile, onOpenMessage
 	if (!user) return null;
 
 	const formatTime = (date: Date) => {
-		return date.toLocaleTimeString("en-GB", { 
-			hour: "2-digit", 
-			minute: "2-digit", 
+		return date.toLocaleTimeString("en-GB", {
+			hour: "2-digit",
+			minute: "2-digit",
 			second: "2-digit",
-			hour12: false 
+			hour12: false,
 		});
 	};
 
@@ -41,80 +48,31 @@ const Header = ({ title, subtitle, showNotifications, showProfile, onOpenMessage
 			<S.MobileHamburger onClick={onMenuClick}>
 				<Menu size={20} />
 			</S.MobileHamburger>
-			
+
 			<div className="min-w-0 flex-1 pr-4">
-				<div className="truncate text-[10px] font-black text-[#0F044C] uppercase tracking-[0.2em]">
+				<div className="truncate text-[10px] font-semibold text-primary uppercase tracking-[0.2em]">
 					{title}
 				</div>
-				<div className="truncate text-[9px] font-bold text-[#787A91] uppercase tracking-widest mt-0.5">
+				<div className="truncate text-[9px] font-medium text-muted-foreground uppercase tracking-widest mt-0.5">
 					{subtitle}
 				</div>
 			</div>
 
 			<div className="flex items-center gap-6">
 				{/* System Clock */}
-				<div className="flex items-center gap-2 px-4 py-2 bg-white/40 rounded-xl border border-white/60 hidden md:flex">
-					<Clock size={14} className="text-[#141E61]" />
-					<span className="text-[11px] font-black text-[#0F044C] tracking-widest tabular-nums">
+				<div className="flex items-center gap-2 px-4 py-2 bg-secondary/30 rounded-lg border border-border hidden md:flex">
+					<Clock size={14} className="text-primary" />
+					<span className="text-[11px] font-semibold text-foreground tracking-widest tabular-nums">
 						{formatTime(currentTime)}
 					</span>
 				</div>
 
 				<div className="flex items-center gap-2 sm:gap-4">
 					{showNotifications && (
-						<button className="relative p-2 hover:bg-red-50 rounded-lg text-slate-600 transition-colors">
-							<Bell size={18} />
-							<span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-red-500 rounded-full border-2 border-white"></span>
+						<button className="relative p-2 hover:bg-destructive/10 rounded-lg text-muted-foreground transition-colors group">
+							<Bell size={18} className="group-hover:text-destructive" />
+							<span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-destructive rounded-full border-2 border-white"></span>
 						</button>
-					)}
-					
-					{showProfile && (
-						<div className="relative">
-							<S.RoleButton
-								onClick={() => setRoleDropdownOpen(!roleDropdownOpen)}
-							>
-								<S.Avatar>{getRoleInitial(user.staff_type)}</S.Avatar>
-								<div className="hidden min-w-0 text-left sm:block">
-									<div className="text-[11px] font-black text-[#0F044C] truncate uppercase tracking-tight">
-										{`${user.firstname} ${user.lastname}`.trim()}
-									</div>
-									<div className="text-[9px] font-bold text-[#787A91] uppercase tracking-widest">
-										{getRoleDisplayName(user.staff_type)}
-									</div>
-								</div>
-								<ChevronDown size={14} className="text-[#787A91]" />
-							</S.RoleButton>
-
-							{roleDropdownOpen && (
-								<>
-									<div
-										className="fixed inset-0 z-10"
-										onClick={() => setRoleDropdownOpen(false)}
-									/>
-									<S.DropdownMenu $alignment="right">
-										<S.DropdownItem
-											onClick={() => {
-												navigate("/profile");
-												setRoleDropdownOpen(false);
-											}}
-										>
-											<Eye size={16} />
-											View Profile
-										</S.DropdownItem>
-										<S.DropdownItem
-											$variant="danger"
-											onClick={() => {
-												navigate("/loading?mode=logout");
-												setRoleDropdownOpen(false);
-											}}
-										>
-											<LogOut size={16} />
-											Sign out
-										</S.DropdownItem>
-									</S.DropdownMenu>
-								</>
-							)}
-						</div>
 					)}
 				</div>
 			</div>
