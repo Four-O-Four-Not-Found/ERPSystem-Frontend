@@ -213,8 +213,11 @@ export default function ProcurementPage() {
 					<POKanbanBoard
 						orders={allPurchaseOrders.map((o: any) => ({
 							...o,
-							id: o.po_id || o.id,
-							date: o.date_time,
+							id: o.po_id || o.PoId || o.id,
+							supplier_name: o.supplier?.supplier_name || o.Supplier?.SupplierName || "Unknown Vendor",
+							total_amount: Number(o.total_cost || o.TotalCost || 0),
+							date: o.created_at || o.CreatedAt || new Date().toISOString(),
+							item_count: (o.order_items || o.OrderItems || []).length,
 						}))}
 						onOrderClick={(id) => setSelectedPOId(id)}
 					/>
