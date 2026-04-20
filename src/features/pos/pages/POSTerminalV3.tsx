@@ -69,6 +69,12 @@ export default function POSTerminalV3() {
 				/>
 
 				<S.MainContent>
+					<ProductCatalogV3
+						products={products}
+						categories={categories}
+						onSelectProduct={handleProductSelect}
+					/>
+
 					<OrderTicketV3
 						items={cart}
 						subtotal={subtotal}
@@ -76,12 +82,6 @@ export default function POSTerminalV3() {
 						total={total}
 						onUpdateQuantity={onUpdateQuantity}
 						onRemoveItem={onRemoveItem}
-					/>
-
-					<ProductCatalogV3
-						products={products}
-						categories={categories}
-						onSelectProduct={handleProductSelect}
 					/>
 				</S.MainContent>
 

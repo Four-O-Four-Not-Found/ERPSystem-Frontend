@@ -1,12 +1,28 @@
 import styled from '@emotion/styled';
 import { theme } from '../../../core/styles/theme';
 
+const posColors = {
+  navy950: '#07111f',
+  navy900: '#0b1b33',
+  navy800: '#123055',
+  navy700: '#1a4677',
+  navy100: '#dbe8f8',
+  navy50: '#eef4fb',
+  ink: '#000000',
+  white: '#ffffff',
+  border: '#1d3557',
+  mutedBorder: '#d5e0ef',
+  textSoft: '#93a9c5',
+};
+
 export const POSLayout = styled.div`
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background-color: ${theme.colors.slate[50]};
-  color: ${theme.colors.slate[900]};
+  background:
+    radial-gradient(circle at top right, rgba(26, 70, 119, 0.08), transparent 24%),
+    linear-gradient(180deg, #ffffff 0%, #f7fafe 100%);
+  color: ${posColors.navy900};
   overflow: hidden;
 `;
 
@@ -17,11 +33,11 @@ export const MainContent = styled.div`
 `;
 
 export const LeftPanel = styled.div`
-  flex: 0 0 40%;
+  flex: 0 0 34%;
   display: flex;
   flex-direction: column;
-  background-color: ${theme.colors.white};
-  border-right: 1px solid ${theme.colors.slate[200]};
+  background: linear-gradient(180deg, #ffffff 0%, ${posColors.navy50} 100%);
+  border-left: 1px solid rgba(11, 27, 51, 0.1);
   overflow: hidden;
 `;
 
@@ -29,6 +45,7 @@ export const RightPanel = styled.div`
   flex: 1;
   display: flex;
   flex-direction: column;
+  background: transparent;
   overflow: hidden;
 `;
 
@@ -37,9 +54,10 @@ export const Header = styled.header`
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem 1.5rem;
-  background-color: ${theme.colors.white};
-  border-bottom: 1px solid ${theme.colors.slate[200]};
-  box-shadow: ${theme.shadows.sm};
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom: 1px solid rgba(11, 27, 51, 0.08);
+  box-shadow: 0 18px 40px rgba(7, 17, 31, 0.08);
+  backdrop-filter: blur(14px);
   z-index: 10;
 `;
 
@@ -48,11 +66,11 @@ export const StatusIndicator = styled.div`
   align-items: center;
   gap: 1rem;
   font-size: 0.75rem;
-  color: ${theme.colors.slate[500]};
+  color: ${posColors.navy700};
 
   span {
       font-weight: 600;
-      color: ${theme.colors.slate[700]};
+      color: ${posColors.navy900};
   }
 `;
 
@@ -64,8 +82,8 @@ export const TicketContainer = styled.div`
 
 export const TicketFooter = styled.div`
   padding: 1.5rem;
-  background-color: ${theme.colors.slate[50]};
-  border-top: 2px solid ${theme.colors.slate[100]};
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, ${posColors.navy50} 100%);
+  border-top: 1px solid rgba(11, 27, 51, 0.08);
 `;
 
 export const TotalRow = styled.div<{ bold?: boolean; primary?: boolean }>`
@@ -75,7 +93,7 @@ export const TotalRow = styled.div<{ bold?: boolean; primary?: boolean }>`
   margin-bottom: 0.5rem;
   font-size: ${props => props.bold ? '1.125rem' : '0.875rem'};
   font-weight: ${props => props.bold ? '700' : '500'};
-  color: ${props => props.primary ? theme.colors.blue[600] : theme.colors.slate[700]};
+  color: ${props => props.primary ? posColors.ink : posColors.navy900};
 `;
 
 export const CatalogArea = styled.div`
@@ -103,13 +121,13 @@ export const CategoryTab = styled.button<{ active?: boolean }>`
   font-weight: 600;
   white-space: nowrap;
   transition: all 0.2s;
-  background-color: ${props => props.active ? theme.colors.blue[600] : theme.colors.white};
-  color: ${props => props.active ? theme.colors.white : theme.colors.slate[600]};
-  border: 1px solid ${props => props.active ? theme.colors.blue[600] : theme.colors.slate[200]};
-  box-shadow: ${props => props.active ? theme.shadows.md : 'none'};
+  background-color: ${props => props.active ? posColors.ink : 'rgba(255, 255, 255, 0.96)'};
+  color: ${props => props.active ? posColors.white : posColors.navy900};
+  border: 1px solid ${props => props.active ? posColors.ink : posColors.mutedBorder};
+  box-shadow: ${props => props.active ? '0 14px 30px rgba(0, 0, 0, 0.28)' : 'none'};
 
   &:hover {
-      border-color: ${theme.colors.blue[400]};
+      border-color: ${props => props.active ? posColors.ink : posColors.navy700};
   }
 `;
 
@@ -127,8 +145,8 @@ export const ProductTile = styled.button`
   flex-direction: column;
   aspect-ratio: 1;
   padding: 1rem;
-  background-color: ${theme.colors.white};
-  border: 1px solid ${theme.colors.slate[200]};
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.99) 0%, rgba(238, 244, 251, 0.98) 100%);
+  border: 1px solid ${posColors.mutedBorder};
   border-radius: ${theme.borderRadius.lg};
   text-align: left;
   transition: all 0.2s;
@@ -136,8 +154,8 @@ export const ProductTile = styled.button`
 
   &:hover {
       transform: translateY(-2px);
-      border-color: ${theme.colors.blue[400]};
-      box-shadow: ${theme.shadows.md};
+      border-color: ${posColors.navy700};
+      box-shadow: 0 18px 36px rgba(4, 14, 28, 0.22);
   }
 
   &:active {
@@ -148,7 +166,7 @@ export const ProductTile = styled.button`
 export const TileName = styled.span`
   font-size: 0.875rem;
   font-weight: 600;
-  color: ${theme.colors.slate[900]};
+  color: ${posColors.navy900};
   margin-bottom: auto;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -159,13 +177,13 @@ export const TileName = styled.span`
 export const TilePrice = styled.span`
   font-size: 0.8125rem;
   font-weight: 700;
-  color: ${theme.colors.blue[600]};
+  color: ${posColors.ink};
 `;
 
 export const ActionFooter = styled.footer`
   height: 100px;
-  background-color: ${theme.colors.white};
-  border-top: 1px solid ${theme.colors.slate[200]};
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 1px solid rgba(11, 27, 51, 0.08);
   padding: 1rem 1.5rem;
   display: flex;
   align-items: center;
@@ -186,27 +204,35 @@ export const PrimaryAction = styled.button<{ variant?: 'danger' | 'warning' | 'p
   letter-spacing: 0.05em;
   font-size: 0.75rem;
   transition: all 0.2s;
+  border: 1px solid transparent;
+
+  &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+  }
 
   ${props => {
       switch(props.variant) {
           case 'danger': return `
-              background-color: ${theme.colors.red[50]};
-              color: ${theme.colors.red[600]};
-              border: 1px solid ${theme.colors.red[100]};
-              &:hover { background-color: ${theme.colors.red[100]}; }
+              background-color: rgba(255, 255, 255, 0.96);
+              color: ${posColors.ink};
+              border-color: rgba(0, 0, 0, 0.18);
+              &:hover { background-color: ${posColors.white}; border-color: ${posColors.ink}; }
           `;
           case 'warning': return `
-              background-color: ${theme.colors.orange[50]};
-              color: ${theme.colors.orange[600]};
-              border: 1px solid ${theme.colors.orange[100]};
-              &:hover { background-color: ${theme.colors.orange[100]}; }
+              background-color: ${posColors.navy900};
+              color: ${posColors.white};
+              border-color: ${posColors.navy900};
+              &:hover { background-color: ${posColors.navy800}; border-color: ${posColors.navy800}; }
           `;
           default: return `
-              background-color: ${theme.colors.blue[600]};
-              color: ${theme.colors.white};
-              border: 1px solid ${theme.colors.blue[600]};
-              box-shadow: ${theme.shadows.md};
-              &:hover { background-color: ${theme.colors.blue[700]}; }
+              background: linear-gradient(135deg, ${posColors.ink} 0%, ${posColors.navy950} 100%);
+              color: ${posColors.white};
+              border-color: rgba(11, 27, 51, 0.18);
+              box-shadow: 0 16px 30px rgba(7, 17, 31, 0.14);
+              &:hover { background: linear-gradient(135deg, ${posColors.navy950} 0%, ${posColors.navy900} 100%); }
           `;
       }
   }}

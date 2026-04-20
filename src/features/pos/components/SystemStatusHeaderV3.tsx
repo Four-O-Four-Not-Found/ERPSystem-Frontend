@@ -24,8 +24,8 @@ export const SystemStatusHeaderV3: React.FC<SystemStatusHeaderV3Props> = ({
         <S.Header>
             <div className="flex items-center gap-6">
                 <div className="flex items-center gap-2">
-                    <Terminal size={16} className="text-blue-600" />
-                    <span className="text-xs font-black uppercase tracking-widest text-slate-900">WareSense POS</span>
+                    <Terminal size={16} className="text-slate-950" />
+                    <span className="text-xs font-black uppercase tracking-widest text-slate-950">WareSense POS</span>
                 </div>
                 <div className="h-4 w-px bg-slate-200" />
                 <S.StatusIndicator>
@@ -39,11 +39,11 @@ export const SystemStatusHeaderV3: React.FC<SystemStatusHeaderV3Props> = ({
             </div>
 
             <div className="flex items-center gap-6">
-                <div className="flex items-center gap-2 text-emerald-500">
+                <div className="flex items-center gap-2 text-slate-700">
                     <Wifi size={14} />
                     <span className="text-[10px] font-bold uppercase tracking-widest">Connected</span>
                 </div>
-                <div className="flex items-center gap-2 text-slate-500">
+                <div className="flex items-center gap-2 text-slate-600">
                     <Clock size={14} />
                     <span className="text-[10px] font-bold uppercase tracking-widest tabular-nums">{time}</span>
                 </div>
@@ -51,7 +51,7 @@ export const SystemStatusHeaderV3: React.FC<SystemStatusHeaderV3Props> = ({
                     <button 
                         onClick={onLogout}
                         title="Sign Out / Terminate Session"
-                        className="ml-4 p-2 bg-rose-50 text-rose-500 rounded-lg hover:bg-rose-500 hover:text-white transition-all flex items-center gap-2 border border-rose-100"
+                        className="ml-4 flex items-center gap-2 rounded-lg border border-slate-900 bg-black px-3 py-2 text-white transition-all hover:bg-slate-950"
                     >
                         <LogOut size={14} />
                         <span className="text-[9px] font-black uppercase tracking-widest">Exit</span>

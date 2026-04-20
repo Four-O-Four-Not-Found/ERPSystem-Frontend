@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { CreditCard, Banknote, X, CheckCircle2 } from 'lucide-react';
+import { CreditCard, Banknote, CheckCircle2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../app/components/ui/dialog';
 
 interface PaymentModalV3Props {
@@ -19,7 +19,7 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
     const [method, setMethod] = useState<'cash' | 'card'>('cash');
 
     const denominations = [20, 50, 100, 200, 500, 1000];
-    
+
     const change = useMemo(() => {
         const t = parseFloat(tendered) * 100;
         return Math.max(0, t - total);
@@ -32,35 +32,34 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="sm:max-w-2xl bg-white p-0 overflow-hidden border-none rounded-2xl">
+            <DialogContent className="overflow-hidden rounded-2xl border border-slate-800 bg-[#081120] p-0 text-white sm:max-w-2xl">
                 <div className="flex">
-                    {/* Left: Tender Options */}
-                    <div className="w-1/2 p-8 border-r border-slate-100">
+                    <div className="w-1/2 border-r border-white/10 bg-[#0b1b33] p-8">
                         <DialogHeader className="mb-8">
-                            <DialogTitle className="text-xl font-bold text-slate-900 uppercase tracking-tighter">
+                            <DialogTitle className="text-xl font-bold uppercase tracking-tighter text-white">
                                 Payment Settlement
                             </DialogTitle>
                         </DialogHeader>
 
                         <div className="space-y-4">
-                            <button 
+                            <button
                                 onClick={() => setMethod('cash')}
-                                className={`w-full p-4 rounded-xl border-2 flex items-center justify-between transition-all ${method === 'cash' ? 'border-blue-600 bg-blue-50 text-blue-600' : 'border-slate-100 hover:border-slate-200 text-slate-500'}`}
+                                className={`flex w-full items-center justify-between rounded-xl border-2 p-4 transition-all ${method === 'cash' ? 'border-white bg-white text-black' : 'border-white/10 bg-white/5 text-slate-300 hover:border-white/25'}`}
                             >
                                 <div className="flex items-center gap-3">
                                     <Banknote size={24} />
-                                    <span className="font-bold uppercase text-xs tracking-widest">Cash Tender</span>
+                                    <span className="text-xs font-bold uppercase tracking-widest">Cash Tender</span>
                                 </div>
                                 {method === 'cash' && <CheckCircle2 size={16} />}
                             </button>
 
-                            <button 
+                            <button
                                 onClick={() => setMethod('card')}
-                                className={`w-full p-4 rounded-xl border-2 flex items-center justify-between transition-all ${method === 'card' ? 'border-blue-600 bg-blue-50 text-blue-600' : 'border-slate-100 hover:border-slate-200 text-slate-500'}`}
+                                className={`flex w-full items-center justify-between rounded-xl border-2 p-4 transition-all ${method === 'card' ? 'border-white bg-white text-black' : 'border-white/10 bg-white/5 text-slate-300 hover:border-white/25'}`}
                             >
                                 <div className="flex items-center gap-3">
                                     <CreditCard size={24} />
-                                    <span className="font-bold uppercase text-xs tracking-widest">Credit / Debit</span>
+                                    <span className="text-xs font-bold uppercase tracking-widest">Credit / Debit</span>
                                 </div>
                                 {method === 'card' && <CheckCircle2 size={16} />}
                             </button>
@@ -68,20 +67,20 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 
                         {method === 'cash' && (
                             <div className="mt-8">
-                                <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-4">Quick Tender Keys</p>
+                                <p className="mb-4 text-[10px] font-black uppercase tracking-widest text-slate-400">Quick Tender Keys</p>
                                 <div className="grid grid-cols-3 gap-2">
                                     {denominations.map(d => (
-                                        <button 
+                                        <button
                                             key={d}
                                             onClick={() => handleDenomination(d)}
-                                            className="py-3 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 active:scale-95 transition-all"
+                                            className="rounded-lg border border-white/12 bg-white px-3 py-3 text-xs font-bold text-black transition-all hover:bg-slate-200 active:scale-95"
                                         >
-                                            +₱{d}
+                                            +PHP {d}
                                         </button>
                                     ))}
-                                    <button 
+                                    <button
                                         onClick={() => setTendered("")}
-                                        className="col-span-3 py-3 bg-red-50 border border-red-100 rounded-lg text-[10px] font-black text-red-600 uppercase tracking-widest hover:bg-red-100 mt-2"
+                                        className="col-span-3 mt-2 rounded-lg border border-white/14 bg-black py-3 text-[10px] font-black uppercase tracking-widest text-white hover:bg-slate-900"
                                     >
                                         Reset Input
                                     </button>
@@ -90,25 +89,24 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
                         )}
                     </div>
 
-                    {/* Right: Calculations */}
-                    <div className="w-1/2 p-8 bg-slate-50/50 flex flex-col">
+                    <div className="flex w-1/2 flex-col bg-[#081120] p-8">
                         <div className="flex-1 space-y-8">
                             <div>
-                                <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-1">Amount Due</p>
-                                <p className="text-4xl font-black text-slate-900 tabular-nums">₱{(total / 100).toFixed(2)}</p>
+                                <p className="mb-1 text-[10px] font-black uppercase tracking-widest text-slate-400">Amount Due</p>
+                                <p className="text-4xl font-black tabular-nums text-white">PHP {(total / 100).toFixed(2)}</p>
                             </div>
 
                             {method === 'cash' && (
                                 <>
                                     <div>
-                                        <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest mb-1">Tendered</p>
-                                        <div className="relative">
-                                            <span className="absolute left-0 top-1/2 -translate-y-1/2 text-4xl font-black text-slate-900">₱</span>
-                                            <input 
+                                        <p className="mb-1 text-[10px] font-black uppercase tracking-widest text-slate-400">Tendered</p>
+                                        <div className="relative rounded-xl border border-white/10 bg-white/5 px-4 py-3">
+                                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-3xl font-black text-white">PHP</span>
+                                            <input
                                                 type="number"
                                                 value={tendered}
                                                 onChange={(e) => setTendered(e.target.value)}
-                                                className="w-full bg-transparent border-none text-4xl font-black text-slate-900 tabular-nums focus:ring-0 pl-8 p-0"
+                                                className="w-full bg-transparent border-none pl-16 text-4xl font-black tabular-nums text-white focus:ring-0"
                                                 placeholder="0.00"
                                                 autoFocus
                                             />
@@ -116,17 +114,17 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
                                     </div>
 
                                     <div>
-                                        <p className="text-[10px] font-black uppercase text-blue-400 tracking-widest mb-1">Change to Return</p>
-                                        <p className="text-4xl font-black text-blue-600 tabular-nums">₱{(change / 100).toFixed(2)}</p>
+                                        <p className="mb-1 text-[10px] font-black uppercase tracking-widest text-slate-400">Change to Return</p>
+                                        <p className="text-4xl font-black tabular-nums text-white">PHP {(change / 100).toFixed(2)}</p>
                                     </div>
                                 </>
                             )}
                         </div>
 
-                        <button 
+                        <button
                             onClick={onFinalize}
                             disabled={method === 'cash' && change < 0}
-                            className="w-full py-5 bg-slate-900 text-white rounded-2xl font-black text-sm uppercase tracking-[0.2em] shadow-xl hover:bg-black transition-all active:scale-95 disabled:opacity-50"
+                            className="w-full rounded-2xl bg-white py-5 text-sm font-black uppercase tracking-[0.2em] text-black shadow-xl transition-all hover:bg-slate-200 active:scale-95 disabled:opacity-50"
                         >
                             Finalize Sale
                         </button>
