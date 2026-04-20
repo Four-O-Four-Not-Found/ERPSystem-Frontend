@@ -35,6 +35,7 @@ import PageLayout7030 from "../../../app/components/layout/PageLayout7030";
 import CashFlowGrid from "../components/CashFlowGrid";
 import SalesPage from "./SalesPage";
 import ExpensesPage from "./ExpensesPage";
+import FinanceCharts from "../components/FinanceCharts";
 
 // Hooks & API
 import { useFinancePage } from "../hooks/useFinancePage";
@@ -52,8 +53,10 @@ export default function FinancePage() {
 		accountsPayable,
 		accountsReceivable,
 		liquidityForecast,
+		revenueExpenseData,
 		handleUpdateStatus,
 		handleCreateExpense,
+		loading,
 	} = useFinancePage();
 
 	const [activeTab, setActiveTab] = useState("overview");
@@ -113,64 +116,9 @@ export default function FinancePage() {
 						title="Fiscal Summary"
 						subtitle="Enterprise Liquidity & Liabilities"
 					/>
-					<DataTable
-						data={fiscalSummary}
-						columns={[
-							{
-								header: "FISCAL COMPONENT",
-								accessorKey: "metric",
-								cell: ({ row }: any) => (
-									<div className="flex items-center gap-2">
-										<span className="text-[10px] font-black text-foreground uppercase tracking-tight">
-											{row.metric}
-										</span>
-										<Tooltip>
-											<TooltipTrigger asChild>
-												<button className="text-mutedForeground hover:text-primary transition-colors">
-													<Info size={12} />
-												</button>
-											</TooltipTrigger>
-											<TooltipContent
-												side="right"
-												className="max-w-[200px] text-[10px] font-medium leading-relaxed bg-foreground text-background"
-											>
-												{row.description}
-											</TooltipContent>
-										</Tooltip>
-									</div>
-								),
-							},
-							{
-								header: "PERFORMANCE VALUE",
-								accessorKey: "value",
-								cell: ({ row }: any) => (
-									<span className="text-[10px] font-black text-foreground uppercase tracking-widest">
-										{row.value}
-									</span>
-								),
-							},
-							{
-								header: "STATUS",
-								accessorKey: "status",
-								cell: ({ row }: any) => (
-									<Badge
-										variant={
-											row.status === "OPTIMAL"
-												? "success"
-												: row.status === "INFLOW"
-													? "success"
-													: row.status === "LIABILITY"
-														? "danger"
-														: "secondary"
-										}
-										className="text-[9px]"
-									>
-										{row.status}
-									</Badge>
-								),
-							},
-						]}
-						className="border-none shadow-none"
+					<FinanceCharts 
+						data={revenueExpenseData} 
+						loading={loading} 
 					/>
 				</div>
 			),

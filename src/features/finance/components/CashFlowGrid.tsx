@@ -43,7 +43,7 @@ export default function CashFlowGrid({
 			<div className="grid grid-cols-1 lg:grid-cols-2 gap-8 flex-1 min-h-0">
 				{/* Accounts Receivable Section */}
 				<div className="flex flex-col bg-card rounded-[2.5rem] border border-border shadow-sm overflow-hidden min-h-0">
-					<div className="p-8 border-b border-border flex items-center justify-between shrink-0">
+					<div className="p-6 sm:p-9 border-b border-border flex items-center justify-between shrink-0">
 						<div>
 							<h4 className="text-sm font-black uppercase tracking-widest text-foreground">
 								Accounts Receivable
@@ -87,7 +87,7 @@ export default function CashFlowGrid({
 
 				{/* Accounts Payable Section */}
 				<div className="flex flex-col bg-card rounded-[2.5rem] border border-border shadow-sm overflow-hidden min-h-0">
-					<div className="p-8 border-b border-border flex items-center justify-between shrink-0">
+					<div className="p-6 sm:p-9 border-b border-border flex items-center justify-between shrink-0">
 						<div>
 							<h4 className="text-sm font-black uppercase tracking-widest text-foreground">
 								Accounts Payable

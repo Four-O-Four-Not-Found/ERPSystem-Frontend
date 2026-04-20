@@ -12,11 +12,11 @@ export const UnifiedCard = styled.div<{ padding?: string; elevated?: boolean }>`
 	-webkit-backdrop-filter: blur(16px);
 	border-radius: 2rem;
 	border: 1px solid ${(props) => props.theme.colors.border};
-	padding: ${(props) => props.padding || "1rem"};
+	padding: ${(props) => props.padding || "1.5rem"};
 	cursor: pointer;
-	
+
 	@media (min-width: 1024px) {
-		padding: ${(props) => props.padding || "2rem"};
+		padding: ${(props) => props.padding || "2.25rem"};
 	}
 	transition: ${(props) => props.theme.transitions.default};
 	container-type: inline-size;
@@ -48,9 +48,7 @@ export const InteractiveCard = styled(UnifiedCard)`
 
 	&:hover {
 		background-color: ${(props) =>
-			props.theme.mode === "dark"
-				? "rgba(255, 255, 255, 0.03)"
-				: "#f7fafe"};
+			props.theme.mode === "dark" ? "rgba(255, 255, 255, 0.03)" : "#f7fafe"};
 		border-color: ${(props) => props.theme.colors.primary}44;
 		transform: translateX(4px);
 	}
@@ -68,25 +66,23 @@ const StatCardWrapper = styled(UnifiedCard)`
 		props.theme.mode === "dark"
 			? "rgba(255, 255, 255, 0.02)"
 			: props.theme.colors.white};
-	padding: 1rem;
+	padding: 1.5rem;
 	animation: slideInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 	min-width: 0;
 	width: 100%;
+	container-type: inline-size;
 
 	@media (max-width: 1024px) {
-		aspect-ratio: 1 / 1;
-		justify-content: center;
+		justify-content: space-between;
 	}
 
 	@media (min-width: 1024px) {
-		padding: 2rem;
+		padding: 2.25rem;
 	}
 
 	&:hover {
 		background-color: ${(props) =>
-			props.theme.mode === "dark"
-				? "rgba(255, 255, 255, 0.04)"
-				: "#f7fafe"};
+			props.theme.mode === "dark" ? "rgba(255, 255, 255, 0.04)" : "#f7fafe"};
 		border-color: ${(props) => props.theme.colors.primary}44;
 		transform: scale(1.02);
 	}
@@ -114,14 +110,12 @@ const StatCardWrapper = styled(UnifiedCard)`
 	}
 
 	.value {
-		font-size: 1.75rem;
+		font-size: clamp(0.75rem, 16cqw, 1.75rem);
 		font-weight: 700;
 		color: ${(props) => props.theme.colors.foreground};
 		margin-top: 0.5rem;
 		letter-spacing: -0.02em;
 		line-height: 1.1;
-		overflow: hidden;
-		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 `;
@@ -164,7 +158,7 @@ export const StatCard = ({
 		// For simplicity, we'll use the first word or common abbreviations
 		const words = title.split(" ");
 		if (words.length === 1) return title;
-		
+
 		const mappings: { [key: string]: string } = {
 			"Institutional Liquidity": "Liquidity",
 			"Accounts Receivable": "Inflow",
@@ -176,12 +170,12 @@ export const StatCard = ({
 			"In Stock": "Healthy",
 			"Total Active": "Total",
 		};
-		
+
 		return mappings[title] || words[0];
 	}, [title]);
 
 	return (
-		<MotionStatCardWrapper 
+		<MotionStatCardWrapper
 			whileTap={{ scale: 0.97, backgroundColor: "rgba(0,0,0,0.05)" }}
 			{...props}
 		>
@@ -195,7 +189,9 @@ export const StatCard = ({
 						)}
 					</div>
 					<div className="flex flex-col gap-1">
-						<div className="value text-base sm:text-2xl lg:text-[1.75rem]">{value}</div>
+						<div className="value text-base sm:text-2xl lg:text-[1.75rem]">
+							{value}
+						</div>
 						{trend && (
 							<div className="flex items-center gap-1.5 mt-0.5">
 								<span
@@ -217,7 +213,15 @@ export const StatCard = ({
 };
 
 export const Badge = styled.span<{
-	variant?: "success" | "warning" | "danger" | "info" | "default" | "error" | "primary" | "secondary";
+	variant?:
+		| "success"
+		| "warning"
+		| "danger"
+		| "info"
+		| "default"
+		| "error"
+		| "primary"
+		| "secondary";
 }>`
 	display: inline-flex;
 	align-items: center;
@@ -233,7 +237,7 @@ export const Badge = styled.span<{
 
 	${(props) => {
 		const variant = props.variant || "default";
-		
+
 		let color: string;
 		if (variant === "default") {
 			color = props.theme.colors.mutedForeground;
@@ -243,7 +247,11 @@ export const Badge = styled.span<{
 			color = props.theme.colors.primary;
 		} else if (variant === "secondary") {
 			color = props.theme.colors.mutedForeground;
-		} else if (variant === "success" || variant === "warning" || variant === "info") {
+		} else if (
+			variant === "success" ||
+			variant === "warning" ||
+			variant === "info"
+		) {
 			color = props.theme.colors.status[variant];
 		} else {
 			color = props.theme.colors.mutedForeground;

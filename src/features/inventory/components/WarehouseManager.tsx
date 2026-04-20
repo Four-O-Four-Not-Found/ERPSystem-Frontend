@@ -123,7 +123,7 @@ export default function WarehouseManager({
 					isSidebarCollapsed ? "w-20" : "w-72",
 				)}
 			>
-				<div className="p-6 border-b border-border bg-card relative">
+				<div className="p-6 sm:p-7 border-b border-border bg-card relative">
 					<div
 						className={cn(
 							"flex items-center justify-between mb-4",
@@ -234,7 +234,7 @@ export default function WarehouseManager({
 					</div>
 				) : (
 					<div className="h-full flex flex-col overflow-hidden">
-						<div className="px-8 border-b border-border flex items-center justify-between h-14 bg-card shrink-0">
+						<div className="px-6 sm:px-9 border-b border-border flex items-center justify-between h-14 bg-card shrink-0">
 							<div className="flex h-full">
 								{["inventory", "request_orders", "movement", "audit"].map(
 									(tab) => (
@@ -283,7 +283,7 @@ export default function WarehouseManager({
 						<div className="flex-1 overflow-hidden bg-background/5">
 							{warehouseSubTab === "inventory" && (
 								<div className="h-full flex flex-col">
-									<div className="px-8 py-4 border-b border-border flex items-center justify-between shrink-0">
+									<div className="px-6 sm:px-9 py-4 border-b border-border flex items-center justify-between shrink-0">
 										<UniversalTableHeader
 											searchTerm={searchQuery}
 											onSearchChange={setSearchQuery}
@@ -317,7 +317,7 @@ export default function WarehouseManager({
 										</div>
 									</div>
 									{isRegistryFilterOpen && (
-										<div className="px-8 py-4 border-b border-slate-100 bg-slate-50/50 shrink-0">
+										<div className="px-6 sm:px-9 py-4 border-b border-border bg-muted/20 shrink-0">
 											<div className="flex flex-wrap items-end gap-4">
 												<div className="min-w-[220px]">
 													<label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-slate-400">
@@ -368,7 +368,7 @@ export default function WarehouseManager({
 							)}
 
 							{warehouseSubTab === "request_orders" && (
-								<div className="h-full p-8 bg-slate-50/20 overflow-auto custom-scrollbar">
+								<div className="h-full p-6 sm:p-9 bg-background/5 overflow-auto custom-scrollbar">
 									<DataTable
 										data={restockRequests}
 										isLoading={restockLoading}
@@ -617,7 +617,7 @@ export default function WarehouseManager({
 							)}
 
 							{warehouseSubTab === "movement" && (
-								<div className="h-full p-8 bg-slate-50/20 overflow-auto custom-scrollbar">
+								<div className="h-full p-6 sm:p-9 bg-background/5 overflow-auto custom-scrollbar">
 									<DataTable
 										data={transactions}
 										isLoading={loading || restockLoading}
@@ -699,7 +699,7 @@ export default function WarehouseManager({
 							)}
 
 							{warehouseSubTab === "audit" && (
-								<div className="h-full p-8 bg-slate-50/20 overflow-auto custom-scrollbar">
+								<div className="h-full p-6 sm:p-9 bg-background/5 overflow-auto custom-scrollbar">
 									<DataTable
 										data={auditLogs}
 										isLoading={auditLoading}

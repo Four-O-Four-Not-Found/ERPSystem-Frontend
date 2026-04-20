@@ -28,10 +28,13 @@ import { DataTable } from "../../../app/components/ui/DataTable";
 import UniversalTableHeader from "../../../app/components/ui/UniversalTableHeader";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { cn } from "../../../app/components/ui/utils";
-import { useGetActiveDeliveriesQuery, useUpdateDeliveryStatusMutation, useAssignDriverMutation } from "../api/deliveryApi";
+import {
+	useGetActiveDeliveriesQuery,
+	useUpdateDeliveryStatusMutation,
+	useAssignDriverMutation,
+} from "../api/deliveryApi";
 import { useGetPurchaseOrdersQuery } from "../../suppliers/api/supplierApi";
 import { useGetStaffQuery } from "../../users/api/staffApi";
-import DeviceGuard from "../../../app/components/layout/DeviceGuard";
 
 interface DeliveryItem {
 	id: string;
@@ -122,10 +125,13 @@ export default function DeliveryBoard() {
 
 	const [updateStatus] = useUpdateDeliveryStatusMutation();
 	const [assignDriver] = useAssignDriverMutation();
-	const { data: staffData } = useGetStaffQuery({ pageNumber: 1, pageSize: 100 });
-	
+	const { data: staffData } = useGetStaffQuery({
+		pageNumber: 1,
+		pageSize: 100,
+	});
+
 	const drivers = useMemo(() => {
-		return (staffData?.data || []).filter(s => s.staff_type === 'driver');
+		return (staffData?.data || []).filter((s) => s.staff_type === "driver");
 	}, [staffData]);
 
 	const handleUpdateStatus = async (id: string, newStatus: any) => {
@@ -143,7 +149,10 @@ export default function DeliveryBoard() {
 	const handleAssignDriver = async (orderId: string, driverId: string) => {
 		try {
 			const cleanOrderId = orderId.split("-")[1];
-			await assignDriver({ order_id: cleanOrderId, driver_id: driverId }).unwrap();
+			await assignDriver({
+				order_id: cleanOrderId,
+				driver_id: driverId,
+			}).unwrap();
 			setSelectedItem(null);
 		} catch (err) {
 			console.error("Failed to assign driver", err);
@@ -159,10 +168,10 @@ export default function DeliveryBoard() {
 	return (
 		<DeviceGuard allowed="any">
 			<div className="flex flex-col h-full w-full">
-				<ResponsiveHeader 
+				<ResponsiveHeader
 					title="Logistics Overview"
 					subtitle="Cross-Border Fulfillment Governance"
-					actions={(
+					actions={
 						<div className="flex bg-white p-1 rounded-2xl gap-1 border border-slate-100 shadow-sm transition-all duration-300">
 							<button
 								onClick={() => setActiveView("sales")}
@@ -189,7 +198,7 @@ export default function DeliveryBoard() {
 								<span className="hidden xs:inline">Inbound</span>
 							</button>
 						</div>
-					)}
+					}
 				/>
 
 				<UniversalTableHeader
@@ -242,9 +251,17 @@ export default function DeliveryBoard() {
 										activeView === "sales" ? deliveriesLoading : poLoading
 									}
 									columns={[
-										{ header: "Reference ID", accessorKey: "id", responsiveHidden: true },
+										{
+											header: "Reference ID",
+											accessorKey: "id",
+											responsiveHidden: true,
+										},
 										{ header: "Entity", accessorKey: "customer" },
-										{ header: "Destination", accessorKey: "address", responsiveHidden: true },
+										{
+											header: "Destination",
+											accessorKey: "address",
+											responsiveHidden: true,
+										},
 										{
 											header:
 												activeView === "procurement"
@@ -292,7 +309,7 @@ export default function DeliveryBoard() {
 					footer={
 						<div className="flex gap-3 w-full">
 							<div className="flex-1">
-								<select 
+								<select
 									className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2 text-[10px] font-black uppercase"
 									onChange={(e) => {
 										if (e.target.value && selectedItem) {
@@ -302,7 +319,7 @@ export default function DeliveryBoard() {
 									value=""
 								>
 									<option value="">Assign Driver</option>
-									{drivers.map(d => (
+									{drivers.map((d) => (
 										<option key={d.staff_id} value={d.staff_id}>
 											{d.information?.firstname} {d.information?.lastname}
 										</option>

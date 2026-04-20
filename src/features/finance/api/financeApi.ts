@@ -30,6 +30,8 @@ export interface Payable {
 export interface FinanceChartEntry {
   month: string;
   revenue: number;
+  expenses: number;
+  profit: number;
 }
 
 export interface Transaction {
