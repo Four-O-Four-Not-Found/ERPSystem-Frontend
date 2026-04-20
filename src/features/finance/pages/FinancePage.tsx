@@ -22,10 +22,10 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "../../../app/components/ui/tooltip";
-import { 
-	StatCard, 
-	Badge, 
-	UnifiedCard 
+import {
+	StatCard,
+	Badge,
+	UnifiedCard,
 } from "../../../core/styles/Surfaces.styles";
 import { useTheme } from "@emotion/react";
 
@@ -279,21 +279,41 @@ export default function FinancePage() {
 						isLoading={auditLoading}
 						columns={[
 							{
-								header: "Timestamp",
+								header: "TIMEDATE",
 								accessorKey: "created_at",
 								cell: ({ row }: any) => (
-									<span>{new Date(row.created_at).toLocaleString()}</span>
+									<span className="text-[10px] font-bold text-slate-500 uppercase">
+										{new Date(row.created_at).toLocaleString()}
+									</span>
 								),
 							},
 							{
-								header: "Action",
-								accessorKey: "action",
+								header: "RECORD ID",
+								accessorKey: "record_id",
 								cell: ({ row }: any) => (
-									<Badge variant="info">{row.action}</Badge>
+									<span className="font-mono text-[10px] font-black text-blue-500 uppercase tracking-tight">
+										#{row.record_id}
+									</span>
 								),
 							},
-							{ header: "Operator", accessorKey: "performed_by" },
-							{ header: "Log ID", accessorKey: "log_id" },
+							{
+								header: "ACTION",
+								accessorKey: "action",
+								cell: ({ row }: any) => (
+									<span className="px-2 py-0.5 rounded bg-blue-50 text-blue-600 text-[9px] font-black uppercase tracking-widest border border-blue-100">
+										{row.action}
+									</span>
+								),
+							},
+							{
+								header: "PERFORMED BY",
+								accessorKey: "performed_by",
+								cell: ({ row }: any) => (
+									<span className="text-[11px] font-black text-slate-900 uppercase">
+										{row.performed_by}
+									</span>
+								),
+							},
 						]}
 						onRowClick={(row: any) => setSelectedAuditLog(row)}
 						className="border-none shadow-none"

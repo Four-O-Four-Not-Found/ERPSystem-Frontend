@@ -27,7 +27,7 @@ interface WarehouseManagerProps {
 	onOpenEditNode: (warehouse: any) => void;
 	onExportReport: () => void;
 	onImportCsv: () => void;
-	
+
 	// Data
 	filteredProducts: any[];
 	restockRequests: any[];
@@ -36,7 +36,7 @@ interface WarehouseManagerProps {
 	loading: boolean;
 	restockLoading: boolean;
 	auditLoading: boolean;
-	
+
 	// Filters
 	searchQuery: string;
 	setSearchQuery: (q: string) => void;
@@ -44,7 +44,7 @@ interface WarehouseManagerProps {
 	setStatusFilter: (s: string) => void;
 	showArchived: boolean;
 	setShowArchived: (b: boolean) => void;
-	
+
 	// Handlers
 	openAddProduct: () => void;
 	openEditProduct: (p: any) => void;
@@ -100,15 +100,30 @@ export default function WarehouseManager({
 	const [isRegistryFilterOpen, setIsRegistryFilterOpen] = useState(false);
 
 	const selectedWarehouse = warehouses.find(
-		(w) => w.warehouse_id === Number(selectedWarehouseId)
+		(w) => w.warehouse_id === Number(selectedWarehouseId),
 	);
 
 	return (
-		<div className={cn("flex h-full overflow-hidden transition-all duration-300", isSidebarCollapsed ? "gap-0" : "")}>
+		<div
+			className={cn(
+				"flex h-full overflow-hidden transition-all duration-300",
+				isSidebarCollapsed ? "gap-0" : "",
+			)}
+		>
 			{/* Node Sidebar */}
-			<div className={cn("border-r border-border flex flex-col bg-background/40 shrink-0 transition-all duration-300", isSidebarCollapsed ? "w-20" : "w-72")}>
+			<div
+				className={cn(
+					"border-r border-border flex flex-col bg-background/40 shrink-0 transition-all duration-300",
+					isSidebarCollapsed ? "w-20" : "w-72",
+				)}
+			>
 				<div className="p-6 border-b border-border bg-card relative">
-					<div className={cn("flex items-center justify-between mb-4", isSidebarCollapsed && "justify-center mb-6")}>
+					<div
+						className={cn(
+							"flex items-center justify-between mb-4",
+							isSidebarCollapsed && "justify-center mb-6",
+						)}
+					>
 						{!isSidebarCollapsed && (
 							<h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground">
 								Active Nodes
@@ -116,19 +131,33 @@ export default function WarehouseManager({
 						)}
 						<button
 							onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-							className={cn("h-6 w-6 rounded-lg bg-muted text-mutedForeground flex items-center justify-center hover:bg-border transition-colors", isSidebarCollapsed && "absolute -right-3 top-8 z-10 border border-border shadow-sm bg-card")}
+							className={cn(
+								"h-6 w-6 rounded-lg bg-muted text-mutedForeground flex items-center justify-center hover:bg-border transition-colors",
+								isSidebarCollapsed &&
+									"absolute -right-3 top-8 z-10 border border-border shadow-sm bg-card",
+							)}
 						>
-							{isSidebarCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
+							{isSidebarCollapsed ? (
+								<ChevronRight size={14} />
+							) : (
+								<ChevronLeft size={14} />
+							)}
 						</button>
 						{!isSidebarCollapsed && isAdmin && (
-							<button onClick={onOpenAddNode} className="hover:text-primary ml-2">
+							<button
+								onClick={onOpenAddNode}
+								className="hover:text-primary ml-2"
+							>
 								<Plus size={14} />
 							</button>
 						)}
 					</div>
 					{!isSidebarCollapsed && (
 						<div className="relative">
-							<SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-mutedForeground/60" size={14} />
+							<SearchIcon
+								className="absolute left-3 top-1/2 -translate-y-1/2 text-mutedForeground/60"
+								size={14}
+							/>
 							<input
 								type="text"
 								placeholder="Filter nodes..."
@@ -144,19 +173,32 @@ export default function WarehouseManager({
 							onClick={() => setSelectedWarehouseId(w.warehouse_id)}
 							className={cn(
 								"w-full p-4 rounded-2xl flex items-center gap-4 transition-all text-left group",
-								Number(selectedWarehouseId) === w.warehouse_id ? "bg-card shadow-sm border border-border" : "hover:bg-muted/50",
-								isSidebarCollapsed && "justify-center p-2"
+								Number(selectedWarehouseId) === w.warehouse_id
+									? "bg-card shadow-sm border border-border"
+									: "hover:bg-muted/50",
+								isSidebarCollapsed && "justify-center p-2",
 							)}
 						>
-							<div className={cn(
-								"h-10 w-10 rounded-xl flex items-center justify-center transition-colors shrink-0",
-								Number(selectedWarehouseId) === w.warehouse_id ? "bg-primary text-white shadow-lg shadow-primary/10" : "bg-muted text-mutedForeground"
-							)}>
+							<div
+								className={cn(
+									"h-10 w-10 rounded-xl flex items-center justify-center transition-colors shrink-0",
+									Number(selectedWarehouseId) === w.warehouse_id
+										? "bg-primary text-white shadow-lg shadow-primary/10"
+										: "bg-muted text-mutedForeground",
+								)}
+							>
 								<WarehouseIcon size={18} />
 							</div>
 							{!isSidebarCollapsed && (
 								<div className="min-w-0">
-									<p className={cn("text-xs font-black truncate uppercase tracking-tight", Number(selectedWarehouseId) === w.warehouse_id ? "text-foreground" : "text-foreground/70")}>
+									<p
+										className={cn(
+											"text-xs font-black truncate uppercase tracking-tight",
+											Number(selectedWarehouseId) === w.warehouse_id
+												? "text-foreground"
+												: "text-foreground/70",
+										)}
+									>
 										{w.warehouse_name}
 									</p>
 									<p className="text-[9px] font-bold text-mutedForeground truncate tracking-tight">
@@ -180,31 +222,38 @@ export default function WarehouseManager({
 							Select Operations Node
 						</h3>
 						<p className="text-sm font-medium text-mutedForeground max-w-xs">
-							Access centralized stock control, restock workflows, and transaction ledgers for a specific hub.
+							Access centralized stock control, restock workflows, and
+							transaction ledgers for a specific hub.
 						</p>
 					</div>
 				) : (
 					<div className="h-full flex flex-col overflow-hidden">
 						<div className="px-8 border-b border-border flex items-center justify-between h-14 bg-card shrink-0">
 							<div className="flex h-full">
-								{["inventory", "request_orders", "movement", "audit"].map((tab) => (
-									<button
-										key={tab}
-										onClick={() => setWarehouseSubTab(tab)}
-										className={cn(
-											"px-6 h-full text-[10px] font-black uppercase tracking-widest transition-all relative",
-											warehouseSubTab === tab ? "text-primary" : "text-mutedForeground hover:text-foreground"
-										)}
-									>
-										{tab === "request_orders" ? "Request Orders" : tab}
-										{warehouseSubTab === tab && (
-											<div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-t-full" />
-										)}
-									</button>
-								))}
+								{["inventory", "request_orders", "movement", "audit"].map(
+									(tab) => (
+										<button
+											key={tab}
+											onClick={() => setWarehouseSubTab(tab)}
+											className={cn(
+												"px-6 h-full text-[10px] font-black uppercase tracking-widest transition-all relative",
+												warehouseSubTab === tab
+													? "text-primary"
+													: "text-mutedForeground hover:text-foreground",
+											)}
+										>
+											{tab === "request_orders" ? "Request Orders" : tab}
+											{warehouseSubTab === tab && (
+												<div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-t-full" />
+											)}
+										</button>
+									),
+								)}
 							</div>
 							<div className="flex gap-2 pr-2">
-								{(isAdmin || (isInventoryManager && selectedWarehouse?.manager_id === user?.staff_id)) && (
+								{(isAdmin ||
+									(isInventoryManager &&
+										selectedWarehouse?.manager_id === user?.staff_id)) && (
 									<B.Button
 										variant="secondary"
 										className="h-9 px-4 text-[10px]"
@@ -232,7 +281,9 @@ export default function WarehouseManager({
 										<UniversalTableHeader
 											searchTerm={searchQuery}
 											onSearchChange={setSearchQuery}
-											onFilterClick={() => setIsRegistryFilterOpen(!isRegistryFilterOpen)}
+											onFilterClick={() =>
+												setIsRegistryFilterOpen(!isRegistryFilterOpen)
+											}
 											onExportClick={onExportReport}
 											onImportClick={onImportCsv}
 											onAddClick={openAddProduct}
@@ -243,11 +294,15 @@ export default function WarehouseManager({
 												<div
 													className={cn(
 														"h-4 w-4 rounded border transition-all flex items-center justify-center",
-														showArchived ? "bg-foreground border-foreground" : "border-border group-hover:border-mutedForeground"
+														showArchived
+															? "bg-foreground border-foreground"
+															: "border-border group-hover:border-mutedForeground",
 													)}
 													onClick={() => setShowArchived(!showArchived)}
 												>
-													{showArchived && <Check size={10} className="text-background" />}
+													{showArchived && (
+														<Check size={10} className="text-background" />
+													)}
 												</div>
 												<span className="text-[10px] font-black uppercase tracking-widest text-slate-400 group-hover:text-slate-600">
 													Show Archived
@@ -357,12 +412,16 @@ export default function WarehouseManager({
 												header: "Approval State",
 												accessorKey: "status",
 												cell: ({ row }: any) => (
-													<span className={cn(
-														"px-2.5 py-1 text-[9px] font-black uppercase tracking-widest rounded-md border",
-														row.status === "approved" ? "bg-emerald-50 text-emerald-600 border-emerald-100"
-														: row.status === "rejected" ? "bg-rose-50 text-rose-600 border-rose-100"
-														: "bg-amber-50 text-amber-600 border-amber-100"
-													)}>
+													<span
+														className={cn(
+															"px-2.5 py-1 text-[9px] font-black uppercase tracking-widest rounded-md border",
+															row.status === "approved"
+																? "bg-emerald-50 text-emerald-600 border-emerald-100"
+																: row.status === "rejected"
+																	? "bg-rose-50 text-rose-600 border-rose-100"
+																	: "bg-amber-50 text-amber-600 border-amber-100",
+														)}
+													>
 														{row.status}
 													</span>
 												),
@@ -375,14 +434,18 @@ export default function WarehouseManager({
 														{isAdmin && row.status === "pending" && (
 															<>
 																<button
-																	onClick={() => handleApproveRestock(row.request_id)}
+																	onClick={() =>
+																		handleApproveRestock(row.request_id)
+																	}
 																	className="h-8 w-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-100"
 																	title="Approve Request"
 																>
 																	<Check size={14} />
 																</button>
 																<button
-																	onClick={() => handleRejectRestock(row.request_id)}
+																	onClick={() =>
+																		handleRejectRestock(row.request_id)
+																	}
 																	className="h-8 w-8 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-lg shadow-slate-100"
 																	title="Decline Request"
 																>
@@ -432,12 +495,16 @@ export default function WarehouseManager({
 												header: "Delta Flux",
 												accessorKey: "transaction_type",
 												cell: ({ row }: any) => (
-													<span className={cn(
-														"px-2 py-0.5 text-[9px] font-black uppercase tracking-widest rounded bg-slate-50 border border-slate-100",
-														row.transaction_type === "restock" ? "text-emerald-500"
-														: row.transaction_type === "sale" ? "text-blue-500"
-														: "text-orange-500"
-													)}>
+													<span
+														className={cn(
+															"px-2 py-0.5 text-[9px] font-black uppercase tracking-widest rounded bg-slate-50 border border-slate-100",
+															row.transaction_type === "restock"
+																? "text-emerald-500"
+																: row.transaction_type === "sale"
+																	? "text-blue-500"
+																	: "text-orange-500",
+														)}
+													>
 														{row.transaction_type}
 													</span>
 												),
@@ -446,11 +513,17 @@ export default function WarehouseManager({
 												header: "Net Units",
 												accessorKey: "quantity_change",
 												cell: ({ row }: any) => (
-													<span className={cn(
-														"font-mono font-black",
-														row.quantity_change > 0 ? "text-emerald-500" : "text-rose-500"
-													)}>
-														{row.quantity_change > 0 ? `+${row.quantity_change}` : row.quantity_change}
+													<span
+														className={cn(
+															"font-mono font-black",
+															row.quantity_change > 0
+																? "text-emerald-500"
+																: "text-rose-500",
+														)}
+													>
+														{row.quantity_change > 0
+															? `+${row.quantity_change}`
+															: row.quantity_change}
 													</span>
 												),
 											},
@@ -459,7 +532,9 @@ export default function WarehouseManager({
 												accessorKey: "created_at",
 												cell: ({ row }: any) => (
 													<span className="text-[10px] font-bold text-slate-400 uppercase">
-														{new Date(row.created_at || row.transaction_date).toLocaleString()}
+														{new Date(
+															row.created_at || row.transaction_date,
+														).toLocaleString()}
 													</span>
 												),
 											},
@@ -476,16 +551,25 @@ export default function WarehouseManager({
 										isLoading={auditLoading}
 										columns={[
 											{
-												header: "Log Protocol",
+												header: "TIMEDATE",
 												accessorKey: "created_at",
 												cell: ({ row }: any) => (
-													<span className="text-[10px] font-bold text-slate-400 uppercase">
+													<span className="text-[10px] font-bold text-slate-500 uppercase">
 														{new Date(row.created_at).toLocaleString()}
 													</span>
 												),
 											},
 											{
-												header: "Operation",
+												header: "RECORD ID",
+												accessorKey: "record_id",
+												cell: ({ row }: any) => (
+													<span className="font-mono text-[10px] font-black text-blue-500 uppercase tracking-tight">
+														#{row.record_id}
+													</span>
+												),
+											},
+											{
+												header: "ACTION",
 												accessorKey: "action",
 												cell: ({ row }: any) => (
 													<span className="px-2 py-0.5 rounded bg-slate-900 text-white text-[9px] font-black uppercase tracking-widest">
@@ -494,20 +578,11 @@ export default function WarehouseManager({
 												),
 											},
 											{
-												header: "Operator Core",
+												header: "PERFORMED_BY",
 												accessorKey: "performed_by",
 												cell: ({ row }: any) => (
 													<span className="text-[11px] font-black text-slate-900 uppercase">
 														{row.performed_by || "SYSTEM_DAEMON"}
-													</span>
-												),
-											},
-											{
-												header: "Entitiy Ref",
-												accessorKey: "record_id",
-												cell: ({ row }: any) => (
-													<span className="font-mono text-[10px] font-black text-blue-500">
-														#{row.record_id}
 													</span>
 												),
 											},
