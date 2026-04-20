@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Navigate, useNavigate } from "react-router";
 import {
 	AlertTriangle,
@@ -10,9 +10,11 @@ import {
 	Shield,
 	Wrench,
 	User,
+	ChevronDown,
 } from "lucide-react";
 import { useAuth } from "../auth";
 import { roleDefaultRoute } from "../authConstants";
+import { useGetStaffQuery } from "../../features/users/api/staffApi";
 
 import { LoadingIndicator } from "./LoadingIndicator";
 
@@ -25,6 +27,23 @@ export default function LoginScreen() {
 	const [password, setPassword] = useState("");
 	const [showPassword, setShowPassword] = useState(false);
 	const [errorMessage, setErrorMessage] = useState("");
+
+	// Fetch staff members for the dropdown
+	const { data: staffData, isLoading: staffLoading } = useGetStaffQuery({
+		pageSize: 100,
+		pageNumber: 1,
+	});
+
+	// Filter and sort staff by role
+	const sortedStaffList = useMemo(() => {
+		if (!staffData?.data) return [];
+		return [...staffData.data]
+			.filter((s) => s.status === "active")
+			.sort((a, b) => {
+				// Simple alphabetical sort for roles, or customized mapping if needed
+				return a.staff_type.localeCompare(b.staff_type);
+			});
+	}, [staffData]);
 
 	useEffect(() => {
 		const timeout = window.setTimeout(() => {
@@ -50,6 +69,10 @@ export default function LoginScreen() {
 
 	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
+		if (!username) {
+			setErrorMessage("Please select your Staff ID.");
+			return;
+		}
 		setIsSubmitting(true);
 		const result = await login({ username, password });
 		setIsSubmitting(false);
@@ -143,23 +166,36 @@ export default function LoginScreen() {
 						>
 							<label className="block">
 								<span className="mb-2 block text-sm font-medium text-slate-700">
-									Email
+									Staff Identifier
 								</span>
 								<div className="relative">
 									<User
 										size={18}
 										className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-primary/60"
 									/>
-									<input
-										type="text"
+									<select
 										value={username}
-										disabled={isSubmitting}
+										disabled={isSubmitting || staffLoading}
 										onChange={(event) => {
 											setUsername(event.target.value);
 											setErrorMessage("");
 										}}
-										className="h-12 w-full rounded-xl border border-white/40 bg-white/30 pl-12 pr-4 text-slate-900 outline-none transition backdrop-blur-sm placeholder:text-slate-400 focus:border-primary focus:ring-4 focus:ring-primary/10"
-										placeholder="Enter you email"
+										className="h-12 w-full appearance-none rounded-xl border border-white/40 bg-white/30 pl-12 pr-10 text-slate-900 outline-none transition backdrop-blur-sm focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-50"
+									>
+										<option value="" disabled>
+											{staffLoading
+												? "Loading staff list..."
+												: "Select your Staff ID"}
+										</option>
+										{sortedStaffList.map((s) => (
+											<option key={s.staff_id} value={s.staff_id}>
+												{s.staff_id}
+											</option>
+										))}
+									</select>
+									<ChevronDown
+										size={16}
+										className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"
 									/>
 								</div>
 							</label>
