@@ -77,10 +77,13 @@ export interface RestockRequest {
 	notes: string;
 	requested_by: string;
 	status: "pending" | "approved" | "rejected";
-	admin_reason: string;
-	date_to_deliver: string;
+	admin_reason: string | null;
+	date_to_deliver: string | null;
 	requestor_staff_id: string | null;
 	created_at: string;
-	updated_at: string;
+	updated_at: string | null;
 	is_deleted: boolean;
+	deleted_at: string | null;
+	deleted_by: string | null;
+	product?: Product;
 }

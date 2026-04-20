@@ -65,6 +65,20 @@ export const TableRow = styled.tr<{ $isSelected?: boolean }>`
   }
 `;
 
+export const ExpandedRow = styled.tr`
+  border-bottom: 1px solid ${(props) => props.theme.colors.border};
+  background-color: ${(props) => 
+    props.theme.mode === "dark" 
+      ? "rgba(255, 255, 255, 0.01)" 
+      : "rgba(0, 0, 0, 0.01)"};
+  animation: fadeIn 0.3s ease-out;
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+`;
+
 export const TableCellContent = styled.span`
   font-size: 0.875rem;
   font-weight: 500;

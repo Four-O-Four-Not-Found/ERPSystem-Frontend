@@ -1,9 +1,5 @@
 import { useState } from "react";
-import {
-	Box,
-	TrendingUp,
-	Warehouse as WarehouseIcon,
-} from "lucide-react";
+import { Box, TrendingUp, Warehouse as WarehouseIcon } from "lucide-react";
 import { useInventoryPage } from "../hooks/useInventoryPage";
 import { Warehouse } from "../../../core/types/inventory";
 import { useAuth } from "../../../app/auth";
@@ -66,12 +62,16 @@ export default function GlobalInventoryHub() {
 		history: transactions,
 		restockRequests,
 		editingTarget,
+		restockSort,
+		setRestockSort,
 	} = useInventoryPage();
 
 	// Local UI State
 	const [activeTab, setActiveTab] = useState("overview");
 	const [selectedProduct, setSelectedProduct] = useState<any>(null);
-	const [selectedAuditLog, setSelectedAuditLog] = useState<AuditLog | null>(null);
+	const [selectedAuditLog, setSelectedAuditLog] = useState<AuditLog | null>(
+		null,
+	);
 	const [isWarehouseModalOpen, setIsWarehouseModalOpen] = useState(false);
 	const [isProductImportOpen, setIsProductImportOpen] = useState(false);
 	const [warehouseForm, setWarehouseForm] = useState<Partial<Warehouse>>({
@@ -81,7 +81,8 @@ export default function GlobalInventoryHub() {
 	});
 
 	// API Mutations
-	const [uploadProductsCsv, { isLoading: isUploadingProducts }] = useUploadProductsCsvMutation();
+	const [uploadProductsCsv, { isLoading: isUploadingProducts }] =
+		useUploadProductsCsvMutation();
 	const [createWarehouse] = useCreateWarehouseMutation();
 	const [updateWarehouse] = useUpdateWarehouseMutation();
 	const [updateRestockStatus] = useUpdateRestockRequestStatusMutation();
@@ -94,7 +95,10 @@ export default function GlobalInventoryHub() {
 	const handleSaveWarehouse = async () => {
 		try {
 			if (warehouseForm.warehouse_id) {
-				await updateWarehouse({ id: warehouseForm.warehouse_id, warehouse: warehouseForm }).unwrap();
+				await updateWarehouse({
+					id: warehouseForm.warehouse_id,
+					warehouse: warehouseForm,
+				}).unwrap();
 				toast.success("Warehouse updated");
 			} else {
 				await createWarehouse(warehouseForm).unwrap();
@@ -112,14 +116,20 @@ export default function GlobalInventoryHub() {
 			toast.success("Product CSV imported");
 			setIsProductImportOpen(false);
 		} catch (err: any) {
-			toast.error(err?.data?.message || err?.message || "Failed to import product CSV");
+			toast.error(
+				err?.data?.message || err?.message || "Failed to import product CSV",
+			);
 			throw err;
 		}
 	};
 
 	const handleApproveRestock = async (id: string) => {
 		try {
-			await updateRestockStatus({ id, status: "approved", admin_reason: "Approved by Admin" }).unwrap();
+			await updateRestockStatus({
+				id,
+				status: "approved",
+				admin_reason: "Approved by Admin",
+			}).unwrap();
 			toast.success("Request Order approved");
 		} catch (err) {
 			toast.error("Failed to approve Request Order");
@@ -128,7 +138,11 @@ export default function GlobalInventoryHub() {
 
 	const handleRejectRestock = async (id: string) => {
 		try {
-			await updateRestockStatus({ id, status: "rejected", admin_reason: "Declined by Admin" }).unwrap();
+			await updateRestockStatus({
+				id,
+				status: "rejected",
+				admin_reason: "Declined by Admin",
+			}).unwrap();
 			toast.success("Request Order rejected");
 		} catch (err) {
 			toast.error("Failed to reject Request Order");
@@ -141,7 +155,7 @@ export default function GlobalInventoryHub() {
 			label: "Overview",
 			icon: TrendingUp,
 			content: (
-				<InventoryOverview 
+				<InventoryOverview
 					inventoryHealth={inventoryHealth}
 					warehouseValuations={warehouseValuations}
 					warehouses={warehouses}
@@ -161,7 +175,7 @@ export default function GlobalInventoryHub() {
 			label: "Warehouses",
 			icon: WarehouseIcon,
 			content: (
-				<WarehouseManager 
+				<WarehouseManager
 					warehouses={warehouses}
 					selectedWarehouseId={selectedWarehouseId}
 					setSelectedWarehouseId={setSelectedWarehouseId}
@@ -202,6 +216,10 @@ export default function GlobalInventoryHub() {
 					handleRejectRestock={handleRejectRestock}
 					onSelectProduct={setSelectedProduct}
 					onSelectAuditLog={setSelectedAuditLog}
+					restockSort={restockSort}
+					onRestockSort={(key, direction) =>
+						setRestockSort({ sortBy: key, sortDirection: direction })
+					}
 				/>
 			),
 		},
@@ -233,7 +251,7 @@ export default function GlobalInventoryHub() {
 				)}
 			</RightDrawer>
 
-			<InventoryModals 
+			<InventoryModals
 				isProductModalOpen={isProductModalOpen}
 				setIsProductModalOpen={setIsProductModalOpen}
 				productForm={productForm}
@@ -263,4 +281,10 @@ export default function GlobalInventoryHub() {
 			/>
 		</HubPageLayout>
 	);
+}
+function setRestockSort(arg0: {
+	sortBy: string;
+	sortDirection: "asc" | "desc";
+}): void {
+	throw new Error("Function not implemented.");
 }

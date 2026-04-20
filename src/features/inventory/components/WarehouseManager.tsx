@@ -44,6 +44,8 @@ interface WarehouseManagerProps {
 	setStatusFilter: (s: string) => void;
 	showArchived: boolean;
 	setShowArchived: (b: boolean) => void;
+	restockSort: { sortBy: string; sortDirection: "asc" | "desc" };
+	onRestockSort: (key: string, direction: "asc" | "desc") => void;
 
 	// Handlers
 	openAddProduct: () => void;
@@ -94,6 +96,8 @@ export default function WarehouseManager({
 	handleRejectRestock,
 	onSelectProduct,
 	onSelectAuditLog,
+	restockSort,
+	onRestockSort,
 }: WarehouseManagerProps) {
 	const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 	const [warehouseSubTab, setWarehouseSubTab] = useState("inventory");
@@ -242,7 +246,7 @@ export default function WarehouseManager({
 													: "text-mutedForeground hover:text-foreground",
 											)}
 										>
-											{tab === "request_orders" ? "Request Orders" : tab}
+											{tab === "request_orders" ? "Restock Requests" : tab}
 											{warehouseSubTab === tab && (
 												<div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-t-full" />
 											)}
@@ -370,6 +374,7 @@ export default function WarehouseManager({
 											{
 												header: "Request ID",
 												accessorKey: "request_id",
+												sortable: true,
 												cell: ({ row }: any) => (
 													<span className="font-mono text-[10px] font-black text-slate-400 tracking-tight">
 														#{row.request_id.slice(0, 8)}
@@ -379,12 +384,13 @@ export default function WarehouseManager({
 											{
 												header: "Requested Resource",
 												accessorKey: "product.product_name",
+												sortable: true,
 												cell: ({ row }: any) => (
 													<div className="flex flex-col">
-														<span className="text-[11px] font-black text-slate-900 uppercase">
+														<span className="text-[11px] font-black text-foreground uppercase">
 															{row.product?.product_name || "Syncing..."}
 														</span>
-														<span className="text-[9px] font-bold text-slate-400 font-mono tracking-tight">
+														<span className="text-[9px] font-bold text-mutedForeground font-mono tracking-tight">
 															{row.product?.sku}
 														</span>
 													</div>
@@ -393,6 +399,7 @@ export default function WarehouseManager({
 											{
 												header: "Requested Units",
 												accessorKey: "quantity",
+												sortable: true,
 												cell: ({ row }: any) => (
 													<span className="font-black font-mono">
 														{row.quantity}
@@ -402,27 +409,49 @@ export default function WarehouseManager({
 											{
 												header: "Procurement Value",
 												accessorKey: "amount",
+												sortable: true,
 												cell: ({ row }: any) => (
-													<span className="font-black text-slate-900">
+													<span className="font-black text-foreground">
 														₱{row.amount?.toLocaleString()}
+													</span>
+												),
+											},
+											{
+												header: "Requested By",
+												accessorKey: "requested_by",
+												sortable: true,
+												cell: ({ row }: any) => (
+													<span className="text-[10px] font-black text-foreground uppercase truncate max-w-[100px]">
+														{row.requested_by}
 													</span>
 												),
 											},
 											{
 												header: "Approval State",
 												accessorKey: "status",
+												sortable: true,
 												cell: ({ row }: any) => (
 													<span
 														className={cn(
 															"px-2.5 py-1 text-[9px] font-black uppercase tracking-widest rounded-md border",
 															row.status === "approved"
-																? "bg-emerald-50 text-emerald-600 border-emerald-100"
+																? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
 																: row.status === "rejected"
-																	? "bg-rose-50 text-rose-600 border-rose-100"
-																	: "bg-amber-50 text-amber-600 border-amber-100",
+																	? "bg-rose-500/10 text-rose-600 border-rose-500/20"
+																	: "bg-amber-500/10 text-amber-600 border-amber-500/20",
 														)}
 													>
 														{row.status}
+													</span>
+												),
+											},
+											{
+												header: "Sync Timestamp",
+												accessorKey: "created_at",
+												sortable: true,
+												cell: ({ row }: any) => (
+													<span className="text-[10px] font-bold text-mutedForeground uppercase">
+														{new Date(row.created_at).toLocaleDateString()}
 													</span>
 												),
 											},
@@ -434,19 +463,21 @@ export default function WarehouseManager({
 														{isAdmin && row.status === "pending" && (
 															<>
 																<button
-																	onClick={() =>
-																		handleApproveRestock(row.request_id)
-																	}
-																	className="h-8 w-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-100"
+																	onClick={(e) => {
+																		e.stopPropagation();
+																		handleApproveRestock(row.request_id);
+																	}}
+																	className="h-8 w-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-100/10"
 																	title="Approve Request"
 																>
 																	<Check size={14} />
 																</button>
 																<button
-																	onClick={() =>
-																		handleRejectRestock(row.request_id)
-																	}
-																	className="h-8 w-8 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-lg shadow-slate-100"
+																	onClick={(e) => {
+																		e.stopPropagation();
+																		handleRejectRestock(row.request_id);
+																	}}
+																	className="h-8 w-8 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-lg shadow-slate-100/10"
 																	title="Decline Request"
 																>
 																	<Plus size={14} className="rotate-45" />
@@ -457,7 +488,56 @@ export default function WarehouseManager({
 												),
 											},
 										]}
-										className="bg-white rounded-2xl shadow-sm border border-slate-100"
+										renderExpandableRow={(row: any) => (
+											<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 p-4">
+												<div className="space-y-2">
+													<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">Operation Notes</p>
+													<p className="text-xs font-medium text-foreground bg-background/50 p-3 rounded-xl border border-border/50">
+														{row.notes || "No operational notes provided."}
+													</p>
+												</div>
+												<div className="space-y-2">
+													<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">Admin Logic</p>
+													<p className="text-xs font-medium text-foreground bg-background/50 p-3 rounded-xl border border-border/50">
+														{row.admin_reason || "Awaiting administrative review."}
+													</p>
+												</div>
+												<div className="space-y-4">
+													<div>
+														<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">Logistics Schedule</p>
+														<p className="text-xs font-bold text-primary mt-1">
+															{row.date_to_deliver ? new Date(row.date_to_deliver).toLocaleString() : "TBD"}
+														</p>
+													</div>
+													<div>
+														<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">Requestor Identity</p>
+														<p className="text-[10px] font-mono font-bold text-foreground mt-1">
+															{row.requestor_staff_id || "SYSTEM_DAEMON"}
+														</p>
+													</div>
+												</div>
+												<div className="space-y-4">
+													<div>
+														<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">Last Sync Point</p>
+														<p className="text-[10px] font-bold text-mutedForeground mt-1">
+															{row.updated_at ? new Date(row.updated_at).toLocaleString() : "INITIAL_SYNC"}
+														</p>
+													</div>
+													{row.is_deleted && (
+														<div className="p-2 bg-red-500/10 border border-red-500/20 rounded-lg">
+															<p className="text-[8px] font-black text-red-500 uppercase tracking-widest">Archived State</p>
+															<p className="text-[10px] font-bold text-red-600 mt-0.5">
+																By: {row.deleted_by || "System"} at {new Date(row.deleted_at).toLocaleString()}
+															</p>
+														</div>
+													)}
+												</div>
+											</div>
+										)}
+										onRowIdCallback={(row) => row.request_id}
+										externalSortConfig={{ key: restockSort.sortBy, direction: restockSort.sortDirection }}
+										onSort={onRestockSort}
+										className="bg-card rounded-2xl shadow-sm border border-border"
 									/>
 								</div>
 							)}

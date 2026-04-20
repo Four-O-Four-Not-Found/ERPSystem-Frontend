@@ -43,6 +43,9 @@ export interface DataTableProps<T> {
 	onRowIdCallback?: (row: T) => string | number;
 	isError?: boolean;
 	errorMessage?: string;
+	renderExpandableRow?: (row: T) => React.ReactNode;
+	externalSortConfig?: { key: string; direction: "asc" | "desc" } | null;
+	onSort?: (key: string, direction: "asc" | "desc") => void;
 }
 
 export function DataTable<T>({
@@ -67,17 +70,42 @@ export function DataTable<T>({
 	onPageSizeChange,
 	isError,
 	errorMessage = "An unexpected error occurred while retrieving data records.",
+	renderExpandableRow,
+	externalSortConfig,
+	onSort,
 }: DataTableProps<T>) {
+	const [expandedRows, setExpandedRows] = React.useState<Set<string | number>>(new Set());
+
+	const toggleRowExpansion = (id: string | number) => {
+		const newExpandedRows = new Set(expandedRows);
+		if (newExpandedRows.has(id)) {
+			newExpandedRows.delete(id);
+		} else {
+			newExpandedRows.add(id);
+		}
+		setExpandedRows(newExpandedRows);
+	};
 	const {
 		activePage,
 		activePageSize,
 		effectiveTotalPages,
 		paginatedData,
-		sortConfig,
-		handleSort,
+		sortConfig: internalSortConfig,
+		handleSort: internalHandleSort,
 		handlePageChange,
 		setInternalPageSize
 	} = useDataTable(data, currentPage, pageSize, onPageChange, onPageSizeChange);
+
+	const sortConfig = onSort ? externalSortConfig : internalSortConfig;
+
+	const handleSort = (key: string) => {
+		if (onSort) {
+			const direction = (externalSortConfig?.key === key && externalSortConfig.direction === "asc") ? "desc" : "asc";
+			onSort(key, direction);
+		} else {
+			internalHandleSort(key);
+		}
+	};
 
 	const showFooter = (currentPage !== undefined) || data.length > 10;
 
@@ -184,11 +212,16 @@ export function DataTable<T>({
 								const isSelected = selectedId === rowId;
 
 								return (
-									<S.TableRow
-										key={rowId}
-										$isSelected={isSelected}
-										onClick={() => onRowClick?.(row)}
-									>
+									<React.Fragment key={rowId}>
+										<S.TableRow
+											$isSelected={isSelected}
+											onClick={() => {
+												if (renderExpandableRow) {
+													toggleRowExpansion(rowId);
+												}
+												onRowClick?.(row);
+											}}
+										>
 										{columns.map((column, colIdx) => {
 											const value = (row as any)[column.accessorKey as string];
 											const isNumericOrId =
@@ -214,10 +247,18 @@ export function DataTable<T>({
 											);
 										})}
 									</S.TableRow>
-								);
-							})
-						)}
-					</tbody>
+									{renderExpandableRow && expandedRows.has(rowId) && (
+										<S.ExpandedRow key={`${rowId}-expanded`}>
+											<td colSpan={columns.length} className="px-8 py-4 bg-muted/20">
+												{renderExpandableRow(row)}
+											</td>
+										</S.ExpandedRow>
+									)}
+								</React.Fragment>
+							);
+						})
+					)}
+				</tbody>
 				</table>
 			</div>
 
