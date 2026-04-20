@@ -1,4 +1,4 @@
-import { X, Search, Package, Trash2, Plus, Minus } from "lucide-react";
+import { X, Search, Package, Trash2, Plus, Minus, Printer } from "lucide-react";
 
 interface VoidReceiptModalProps {
   searchId: string;
@@ -6,6 +6,7 @@ interface VoidReceiptModalProps {
   onSearch: () => void;
   error: string;
   recentReceipts: any[];
+  onSelectReceipt: (receipt: any) => void;
   editData: any;
   onSetEditData: (data: any) => void;
   showInsertSearch: boolean;
@@ -15,6 +16,7 @@ interface VoidReceiptModalProps {
   filteredInsertItems: any[];
   onInsertItem: (product: any) => void;
   onVoid: () => void;
+  onPrint: () => void;
   onClose: () => void;
   taxPercentage: number;
 }
@@ -25,6 +27,7 @@ export default function VoidReceiptModal({
   onSearch,
   error,
   recentReceipts,
+  onSelectReceipt,
   editData,
   onSetEditData,
   showInsertSearch,
@@ -34,6 +37,7 @@ export default function VoidReceiptModal({
   filteredInsertItems,
   onInsertItem,
   onVoid,
+  onPrint,
   onClose,
   taxPercentage,
 }: VoidReceiptModalProps) {
@@ -66,11 +70,11 @@ export default function VoidReceiptModal({
                     <input 
                       value={searchId}
                       onChange={(e) => onSearchChange(e.target.value)}
-                      placeholder="Enter ID..."
-                      className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-3 pl-11 pr-4 text-sm font-bold outline-none focus:border-blue-400 focus:bg-white"
+                        placeholder="Search receipt number..."
+                        className="w-full rounded-lg border border-slate-200 bg-slate-50/50 py-3 pl-11 pr-4 text-sm font-bold outline-none focus:border-blue-400 focus:bg-white"
                     />
                   </div>
-                  <button onClick={onSearch} className="w-full rounded-lg bg-blue-600 py-3 text-sm font-bold text-white hover:bg-blue-700">Update View</button>
+                  <button onClick={onSearch} className="w-full rounded-lg bg-[#0b1b33] py-3 text-sm font-bold text-white hover:bg-[#1a4677]">Find Receipt</button>
                 </div>
                 {error && <div className="mt-3 px-1 text-xs font-bold text-red-500">{error}</div>}
               </div>
@@ -81,22 +85,28 @@ export default function VoidReceiptModal({
                 </div>
                 <div className="flex-1 space-y-2 overflow-y-auto pr-2 custom-scrollbar">
                   {recentReceipts.map((receipt) => (
+                    (() => {
+                      const receiptType = receipt.order_type || receipt.type;
+                      const receiptDate = receipt.created_at || receipt.date;
+                      return (
                     <button 
                       key={receipt.id}
-                      onClick={() => onSearchChange(receipt.id)}
+                      onClick={() => onSelectReceipt(receipt)}
                       className="w-full rounded-xl border border-slate-100 bg-white p-4 text-left transition-all hover:border-blue-400 hover:bg-blue-50/50"
                     >
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-sm font-black text-slate-900">{receipt.id}</span>
-                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-wider ${receipt.type === 'instore' ? 'bg-blue-50 text-blue-600' : 'bg-emerald-50 text-emerald-600'}`}>
-                          {receipt.type}
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-wider ${receiptType === 'instore' ? 'bg-blue-50 text-blue-600' : 'bg-emerald-50 text-emerald-600'}`}>
+                          {receiptType}
                         </span>
                       </div>
                       <div className="flex items-center justify-between text-[11px] font-medium text-slate-400">
                         <span>{receipt.cashier_id}</span>
-                        <span>{new Date(receipt.date).toLocaleDateString()}</span>
+                        <span>{receiptDate ? new Date(receiptDate).toLocaleDateString() : "No date"}</span>
                       </div>
                     </button>
+                      );
+                    })()
                   ))}
                 </div>
               </div>
@@ -117,6 +127,13 @@ export default function VoidReceiptModal({
                         >
                             <Plus size={14} />
                             Insert Item
+                        </button>
+                        <button
+                            onClick={onPrint}
+                            className="flex items-center gap-2 rounded-lg bg-slate-950 px-4 py-2 text-xs font-bold text-white hover:bg-[#0b1b33]"
+                        >
+                            <Printer size={14} />
+                            Print Void Receipt
                         </button>
                     </div>
                   </div>
@@ -178,12 +195,20 @@ export default function VoidReceiptModal({
                             <div className="text-2xl font-black text-slate-900">{(total/100).toFixed(2)}</div>
                         </div>
                     </div>
-                    <button 
-                      onClick={onVoid}
-                      className="w-full rounded-xl bg-red-600 py-6 text-sm font-black text-white shadow-xl shadow-red-900/10 hover:bg-red-700 transition-all hover:-translate-y-1"
-                    >
-                      Void This Receipt
-                    </button>
+                    <div className="grid gap-3">
+                      <button 
+                        onClick={onPrint}
+                        className="w-full rounded-xl border border-slate-300 bg-white py-4 text-sm font-black text-slate-900 hover:border-[#0b1b33] hover:text-[#0b1b33]"
+                      >
+                        Print Updated Receipt
+                      </button>
+                      <button 
+                        onClick={onVoid}
+                        className="w-full rounded-xl bg-black py-5 text-sm font-black text-white shadow-xl shadow-slate-900/10 hover:bg-[#0b1b33] transition-all hover:-translate-y-1"
+                      >
+                        Void This Receipt
+                      </button>
+                    </div>
                   </div>
                 </div>
               ) : (
