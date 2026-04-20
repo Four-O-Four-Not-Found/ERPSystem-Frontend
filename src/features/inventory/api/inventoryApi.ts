@@ -62,6 +62,14 @@ export const inventoryApi = baseApi.injectEndpoints({
       }),
       providesTags: ['Inventory'],
     }),
+    createRestockRequest: builder.mutation<RestockRequest, Partial<RestockRequest>>({
+      query: (request) => ({
+        url: '/inventory/restock-requests',
+        method: 'POST',
+        body: request,
+      }),
+      invalidatesTags: ['Inventory'],
+    }),
     updateRestockRequestStatus: builder.mutation<void, { id: string; status: string; adminReason?: string; dateToDeliver?: string | null }>({ 
       query: ({ id, status, adminReason, dateToDeliver }) => ({
         url: `/inventory/restock-requests/${id}/status`,
@@ -135,6 +143,7 @@ export const {
   useUpdateProductMutation,
   useGetInventoryHistoryQuery,
   useGetRestockRequestsQuery,
+  useCreateRestockRequestMutation,
   useUpdateRestockRequestStatusMutation,
   useGetWarehousesQuery,
   useCreateWarehouseMutation,

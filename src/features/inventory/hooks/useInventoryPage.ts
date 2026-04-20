@@ -8,7 +8,8 @@ import {
   useGetRestockRequestsQuery,
   useGetWarehousesQuery,
   useGetInventoryHealthQuery,
-  useGetWarehouseValuationsQuery
+  useGetWarehouseValuationsQuery,
+  useCreateRestockRequestMutation
 } from "../api/inventoryApi";
 import { useGetSuppliersQuery, useRestockMutation } from "../../suppliers/api/supplierApi";
 import { useAppSelector } from "../../../app/store";
@@ -62,6 +63,7 @@ export function useInventoryPage() {
   
   const [createProduct] = useCreateProductMutation();
   const [updateProduct] = useUpdateProductMutation();
+  const [createRestockRequest] = useCreateRestockRequestMutation();
   const [restock] = useRestockMutation();
   
   const { users } = useAppSelector((state) => state.users);
@@ -151,30 +153,27 @@ export function useInventoryPage() {
     }
   };
 
-  const handleRestock = async (data: { supplierId: number; quantity: number; unitCost: number }) => {
+  const handleRestock = async (data: { supplierId: number; quantity: number; unitCost: number; warehouseId?: number }) => {
     if (!restockTarget) return;
     try {
-        toast.info("Sending restock request...");
-        await restock({
-            id: data.supplierId,
-            request: {
-                AdminId: user?.staff_id,
-                EstimatedCost: data.quantity * data.unitCost,
-                Items: [
-                    {
-                        ProductId: restockTarget.product_id,
-                        Quantity: data.quantity,
-                        UnitCost: data.unitCost
-                    }
-                ]
-            }
+        toast.info("Submitting restock request for approval...");
+        
+        // Use the new request-approval workflow
+        await createRestockRequest({
+            product_id: restockTarget.product_id,
+            supplier_id: data.supplierId,
+            warehouse_id: data.warehouseId || Number(productForm.warehouse_id) || 1,
+            quantity: data.quantity,
+            amount: data.quantity * data.unitCost,
+            notes: `Restock request for ${restockTarget.product_name}`,
+            requestor_staff_id: user?.staff_id || "manager"
         }).unwrap();
         
         setIsRestockModalOpen(false);
         setRestockTarget(null);
-        toast.success("Restock order sent and PO generated!");
+        toast.success("Restock request submitted to Admin!");
     } catch (err: any) {
-        toast.error(err.message || "Failed to send restock order");
+        toast.error(err.message || "Failed to submit restock request");
     }
   };
 

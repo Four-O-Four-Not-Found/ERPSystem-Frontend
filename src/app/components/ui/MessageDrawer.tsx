@@ -7,11 +7,13 @@ import {
   CheckCheck,
   Search,
   AlertCircle,
-  Loader2
+  Loader2,
+  Bell
 } from "lucide-react";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import SlidePanel from "./SlidePanel";
 import { useGetSupplierMessagesQuery } from "../../../features/suppliers/api/supplierApi";
+import { useGetNotificationsQuery, useMarkAsReadMutation } from "../../../core/api/notificationApi";
 
 interface MessageDrawerProps {
   isOpen: boolean;
@@ -21,10 +23,39 @@ interface MessageDrawerProps {
 const MessageDrawer: React.FC<MessageDrawerProps> = ({ isOpen, onClose }) => {
   const [activeFilter, setActiveFilter] = React.useState<'all' | 'suppliers' | 'alerts'>('all');
   
-  // Real API integration (using a hardcoded supplier ID for global messagestream for now or based on context)
-  const { data: messages = [], isLoading } = useGetSupplierMessagesQuery(1, { 
+  // Real API integration
+  const { data: supplierMessages = [], isLoading: isSuppliersLoading } = useGetSupplierMessagesQuery(1, { 
     skip: !isOpen 
   });
+
+  const { data: systemNotifications = [], isLoading: isNotificationsLoading } = useGetNotificationsQuery(undefined, {
+    skip: !isOpen
+  });
+
+  const [markAsRead] = useMarkAsReadMutation();
+
+  const isLoading = isSuppliersLoading || isNotificationsLoading;
+
+  const filteredMessages = React.useMemo(() => {
+    if (activeFilter === 'suppliers') return supplierMessages;
+    if (activeFilter === 'alerts') return systemNotifications;
+    // Combine for 'all'
+    const combined = [
+        ...supplierMessages.map((m: any) => ({ ...m, source: 'supplier' })),
+        ...systemNotifications.map((n: any) => ({ 
+            id: n.notification_id,
+            isRead: n.is_read,
+            type: n.type,
+            senderName: "System",
+            sentAt: n.created_at,
+            content: n.message,
+            title: n.title,
+            source: 'system',
+            linkTo: n.link_to
+        }))
+    ];
+    return combined.sort((a, b) => new Date(b.sentAt || b.created_at).getTime() - new Date(a.sentAt || a.created_at).getTime());
+  }, [activeFilter, supplierMessages, systemNotifications]);
 
   return (
     <SlidePanel 
@@ -56,15 +87,16 @@ const MessageDrawer: React.FC<MessageDrawerProps> = ({ isOpen, onClose }) => {
                     <Loader2 className="animate-spin mb-2" size={24} />
                     <span className="text-[10px] font-black uppercase tracking-widest">Hydrating Stream...</span>
                 </div>
-            ) : messages.length === 0 ? (
+            ) : filteredMessages.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-40 opacity-20 grayscale">
                     <MessageSquare size={48} className="mb-4" />
                     <span className="text-[10px] font-black uppercase tracking-widest">No Incoming Transmissions</span>
                 </div>
             ) : (
-                messages.map((msg: any) => (
+                filteredMessages.map((msg: any) => (
                     <div 
                       key={msg.id} 
+                      onClick={() => !msg.isRead && msg.source === 'system' && markAsRead(msg.id)}
                       className={`p-5 rounded-3xl border transition-all cursor-pointer ${
                         !msg.isRead ? 'bg-white border-blue-100 shadow-xl shadow-blue-50/50 ring-1 ring-blue-50' : 'bg-slate-50/50 border-slate-100 opacity-80'
                       }`}
@@ -72,12 +104,12 @@ const MessageDrawer: React.FC<MessageDrawerProps> = ({ isOpen, onClose }) => {
                         <div className="flex justify-between items-start mb-3">
                             <div className="flex items-center gap-3">
                                 <div className={`h-10 w-10 rounded-xl flex items-center justify-center ${
-                                    msg.type === 'Supplier' ? 'bg-blue-50 text-blue-600' : 'bg-amber-50 text-amber-600'
+                                    msg.source === 'supplier' ? 'bg-blue-50 text-blue-600' : 'bg-indigo-50 text-indigo-600'
                                 }`}>
-                                    {msg.type === 'Supplier' ? <MessageSquare size={18} /> : <AlertCircle size={18} />}
+                                    {msg.source === 'supplier' ? <MessageSquare size={18} /> : <Bell size={18} />}
                                 </div>
-                                <div>
-                                    <h4 className="text-xs font-black text-slate-900 uppercase tracking-tight">{msg.senderName || "Unknown Partner"}</h4>
+                                <div className="max-w-[150px]">
+                                    <h4 className="text-xs font-black text-slate-900 uppercase tracking-tight truncate">{msg.senderName || msg.title || "Unknown"}</h4>
                                     <div className="flex items-center gap-2">
                                         <Clock size={10} className="text-slate-400" />
                                         <span className="text-[9px] font-medium text-slate-400 uppercase">
@@ -97,12 +129,19 @@ const MessageDrawer: React.FC<MessageDrawerProps> = ({ isOpen, onClose }) => {
 
                         <div className="flex items-center justify-between pt-4 border-t border-slate-50">
                             <span className="text-[9px] font-black uppercase tracking-widest text-slate-300">
-                                 Ref: Node-{msg.type}
+                                 {msg.source === 'system' ? `Ref: ${msg.type}` : `Ref: Node-Supplier`}
                             </span>
-                            <div className="flex items-center gap-1 text-blue-500">
-                                <span className="text-[9px] font-black uppercase tracking-widest">Reply</span>
-                                <Send size={10} />
-                            </div>
+                            {msg.source === 'supplier' ? (
+                                <div className="flex items-center gap-1 text-blue-500">
+                                    <span className="text-[9px] font-black uppercase tracking-widest">Reply</span>
+                                    <Send size={10} />
+                                </div>
+                            ) : msg.linkTo && (
+                                <div className="flex items-center gap-1 text-indigo-500">
+                                    <span className="text-[9px] font-black uppercase tracking-widest">View Details</span>
+                                    <Send size={10} />
+                                </div>
+                            )}
                         </div>
                     </div>
                 ))

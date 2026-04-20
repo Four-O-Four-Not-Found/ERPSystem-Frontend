@@ -58,12 +58,14 @@ export interface RestockRequest {
 	request_id: string;
 	po_id: string;
 	product_id: number;
+	warehouse_id: number;
 	supplier_id: number;
 	quantity: number;
 	date_to_deliver: string;
 	amount: number;
 	notes: string;
 	requested_by: string;
+	requestor_staff_id: string | null;
 	requested_at: string;
 	status: "pending" | "approved" | "rejected";
 	admin_reason: string;

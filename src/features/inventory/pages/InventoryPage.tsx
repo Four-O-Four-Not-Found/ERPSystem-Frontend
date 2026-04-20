@@ -423,7 +423,7 @@ export default function GlobalInventoryHub() {
 								accessorKey: "actions",
 								cell: ({ row }: any) => (
 									<div className="flex items-center gap-2">
-										{row.status === "pending" && (
+										{isAdmin && row.status === "pending" && (
 											<>
 												<button
 													onClick={() => handleApproveRestock(row.request_id)}
