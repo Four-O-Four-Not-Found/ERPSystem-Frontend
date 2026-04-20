@@ -29,14 +29,18 @@ const Sidebar = ({
 	return (
 		<S.Sidebar $collapsed={collapsed} $mobileOpen={mobileOpen}>
 			<S.SidebarHeader $collapsed={collapsed}>
-				{!collapsed && (
-					<S.LogoContainer>
-						<S.LogoImage src="/others/logo-badge.svg" alt="WareSense logo" />
+				<S.LogoContainer $collapsed={collapsed}>
+					<S.LogoImage
+						src={user.staff_type === "logistics" ? "/others/favicon.svg" : "/others/logo-badge.svg"}
+						alt="WareSense logo"
+						$plain={user.staff_type === "logistics"}
+					/>
+					{!collapsed && (
 						<div>
 							<S.LogoText>WareSense</S.LogoText>
 						</div>
-					</S.LogoContainer>
-				)}
+					)}
+				</S.LogoContainer>
 				<div className="flex items-center gap-2">
 					<button
 						onClick={onToggle}

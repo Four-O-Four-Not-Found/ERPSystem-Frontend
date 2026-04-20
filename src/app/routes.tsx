@@ -29,6 +29,9 @@ const FinancePage = lazy(() => import("../features/finance/pages/FinancePage"));
 const PendingDeliveriesPage = lazy(
 	() => import("../features/delivery/pages/PendingDeliveriesPage"),
 );
+const DeliveryHistoryPage = lazy(
+	() => import("../features/delivery/pages/DeliveryHistoryPage"),
+);
 const UserManagementPage = lazy(
 	() => import("../features/users/pages/UserManagementPage"),
 );
@@ -89,6 +92,10 @@ export const router = createBrowserRouter([
 					{
 						path: "pending-deliveries",
 						Component: PendingDeliveriesPage,
+					},
+					{
+						path: "delivery-history",
+						Component: DeliveryHistoryPage,
 					},
 					{
 						path: "admin",

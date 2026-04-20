@@ -43,10 +43,12 @@ export const SidebarHeader = styled.div<{ $collapsed?: boolean }>`
 	border-bottom: 1px solid ${(props) => props.theme.colors.glassBorder};
 `;
 
-export const LogoContainer = styled.div`
+export const LogoContainer = styled.div<{ $collapsed?: boolean }>`
 	display: flex;
 	align-items: center;
 	gap: 0.75rem;
+	flex: 1;
+	justify-content: ${(props) => (props.$collapsed ? "center" : "flex-start")};
 `;
 
 export const LogoText = styled.span`
@@ -62,19 +64,26 @@ export const LogoText = styled.span`
 	}
 `;
 
-export const LogoImage = styled.img`
+export const LogoImage = styled.img<{ $plain?: boolean }>`
 	height: 2.25rem;
 	width: 2.25rem;
 	border-radius: 0.75rem;
-	border: 1px solid ${(props: any) =>
-		props.theme.mode === "light"
-			? "rgba(15, 23, 42, 0.08)"
-			: props.theme.colors.glassBorder};
+	border: ${(props: any) =>
+		props.$plain
+			? "none"
+			: `1px solid ${
+					props.theme.mode === "light"
+						? "rgba(15, 23, 42, 0.08)"
+						: props.theme.colors.glassBorder
+				}`};
 	object-fit: contain;
-	padding: 0;
-	background-color: ${(props: any) => props.theme.colors.white};
+	padding: ${(props: any) => (props.$plain ? "0" : "0")};
+	background-color: ${(props: any) =>
+		props.$plain ? "transparent" : props.theme.colors.white};
 	box-shadow: ${(props: any) =>
-		props.theme.mode === "light"
+		props.$plain
+			? "none"
+			: props.theme.mode === "light"
 			? "0 10px 24px rgba(15, 23, 42, 0.08)"
 			: "0 8px 20px rgba(0, 0, 0, 0.24)"};
 `;

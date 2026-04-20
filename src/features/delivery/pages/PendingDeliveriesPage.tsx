@@ -1,224 +1,467 @@
+import { useMemo, useState } from "react";
 import {
+	CalendarRange,
+	CheckCircle2,
 	Clock3,
+	Loader2,
 	MapPinned,
 	PackageCheck,
 	Phone,
-	Route,
 	Truck,
+	XCircle,
 } from "lucide-react";
+import { useAuth } from "../../../app/auth";
+import {
+	useGetAllDeliveriesQuery,
+	useUpdateDeliveryStatusMutation,
+	type DeliveryTicket,
+} from "../api/deliveryApi";
 
-const mockDeliveries = [
-	{
-		id: "DEL-24091",
-		customer: "Northside Builders",
-		location: "Quezon Ave. Extension",
-		window: "09:00 AM - 11:00 AM",
-		items: 12,
-		contact: "0917 245 1180",
-		status: "Ready to Load",
-	},
-	{
-		id: "DEL-24094",
-		customer: "Ramos Hardware Supply",
-		location: "C5 Service Road",
-		window: "11:30 AM - 01:00 PM",
-		items: 8,
-		contact: "0922 884 5511",
-		status: "Awaiting Dispatch",
-	},
-	{
-		id: "DEL-24102",
-		customer: "Metro Steel Works",
-		location: "Marikina Industrial Park",
-		window: "02:00 PM - 04:00 PM",
-		items: 19,
-		contact: "0918 773 2094",
-		status: "Priority Route",
-	},
-];
+type DriverDeliveryStatus = "Delivered" | "Undeliverable";
+
+type DriverDeliveryItem = {
+	id: string;
+	orderId: string;
+	customer: string;
+	location: string;
+	window: string;
+	loadMetric: string;
+	contact: string;
+	status: string;
+	rawStatus: string;
+	deliveryDate: Date;
+};
+
+type DriverTab = "today" | "next";
+
+function startOfDay(date: Date) {
+	return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function startOfMonth(date: Date) {
+	return new Date(date.getFullYear(), date.getMonth(), 1);
+}
+
+function getScheduleDate(delivery: DeliveryTicket) {
+	return new Date(delivery.preferred_time || delivery.created_at);
+}
+
+function getWindowLabel(delivery: DeliveryTicket) {
+	const base = delivery.preferred_time || delivery.created_at;
+	const date = new Date(base);
+	return date.toLocaleTimeString([], {
+		hour: "2-digit",
+		minute: "2-digit",
+	});
+}
+
+function formatStatus(status: string) {
+	switch (status) {
+		case "pending":
+			return "Pending";
+		case "in_transit":
+			return "In Transit";
+		case "delivered":
+			return "Delivered";
+		case "failed":
+			return "Undeliverable";
+		default:
+			return status;
+	}
+}
+
+function mapDeliveryToItem(delivery: DeliveryTicket): DriverDeliveryItem {
+	return {
+		id: `DEL-${delivery.delivery_info_id}`,
+		orderId: delivery.order_id,
+		customer: delivery.recipient,
+		location: delivery.location,
+		window: getWindowLabel(delivery),
+		loadMetric: delivery.total_weight_kg
+			? `${delivery.total_weight_kg} kg`
+			: "N/A",
+		contact: delivery.phone,
+		status: formatStatus(delivery.delivery_status),
+		rawStatus: delivery.delivery_status,
+		deliveryDate: getScheduleDate(delivery),
+	};
+}
 
 export default function PendingDeliveriesPage() {
+	const { user } = useAuth();
+	const [activeTab, setActiveTab] = useState<DriverTab>("today");
+	const [pendingConfirmation, setPendingConfirmation] = useState<{
+		tab: DriverTab;
+		orderId: string;
+		status: DriverDeliveryStatus;
+	} | null>(null);
+
+	const { data: deliveriesRaw = [], isLoading } = useGetAllDeliveriesQuery();
+	const [updateDeliveryStatus, { isLoading: isUpdatingStatus }] =
+		useUpdateDeliveryStatusMutation();
+
+	const { todayDeliveries, nextDayDeliveries, metricValues } = useMemo(() => {
+		const now = new Date();
+		const todayStart = startOfDay(now);
+		const tomorrowStart = new Date(todayStart);
+		tomorrowStart.setDate(tomorrowStart.getDate() + 1);
+		const dayAfterTomorrowStart = new Date(todayStart);
+		dayAfterTomorrowStart.setDate(dayAfterTomorrowStart.getDate() + 2);
+		const monthStart = startOfMonth(now);
+
+		const assignedDeliveries = deliveriesRaw.filter((delivery) => {
+			if (!user?.staff_id) return false;
+			return delivery.driver === user.staff_id;
+		});
+
+		const todayItems = assignedDeliveries
+			.filter((delivery) => {
+				const date = getScheduleDate(delivery);
+				return date >= todayStart && date < tomorrowStart;
+			})
+			.map(mapDeliveryToItem);
+
+		const nextItems = assignedDeliveries
+			.filter((delivery) => {
+				const date = getScheduleDate(delivery);
+				return date >= tomorrowStart && date < dayAfterTomorrowStart;
+			})
+			.map(mapDeliveryToItem);
+
+		const pendingCount = assignedDeliveries.filter((delivery) =>
+			["pending", "in_transit"].includes(delivery.delivery_status),
+		).length;
+
+		const deliveredTodayCount = assignedDeliveries.filter((delivery) => {
+			if (delivery.delivery_status !== "delivered") return false;
+			const date = getScheduleDate(delivery);
+			return date >= todayStart && date < tomorrowStart;
+		}).length;
+
+		const deliveredThisMonthCount = assignedDeliveries.filter((delivery) => {
+			if (delivery.delivery_status !== "delivered") return false;
+			const date = getScheduleDate(delivery);
+			return date >= monthStart;
+		}).length;
+
+		return {
+			todayDeliveries: todayItems,
+			nextDayDeliveries: nextItems,
+			metricValues: {
+				pending: pendingCount,
+				deliveredToday: deliveredTodayCount,
+				deliveredThisMonth: deliveredThisMonthCount,
+			},
+		};
+	}, [deliveriesRaw, user?.staff_id]);
+
+	const deliveries = activeTab === "today" ? todayDeliveries : nextDayDeliveries;
+
+	const topMetrics = [
+		{
+			label: "Pending Delivery",
+			value: metricValues.pending.toString().padStart(2, "0"),
+			desc: "Queued for dispatch",
+			icon: Truck,
+		},
+		{
+			label: "Delivered Today",
+			value: metricValues.deliveredToday.toString().padStart(2, "0"),
+			desc: "Completed drop-offs",
+			icon: CheckCircle2,
+		},
+		{
+			label: "Delivered This Month",
+			value: metricValues.deliveredThisMonth.toString(),
+			desc: "Monthly completed loads",
+			icon: CalendarRange,
+		},
+	];
+
+	const handleAction = (
+		tab: DriverTab,
+		orderId: string,
+		nextStatus: DriverDeliveryStatus,
+	) => {
+		setPendingConfirmation({ tab, orderId, status: nextStatus });
+	};
+
+	const confirmAction = async () => {
+		if (!pendingConfirmation) return;
+
+		await updateDeliveryStatus({
+			order_id: pendingConfirmation.orderId,
+			status:
+				pendingConfirmation.status === "Delivered" ? "delivered" : "failed",
+		}).unwrap();
+
+		setPendingConfirmation(null);
+	};
+
 	return (
 		<div
-			className="min-h-full bg-[linear-gradient(180deg,#f8fbff_0%,#eef4fb_100%)] px-3 py-4 sm:px-6 sm:py-6 lg:px-8"
+			className="min-h-full bg-[linear-gradient(180deg,#ffffff_0%,#f3f3f3_52%,#fafafa_100%)] px-3 py-4 sm:px-6 sm:py-6 lg:px-8"
 			style={{ fontFamily: '"Poppins", "Inter", ui-sans-serif, system-ui, sans-serif' }}
 		>
-			<div className="mx-auto max-w-6xl space-y-6">
-				<section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-[0_18px_60px_rgba(8,28,61,0.08)]">
-					<div className="bg-[linear-gradient(135deg,#0B2345_0%,#123A6B_100%)] px-5 py-6 text-white sm:px-8 sm:py-7">
-						<div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-							<div className="space-y-3">
-								<div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.22em] text-white/80">
-									<Truck size={14} />
-									Driver Terminal
-								</div>
+			<div className="mx-auto max-w-6xl space-y-5">
+				<section className="grid gap-3 md:grid-cols-3">
+					{topMetrics.map((item) => (
+						<div
+							key={item.label}
+							className="rounded-[1.5rem] border border-black/8 bg-white px-4 py-4 text-slate-950 shadow-[0_16px_45px_rgba(15,23,42,0.06)]"
+						>
+							<div className="flex items-start justify-between gap-3">
 								<div>
-									<h1 className="text-2xl font-black tracking-tight sm:text-4xl">
-										Pending Deliveries
-									</h1>
-									<p className="mt-2 max-w-2xl text-sm font-medium leading-relaxed text-white/75 sm:text-base">
-										Mock delivery queue for driver accounts. Review assigned stops,
-										contact details, and route windows before dispatch.
-									</p>
+									<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+										{item.label}
+									</div>
+									<div className="mt-1 text-2xl font-semibold tracking-tight text-slate-950">
+										{item.value}
+									</div>
+									<div className="mt-1 text-xs font-medium text-slate-500">
+										{item.desc}
+									</div>
+								</div>
+								<div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-black/5 text-black">
+									<item.icon size={18} />
 								</div>
 							</div>
+						</div>
+					))}
+				</section>
 
-							<div className="grid grid-cols-1 gap-3 text-[#0B2345] sm:grid-cols-3">
-								{[
-									{ label: "Assigned Stops", value: "03" },
-									{ label: "Priority Loads", value: "01" },
-									{ label: "Route Window", value: "Today" },
-								].map((item) => (
-									<div
-										key={item.label}
-										className="rounded-2xl border border-white/25 bg-white px-4 py-4 text-center shadow-sm"
-									>
-										<div className="text-xl font-black">{item.value}</div>
-										<div className="mt-1 text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">
-											{item.label}
-										</div>
-									</div>
-								))}
+				<section className="rounded-[2rem] border border-black/8 bg-white shadow-[0_18px_55px_rgba(15,23,42,0.07)]">
+					<div className="border-b border-slate-200 px-4 py-4 sm:px-6">
+						<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+							<div>
+								<h2 className="text-xl font-semibold tracking-tight text-slate-950 sm:text-2xl">
+									Delivery Management
+								</h2>
+								<p className="mt-1 text-sm font-medium text-slate-500">
+									Live delivery records based on assigned delivery information.
+								</p>
+							</div>
+
+							<div className="flex w-full rounded-2xl bg-slate-100 p-1 sm:w-auto">
+								<button
+									type="button"
+									onClick={() => setActiveTab("today")}
+									className={`flex-1 rounded-2xl px-4 py-3 text-xs font-semibold uppercase tracking-[0.16em] transition sm:min-w-[220px] ${
+										activeTab === "today"
+											? "bg-black text-white shadow-sm"
+											: "text-slate-600"
+									}`}
+								>
+									Delivery Queue Today
+								</button>
+								<button
+									type="button"
+									onClick={() => setActiveTab("next")}
+									className={`flex-1 rounded-2xl px-4 py-3 text-xs font-semibold uppercase tracking-[0.16em] transition sm:min-w-[220px] ${
+										activeTab === "next"
+											? "bg-black text-white shadow-sm"
+											: "text-slate-600"
+									}`}
+								>
+									Next Day Delivery
+								</button>
 							</div>
 						</div>
 					</div>
-				</section>
 
-				<section className="grid gap-4 md:grid-cols-3">
-					{[
-						{
-							icon: Clock3,
-							label: "Next Load",
-							value: "09:00 AM",
-							desc: "Truck bay preparation",
-						},
-						{
-							icon: Route,
-							label: "Route Cluster",
-							value: "North Loop",
-							desc: "3 scheduled drop points",
-						},
-						{
-							icon: PackageCheck,
-							label: "Ready Items",
-							value: "39 Units",
-							desc: "Packed and awaiting release",
-						},
-					].map((item) => (
-						<div
-							key={item.label}
-							className="rounded-[1.6rem] border border-slate-200 bg-white p-4 shadow-[0_14px_40px_rgba(8,28,61,0.06)] sm:p-5"
-						>
-							<div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0B2345]/8 text-[#0B2345]">
-								<item.icon size={20} />
-							</div>
-							<div className="mt-4 text-[11px] font-black uppercase tracking-[0.2em] text-slate-500">
-								{item.label}
-							</div>
-							<div className="mt-1 text-2xl font-black tracking-tight text-slate-950">
-								{item.value}
-							</div>
-							<div className="mt-1 text-sm font-medium text-slate-500">
-								{item.desc}
-							</div>
-						</div>
-					))}
-				</section>
-
-				<section className="space-y-4">
-					{mockDeliveries.map((delivery) => (
-						<article
-							key={delivery.id}
-							className="rounded-[1.75rem] border border-slate-200 bg-white p-4 shadow-[0_16px_45px_rgba(8,28,61,0.06)] sm:p-6"
-						>
-							<div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-								<div className="space-y-4">
-									<div className="flex flex-wrap items-center gap-3">
-										<span className="rounded-full bg-[#0B2345] px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-white">
-											{delivery.id}
-										</span>
-										<span className="rounded-full bg-[#0B2345]/8 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-[#0B2345]">
-											{delivery.status}
-										</span>
-									</div>
-
-									<div>
-										<h2 className="text-xl font-black tracking-tight text-slate-950 sm:text-2xl">
-											{delivery.customer}
-										</h2>
-										<p className="mt-1 text-sm font-medium text-slate-500">
-											Mockup delivery assignment for logistics staff.
-										</p>
-									</div>
-
-									<div className="grid gap-3 sm:grid-cols-3">
-										<div className="flex items-start gap-3 rounded-2xl bg-slate-50 px-4 py-3">
-											<MapPinned size={18} className="mt-0.5 text-[#0B2345]" />
-											<div>
-												<div className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">
-													Drop Location
-												</div>
-												<div className="mt-1 text-sm font-semibold text-slate-900">
-													{delivery.location}
-												</div>
-											</div>
-										</div>
-										<div className="flex items-start gap-3 rounded-2xl bg-slate-50 px-4 py-3">
-											<Clock3 size={18} className="mt-0.5 text-[#0B2345]" />
-											<div>
-												<div className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">
-													Time Window
-												</div>
-												<div className="mt-1 text-sm font-semibold text-slate-900">
-													{delivery.window}
-												</div>
-											</div>
-										</div>
-										<div className="flex items-start gap-3 rounded-2xl bg-slate-50 px-4 py-3">
-											<Phone size={18} className="mt-0.5 text-[#0B2345]" />
-											<div>
-												<div className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">
-													Receiver
-												</div>
-												<div className="mt-1 text-sm font-semibold text-slate-900">
-													{delivery.contact}
-												</div>
-											</div>
-										</div>
-									</div>
-								</div>
-
-								<div className="min-w-0 rounded-[1.5rem] border border-slate-200 bg-[#f8fbff] p-4 sm:min-w-[220px] sm:p-5">
-									<div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
-										Load Summary
-									</div>
-									<div className="mt-2 text-3xl font-black tracking-tight text-[#0B2345]">
-										{delivery.items}
-									</div>
-									<div className="text-sm font-medium text-slate-500">
-										Items prepared for delivery
-									</div>
-
-									<div className="mt-5 space-y-2">
-										<button
-											type="button"
-											className="w-full rounded-2xl bg-[#0B2345] px-4 py-3 text-sm font-black uppercase tracking-[0.14em] text-white"
-										>
-											View Delivery Slip
-										</button>
-										<button
-											type="button"
-											className="w-full rounded-2xl border border-[#0B2345]/12 bg-white px-4 py-3 text-sm font-black uppercase tracking-[0.14em] text-[#0B2345]"
-										>
-											Mark As Loaded
-										</button>
-									</div>
+					<div className="space-y-4 px-4 py-4 sm:px-6 sm:py-6">
+						{isLoading && (
+							<div className="flex min-h-[220px] items-center justify-center rounded-[1.75rem] border border-black/8 bg-[#fcfcfc]">
+								<div className="flex items-center gap-3 text-sm font-medium text-slate-500">
+									<Loader2 size={18} className="animate-spin text-black" />
+									Loading assigned deliveries...
 								</div>
 							</div>
-						</article>
-					))}
+						)}
+
+						{!isLoading && deliveries.length === 0 && (
+							<div className="rounded-[1.75rem] border border-black/8 bg-[#fcfcfc] px-6 py-10 text-center shadow-[0_14px_40px_rgba(15,23,42,0.05)]">
+								<div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">
+									No Delivery Records
+								</div>
+								<div className="mt-2 text-xl font-semibold tracking-tight text-slate-950">
+									No assigned deliveries in this queue.
+								</div>
+								<p className="mt-2 text-sm font-medium text-slate-500">
+									Once a delivery is assigned to this driver in
+									`delivery_informations.driver`, it will appear here.
+								</p>
+							</div>
+						)}
+
+						{!isLoading &&
+							deliveries.map((delivery) => (
+								<article
+									key={delivery.id}
+									className="rounded-[1.75rem] border border-black/8 bg-[#fcfcfc] p-4 shadow-[0_14px_40px_rgba(15,23,42,0.05)] sm:p-5"
+								>
+									<div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+										<div className="space-y-4">
+											<div className="flex flex-wrap items-center gap-2">
+												<span className="rounded-full bg-black px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white">
+													{delivery.id}
+												</span>
+												<span className="rounded-full bg-black/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-black">
+													{delivery.status}
+												</span>
+											</div>
+
+											<div>
+												<h3 className="text-xl font-semibold tracking-tight text-slate-950">
+													{delivery.customer}
+												</h3>
+												<p className="mt-1 text-sm font-medium text-slate-500">
+													Live delivery assignment details from the system.
+												</p>
+											</div>
+
+											<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+												<div className="rounded-2xl bg-[#f4f4f4] px-4 py-3">
+													<div className="flex items-start gap-3">
+														<MapPinned size={18} className="mt-0.5 shrink-0 text-black" />
+														<div>
+															<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+																Drop Location
+															</div>
+															<div className="mt-1 text-sm font-semibold text-slate-900">
+																{delivery.location}
+															</div>
+														</div>
+													</div>
+												</div>
+
+												<div className="rounded-2xl bg-[#f4f4f4] px-4 py-3">
+													<div className="flex items-start gap-3">
+														<Clock3 size={18} className="mt-0.5 shrink-0 text-black" />
+														<div>
+															<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+																Time Window
+															</div>
+															<div className="mt-1 text-sm font-semibold text-slate-900">
+																{delivery.window}
+															</div>
+														</div>
+													</div>
+												</div>
+
+												<div className="rounded-2xl bg-[#f4f4f4] px-4 py-3">
+													<div className="flex items-start gap-3">
+														<Phone size={18} className="mt-0.5 shrink-0 text-black" />
+														<div>
+															<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+																Receiver
+															</div>
+															<div className="mt-1 text-sm font-semibold text-slate-900">
+																{delivery.contact}
+															</div>
+														</div>
+													</div>
+												</div>
+
+												<div className="rounded-2xl bg-[#f4f4f4] px-4 py-3">
+													<div className="flex items-start gap-3">
+														<Truck size={18} className="mt-0.5 shrink-0 text-black" />
+														<div>
+															<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+																Load Metric
+															</div>
+															<div className="mt-1 text-sm font-semibold text-slate-900">
+																{delivery.loadMetric}
+															</div>
+														</div>
+													</div>
+												</div>
+											</div>
+										</div>
+
+										<div className="w-full rounded-[1.5rem] border border-slate-200 bg-white p-4 lg:w-[280px]">
+											<div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-black/5 text-black">
+												<PackageCheck size={20} />
+											</div>
+											<div className="mt-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+												Actions
+											</div>
+											<div className="mt-2 text-sm font-medium text-slate-500">
+												Update this delivery after confirming the actual route outcome.
+											</div>
+
+											<div className="mt-4 space-y-2">
+												<button
+													type="button"
+													onClick={() =>
+														handleAction(activeTab, delivery.orderId, "Delivered")
+													}
+													className="flex w-full items-center justify-center gap-2 rounded-2xl bg-black px-4 py-3 text-sm font-semibold uppercase tracking-[0.14em] text-white"
+												>
+													<CheckCircle2 size={16} />
+													Delivered
+												</button>
+												<button
+													type="button"
+													onClick={() =>
+														handleAction(
+															activeTab,
+															delivery.orderId,
+															"Undeliverable",
+														)
+													}
+													className="flex w-full items-center justify-center gap-2 rounded-2xl border border-black/12 bg-white px-4 py-3 text-sm font-semibold uppercase tracking-[0.14em] text-black"
+												>
+													<XCircle size={16} />
+													Undeliverable
+												</button>
+											</div>
+										</div>
+									</div>
+								</article>
+							))}
+					</div>
 				</section>
 			</div>
+
+			{pendingConfirmation && (
+				<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 px-4">
+					<div className="w-full max-w-md rounded-[1.75rem] border border-black/10 bg-white p-6 shadow-[0_22px_70px_rgba(15,23,42,0.18)]">
+						<div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">
+							Confirm Action
+						</div>
+						<h3 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">
+							Are you sure?
+						</h3>
+						<p className="mt-2 text-sm font-medium leading-relaxed text-slate-500">
+							This will mark the selected delivery as{" "}
+							<span className="font-semibold text-slate-950">
+								{pendingConfirmation.status}
+							</span>
+							.
+						</p>
+
+						<div className="mt-6 grid grid-cols-2 gap-3">
+							<button
+								type="button"
+								onClick={() => setPendingConfirmation(null)}
+								className="rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm font-semibold uppercase tracking-[0.14em] text-black"
+							>
+								Cancel
+							</button>
+							<button
+								type="button"
+								disabled={isUpdatingStatus}
+								onClick={() => void confirmAction()}
+								className="flex items-center justify-center gap-2 rounded-2xl bg-black px-4 py-3 text-sm font-semibold uppercase tracking-[0.14em] text-white disabled:opacity-60"
+							>
+								{isUpdatingStatus && <Loader2 size={16} className="animate-spin" />}
+								Confirm
+							</button>
+						</div>
+					</div>
+				</div>
+			)}
 		</div>
 	);
 }

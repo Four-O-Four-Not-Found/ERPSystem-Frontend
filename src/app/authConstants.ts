@@ -32,5 +32,5 @@ export const roleAllowedRoutes: Record<UserRole, string[]> = {
     "/dispatch",
     "/pos"
   ],
-  logistics: ["/pending-deliveries", "/profile"],
+  logistics: ["/pending-deliveries", "/delivery-history", "/profile"],
 };

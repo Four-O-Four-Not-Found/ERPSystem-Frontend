@@ -31,6 +31,8 @@ const Header = ({
 
 	if (!user) return null;
 
+	const showThemeToggle = user.staff_type !== "logistics";
+
 	const formatTime = (date: Date) => {
 		return date.toLocaleTimeString("en-GB", {
 			hour: "2-digit",
@@ -65,7 +67,7 @@ const Header = ({
 				</div>
 
 				<div className="flex items-center gap-2 sm:gap-4">
-					<ThemeToggle />
+					{showThemeToggle && <ThemeToggle />}
 					{showNotifications && (
 						<button className="group relative rounded-xl border border-border bg-white p-2 text-muted-foreground shadow-sm transition-colors hover:border-primary/30 hover:text-primary">
 							<Bell size={18} className="transition-colors group-hover:text-primary" />

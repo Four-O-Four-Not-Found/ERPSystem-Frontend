@@ -10,6 +10,7 @@ import {
 	ShieldCheck,
 	Settings,
 	ClipboardList,
+	History,
 	Wallet,
 } from "lucide-react";
 
@@ -62,6 +63,12 @@ export const navItems = [
 		label: "Pending Deliveries",
 		roles: ["logistics"],
 	},
+	{
+		path: "/delivery-history",
+		icon: History,
+		label: "Delivery History",
+		roles: ["logistics"],
+	},
 ];
 
 export const pageMeta: Record<string, { title: string; subtitle: string }> = {
@@ -104,6 +111,10 @@ export const pageMeta: Record<string, { title: string; subtitle: string }> = {
 	"/pending-deliveries": {
 		title: "Pending Deliveries",
 		subtitle: "Driver Queue & Delivery Assignment Overview",
+	},
+	"/delivery-history": {
+		title: "Delivery History",
+		subtitle: "Completed Delivery Archive & Delivered Materials",
 	},
 	"/settings": {
 		title: "System Core",
