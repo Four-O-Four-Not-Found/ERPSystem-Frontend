@@ -249,7 +249,7 @@ const Dashboard = () => {
 					</div>
 
 					<div className="space-y-6 pt-12 border-t border-border">
-						<S.SectionHeader>Audit Logs</S.SectionHeader>
+						<S.SectionHeader>Transactions</S.SectionHeader>
 						<DataTable
 							data={recentTransactions}
 							isLoading={activityLoading}
