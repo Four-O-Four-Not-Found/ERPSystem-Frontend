@@ -39,10 +39,13 @@ const mockDeliveries = [
 
 export default function PendingDeliveriesPage() {
 	return (
-		<div className="min-h-full bg-[linear-gradient(180deg,#f8fbff_0%,#eef4fb_100%)] px-4 py-6 sm:px-6 lg:px-8">
+		<div
+			className="min-h-full bg-[linear-gradient(180deg,#f8fbff_0%,#eef4fb_100%)] px-3 py-4 sm:px-6 sm:py-6 lg:px-8"
+			style={{ fontFamily: '"Poppins", "Inter", ui-sans-serif, system-ui, sans-serif' }}
+		>
 			<div className="mx-auto max-w-6xl space-y-6">
 				<section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-[0_18px_60px_rgba(8,28,61,0.08)]">
-					<div className="bg-[linear-gradient(135deg,#0B2345_0%,#123A6B_100%)] px-6 py-7 text-white sm:px-8">
+					<div className="bg-[linear-gradient(135deg,#0B2345_0%,#123A6B_100%)] px-5 py-6 text-white sm:px-8 sm:py-7">
 						<div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
 							<div className="space-y-3">
 								<div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.22em] text-white/80">
@@ -50,17 +53,17 @@ export default function PendingDeliveriesPage() {
 									Driver Terminal
 								</div>
 								<div>
-									<h1 className="text-3xl font-black tracking-tight sm:text-4xl">
+									<h1 className="text-2xl font-black tracking-tight sm:text-4xl">
 										Pending Deliveries
 									</h1>
-									<p className="mt-2 max-w-2xl text-sm font-medium text-white/75 sm:text-base">
+									<p className="mt-2 max-w-2xl text-sm font-medium leading-relaxed text-white/75 sm:text-base">
 										Mock delivery queue for driver accounts. Review assigned stops,
 										contact details, and route windows before dispatch.
 									</p>
 								</div>
 							</div>
 
-							<div className="grid grid-cols-3 gap-3 text-[#0B2345]">
+							<div className="grid grid-cols-1 gap-3 text-[#0B2345] sm:grid-cols-3">
 								{[
 									{ label: "Assigned Stops", value: "03" },
 									{ label: "Priority Loads", value: "01" },
@@ -104,7 +107,7 @@ export default function PendingDeliveriesPage() {
 					].map((item) => (
 						<div
 							key={item.label}
-							className="rounded-[1.6rem] border border-slate-200 bg-white p-5 shadow-[0_14px_40px_rgba(8,28,61,0.06)]"
+							className="rounded-[1.6rem] border border-slate-200 bg-white p-4 shadow-[0_14px_40px_rgba(8,28,61,0.06)] sm:p-5"
 						>
 							<div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0B2345]/8 text-[#0B2345]">
 								<item.icon size={20} />
@@ -126,7 +129,7 @@ export default function PendingDeliveriesPage() {
 					{mockDeliveries.map((delivery) => (
 						<article
 							key={delivery.id}
-							className="rounded-[1.75rem] border border-slate-200 bg-white p-6 shadow-[0_16px_45px_rgba(8,28,61,0.06)]"
+							className="rounded-[1.75rem] border border-slate-200 bg-white p-4 shadow-[0_16px_45px_rgba(8,28,61,0.06)] sm:p-6"
 						>
 							<div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
 								<div className="space-y-4">
@@ -140,7 +143,7 @@ export default function PendingDeliveriesPage() {
 									</div>
 
 									<div>
-										<h2 className="text-2xl font-black tracking-tight text-slate-950">
+										<h2 className="text-xl font-black tracking-tight text-slate-950 sm:text-2xl">
 											{delivery.customer}
 										</h2>
 										<p className="mt-1 text-sm font-medium text-slate-500">
@@ -185,7 +188,7 @@ export default function PendingDeliveriesPage() {
 									</div>
 								</div>
 
-								<div className="min-w-[220px] rounded-[1.5rem] border border-slate-200 bg-[#f8fbff] p-5">
+								<div className="min-w-0 rounded-[1.5rem] border border-slate-200 bg-[#f8fbff] p-4 sm:min-w-[220px] sm:p-5">
 									<div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
 										Load Summary
 									</div>
