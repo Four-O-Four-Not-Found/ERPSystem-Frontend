@@ -11,6 +11,10 @@ export const Header = styled.header`
 	justify-content: space-between;
 	padding: 0 2.5rem;
 	z-index: 40;
+	box-shadow: ${(props) =>
+		props.theme.mode === "light"
+			? "0 10px 30px rgba(8, 28, 61, 0.04)"
+			: "none"};
 
 	@media (max-width: 640px) {
 		padding: 0 1rem;

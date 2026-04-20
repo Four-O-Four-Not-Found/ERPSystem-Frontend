@@ -3,7 +3,10 @@ import styled from "@emotion/styled";
 import { cn } from "../../app/components/ui/utils";
 
 export const UnifiedCard = styled.div<{ padding?: string; elevated?: boolean }>`
-	background-color: ${(props) => props.theme.colors.card};
+	background-color: ${(props) =>
+		props.theme.mode === "light"
+			? props.theme.colors.white
+			: props.theme.colors.card};
 	backdrop-filter: blur(16px);
 	-webkit-backdrop-filter: blur(16px);
 	border-radius: 2rem;
@@ -35,13 +38,13 @@ export const InteractiveCard = styled(UnifiedCard)`
 	background-color: ${(props) =>
 		props.theme.mode === "dark"
 			? "rgba(255, 255, 255, 0.01)"
-			: "rgba(255, 255, 255, 0.4)"};
+			: props.theme.colors.white};
 
 	&:hover {
 		background-color: ${(props) =>
 			props.theme.mode === "dark"
 				? "rgba(255, 255, 255, 0.03)"
-				: "rgba(255, 255, 255, 0.8)"};
+				: "#f7fafe"};
 		border-color: ${(props) => props.theme.colors.primary}44;
 		transform: translateX(4px);
 	}
@@ -54,7 +57,7 @@ const StatCardWrapper = styled(UnifiedCard)`
 	background-color: ${(props) =>
 		props.theme.mode === "dark"
 			? "rgba(255, 255, 255, 0.02)"
-			: "rgba(255, 255, 255, 0.4)"}; // Lighter matte for stat cards
+			: props.theme.colors.white};
 	padding: 2rem;
 	animation: slideInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 	min-width: 260px;
@@ -64,7 +67,7 @@ const StatCardWrapper = styled(UnifiedCard)`
 		background-color: ${(props) =>
 			props.theme.mode === "dark"
 				? "rgba(255, 255, 255, 0.04)"
-				: "rgba(255, 255, 255, 0.7)"}; // Matte hover tint
+				: "#f7fafe"};
 		border-color: ${(props) => props.theme.colors.primary}44;
 		transform: scale(1.02);
 	}
@@ -90,10 +93,10 @@ const StatCardWrapper = styled(UnifiedCard)`
 
 	.value {
 		font-size: 1.75rem;
-		font-weight: 950;
+		font-weight: 700;
 		color: ${(props) => props.theme.colors.foreground};
 		margin-top: 0.5rem;
-		letter-spacing: -0.04em;
+		letter-spacing: -0.02em;
 		line-height: 1;
 	}
 `;

@@ -1,9 +1,8 @@
 import { useState, useEffect } from "react";
-import { Bell, ChevronDown, Eye, LogOut, Clock, Menu } from "lucide-react";
+import { Bell, Clock, Menu } from "lucide-react";
 import { useAuth } from "../auth";
-import { useNavigate } from "react-router";
 import * as S from "./layout/Header.styles";
-import { getRoleDisplayName, getRoleInitial } from "../../core/utils/authUtils";
+import ThemeToggle from "./ui/ThemeToggle";
 
 interface HeaderProps {
 	title: string;
@@ -22,9 +21,7 @@ const Header = ({
 	onOpenMessages,
 	onMenuClick,
 }: HeaderProps) => {
-	const [roleDropdownOpen, setRoleDropdownOpen] = useState(false);
 	const [currentTime, setCurrentTime] = useState(new Date());
-	const navigate = useNavigate();
 	const { user } = useAuth();
 
 	useEffect(() => {
@@ -68,9 +65,10 @@ const Header = ({
 				</div>
 
 				<div className="flex items-center gap-2 sm:gap-4">
+					<ThemeToggle />
 					{showNotifications && (
-						<button className="relative p-2 hover:bg-destructive/10 rounded-lg text-muted-foreground transition-colors group">
-							<Bell size={18} className="group-hover:text-destructive" />
+						<button className="group relative rounded-xl border border-border bg-white p-2 text-muted-foreground shadow-sm transition-colors hover:border-primary/30 hover:text-primary">
+							<Bell size={18} className="transition-colors group-hover:text-primary" />
 							<span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-destructive rounded-full border-2 border-white"></span>
 						</button>
 					)}

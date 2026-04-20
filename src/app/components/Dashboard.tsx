@@ -324,37 +324,39 @@ const Dashboard = () => {
 	];
 
 	return (
-		<HubPageLayout
-			title="Executive Oversight"
-			subtitle="Institutional Governance & Logistics Management"
-			tabs={tabs}
-			activeTab={activeTab}
-			onTabChange={setActiveTab}
-			rightActions={
-				<div className="flex items-center gap-3">
-					<B.Badge
-						variant="success"
-						className="gap-2 px-4 py-2 border-emerald-500/20 bg-emerald-500/5"
-					>
-						<div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-						SYSTEM LINK ACTIVE
-					</B.Badge>
-					<B.IconButton onClick={() => setIsMessagesOpen(true)}>
-						<Bell size={18} />
-					</B.IconButton>
-				</div>
-			}
-		>
-			<MessageDrawer
-				isOpen={isMessagesOpen}
-				onClose={() => setIsMessagesOpen(false)}
-			/>
+		<S.DashboardScope>
+			<HubPageLayout
+				title="Executive Oversight"
+				subtitle="Institutional Governance & Logistics Management"
+				tabs={tabs}
+				activeTab={activeTab}
+				onTabChange={setActiveTab}
+				rightActions={
+					<div className="flex items-center gap-3">
+						<B.Badge
+							variant="primary"
+							className="gap-2 px-4 py-2 border-[#081C3D]/10 bg-[#081C3D]/5 text-[#081C3D]"
+						>
+							<div className="h-2 w-2 rounded-full bg-[#081C3D] animate-pulse" />
+							SYSTEM LINK ACTIVE
+						</B.Badge>
+						<B.IconButton onClick={() => setIsMessagesOpen(true)}>
+							<Bell size={18} />
+						</B.IconButton>
+					</div>
+				}
+			>
+				<MessageDrawer
+					isOpen={isMessagesOpen}
+					onClose={() => setIsMessagesOpen(false)}
+				/>
 
-			<AuditLogDrawer
-				log={selectedAuditLog}
-				onClose={() => setSelectedAuditLog(null)}
-			/>
-		</HubPageLayout>
+				<AuditLogDrawer
+					log={selectedAuditLog}
+					onClose={() => setSelectedAuditLog(null)}
+				/>
+			</HubPageLayout>
+		</S.DashboardScope>
 	);
 };
 

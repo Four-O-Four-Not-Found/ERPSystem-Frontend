@@ -1,6 +1,48 @@
 import styled from "@emotion/styled";
 import { UnifiedCard, StatCard, Badge, StandardDetailRow } from "../../core/styles/Surfaces.styles";
 
+export const DashboardScope = styled.div`
+	height: 100%;
+
+	${(props) =>
+		props.theme.mode === "light" &&
+		`
+		color: #050a15;
+
+		.text-muted-foreground,
+		.text-slate-400,
+		.text-slate-500,
+		.text-gray-900,
+		.text-primary,
+		.text-foreground,
+		.text-blue-600,
+		.text-emerald-600,
+		.text-rose-600,
+		.text-amber-600 {
+			color: #081c3d !important;
+		}
+
+		.value,
+		h1,
+		h2,
+		h3,
+		h4,
+		p,
+		span,
+		th,
+		td,
+		label {
+			color: inherit;
+		}
+
+		.text-slate-900,
+		.text-black,
+		.text-foreground {
+			color: #050a15 !important;
+		}
+	`}
+`;
+
 export const SectionHeader = styled.h3`
 	font-size: 0.625rem;
 	font-weight: 900;
