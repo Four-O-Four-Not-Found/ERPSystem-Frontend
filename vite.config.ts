@@ -27,7 +27,7 @@ export default defineConfig({
     mkcert(),
   ],
   server: {
-    https: true,
+    https: {},
   },
   resolve: {
     alias: {

@@ -22,6 +22,7 @@ import {
 	TabsTrigger,
 } from "../../../app/components/ui/tabs";
 import DeviceGuard from "../../../app/components/layout/DeviceGuard";
+import ResponsiveHeader from "../../../app/components/ui/ResponsiveHeader";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import { DataTable } from "../../../app/components/ui/DataTable";
 import UniversalTableHeader from "../../../app/components/ui/UniversalTableHeader";
@@ -30,6 +31,7 @@ import { cn } from "../../../app/components/ui/utils";
 import { useGetActiveDeliveriesQuery, useUpdateDeliveryStatusMutation, useAssignDriverMutation } from "../api/deliveryApi";
 import { useGetPurchaseOrdersQuery } from "../../suppliers/api/supplierApi";
 import { useGetStaffQuery } from "../../users/api/staffApi";
+import DeviceGuard from "../../../app/components/layout/DeviceGuard";
 
 interface DeliveryItem {
 	id: string;
@@ -156,45 +158,39 @@ export default function DeliveryBoard() {
 
 	return (
 		<DeviceGuard allowed="any">
-			<div className="h-full flex flex-col bg-slate-50/50 p-4 lg:p-8 pt-4 pb-24 overflow-hidden">
-				<div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8 shrink-0">
-					<div className="flex items-center gap-6">
-						<div>
-							<h2 className="text-xl font-black text-slate-900 uppercase tracking-tight">
-								Logistics Overview
-							</h2>
-							<p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-1">
-								Cross-Border Fulfillment Governance
-							</p>
-						</div>
+			<div className="flex flex-col h-full w-full">
+				<ResponsiveHeader 
+					title="Logistics Overview"
+					subtitle="Cross-Border Fulfillment Governance"
+					actions={(
 						<div className="flex bg-white p-1 rounded-2xl gap-1 border border-slate-100 shadow-sm transition-all duration-300">
 							<button
 								onClick={() => setActiveView("sales")}
 								className={cn(
-									"flex items-center gap-2 px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all",
+									"flex items-center gap-2 px-3 sm:px-6 py-2 rounded-xl text-[9px] sm:text-[10px] font-black uppercase tracking-widest transition-all",
 									activeView === "sales"
 										? "bg-slate-900 text-white"
 										: "text-slate-400 hover:text-slate-600",
 								)}
 							>
 								<Package size={14} />
-								Fulfillment
+								<span className="hidden xs:inline">Fulfillment</span>
 							</button>
 							<button
 								onClick={() => setActiveView("procurement")}
 								className={cn(
-									"flex items-center gap-2 px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all",
+									"flex items-center gap-2 px-3 sm:px-6 py-2 rounded-xl text-[9px] sm:text-[10px] font-black uppercase tracking-widest transition-all",
 									activeView === "procurement"
 										? "bg-slate-900 text-white"
 										: "text-slate-400 hover:text-slate-600",
 								)}
 							>
 								<Truck size={14} />
-								Inbound
+								<span className="hidden xs:inline">Inbound</span>
 							</button>
 						</div>
-					</div>
-				</div>
+					)}
+				/>
 
 				<UniversalTableHeader
 					searchTerm={searchQuery}
@@ -246,9 +242,9 @@ export default function DeliveryBoard() {
 										activeView === "sales" ? deliveriesLoading : poLoading
 									}
 									columns={[
-										{ header: "Reference ID", accessorKey: "id" },
+										{ header: "Reference ID", accessorKey: "id", responsiveHidden: true },
 										{ header: "Entity", accessorKey: "customer" },
-										{ header: "Destination", accessorKey: "address" },
+										{ header: "Destination", accessorKey: "address", responsiveHidden: true },
 										{
 											header:
 												activeView === "procurement"
@@ -287,110 +283,110 @@ export default function DeliveryBoard() {
 						))}
 					</Tabs>
 				</div>
-			</div>
 
-			<RightDrawer
-				isOpen={!!selectedItem}
-				onClose={() => setSelectedItem(null)}
-				title={selectedItem?.id || "Shipment Detail"}
-				description="Delivery Logistics Context"
-				footer={
-					<div className="flex gap-3 w-full">
-						<div className="flex-1">
-							<select 
-								className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2 text-[10px] font-black uppercase"
-								onChange={(e) => {
-									if (e.target.value && selectedItem) {
-										handleAssignDriver(selectedItem.id, e.target.value);
-									}
-								}}
-								value=""
+				<RightDrawer
+					isOpen={!!selectedItem}
+					onClose={() => setSelectedItem(null)}
+					title={selectedItem?.id || "Shipment Detail"}
+					description="Delivery Logistics Context"
+					footer={
+						<div className="flex gap-3 w-full">
+							<div className="flex-1">
+								<select 
+									className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2 text-[10px] font-black uppercase"
+									onChange={(e) => {
+										if (e.target.value && selectedItem) {
+											handleAssignDriver(selectedItem.id, e.target.value);
+										}
+									}}
+									value=""
+								>
+									<option value="">Assign Driver</option>
+									{drivers.map(d => (
+										<option key={d.staff_id} value={d.staff_id}>
+											{d.information?.firstname} {d.information?.lastname}
+										</option>
+									))}
+								</select>
+							</div>
+							<B.Button
+								variant="primary"
+								className="flex-1 py-3 text-[10px] font-black uppercase"
 							>
-								<option value="">Assign Driver</option>
-								{drivers.map(d => (
-									<option key={d.staff_id} value={d.staff_id}>
-										{d.information?.firstname} {d.information?.lastname}
-									</option>
-								))}
-							</select>
+								Print Pass
+							</B.Button>
 						</div>
-						<B.Button
-							variant="primary"
-							className="flex-1 py-3 text-[10px] font-black uppercase"
-						>
-							Print Pass
-						</B.Button>
-					</div>
-				}
-			>
-				{selectedItem && (
-					<div className="space-y-6">
-						<div className="p-6 bg-slate-50 rounded-xl border border-slate-100 flex items-center gap-4">
-							<Truck size={20} className="text-slate-400" />
-							<div>
-								<h3 className="text-xs font-black text-slate-900 uppercase tracking-tight truncate max-w-[200px]">
-									{selectedItem.customer}
-								</h3>
-								<p className="text-[9px] font-bold text-slate-400 mt-1">
-									{selectedItem.address}
-								</p>
+					}
+				>
+					{selectedItem && (
+						<div className="space-y-6">
+							<div className="p-6 bg-slate-50 rounded-xl border border-slate-100 flex items-center gap-4">
+								<Truck size={20} className="text-slate-400" />
+								<div>
+									<h3 className="text-xs font-black text-slate-900 uppercase tracking-tight truncate max-w-[200px]">
+										{selectedItem.customer}
+									</h3>
+									<p className="text-[9px] font-bold text-slate-400 mt-1">
+										{selectedItem.address}
+									</p>
+								</div>
 							</div>
-						</div>
 
-						<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-							<div className="p-4 bg-white border border-slate-100 rounded-lg">
-								<span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">
-									Distance
-								</span>
-								<div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-xs">
-									<MapPin size={14} className="text-blue-500" />
-									{selectedItem.distance_km
-										? `${selectedItem.distance_km} km`
-										: "N/A"}
+							<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+								<div className="p-4 bg-white border border-slate-100 rounded-lg">
+									<span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">
+										Distance
+									</span>
+									<div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-xs">
+										<MapPin size={14} className="text-blue-500" />
+										{selectedItem.distance_km
+											? `${selectedItem.distance_km} km`
+											: "N/A"}
+									</div>
 								</div>
-							</div>
-							<div className="p-4 bg-white border border-slate-100 rounded-lg">
-								<span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">
-									Gas Market Price
-								</span>
-								<div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-xs">
-									<CheckCircle size={14} className="text-emerald-500" />
-									{selectedItem.gas_price
-										? `${selectedItem.gas_price.toLocaleString()} PHP/L`
-										: "62.40 PHP/L"}
+								<div className="p-4 bg-white border border-slate-100 rounded-lg">
+									<span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">
+										Gas Market Price
+									</span>
+									<div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-xs">
+										<CheckCircle size={14} className="text-emerald-500" />
+										{selectedItem.gas_price
+											? `${selectedItem.gas_price.toLocaleString()} PHP/L`
+											: "62.40 PHP/L"}
+									</div>
 								</div>
-							</div>
-							<div className="p-4 bg-white border border-slate-100 rounded-lg">
-								<span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">
-									Assigned Agent
-								</span>
-								<div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-xs">
-									<Phone size={14} className="text-blue-500" />
-									{selectedItem.driver || "Unassigned"}
+								<div className="p-4 bg-white border border-slate-100 rounded-lg">
+									<span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">
+										Assigned Agent
+									</span>
+									<div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-xs">
+										<Phone size={14} className="text-blue-500" />
+										{selectedItem.driver || "Unassigned"}
+									</div>
 								</div>
-							</div>
-							<div className="p-4 bg-white border border-slate-100 rounded-lg">
-								<span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">
-									Contact Detail
-								</span>
-								<div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-xs">
-									<Phone size={14} className="text-blue-500" />
-									{selectedItem.phone || "N/A"}
+								<div className="p-4 bg-white border border-slate-100 rounded-lg">
+									<span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">
+										Contact Detail
+									</span>
+									<div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-xs">
+										<Phone size={14} className="text-blue-500" />
+										{selectedItem.phone || "N/A"}
+									</div>
 								</div>
-							</div>
-							<div className="p-4 bg-white border border-slate-100 rounded-lg col-span-2">
-								<span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">
-									Preferred Window
-								</span>
-								<div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-xs">
-									<Clock size={14} className="text-blue-500" />
-									{selectedItem.preferred_window || "14:00 - 16:00"}
+								<div className="p-4 bg-white border border-slate-100 rounded-lg col-span-2">
+									<span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">
+										Preferred Window
+									</span>
+									<div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-xs">
+										<Clock size={14} className="text-blue-500" />
+										{selectedItem.preferred_window || "14:00 - 16:00"}
+									</div>
 								</div>
 							</div>
 						</div>
-					</div>
-				)}
-			</RightDrawer>
+					)}
+				</RightDrawer>
+			</div>
 		</DeviceGuard>
 	);
 }

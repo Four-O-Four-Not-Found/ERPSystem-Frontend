@@ -14,8 +14,9 @@ import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
 import { useGetAuditLogsQuery, AuditLog } from "../../audit/api/auditApi";
 import * as Tabs from "@radix-ui/react-tabs";
-import { DataTable } from "../../../app/components/ui/DataTable";
 import { cn } from "../../../app/components/ui/utils";
+import ResponsiveHeader from "../../../app/components/ui/ResponsiveHeader";
+import { DataTable } from "../../../app/components/ui/DataTable";
 import { useAuth } from "../../../app/auth";
 import {
 	Tooltip,
@@ -98,7 +99,7 @@ export default function FinancePage() {
 			icon: LayoutGrid,
 			content: (
 				<div className="p-4 sm:p-8 overflow-auto h-full custom-scrollbar bg-background/5">
-					<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+					<div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-8">
 						{summaryData.map((item: any, idx: number) => (
 							<StatCard
 								key={idx}
@@ -108,6 +109,10 @@ export default function FinancePage() {
 							/>
 						))}
 					</div>
+					<ResponsiveHeader 
+						title="Fiscal Summary"
+						subtitle="Enterprise Liquidity & Liabilities"
+					/>
 					<DataTable
 						data={fiscalSummary}
 						columns={[

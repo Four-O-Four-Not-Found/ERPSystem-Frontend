@@ -83,6 +83,7 @@ export default function InventoryTable({
 		{
 			header: "Category Hub",
 			accessorKey: "category",
+			responsiveHidden: true,
 			sortable: true,
 			cell: ({ row }) => (
 				<span
@@ -126,6 +127,7 @@ export default function InventoryTable({
 		{
 			header: "Appraisal",
 			accessorKey: "price",
+			responsiveHidden: true,
 			cell: ({ row }) => (
 				<span
 					className={cn(

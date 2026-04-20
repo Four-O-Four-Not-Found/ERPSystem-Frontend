@@ -63,6 +63,13 @@ export const TableRow = styled.tr<{ $isSelected?: boolean }>`
         ? "rgba(255, 255, 255, 0.02)" 
         : "rgba(8, 28, 61, 0.02)"};
   }
+
+  td {
+    padding: 1rem 0.75rem;
+    @media (min-width: 1024px) {
+      padding: 1.5rem 2rem;
+    }
+  }
 `;
 
 export const ExpandedRow = styled.tr`

@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { BadgeCheck, Briefcase, IdCard, KeyRound, Mail, MapPin, Phone, Save, ShieldCheck, UserCircle2 } from "lucide-react";
+import { Badge, BadgeCheck, Briefcase, IdCard, KeyRound, Mail, MapPin, Phone, Save, ShieldCheck, UserCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "../auth";
 import { useAppSelector } from "../store";
 import { staffApi } from "../../features/users/api/staffApi";
+import { UnifiedCard } from "@/core/styles/Surfaces.styles";
+import ResponsiveHeader from "./ui/ResponsiveHeader";
 
 function getRoleLabel(role: string) {
   switch (role) {
@@ -180,175 +182,174 @@ export default function ProfileScreen() {
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden bg-background px-3 py-6 sm:px-4 lg:px-6">
-      <div className="flex-shrink-0">
-        <div className="relative w-full overflow-hidden rounded-[1.75rem] bg-[linear-gradient(135deg,_#14532d_0%,_#16a34a_46%,_#b91c1c_100%)] px-6 py-8 text-white sm:px-8 sm:py-10">
-          <div className="absolute inset-0 opacity-20 [background-image:radial-gradient(rgba(255,255,255,0.45)_1px,transparent_1px)] [background-size:18px_18px]" />
-          <div className="relative flex min-w-0 flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex min-w-0 items-center gap-4 sm:gap-5">
-              <div className="flex h-20 w-20 items-center justify-center rounded-[1.75rem] border border-white/20 bg-white/10 text-2xl font-semibold shadow-lg backdrop-blur">
+      <ResponsiveHeader 
+        title="Personal Profile" 
+        subtitle="Manage your identity & account security"
+      />
+
+      <div className="mt-6 min-h-0 flex-1 overflow-y-auto pr-1">
+        <div className="grid gap-6 pb-8 lg:grid-cols-2">
+          {/* Identity Card */}
+          <UnifiedCard className="flex flex-col gap-8 p-6 sm:p-8">
+            <div className="flex items-center gap-6">
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-slate-900 font-black text-2xl text-white shadow-xl">
                 {initials}
               </div>
               <div className="min-w-0">
-                <h1 className="mt-2 truncate text-2xl font-semibold sm:text-3xl">{fullName || user?.staff_id}</h1>
-                <p className="mt-2 text-sm text-white/80 sm:text-base">{getRoleLabel(user?.staff_type ?? "")}</p>
-              </div>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2 lg:flex-shrink-0">
-              <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur">
-                <div className="text-xs uppercase tracking-[0.16em] text-white/60">Account Status</div>
-                <div className="mt-2 flex items-center gap-2 text-sm font-medium text-white">
-                  <BadgeCheck size={16} />
-                  {getStatusLabel(staff?.status)}
-                </div>
-              </div>
-              <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur">
-                <div className="text-xs uppercase tracking-[0.16em] text-white/60">Staff ID</div>
-                <div className="mt-2 flex items-center gap-2 text-sm font-medium text-white">
-                  <IdCard size={16} />
-                  {user?.staff_id}
+                <h1 className="truncate text-2xl font-black tracking-tight text-slate-900 group-hover:text-primary transition-colors uppercase">
+                  {fullName || user?.staff_id}
+                </h1>
+                <div className="mt-1 flex items-center gap-2">
+                  <Badge variant="secondary" className="px-3 py-1 text-[10px] uppercase tracking-widest font-black">
+                    {getRoleLabel(user?.staff_type ?? "")}
+                  </Badge>
+                  <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-emerald-600">
+                    <div className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    {getStatusLabel(staff?.status)}
+                  </span>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </div>
 
-      <div className="mt-5 min-h-0 flex-1 overflow-y-auto pr-1">
-        <div className="grid gap-5 pb-1 lg:grid-cols-[1.02fr_0.98fr]">
-          <div className="space-y-6">
-            <div className="rounded-3xl border border-border bg-muted/30 p-5 backdrop-blur-md">
-              <div className="flex items-center gap-3">
-                <div className="rounded-2xl bg-emerald-100 p-3 text-emerald-700">
-                  <UserCircle2 size={20} />
-                </div>
-                <div>
-                  <h2 className="text-lg font-semibold text-slate-900">Personal Details</h2>
-                  <p className="text-sm text-slate-500">You can update your own profile details here.</p>
-                </div>
-              </div>
-
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                <label className="block">
-                  <div className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">First Name</div>
-                  <input value={profileForm.firstname} onChange={(event) => handleProfileFieldChange("firstname", event.target.value)} className="w-full rounded-2xl border border-border bg-card/50 px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary/30" />
+            <div className="grid gap-6 border-t border-slate-100 pt-8">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block space-y-2">
+                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">First Name</span>
+                  <input 
+                    value={profileForm.firstname} 
+                    onChange={(e) => handleProfileFieldChange("firstname", e.target.value)}
+                    className="w-full rounded-2xl border border-slate-100 bg-slate-50/50 px-4 py-3.5 text-sm font-bold text-slate-900 outline-none transition focus:border-slate-900 focus:bg-white" 
+                  />
                 </label>
-                <label className="block">
-                  <div className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Last Name</div>
-                  <input value={profileForm.lastname} onChange={(event) => handleProfileFieldChange("lastname", event.target.value)} className="w-full rounded-2xl border border-border bg-card/50 px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary/30" />
+                <label className="block space-y-2">
+                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Last Name</span>
+                  <input 
+                    value={profileForm.lastname} 
+                    onChange={(e) => handleProfileFieldChange("lastname", e.target.value)}
+                    className="w-full rounded-2xl border border-slate-100 bg-slate-50/50 px-4 py-3.5 text-sm font-bold text-slate-900 outline-none transition focus:border-slate-900 focus:bg-white" 
+                  />
                 </label>
-                <label className="block">
-                  <div className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Middle Name</div>
-                  <input value={profileForm.middlename} onChange={(event) => handleProfileFieldChange("middlename", event.target.value)} className="w-full rounded-2xl border border-border bg-card/50 px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary/30" />
+                <label className="block space-y-2">
+                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Phone Number</span>
+                  <input 
+                    value={profileForm.phone} 
+                    onChange={(e) => handleProfileFieldChange("phone", e.target.value)}
+                    placeholder="Enter contact number"
+                    className="w-full rounded-2xl border border-slate-100 bg-slate-50/50 px-4 py-3.5 text-sm font-bold text-slate-900 outline-none transition focus:border-slate-900 focus:bg-white" 
+                  />
                 </label>
-                <label className="block">
-                  <div className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Phone Number</div>
-                  <input value={profileForm.phone} onChange={(event) => handleProfileFieldChange("phone", event.target.value)} className="w-full rounded-2xl border border-border bg-card/50 px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary/30" />
-                </label>
-              </div>
-            </div>
-
-            <div className="rounded-3xl border border-border bg-card/60 p-5 shadow-sm backdrop-blur-xl">
-              <div className="flex items-center gap-3">
-                <div className="rounded-2xl bg-red-100/10 p-3 text-red-700">
-                  <MapPin size={20} />
-                </div>
-                <div>
-                  <h2 className="text-lg font-semibold text-foreground">Address & Resume</h2>
-                  <p className="text-sm text-muted-foreground">Editable profile notes stored in Supabase.</p>
+                <div className="space-y-2 opacity-60 grayscale cursor-not-allowed">
+                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Staff ID</span>
+                  <div className="h-12 w-full rounded-2xl border border-slate-100 bg-slate-50 px-4 flex items-center font-mono text-xs font-bold">
+                    {user?.staff_id}
+                  </div>
                 </div>
               </div>
 
-              <div className="mt-5 space-y-4">
-                <label className="block">
-                  <div className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Address</div>
-                  <textarea value={profileForm.address} onChange={(event) => handleProfileFieldChange("address", event.target.value)} rows={3} className="w-full rounded-2xl border border-border bg-muted/40 px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary/30" />
-                </label>
-                <label className="block">
-                  <div className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Resume</div>
-                  <textarea value={profileForm.resume} onChange={(event) => handleProfileFieldChange("resume", event.target.value)} rows={4} className="w-full rounded-2xl border border-border bg-muted/40 px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary/30" />
+              <div className="space-y-4">
+                <label className="block space-y-2">
+                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Address</span>
+                  <textarea 
+                    value={profileForm.address} 
+                    onChange={(e) => handleProfileFieldChange("address", e.target.value)}
+                    rows={2}
+                    className="w-full rounded-2xl border border-slate-100 bg-slate-50/50 px-4 py-3.5 text-sm font-bold text-slate-900 outline-none transition focus:border-slate-900 focus:bg-white resize-none" 
+                  />
                 </label>
               </div>
 
-              <div className="mt-5 flex justify-end">
-                <button type="button" disabled={!profileDirty || isSavingProfile} onClick={() => void handleSaveProfile()} className="inline-flex items-center gap-2 rounded-2xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60">
+              <div className="flex justify-end pt-2">
+                <button 
+                  type="button" 
+                  disabled={!profileDirty || isSavingProfile} 
+                  onClick={() => void handleSaveProfile()} 
+                  className="inline-flex h-12 items-center gap-2 rounded-2xl bg-slate-900 px-6 text-sm font-black uppercase tracking-widest text-white transition hover:scale-[1.02] active:scale-[0.98] disabled:opacity-40 disabled:scale-100"
+                >
                   <Save size={16} />
-                  {isSavingProfile ? "Saving..." : "Save Profile"}
+                  {isSavingProfile ? "Syncing..." : "Update Details"}
                 </button>
               </div>
             </div>
-          </div>
+          </UnifiedCard>
 
-          <div className="space-y-6">
-            <div className="rounded-3xl border border-border bg-card/60 p-5 shadow-sm backdrop-blur-xl">
-              <div className="flex items-center gap-3">
-                <div className="rounded-2xl bg-emerald-100/10 p-3 text-emerald-700">
+          <div className="flex flex-col gap-6">
+            {/* Account Card */}
+            <UnifiedCard className="p-6 sm:p-8">
+              <div className="flex items-center gap-4 mb-8">
+                <div className="p-3 rounded-2xl bg-blue-50 text-blue-600">
                   <ShieldCheck size={20} />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold text-foreground">Account Access</h2>
-                  <p className="text-sm text-muted-foreground">Email is read-only. Other account details are shown for reference.</p>
+                  <h3 className="text-sm font-black uppercase tracking-widest text-slate-900">Account Access</h3>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">System provisioned credentials</p>
                 </div>
               </div>
 
-              <div className="mt-5 space-y-4">
-                <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4">
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-                    <Briefcase size={14} />
-                    Role
+              <div className="grid gap-4">
+                <div className="group relative rounded-2xl border border-slate-100 bg-slate-50/50 p-4 transition-all hover:bg-slate-50">
+                  <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">Primary Email</span>
+                  <div className="mt-1 flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-900">{user?.email || staff?.email || "No email linked"}</span>
+                    <Mail size={14} className="text-slate-200" />
                   </div>
-                  <div className="mt-2 text-sm font-medium text-slate-900">{getRoleLabel(user?.staff_type ?? "")}</div>
                 </div>
-                <label className="block rounded-2xl border border-border bg-muted/40 px-4 py-4">
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-                    <Mail size={14} />
-                    Email
+                <div className="group relative rounded-2xl border border-slate-100 bg-slate-50/50 p-4">
+                  <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">Access Tier</span>
+                  <div className="mt-1 flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-900 uppercase tracking-tighter">{user?.staff_type}</span>
+                    <Briefcase size={14} className="text-slate-200" />
                   </div>
-                  <input value={user?.email || staff?.email || ""} readOnly className="mt-2 w-full bg-transparent text-sm font-medium text-slate-900 outline-none" />
-                </label>
-                <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4">
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-                    <Phone size={14} />
-                    Contact
-                  </div>
-                  <div className="mt-2 text-sm font-medium text-slate-900">{profileForm.phone || "No contact number saved."}</div>
                 </div>
               </div>
-            </div>
+            </UnifiedCard>
 
-            <div className="rounded-3xl border border-warning/15 bg-card/60 p-5 shadow-sm backdrop-blur-xl">
-              <div className="flex items-center gap-3">
-                <div className="rounded-2xl bg-amber-100 p-3 text-amber-700">
+            {/* Security Card */}
+            <UnifiedCard className="p-6 sm:p-8">
+              <div className="flex items-center gap-4 mb-8">
+                <div className="p-3 rounded-2xl bg-amber-50 text-amber-600">
                   <KeyRound size={20} />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold text-slate-900">Change Password</h2>
-                  <p className="text-sm text-slate-500">This updates your password in Supabase immediately.</p>
+                  <h3 className="text-sm font-black uppercase tracking-widest text-slate-900">Security Vault</h3>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">Credential Rotation Policy</p>
                 </div>
               </div>
 
-              <div className="mt-5 space-y-4">
-                <label className="block">
-                  <div className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Current Password</div>
-                  <input type="password" value={passwordForm.currentPassword} onChange={(event) => handlePasswordFieldChange("currentPassword", event.target.value)} className="w-full rounded-2xl border border-border bg-card/50 px-4 py-3 text-sm text-foreground outline-none transition focus:border-warning/30" />
-                </label>
-                <label className="block">
-                  <div className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">New Password</div>
-                  <input type="password" value={passwordForm.newPassword} onChange={(event) => handlePasswordFieldChange("newPassword", event.target.value)} className="w-full rounded-2xl border border-border bg-card/50 px-4 py-3 text-sm text-foreground outline-none transition focus:border-warning/30" />
-                </label>
-                <label className="block">
-                  <div className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Confirm New Password</div>
-                  <input type="password" value={passwordForm.confirmPassword} onChange={(event) => handlePasswordFieldChange("confirmPassword", event.target.value)} className="w-full rounded-2xl border border-border bg-card/50 px-4 py-3 text-sm text-foreground outline-none transition focus:border-warning/30" />
-                </label>
-              </div>
-
-              <div className="mt-5 flex justify-end">
-                <button type="button" disabled={isSavingPassword} onClick={() => void handleChangePassword()} className="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60">
+              <div className="space-y-4">
+                <input 
+                  type="password" 
+                  placeholder="Current Access Key"
+                  value={passwordForm.currentPassword} 
+                  onChange={(e) => handlePasswordFieldChange("currentPassword", e.target.value)}
+                  className="w-full rounded-2xl border border-slate-100 bg-slate-50/50 px-4 py-3.5 text-sm font-bold text-slate-900 outline-none transition focus:border-amber-500 focus:bg-white" 
+                />
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <input 
+                    type="password" 
+                    placeholder="New Key"
+                    value={passwordForm.newPassword} 
+                    onChange={(e) => handlePasswordFieldChange("newPassword", e.target.value)}
+                    className="w-full rounded-2xl border border-slate-100 bg-slate-50/50 px-4 py-3.5 text-sm font-bold text-slate-900 outline-none transition focus:border-amber-500 focus:bg-white" 
+                  />
+                  <input 
+                    type="password" 
+                    placeholder="Confirm Rotation"
+                    value={passwordForm.confirmPassword} 
+                    onChange={(e) => handlePasswordFieldChange("confirmPassword", e.target.value)}
+                    className="w-full rounded-2xl border border-slate-100 bg-slate-50/50 px-4 py-3.5 text-sm font-bold text-slate-900 outline-none transition focus:border-amber-500 focus:bg-white" 
+                  />
+                </div>
+                <button 
+                  type="button" 
+                  disabled={isSavingPassword || !passwordForm.newPassword} 
+                  onClick={() => void handleChangePassword()} 
+                  className="w-full flex h-12 items-center justify-center gap-2 rounded-2xl bg-slate-950 px-6 text-sm font-black uppercase tracking-widest text-white transition hover:bg-slate-900 disabled:opacity-40"
+                >
                   <KeyRound size={16} />
-                  {isSavingPassword ? "Updating..." : "Change Password"}
+                  {isSavingPassword ? "Rotating Symbols..." : "Update Credentials"}
                 </button>
               </div>
-            </div>
+            </UnifiedCard>
           </div>
         </div>
       </div>

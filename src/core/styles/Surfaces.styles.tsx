@@ -1,4 +1,5 @@
 import React from "react";
+import { motion } from "motion/react";
 import styled from "@emotion/styled";
 import { cn } from "../../app/components/ui/utils";
 
@@ -9,12 +10,12 @@ export const UnifiedCard = styled.div<{ padding?: string; elevated?: boolean }>`
 			: props.theme.colors.card};
 	backdrop-filter: blur(16px);
 	-webkit-backdrop-filter: blur(16px);
-	border-radius: 1.5rem;
+	border-radius: 2rem;
 	border: 1px solid ${(props) => props.theme.colors.border};
 	padding: ${(props) => props.padding || "1rem"};
+	cursor: pointer;
 	
 	@media (min-width: 1024px) {
-		border-radius: 2rem;
 		padding: ${(props) => props.padding || "2rem"};
 	}
 	transition: ${(props) => props.theme.transitions.default};
@@ -53,6 +54,10 @@ export const InteractiveCard = styled(UnifiedCard)`
 		border-color: ${(props) => props.theme.colors.primary}44;
 		transform: translateX(4px);
 	}
+
+	&:active {
+		transform: scale(0.98);
+	}
 `;
 
 const StatCardWrapper = styled(UnifiedCard)`
@@ -63,10 +68,15 @@ const StatCardWrapper = styled(UnifiedCard)`
 		props.theme.mode === "dark"
 			? "rgba(255, 255, 255, 0.02)"
 			: props.theme.colors.white};
-	padding: 1.25rem;
+	padding: 1rem;
 	animation: slideInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 	min-width: 0;
 	width: 100%;
+
+	@media (max-width: 1024px) {
+		aspect-ratio: 1 / 1;
+		justify-content: center;
+	}
 
 	@media (min-width: 1024px) {
 		padding: 2rem;
@@ -116,6 +126,8 @@ const StatCardWrapper = styled(UnifiedCard)`
 	}
 `;
 
+const MotionStatCardWrapper = motion(StatCardWrapper);
+
 interface StatCardProps {
 	title?: string;
 	value?: string | number;
@@ -125,6 +137,9 @@ interface StatCardProps {
 		isUp: boolean;
 		label?: string;
 	};
+	trendIcon?: any;
+	description?: string;
+	color?: string;
 	className?: string;
 	elevated?: boolean;
 	padding?: string;
@@ -134,43 +149,70 @@ interface StatCardProps {
 export const StatCard = ({
 	title,
 	value,
-	icon: Icon,
 	trend,
+	trendIcon: TrendIcon,
+	icon: Icon,
+	description,
+	color,
 	children,
 	...props
 }: StatCardProps) => {
+	// Logic to keep labels as single words or extremely short on mobile
+	const displayTitle = React.useMemo(() => {
+		if (!title) return "";
+		// On desktop, keep original. On mobile, try to get the most important word.
+		// For simplicity, we'll use the first word or common abbreviations
+		const words = title.split(" ");
+		if (words.length === 1) return title;
+		
+		const mappings: { [key: string]: string } = {
+			"Institutional Liquidity": "Liquidity",
+			"Accounts Receivable": "Inflow",
+			"Accounts Payable": "Liability",
+			"Net Revenue": "Revenue",
+			"Active Inventory": "Stocks",
+			"Low Stock": "Low",
+			"Stock Outage": "Out",
+			"In Stock": "Healthy",
+			"Total Active": "Total",
+		};
+		
+		return mappings[title] || words[0];
+	}, [title]);
+
 	return (
-		<StatCardWrapper {...props}>
+		<MotionStatCardWrapper 
+			whileTap={{ scale: 0.97, backgroundColor: "rgba(0,0,0,0.05)" }}
+			{...props}
+		>
 			{children || (
 				<>
 					<div className="flex items-center justify-between">
-						<span className="label">{title}</span>
+						<span className="label sm:hidden">{displayTitle}</span>
+						<span className="label hidden sm:block">{title}</span>
 						{Icon && (
-							<Icon size={18} className="text-mutedForeground opacity-40" />
+							<Icon size={16} className="text-mutedForeground opacity-30" />
 						)}
 					</div>
-					<div>
-						<div className="value">{value}</div>
+					<div className="flex flex-col gap-1">
+						<div className="value text-base sm:text-2xl lg:text-[1.75rem]">{value}</div>
 						{trend && (
-							<div className="flex items-center gap-1.5 mt-2">
+							<div className="flex items-center gap-1.5 mt-0.5">
 								<span
 									className={cn(
-										"text-[9px] font-black uppercase tracking-widest",
+										"text-[8px] sm:text-[9px] font-black uppercase tracking-widest",
 										trend.isUp ? "text-emerald-500" : "text-rose-500",
 									)}
 								>
 									{trend.isUp ? "+" : "-"}
 									{trend.value}%
 								</span>
-								<span className="text-[9px] font-black text-mutedForeground uppercase tracking-widest opacity-40">
-									{trend.label || "vs prev"}
-								</span>
 							</div>
 						)}
 					</div>
 				</>
 			)}
-		</StatCardWrapper>
+		</MotionStatCardWrapper>
 	);
 };
 

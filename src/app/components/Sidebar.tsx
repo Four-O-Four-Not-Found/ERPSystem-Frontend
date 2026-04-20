@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
 import { useLocation } from "react-router";
 import { Menu, ChevronLeft, ChevronDown, Eye, LogOut } from "lucide-react";
 import { useAuth } from "../auth";
@@ -29,7 +30,14 @@ const Sidebar = ({
 	if (!user) return null;
 
 	return (
-		<S.Sidebar $collapsed={isEffectiveCollapsed} $mobileOpen={mobileOpen}>
+		<motion.aside
+			onPan={(e, info) => {
+				if (info.offset.x < -50 && mobileOpen) {
+					onToggle();
+				}
+			}}
+		>
+			<S.Sidebar $collapsed={isEffectiveCollapsed} $mobileOpen={mobileOpen}>
 			<S.SidebarHeader $collapsed={isEffectiveCollapsed}>
 				<S.LogoContainer $collapsed={isEffectiveCollapsed}>
 					<S.LogoImage
@@ -117,6 +125,7 @@ const Sidebar = ({
 				</S.UserProfileCard>
 			)}
 		</S.Sidebar>
+		</motion.aside>
 	);
 };
 

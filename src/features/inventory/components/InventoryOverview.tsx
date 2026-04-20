@@ -13,8 +13,8 @@ import {
 	InteractiveCard, 
 	StandardDetailRow 
 } from "../../../core/styles/Surfaces.styles";
-import { cn } from "../../../app/components/ui/utils";
 import { Skeleton } from "../../../app/components/ui/skeleton";
+import ResponsiveHeader from "../../../app/components/ui/ResponsiveHeader";
 import { useTheme } from "@emotion/react";
 
 interface InventoryOverviewProps {
@@ -70,7 +70,7 @@ export default function InventoryOverview({
 
 	return (
 		<div className="p-4 sm:p-8 overflow-auto h-full custom-scrollbar bg-background/5">
-			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-10">
+			<div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-10">
 				{stockSummaryData.map((stat, idx) => (
 					<StatCard
 						key={idx}
@@ -86,16 +86,10 @@ export default function InventoryOverview({
 				))}
 			</div>
 
-			<div className="mb-6 flex items-center justify-between">
-				<div>
-					<h3 className="text-xl font-black text-foreground tracking-tight">
-						Active Inventory Nodes
-					</h3>
-					<p className="text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground mt-1">
-						Cross-Warehouse Valuation & Health
-					</p>
-				</div>
-				{isAdmin && (
+			<ResponsiveHeader 
+				title="Active Inventory Nodes"
+				subtitle="Cross-Warehouse Valuation & Health"
+				actions={isAdmin && (
 					<Button
 						variant="primary"
 						onClick={onOpenAddWarehouse}
@@ -104,7 +98,7 @@ export default function InventoryOverview({
 						Initialize Node
 					</Button>
 				)}
-			</div>
+			/>
 
 			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 				{loading ? (

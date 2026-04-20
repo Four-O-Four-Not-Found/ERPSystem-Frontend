@@ -1,4 +1,5 @@
 import * as React from "react";
+import { motion } from "motion/react";
 import {
 	Search,
 	ArrowUpDown,
@@ -13,11 +14,14 @@ import EmptyState from "./EmptyState";
 import * as S from "./DataTable.styles";
 import { useDataTable } from "./hooks/useDataTable";
 
+const MotionTableRow = motion(S.TableRow);
+
 export interface Column<T> {
 	header: string;
 	accessorKey: keyof T | string;
 	cell?: (info: { row: T }) => React.ReactNode;
 	sortable?: boolean;
+	responsiveHidden?: boolean;
 }
 
 export interface DataTableProps<T> {
@@ -148,6 +152,7 @@ export function DataTable<T>({
 									className={cn(
 										"text-left px-6 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground select-none transition-colors",
 										column.sortable && "cursor-pointer hover:bg-primary/5 hover:text-primary",
+										column.responsiveHidden && "hidden lg:table-cell"
 									)}
 									onClick={() =>
 										column.sortable && handleSort(column.accessorKey.toString())
@@ -213,7 +218,22 @@ export function DataTable<T>({
 
 								return (
 									<React.Fragment key={rowId}>
-										<S.TableRow
+										<MotionTableRow
+											whileTap={{ scale: 0.98, backgroundColor: "rgba(var(--primary-rgb), 0.05)" }}
+											onTapStart={() => {
+												const timer = setTimeout(() => {
+													// Trigger Long Press Action
+													onRowClick?.(row);
+													// You could add a specific onLongPress here if needed
+												}, 600);
+												(window as any).lpTimer = timer;
+											}}
+											onTap={() => {
+												clearTimeout((window as any).lpTimer);
+											}}
+											onTapCancel={() => {
+												clearTimeout((window as any).lpTimer);
+											}}
 											$isSelected={isSelected}
 											onClick={() => {
 												if (renderExpandableRow) {
@@ -234,8 +254,8 @@ export function DataTable<T>({
 												<td
 													key={colIdx}
 													className={cn(
-														"px-8 py-6",
 														isNumericOrId && "font-mono tabular-nums text-primary/80 font-bold",
+														column.responsiveHidden && "hidden lg:table-cell"
 													)}
 												>
 													{column.cell ? column.cell({ row }) : (
@@ -246,7 +266,7 @@ export function DataTable<T>({
 												</td>
 											);
 										})}
-									</S.TableRow>
+									</MotionTableRow>
 									{renderExpandableRow && expandedRows.has(rowId) && (
 										<S.ExpandedRow key={`${rowId}-expanded`}>
 											<td colSpan={columns.length} className="px-8 py-4 bg-muted/20">

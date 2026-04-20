@@ -14,7 +14,7 @@ const common = {
 			normal: 400,
 			medium: 500,
 			semibold: 500, // Matching medium for subtle feel
-			bold: 500,   // Keeping it matte/flat
+			bold: 500, // Keeping it matte/flat
 		},
 	},
 	shadows: {

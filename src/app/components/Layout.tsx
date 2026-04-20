@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { motion } from "motion/react";
 import { Outlet, Navigate, useLocation } from "react-router";
 import { useAuth } from "../auth";
 import { roleAllowedRoutes, roleDefaultRoute } from "../authConstants";
@@ -10,6 +11,8 @@ import Header from "./Header";
 import MessageDrawer from "./ui/MessageDrawer";
 import CommandPalette from "./ui/CommandPalette";
 import MobileBottomNav from "./ui/MobileBottomNav";
+
+const LayoutWrapper = motion(S.LayoutWrapper);
 
 const Layout = () => {
 	const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -80,8 +83,24 @@ const Layout = () => {
 		return <Navigate to={roleDefaultRoute[user.staff_type]} replace />;
 	}
 
+	const handleSidebarToggle = () => {
+		if (window.innerWidth < 1024) {
+			setMobileOpen(!mobileOpen);
+		} else {
+			setSidebarCollapsed(!sidebarCollapsed);
+		}
+	};
+
 	return (
-		<S.LayoutWrapper>
+		<LayoutWrapper
+			onPan={(e, info) => {
+				// Only open if swiping from the extreme left edge (< 40px) 
+				// and moving right (+ve deltaX)
+				if (info.point.x < 40 && info.offset.x > 50 && !mobileOpen) {
+					setMobileOpen(true);
+				}
+			}}
+		>
 			{/* Shared Atmospheric Background */}
 			<div className="fixed inset-0 z-0 pointer-events-none">
 				<div className="absolute top-[-10%] left-[-5%] h-[70%] w-[70%] rounded-full bg-blue-600/5 blur-[130px] animate-pulse duration-[10000ms]" />
@@ -95,7 +114,7 @@ const Layout = () => {
 				<Sidebar 
 					collapsed={sidebarCollapsed} 
 					mobileOpen={mobileOpen}
-					onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
+					onToggle={handleSidebarToggle}
 					navItems={filteredNavItems}
 				/>
 			)}
@@ -128,7 +147,7 @@ const Layout = () => {
 				isOpen={isPaletteOpen} 
 				onClose={() => setIsPaletteOpen(false)} 
 			/>
-		</S.LayoutWrapper>
+		</LayoutWrapper>
 	);
 };
 

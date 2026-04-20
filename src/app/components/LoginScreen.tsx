@@ -294,25 +294,25 @@ export default function LoginScreen() {
 
 				</section>
 
-				<section className="flex min-h-screen items-start justify-center bg-transparent px-6 py-12 xl:pt-16">
+				<section className="flex min-h-screen items-start justify-center bg-transparent px-4 py-8 xl:px-6 xl:py-12 xl:pt-16">
 					<div className="relative w-full max-w-[420px]">
-						<div className="relative overflow-hidden rounded-[4rem] border border-white/20 bg-[linear-gradient(155deg,_#12315C_0%,_#0E2748_62%,_#0A1E37_100%)] p-10 shadow-[0_36px_100px_rgba(8,28,61,0.28)] sm:p-14">
-							<div className="pointer-events-none absolute inset-0 rounded-[4rem] bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.18),_transparent_42%)]" />
+						<div className="relative overflow-hidden rounded-[2.5rem] sm:rounded-[4rem] border border-white/20 bg-[linear-gradient(155deg,_#12315C_0%,_#0E2748_62%,_#0A1E37_100%)] p-8 sm:p-14 shadow-2xl sm:shadow-[0_36px_100px_rgba(8,28,61,0.28)]">
+							<div className="pointer-events-none absolute inset-0 rounded-[2.5rem] sm:rounded-[4rem] bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.18),_transparent_42%)]" />
 							<div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-white/35" />
 
-							<div className="relative space-y-10">
+							<div className="relative space-y-8 sm:space-y-10">
 								<div className="space-y-2 text-center">
-									<div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/30 bg-white shadow-xl shadow-black/20">
+									<div className="mx-auto mb-4 sm:mb-6 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-2xl border border-white/30 bg-white shadow-xl shadow-black/20">
 										<img
 											src="/others/favicon.svg"
 											alt="WareSense logo"
-											className="h-10 w-10 object-contain"
+											className="h-8 w-8 sm:h-10 sm:w-10 object-contain"
 										/>
 									</div>
-									<h2 className="text-3xl font-black tracking-tight text-white">
+									<h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
 										Sign in
 									</h2>
-									<p className="text-sm font-medium capitalize text-white/80">
+									<p className="text-xs sm:text-sm font-medium capitalize text-white/80">
 										Restricted operational workspace
 									</p>
 									<div className="flex items-center justify-center gap-2 pt-2 text-[10px] font-black uppercase tracking-[0.2em] text-white/65">

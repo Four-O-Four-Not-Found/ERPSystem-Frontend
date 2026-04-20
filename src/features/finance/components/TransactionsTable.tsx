@@ -12,6 +12,7 @@ export default function TransactionsTable({ transactions, onViewStatement }: Tra
     {
       header: "RECORD ID",
       accessorKey: "transaction_id",
+      responsiveHidden: true,
       cell: ({ row }) => (
         <span className="font-mono text-[10px] font-black text-slate-400">#{row.transaction_id}</span>
       )
@@ -41,6 +42,7 @@ export default function TransactionsTable({ transactions, onViewStatement }: Tra
     {
       header: "TIMEDATE",
       accessorKey: "created_at",
+      responsiveHidden: true,
       sortable: true,
       cell: ({ row }) => (
         <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{row.created_at}</span>
