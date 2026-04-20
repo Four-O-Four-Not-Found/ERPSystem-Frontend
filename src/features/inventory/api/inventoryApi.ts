@@ -13,9 +13,14 @@ export const inventoryApi = baseApi.injectEndpoints({
 			PaginatedResponse<Product>,
 			PaginationParams & { warehouseId?: number; includeArchived?: boolean }
 		>({
-			query: ({ warehouseId, includeArchived, ...params }) => ({
+			query: ({ warehouseId, includeArchived, pageNumber, pageSize }) => ({
 				url: "/inventory",
-				params: { ...params, warehouseId, includeArchived },
+				params: { 
+					page_number: pageNumber, 
+					page_size: pageSize, 
+					warehouse_id: warehouseId, 
+					include_archived: includeArchived 
+				},
 			}),
 			providesTags: (result: PaginatedResponse<Product> | undefined) =>
 				result
@@ -79,9 +84,13 @@ export const inventoryApi = baseApi.injectEndpoints({
 			PaginatedResponse<InventoryHistoryEntry>,
 			PaginationParams & { warehouseId?: number }
 		>({
-			query: ({ warehouseId, ...params }) => ({
+			query: ({ warehouseId, pageNumber, pageSize }) => ({
 				url: "/inventory/history",
-				params: { ...params, warehouseId },
+				params: { 
+					page_number: pageNumber, 
+					page_size: pageSize, 
+					warehouse_id: warehouseId 
+				},
 			}),
 			providesTags: ["Inventory"],
 		}),
@@ -89,9 +98,13 @@ export const inventoryApi = baseApi.injectEndpoints({
 			PaginatedResponse<RestockRequest>,
 			PaginationParams & { warehouseId?: number }
 		>({
-			query: ({ warehouseId, ...params }) => ({
+			query: ({ warehouseId, pageNumber, pageSize }) => ({
 				url: "/inventory/restock-requests",
-				params: { ...params, warehouseId },
+				params: { 
+					page_number: pageNumber, 
+					page_size: pageSize, 
+					warehouse_id: warehouseId 
+				},
 			}),
 			providesTags: ["Inventory"],
 		}),
@@ -182,14 +195,14 @@ export const inventoryApi = baseApi.injectEndpoints({
 		getInventoryHealth: builder.query<any[], number | void>({
 			query: (warehouseId) => ({
 				url: "/inventory/health",
-				params: warehouseId ? { warehouseId } : undefined,
+				params: warehouseId ? { warehouse_id: warehouseId } : undefined,
 			}),
 			providesTags: ["Inventory"],
 		}),
 		getWarehouseValuations: builder.query<any[], number | void>({
 			query: (warehouseId) => ({
 				url: "/inventory/warehouses/valuations",
-				params: warehouseId ? { warehouseId } : undefined,
+				params: warehouseId ? { warehouse_id: warehouseId } : undefined,
 			}),
 			providesTags: ["Inventory"],
 		}),

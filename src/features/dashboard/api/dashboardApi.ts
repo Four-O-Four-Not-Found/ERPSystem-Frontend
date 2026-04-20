@@ -15,6 +15,12 @@ export interface DashboardStats {
   orders_change: string;
   stock_change: string;
   profit_change: string;
+  pending_restock_requests: number;
+  inbound_purchase_orders: number;
+  warehouses_count: number;
+  products_count: number;
+  walk_in_revenue_today: number;
+  delivery_revenue_today: number;
 }
 
 export interface ChartData {

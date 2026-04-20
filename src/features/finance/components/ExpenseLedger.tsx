@@ -46,55 +46,55 @@ export default function ExpenseLedger({
         isLoading={loading}
         columns={[
           { 
-            header: "Timestamp", 
+            header: "TIMEDATE", 
             accessorKey: "created_at",
             cell: ({ row }: any) => (
                 <div className="flex flex-col">
-                  <p className="text-xs font-bold text-slate-900">
+                  <p className="text-[10px] font-black text-slate-900 uppercase tracking-tight">
                     {row.created_at ? new Date(row.created_at).toLocaleDateString() : "N/A"}
                   </p>
-                  <p className="text-[10px] font-medium text-slate-400">
+                  <p className="text-[9px] font-medium text-slate-400 uppercase tracking-widest">
                     {row.created_at ? new Date(row.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "--:--"}
                   </p>
                 </div>
             )
           },
           { 
-            header: "Details", 
+            header: "ACTION / EVENT", 
             accessorKey: "description",
             cell: ({ row }: any) => (
                 <div className="flex flex-col">
-                  <span className="text-xs font-black text-slate-900 uppercase tracking-tight">{row.description}</span>
-                  <span className="text-[10px] font-medium text-slate-400 uppercase tracking-widest">ID: {row.expense_id}</span>
+                  <span className="text-[10px] font-black text-slate-900 uppercase tracking-tight">{row.description}</span>
+                  <span className="text-[9px] font-medium text-slate-400 uppercase tracking-widest">ID: {row.expense_id}</span>
                 </div>
             )
           },
           { 
-            header: "Category", 
+            header: "CATEGORY", 
             accessorKey: "category",
             cell: ({ row }: any) => (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-black uppercase">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[9px] font-black uppercase tracking-wider">
                   {row.category || "General"}
                 </span>
             )
           },
           { 
-            header: "Value", 
+            header: "NOMINAL AMOUNT", 
             accessorKey: "amount",
             cell: ({ row }: any) => (
                 <div className="flex items-center gap-1.5 text-rose-600">
-                  <ArrowDownRight size={14} className="text-rose-500" />
-                  <span className="text-sm font-black">₱{parseFloat(row.amount ?? 0).toLocaleString()}</span>
+                  <ArrowDownRight size={12} className="text-rose-500" />
+                  <span className="text-[10px] font-black uppercase">₱{parseFloat(row.amount ?? 0).toLocaleString()}</span>
                 </div>
             )
           },
           { 
-            header: "Status", 
+            header: "SETTLEMENT STATE", 
             accessorKey: "status",
             cell: ({ row }: any) => (
                 <div className="flex items-center gap-2">
                   <div className={`h-1.5 w-1.5 rounded-full ${row.status === 'completed' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
-                  <span className={`text-[10px] font-black uppercase tracking-widest ${
+                  <span className={`text-[9px] font-black uppercase tracking-widest ${
                     row.status === 'completed' ? 'text-emerald-600' : 'text-amber-600'
                   }`}>
                     {row.status}
@@ -103,7 +103,7 @@ export default function ExpenseLedger({
             )
           },
           { 
-            header: "Fiscal Controls", 
+            header: "FISCAL CONTROLS", 
             accessorKey: "actions",
             cell: ({ row }: any) => (
                 <div className="flex items-center justify-end gap-2">

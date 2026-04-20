@@ -36,6 +36,58 @@ import {
 import { Info } from "lucide-react";
 import * as S from "./Dashboard.styles";
 
+interface MetricItem {
+	metric: string;
+	value: string;
+	icon: any;
+	change?: string;
+	description: string;
+	color?: string;
+}
+
+const MetricCard = ({ item }: { item: MetricItem }) => {
+	const Icon = item.icon;
+	return (
+		<B.StatCard className="relative overflow-hidden group">
+			<div className="space-y-4 w-full">
+				<div className="flex items-center justify-between">
+					<div className="p-2 rounded-xl border border-primary/10 bg-primary/5 text-primary transition-all duration-300 group-hover:scale-110">
+						<Icon size={16} />
+					</div>
+					{item.change && (
+						<B.Badge
+							variant={item.change.startsWith("+") ? "success" : "danger"}
+						>
+							{item.change}
+						</B.Badge>
+					)}
+				</div>
+				<div className="space-y-1">
+					<div className="flex items-center gap-1.5 label text-cq-2xs truncate font-medium opacity-70">
+						{item.metric}
+						<TooltipProvider>
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<Info
+										size={10}
+										className="cursor-help opacity-40 hover:opacity-100 transition-opacity"
+									/>
+								</TooltipTrigger>
+								<TooltipContent side="top">
+									<p className="w-48 text-cq-xs">{item.description}</p>
+								</TooltipContent>
+							</Tooltip>
+						</TooltipProvider>
+					</div>
+					<div className="value truncate text-cq-xl break-all font-bold">
+						{item.value}
+					</div>
+				</div>
+			</div>
+		</B.StatCard>
+	);
+};
+
 const Dashboard = () => {
 	const [isMessagesOpen, setIsMessagesOpen] = useState(false);
 	const [selectedActivity, setSelectedActivity] = useState<any>(null);
@@ -66,14 +118,13 @@ const Dashboard = () => {
 		error: auditErrorInfo,
 	} = useGetAuditLogsQuery({});
 
-	const globalSummaryData = useMemo(
+	const financeMetrics = useMemo(
 		() => [
 			{
 				metric: "Operational Revenue",
 				value: stats ? `₱${(stats.revenue_today || 0).toLocaleString()}` : "₱0",
 				change: stats?.revenue_change,
 				icon: DollarSign,
-				color: "blue",
 				description:
 					"Gross value of all non-voided sales transactions recorded today.",
 			},
@@ -84,33 +135,13 @@ const Dashboard = () => {
 					: "₱0",
 				change: stats?.profit_change,
 				icon: Wallet,
-				color: "emerald",
 				description:
 					"Immediate fiscal gain: (Today's Sales Revenue) - (Expenses logged today).",
-			},
-			{
-				metric: "Logistics Queue",
-				value: (stats?.orders_today || 0).toString(),
-				change: stats?.orders_change,
-				icon: Truck,
-				color: "amber",
-				description:
-					"Real-time count of active orders currently in the fulfillment pipeline.",
-			},
-			{
-				metric: "Inventory Scarcity",
-				value: (stats?.low_stock_items || 0).toString(),
-				change: stats?.stock_change,
-				icon: Box,
-				color: (stats?.low_stock_items || 0) > 0 ? "red" : "slate",
-				description:
-					"Count of product SKUs whose inventory has fallen below the critical threshold.",
 			},
 			{
 				metric: "Cash on Hand",
 				value: stats ? `₱${(stats.cash_balance || 0).toLocaleString()}` : "₱0",
 				icon: Receipt,
-				color: "emerald",
 				description:
 					"Total aggregated cash availability across all institutional accounts.",
 			},
@@ -118,7 +149,6 @@ const Dashboard = () => {
 				metric: "Aggregate Revenue",
 				value: stats ? `₱${(stats.total_revenue || 0).toLocaleString()}` : "₱0",
 				icon: LayoutGrid,
-				color: "indigo",
 				description:
 					"Cumulative gross revenue recorded across the entire system history.",
 			},
@@ -128,7 +158,6 @@ const Dashboard = () => {
 					? `₱${(stats.accounts_receivable || 0).toLocaleString()}`
 					: "₱0",
 				icon: UserIcon,
-				color: "blue",
 				description:
 					"Outstanding institutional credits and pending customer payments.",
 			},
@@ -138,8 +167,82 @@ const Dashboard = () => {
 					? `₱${(stats.accounts_payable || 0).toLocaleString()}`
 					: "₱0",
 				icon: History,
-				color: "rose",
 				description: "Outstanding obligations and pending supplier invoices.",
+			},
+		],
+		[stats],
+	);
+
+	const logisticsMetrics = useMemo(
+		() => [
+			{
+				metric: "Logistics Queue",
+				value: (stats?.orders_today || 0).toString(),
+				change: stats?.orders_change,
+				icon: Truck,
+				description:
+					"Real-time count of active orders currently in the fulfillment pipeline.",
+			},
+			{
+				metric: "Inventory Scarcity",
+				value: (stats?.low_stock_items || 0).toString(),
+				change: stats?.stock_change,
+				icon: Box,
+				color: (stats?.low_stock_items || 0) > 0 ? "red" : undefined,
+				description:
+					"Count of product SKUs whose inventory has fallen below the critical threshold.",
+			},
+			{
+				metric: "Restock Requests",
+				value: (stats?.pending_restock_requests || 0).toString(),
+				icon: Bell,
+				description:
+					"Total number of pending restock requests awaiting administrative approval.",
+			},
+			{
+				metric: "Inbound POs",
+				value: (stats?.inbound_purchase_orders || 0).toString(),
+				icon: History,
+				description:
+					"Total number of active purchase orders currently in 'Ordered' status.",
+			},
+		],
+		[stats],
+	);
+
+	const operationMetrics = useMemo(
+		() => [
+			{
+				metric: "Active Warehouses",
+				value: (stats?.warehouses_count || 0).toString(),
+				icon: LayoutGrid,
+				description:
+					"Total number of operational warehouses currently active in the system.",
+			},
+			{
+				metric: "Registered Products",
+				value: (stats?.products_count || 0).toString(),
+				icon: Box,
+				description:
+					"Total number of unique products registered in the inventory registry.",
+			},
+			{
+				metric: "Walk-in Revenue",
+				value: stats
+					? `₱${(stats.walk_in_revenue_today || 0).toLocaleString()}`
+					: "₱0",
+				icon: UserIcon,
+				description:
+					"Total revenue generated from walk-in retail transactions today.",
+			},
+			{
+				metric: "Delivery Revenue",
+				value: stats
+					? `₱${(stats.delivery_revenue_today || 0).toLocaleString()}`
+					: "₱0",
+				icon: Truck,
+				description:
+					"Total revenue generated from delivery-based orders today.",
 			},
 		],
 		[stats],
@@ -176,104 +279,61 @@ const Dashboard = () => {
 						)}
 
 						{statsLoading ? (
-							<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-								{Array.from({ length: 8 }).map((_, i) => (
-									<B.StatCard key={i}>
-										<div className="space-y-4 w-full">
-											<div className="flex items-center justify-between">
-												<Skeleton className="h-8 w-8 rounded-xl" />
-											</div>
-											<div className="space-y-2">
-												<Skeleton className="h-3 w-2/3" />
-												<Skeleton className="h-6 w-1/2" />
-											</div>
+							<div className="space-y-12">
+								{[1, 2, 3].map((section) => (
+									<div key={section} className="space-y-6">
+										<Skeleton className="h-6 w-48" />
+										<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+											{Array.from({ length: 4 }).map((_, i) => (
+												<B.StatCard key={i}>
+													<div className="space-y-4 w-full">
+														<Skeleton className="h-8 w-8 rounded-xl" />
+														<div className="space-y-2">
+															<Skeleton className="h-3 w-2/3" />
+															<Skeleton className="h-6 w-1/2" />
+														</div>
+													</div>
+												</B.StatCard>
+											))}
 										</div>
-									</B.StatCard>
+									</div>
 								))}
 							</div>
 						) : (
-							<B.Grid columns={{ default: 1, md: 2, lg: 4 }} gap="1rem">
-								{globalSummaryData.map((item, idx) => {
-									const Icon = item.icon;
-									return (
-										<B.StatCard
-											key={idx}
-											className="relative overflow-hidden group"
-										>
-											<div className="space-y-4 w-full">
-												<div className="flex items-center justify-between">
-													<div className="p-2 rounded-xl border border-primary/10 bg-primary/5 text-primary transition-all duration-300 group-hover:scale-110">
-														<Icon size={16} />
-													</div>
-													{item.change && (
-														<B.Badge
-															variant={
-																item.change.startsWith("+")
-																	? "success"
-																	: "danger"
-															}
-														>
-															{item.change}
-														</B.Badge>
-													)}
-												</div>
-												<div className="space-y-1">
-													<div className="flex items-center gap-1.5 label text-cq-2xs truncate">
-														{item.metric}
-														<TooltipProvider>
-															<Tooltip>
-																<TooltipTrigger asChild>
-																	<Info
-																		size={10}
-																		className="cursor-help opacity-40 hover:opacity-100 transition-opacity"
-																	/>
-																</TooltipTrigger>
-																<TooltipContent side="top">
-																	<p className="w-48 text-cq-xs">
-																		{item.description}
-																	</p>
-																</TooltipContent>
-															</Tooltip>
-														</TooltipProvider>
-													</div>
-													<div className="value truncate text-cq-xl break-all">
-														{item.value}
-													</div>
-												</div>
-											</div>
-										</B.StatCard>
-									);
-								})}
-							</B.Grid>
-						)}
-					</div>
+							<div className="space-y-12">
+								{/* Finance Section */}
+								<div className="space-y-6">
+									<S.SectionHeader>Institutional Finance</S.SectionHeader>
+									<B.Grid columns={{ default: 1, md: 2, lg: 3 }} gap="1rem">
+										{financeMetrics.map((item, idx) => (
+											<MetricCard key={idx} item={item} />
+										))}
+									</B.Grid>
+								</div>
 
-					<div className="space-y-6 pt-12 border-t border-border">
-						<S.SectionHeader>Audit Logs</S.SectionHeader>
-						<DataTable
-							data={recentTransactions}
-							isLoading={activityLoading}
-							isError={activityError}
-							errorMessage="Failed to reconcile recent transaction activity."
-							columns={[
-								{ header: "Event ID", accessorKey: "id" },
-								{
-									header: "Institutional Counterparty",
-									accessorKey: "customer",
-								},
-								{
-									header: "Nominal Amount",
-									accessorKey: "amount",
-									cell: ({ row }: any) => (
-										<span className="font-black text-primary">
-											₱{(row.amount ?? 0).toLocaleString()}
-										</span>
-									),
-								},
-							]}
-							onRowClick={(row: any) => setSelectedActivity(row)}
-							className="border-none shadow-none"
-						/>
+								{/* Logistics Section */}
+								<div className="space-y-6">
+									<S.SectionHeader>Logistics & Procurement</S.SectionHeader>
+									<B.Grid columns={{ default: 1, md: 2, lg: 4 }} gap="1rem">
+										{logisticsMetrics.map((item, idx) => (
+											<MetricCard key={idx} item={item} />
+										))}
+									</B.Grid>
+								</div>
+
+								{/* Operations Section */}
+								<div className="space-y-6">
+									<S.SectionHeader>
+										Warehouse & Transactional Oversight
+									</S.SectionHeader>
+									<B.Grid columns={{ default: 1, md: 2, lg: 4 }} gap="1rem">
+										{operationMetrics.map((item, idx) => (
+											<MetricCard key={idx} item={item} />
+										))}
+									</B.Grid>
+								</div>
+							</div>
+						)}
 					</div>
 				</div>
 			),

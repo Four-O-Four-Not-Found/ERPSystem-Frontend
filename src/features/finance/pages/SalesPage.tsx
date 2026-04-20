@@ -19,7 +19,12 @@ import {
 	DialogFooter,
 } from "../../../app/components/ui/dialog";
 import { Button } from "../../../core/styles/Controls.styles";
-import { Badge, UnifiedCard, StatCard, GlassPanel } from "../../../core/styles/Surfaces.styles";
+import {
+	Badge,
+	UnifiedCard,
+	StatCard,
+	GlassPanel,
+} from "../../../core/styles/Surfaces.styles";
 import { exportService } from "../../../core/services/exportService";
 
 // Hooks & API
@@ -67,49 +72,32 @@ export default function SalesPage() {
 	const [voidReason, setVoidReason] = useState("");
 
 	const transactions = useMemo(() => {
-		// Map POS Orders
-		const posTransactions = orders.map((order) => ({
-			id: order.order_id || "",
-			type: order.order_type,
-			created_at: order.created_at,
-			cashier_id: order.cashier_id,
-			total: order.total_amount,
-			is_void: order.is_void,
-			items: order.order_items,
-			delivery_information: order.delivery_information,
-		}));
-
-		// Map Inventory "SALE" Transactions
-		const inventorySales = inventoryHistory
-			.filter((item) => {
-				// Only show "sale" types from inventory
-				if (item.transaction_type !== "sale") return false;
-
-				// Deduplicate: If this inventory sale is linked to a POS order already in our list, skip it
-				// item.reference_id typically contains the POS order ID if linked
-				return !orders.some((o) => o.order_id === item.reference_id);
-			})
-			.map((item) => {
-				const product = products.find((p) => p.product_id === item.product_id);
-				const unitPrice = product?.price || 0;
-				return {
-					...item, 
-					id: `INV-${item.transaction_id}`,
-					type: "inventory_sale",
-					created_at: item.created_at || item.transaction_date,
-					cashier_id: "SYSTEM_INV",
-					total: Math.abs(item.quantity_change) * unitPrice,
-					is_void: false,
-					items: [], 
-				};
-			});
-
-		return [...posTransactions, ...inventorySales].sort(
+		// Use inventory history (raw transactions) as the primary source for the Sales Ledger
+		return [...inventoryHistory].map((item) => {
+			const product = products.find((p) => p.product_id === item.product_id);
+			const unitPrice = product?.price || 0;
+			
+			return {
+				...item,
+				id: item.transaction_id.toString(),
+				display_id: `TXN-${item.transaction_id}`,
+				product_name: product?.product_name || "Unknown Product",
+				total: Math.abs(item.quantity_change) * unitPrice,
+				// Fallbacks for display
+				order_id: item.order_id || "N/A",
+				order_type: item.order_type || item.transaction_type || "manual",
+				quantity: item.quantity || Math.abs(item.quantity_change),
+				reference_id: item.reference_id || "NONE",
+				created_at: item.created_at || item.transaction_date,
+				cashier_id: "SYSTEM_INV",
+				is_deleted: item.is_deleted || false,
+			};
+		}).sort(
 			(a, b) =>
 				new Date(b.created_at || "").getTime() -
 				new Date(a.created_at || "").getTime(),
 		);
-	}, [orders, inventoryHistory, products]);
+	}, [inventoryHistory, products]);
 
 	const selectedTransaction = useMemo(
 		() =>
@@ -161,65 +149,80 @@ export default function SalesPage() {
 					data={filteredTransactions}
 					columns={[
 						{
-							header: "Transaction ID",
-							accessorKey: "id",
+							header: "TRANSACTION ID",
+							accessorKey: "display_id",
 							cell: ({ row }: any) => (
-								<span className="font-mono text-xs font-black text-foreground">
-									{row.id}
+								<span className="font-mono text-[10px] font-black text-foreground">
+									{row.display_id}
 								</span>
 							),
 						},
 						{
-							header: "Type",
-							accessorKey: "type",
+							header: "PRODUCT",
+							accessorKey: "product_name",
+							cell: ({ row }: any) => (
+								<span className="text-[10px] font-bold text-foreground truncate max-w-[150px] inline-block uppercase">
+									{row.product_name}
+								</span>
+							),
+						},
+						{
+							header: "ORDER ID",
+							accessorKey: "order_id",
+							cell: ({ row }: any) => (
+								<span className="font-mono text-[10px] opacity-60">
+									{row.order_id}
+								</span>
+							),
+						},
+						{
+							header: "TYPE",
+							accessorKey: "order_type",
 							cell: ({ row }: any) => (
 								<Badge
 									variant={
-										row.type === "inventory_sale"
-											? "primary"
-											: row.type === "delivery"
-												? "secondary"
-												: "success"
+										row.order_type === "delivery"
+											? "secondary"
+											: "success"
 									}
+									className="text-[9px]"
 								>
-									{row.type === "inventory_sale" ? "Direct Sale" : row.type}
+									{row.order_type}
 								</Badge>
 							),
 						},
 						{
-							header: "Date & Time",
+							header: "QTY",
+							accessorKey: "quantity",
+							cell: ({ row }: any) => (
+								<span className="text-[10px] font-black text-primary">
+									{row.quantity}
+								</span>
+							),
+						},
+						{
+							header: "TIMEDATE",
 							accessorKey: "created_at",
 							cell: ({ row }: any) => (
-								<span className="text-xs font-bold text-mutedForeground">
+								<span className="text-[10px] font-bold text-mutedForeground">
 									{new Date(row.created_at).toLocaleString()}
 								</span>
 							),
 						},
 						{
-							header: "Cashier",
-							accessorKey: "cashier_id",
-							cell: ({ row }: any) => {
-								if (row.cashier_id === "SYSTEM_INV")
-									return (
-										<Badge variant="secondary">STOCK ADJ</Badge>
-									);
-								const cashier = staffInformation.find(
-									(info) => info.staff_id === row.cashier_id,
-								);
-								return (
-									<span className="text-xs font-black text-foreground opacity-70">
-										{cashier
-											? `${cashier.information?.firstname} ${cashier.information?.lastname}`
-											: row.cashier_id}
-									</span>
-								);
-							},
+							header: "REFERENCE",
+							accessorKey: "reference_id",
+							cell: ({ row }: any) => (
+								<span className="text-[10px] font-medium opacity-50 uppercase">
+									{row.reference_id}
+								</span>
+							),
 						},
 						{
-							header: "Amount",
+							header: "AMOUNT",
 							accessorKey: "total",
 							cell: ({ row }: any) => (
-								<span className="text-xs font-black text-foreground">
+								<span className="text-[10px] font-black text-foreground">
 									₱{(row.total ?? 0).toLocaleString()}
 								</span>
 							),
@@ -233,7 +236,7 @@ export default function SalesPage() {
 					searchPlaceholder="Search Node ID, Cashier name..."
 					// Pagination Props
 					currentPage={salesPage}
-					totalPages={Math.ceil((historyData?.count || 0) / pageSize)}
+					totalPages={Math.ceil((historyData?.total_records || 0) / pageSize)}
 					pageSize={pageSize}
 					onPageChange={setSalesPage}
 					onPageSizeChange={setPageSize}
@@ -282,7 +285,7 @@ export default function SalesPage() {
 							<Printer size={16} />
 							Print Receipt
 						</Button>
-						{user?.staff_type === "admin" && !selectedTransaction?.is_void && (
+						{user?.staff_type === "admin" && !selectedTransaction?.is_deleted && (
 							<Button
 								variant="primary"
 								size="md"
@@ -334,7 +337,11 @@ export default function SalesPage() {
 						</div>
 					</div>
 					<DialogFooter>
-						<Button variant="outline" size="sm" onClick={() => setIsVoiding(false)}>
+						<Button
+							variant="outline"
+							size="sm"
+							onClick={() => setIsVoiding(false)}
+						>
 							Cancel
 						</Button>
 						<Button

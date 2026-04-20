@@ -10,7 +10,12 @@ export const auditApi = baseApi.injectEndpoints({
 		>({
 			query: (params) => ({
 				url: "/audit-logs",
-				params: params || undefined,
+				params: params
+					? {
+							table_name: params.tableName,
+							record_id: params.recordId,
+						}
+					: undefined,
 			}),
 			providesTags: ["Audit"],
 		}),
