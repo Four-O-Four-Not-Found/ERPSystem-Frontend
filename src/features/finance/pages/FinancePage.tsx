@@ -112,17 +112,17 @@ export default function FinancePage() {
 						data={fiscalSummary}
 						columns={[
 							{
-								header: "Economic Component",
+								header: "FISCAL COMPONENT",
 								accessorKey: "metric",
 								cell: ({ row }: any) => (
 									<div className="flex items-center gap-2">
-										<span className="font-bold text-foreground">
+										<span className="text-[10px] font-black text-foreground uppercase tracking-tight">
 											{row.metric}
 										</span>
 										<Tooltip>
 											<TooltipTrigger asChild>
 												<button className="text-mutedForeground hover:text-primary transition-colors">
-													<Info size={14} />
+													<Info size={12} />
 												</button>
 											</TooltipTrigger>
 											<TooltipContent
@@ -136,16 +136,16 @@ export default function FinancePage() {
 								),
 							},
 							{
-								header: "Performance Value",
+								header: "PERFORMANCE VALUE",
 								accessorKey: "value",
 								cell: ({ row }: any) => (
-									<span className="font-black text-foreground uppercase tracking-widest">
+									<span className="text-[10px] font-black text-foreground uppercase tracking-widest">
 										{row.value}
 									</span>
 								),
 							},
 							{
-								header: "Status",
+								header: "STATUS",
 								accessorKey: "status",
 								cell: ({ row }: any) => (
 									<Badge
@@ -158,6 +158,7 @@ export default function FinancePage() {
 														? "danger"
 														: "secondary"
 										}
+										className="text-[9px]"
 									>
 										{row.status}
 									</Badge>
@@ -179,26 +180,40 @@ export default function FinancePage() {
 						<DataTable
 							data={accountsReceivable}
 							columns={[
-								{ header: "Counterparty (Customer)", accessorKey: "customer" },
-								{
-									header: "Settlement Maturity (Due Date)",
-									accessorKey: "due_date",
+								{ 
+									header: "INSTITUTIONAL COUNTERPARTY", 
+									accessorKey: "customer",
+									cell: ({ row }: any) => (
+										<span className="text-[10px] font-black text-foreground uppercase tracking-tight">
+											{row.customer}
+										</span>
+									)
 								},
 								{
-									header: "Principal Owed",
+									header: "SETTLEMENT MATURITY",
+									accessorKey: "due_date",
+									cell: ({ row }: any) => (
+										<span className="text-[10px] font-bold text-mutedForeground uppercase tracking-widest">
+											{row.due_date}
+										</span>
+									)
+								},
+								{
+									header: "PRINCIPAL OWED",
 									accessorKey: "amount",
 									cell: ({ row }: any) => (
-										<span className="font-black">
+										<span className="text-[10px] font-black text-foreground tracking-tighter">
 											₱{row.amount.toLocaleString()}
 										</span>
 									),
 								},
 								{
-									header: "Fiscal Status",
+									header: "FISCAL STATUS",
 									accessorKey: "status",
 									cell: ({ row }: any) => (
 										<Badge
 											variant={row.status === "overdue" ? "danger" : "success"}
+											className="text-[9px]"
 										>
 											{row.status}
 										</Badge>
@@ -221,23 +236,40 @@ export default function FinancePage() {
 						<DataTable
 							data={accountsPayable}
 							columns={[
-								{ header: "Vendor Entity", accessorKey: "vendor" },
-								{ header: "Payment Deadline", accessorKey: "due_date" },
+								{ 
+									header: "VENDOR ENTITY", 
+									accessorKey: "vendor",
+									cell: ({ row }: any) => (
+										<span className="text-[10px] font-black text-foreground uppercase tracking-tight">
+											{row.vendor}
+										</span>
+									)
+								},
+								{ 
+									header: "PAYMENT DEADLINE", 
+									accessorKey: "due_date",
+									cell: ({ row }: any) => (
+										<span className="text-[10px] font-bold text-mutedForeground uppercase tracking-widest">
+											{row.due_date}
+										</span>
+									)
+								},
 								{
-									header: "Liability Amount",
+									header: "LIABILITY AMOUNT",
 									accessorKey: "amount",
 									cell: ({ row }: any) => (
-										<span className="font-black">
+										<span className="text-[10px] font-black text-rose-500 tracking-tighter">
 											₱{row.amount.toLocaleString()}
 										</span>
 									),
 								},
 								{
-									header: "Settlement State",
+									header: "SETTLEMENT STATE",
 									accessorKey: "status",
 									cell: ({ row }: any) => (
 										<Badge
 											variant={row.status === "overdue" ? "danger" : "success"}
+											className="text-[9px]"
 										>
 											{row.status}
 										</Badge>

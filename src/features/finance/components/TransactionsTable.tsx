@@ -10,36 +10,36 @@ interface TransactionsTableProps {
 export default function TransactionsTable({ transactions, onViewStatement }: TransactionsTableProps) {
   const columns: Column<FinanceTransactionPreview>[] = [
     {
-      header: "ID",
+      header: "RECORD ID",
       accessorKey: "transaction_id",
       cell: ({ row }) => (
-        <span className="font-mono text-[11px] font-black text-slate-400">{row.transaction_id}</span>
+        <span className="font-mono text-[10px] font-black text-slate-400">#{row.transaction_id}</span>
       )
     },
     {
-      header: "Movement",
+      header: "ACTION / EVENT",
       accessorKey: "type",
       sortable: true,
       cell: ({ row }) => {
         const isRevenue = row.type.toLowerCase() === "revenue";
         return (
-          <B.Badge variant={isRevenue ? 'success' : 'danger'}>
+          <B.Badge variant={isRevenue ? 'success' : 'danger'} className="text-[9px]">
             {row.type}
           </B.Badge>
         );
       }
     },
     {
-      header: "Description",
+      header: "DESCRIPTION",
       accessorKey: "description",
       cell: ({ row }) => (
-        <div className="text-[11px] font-black text-slate-900 uppercase tracking-tight group-hover:text-blue-600 transition-colors">
+        <div className="text-[10px] font-black text-slate-900 uppercase tracking-tight group-hover:text-blue-600 transition-colors">
           {row.description}
         </div>
       )
     },
     {
-      header: "Date",
+      header: "TIMEDATE",
       accessorKey: "created_at",
       sortable: true,
       cell: ({ row }) => (
@@ -47,20 +47,20 @@ export default function TransactionsTable({ transactions, onViewStatement }: Tra
       )
     },
     {
-      header: "Amount",
+      header: "NOMINAL AMOUNT",
       accessorKey: "amount",
       sortable: true,
       cell: ({ row }) => {
         const isRevenue = row.type.toLowerCase() === "revenue";
         return (
-          <span className={`text-xs font-black ${isRevenue ? 'text-slate-900' : 'text-rose-600'}`}>
+          <span className={`text-[10px] font-black ${isRevenue ? 'text-slate-900' : 'text-rose-600'}`}>
             {row.amount}
           </span>
         );
       }
     },
     {
-      header: "Status",
+      header: "SETTLEMENT STATE",
       accessorKey: "status",
       sortable: true,
       cell: ({ row }) => {

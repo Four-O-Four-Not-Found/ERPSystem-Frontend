@@ -59,6 +59,12 @@ export interface InventoryHistoryEntry {
 	created_at: string;
 	product?: Product;
 	warehouse?: Warehouse;
+	// Sales-specific extensions
+	order_id?: string;
+	order_type?: string;
+	quantity?: number;
+	delivery_info_id?: number | null;
+	is_deleted?: boolean;
 }
 
 export interface RestockRequest {
