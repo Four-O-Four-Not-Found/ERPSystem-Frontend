@@ -14,15 +14,23 @@ export const Button = styled.button<{
 	border: 1px solid transparent;
 	overflow: hidden;
 	position: relative;
+	transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+	border-radius: 9999px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	font-weight: 600;
+	cursor: pointer;
 
 	${(props) => {
 		switch (props.size) {
 			case "sm":
-				return "padding: 0.5rem 1rem; font-size: 0.625rem;";
+				return "padding: 0.5rem 1.25rem; font-size: 0.75rem;";
 			case "lg":
-				return "padding: 1rem 2rem; font-size: 0.875rem;";
+				return "padding: 1rem 2.5rem; font-size: 1rem;";
 			default:
-				return "padding: 0.75rem 1.5rem; font-size: 0.75rem;";
+				return "padding: 0.75rem 1.75rem; font-size: 0.875rem;";
 		}
 	}}
 
@@ -32,11 +40,15 @@ export const Button = styled.button<{
 			case "primary":
 				return `
           background-color: ${props.theme.colors.primary};
-          color: ${props.theme.colors.white};
-          box-shadow: ${props.theme.shadows.sm};
-          border: 1px solid rgba(255, 255, 255, 0.1);
-          &:hover { filter: brightness(1.1); transform: translateY(-1px); }
-          &:active { transform: scale(0.96); transition: ${props.theme.transitions.fast}; }
+          color: white;
+          box-shadow: 0 4px 12px rgba(8, 28, 61, 0.15);
+          border: 1px solid rgba(255, 255, 255, 0.05);
+          &:hover { 
+            filter: brightness(1.1); 
+            box-shadow: 0 4px 20px rgba(8, 28, 61, 0.5);
+            transform: translateY(-1px);
+          }
+          &:active { transform: scale(0.96); }
         `;
 			case "secondary":
 				return `
@@ -45,16 +57,21 @@ export const Button = styled.button<{
           -webkit-backdrop-filter: blur(12px);
           color: ${props.theme.colors.foreground};
           border: 1px solid ${props.theme.colors.border};
-          border-radius: 9999px;
-          &:hover { filter: brightness(1.05); }
+          &:hover { 
+            background-color: ${props.theme.colors.glassBackground}; 
+            border-color: ${props.theme.colors.primary}44;
+          }
           &:active { transform: scale(0.96); }
         `;
 			case "outline":
 				return `
           background-color: transparent;
-          border-color: ${props.theme.colors.border};
+          border: 1px solid ${props.theme.colors.border};
           color: ${props.theme.colors.foreground};
-          &:hover { background-color: ${props.theme.colors.card}; }
+          &:hover { 
+            background-color: ${props.theme.colors.card}; 
+            border-color: ${props.theme.colors.primary}44;
+          }
           &:active { transform: scale(0.96); }
         `;
 			case "ghost":
@@ -63,14 +80,14 @@ export const Button = styled.button<{
           color: ${props.theme.colors.mutedForeground};
           &:hover { 
 						color: ${props.theme.colors.foreground}; 
-						background-color: ${props.theme.mode === 'dark' ? 'rgba(255,255,255,0.02)' : 'rgba(8, 28, 61, 0.02)'}; 
+						background-color: ${props.theme.colors.card}; 
 					}
           &:active { transform: scale(0.96); }
         `;
 			default:
 				return `
           background-color: ${props.theme.colors.primary};
-          color: ${props.theme.colors.white};
+          color: white;
           &:hover { filter: brightness(1.1); }
           &:active { transform: scale(0.96); }
         `;
@@ -84,25 +101,22 @@ export const Input = styled.input`
 	border: 1px solid ${(props) => props.theme.colors.border};
 	border-radius: 1rem;
 	font-size: 0.875rem;
-	font-weight: 600;
-	transition: ${(props) => props.theme.transitions.fast};
+	font-weight: 500;
+	transition: all 0.3s ease;
 	background-color: ${(props) => props.theme.colors.card};
 	color: ${(props) => props.theme.colors.foreground};
-	backdrop-filter: blur(10px);
+	backdrop-filter: blur(8px);
 
 	&::placeholder {
 		color: ${(props) => props.theme.colors.mutedForeground};
-		font-weight: 500;
+		opacity: 0.6;
 	}
 
 	&:focus {
 		outline: none;
-		border-color: ${(props) => props.theme.colors.primary}80;
-		background-color: ${(props) =>
-			props.theme.mode === "dark"
-				? "rgba(255, 255, 255, 0.05)"
-				: "rgba(255, 255, 255, 0.9)"};
-		box-shadow: 0 0 0 4px ${(props) => props.theme.colors.primary}15;
+		border-color: ${(props) => props.theme.colors.primary}66;
+		background-color: ${(props) => props.theme.colors.glassBackground};
+		box-shadow: 0 0 0 4px ${(props) => props.theme.colors.primary}10;
 	}
 `;
 

@@ -36,6 +36,10 @@ const LoginScreen = lazy(() => import("./components/LoginScreen"));
 const ProfileScreen = lazy(() => import("./components/ProfileScreen"));
 import { LoadingPage } from "./components/LoadingPage";
 
+const DesignShowcase = lazy(
+	() => import("../features/dashboard/pages/DesignShowcase"),
+);
+
 export const router = createBrowserRouter([
 	{
 		Component: AuthProviderLayout,
@@ -88,6 +92,7 @@ export const router = createBrowserRouter([
 							{ path: "finance", Component: FinancePage },
 							{ path: "users", Component: UserManagementPage },
 							{ path: "settings", Component: SystemSettings },
+							{ path: "design-system", Component: DesignShowcase },
 						],
 					},
 					{ path: "profile", Component: ProfileScreen },

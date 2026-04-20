@@ -4,8 +4,8 @@ import { cn } from "../../app/components/ui/utils";
 
 export const UnifiedCard = styled.div<{ padding?: string; elevated?: boolean }>`
 	background-color: ${(props) => props.theme.colors.card};
-	backdrop-filter: blur(20px);
-	-webkit-backdrop-filter: blur(20px);
+	backdrop-filter: blur(16px);
+	-webkit-backdrop-filter: blur(16px);
 	border-radius: 2rem;
 	border: 1px solid ${(props) => props.theme.colors.border};
 	padding: ${(props) => props.padding || "2rem"};
@@ -15,11 +15,11 @@ export const UnifiedCard = styled.div<{ padding?: string; elevated?: boolean }>`
 	box-shadow: ${(props) =>
 		props.elevated
 			? props.theme.mode === "dark"
-				? "0 20px 40px rgba(0, 0, 0, 0.4)"
-				: "0 20px 40px rgba(8, 28, 61, 0.12)"
+				? "0 24px 48px rgba(0, 0, 0, 0.6)"
+				: "0 24px 48px rgba(8, 28, 61, 0.12)"
 			: props.theme.mode === "dark"
-				? "0 4px 20px rgba(0, 0, 0, 0.15)"
-				: "0 4px 20px rgba(8, 28, 61, 0.08)"};
+				? "0 12px 32px rgba(0, 0, 0, 0.4)"
+				: "0 12px 32px rgba(8, 28, 61, 0.08)"};
 	overflow: hidden;
 	flex-shrink: 0;
 
@@ -99,8 +99,8 @@ const StatCardWrapper = styled(UnifiedCard)`
 `;
 
 interface StatCardProps {
-	title: string;
-	value: string | number;
+	title?: string;
+	value?: string | number;
 	icon?: any;
 	trend?: {
 		value: number;
@@ -110,34 +110,48 @@ interface StatCardProps {
 	className?: string;
 	elevated?: boolean;
 	padding?: string;
+	children?: React.ReactNode;
 }
 
-export const StatCard = ({ title, value, icon: Icon, trend, ...props }: StatCardProps) => {
+export const StatCard = ({
+	title,
+	value,
+	icon: Icon,
+	trend,
+	children,
+	...props
+}: StatCardProps) => {
 	return (
 		<StatCardWrapper {...props}>
-			<div className="flex items-center justify-between">
-				<span className="label">{title}</span>
-				{Icon && <Icon size={18} className="text-mutedForeground opacity-40" />}
-			</div>
-			<div>
-				<div className="value">{value}</div>
-				{trend && (
-					<div className="flex items-center gap-1.5 mt-2">
-						<span
-							className={cn(
-								"text-[9px] font-black uppercase tracking-widest",
-								trend.isUp ? "text-emerald-500" : "text-rose-500",
-							)}
-						>
-							{trend.isUp ? "+" : "-"}
-							{trend.value}%
-						</span>
-						<span className="text-[9px] font-bold text-mutedForeground uppercase tracking-widest">
-							{trend.label || "vs prev"}
-						</span>
+			{children || (
+				<>
+					<div className="flex items-center justify-between">
+						<span className="label">{title}</span>
+						{Icon && (
+							<Icon size={18} className="text-mutedForeground opacity-40" />
+						)}
 					</div>
-				)}
-			</div>
+					<div>
+						<div className="value">{value}</div>
+						{trend && (
+							<div className="flex items-center gap-1.5 mt-2">
+								<span
+									className={cn(
+										"text-[9px] font-black uppercase tracking-widest",
+										trend.isUp ? "text-emerald-500" : "text-rose-500",
+									)}
+								>
+									{trend.isUp ? "+" : "-"}
+									{trend.value}%
+								</span>
+								<span className="text-[9px] font-black text-mutedForeground uppercase tracking-widest opacity-40">
+									{trend.label || "vs prev"}
+								</span>
+							</div>
+						)}
+					</div>
+				</>
+			)}
 		</StatCardWrapper>
 	);
 };
@@ -148,25 +162,22 @@ export const Badge = styled.span<{
 	display: inline-flex;
 	align-items: center;
 	gap: 0.375rem;
-	padding: 0.375rem 0.75rem;
+	padding: 0.375rem 0.875rem;
 	font-size: 0.625rem;
 	font-weight: 900;
 	border-radius: 9999px;
 	text-transform: uppercase;
-	letter-spacing: 0.05em;
+	letter-spacing: 0.08em;
 	transition: all 0.3s ease;
+	backdrop-filter: blur(4px);
 
 	${(props) => {
-		const isDark = props.theme.mode === "dark";
 		const variant = props.variant || "default";
 		
-		// Map 'danger' to 'error' and handle 'primary'/'secondary'
 		let color: string;
 		if (variant === "default") {
 			color = props.theme.colors.mutedForeground;
-		} else if (variant === "danger") {
-			color = props.theme.colors.status.error;
-		} else if (variant === "error") {
+		} else if (variant === "danger" || variant === "error") {
 			color = props.theme.colors.status.error;
 		} else if (variant === "primary") {
 			color = props.theme.colors.primary;
@@ -194,8 +205,8 @@ export const GlassPanel = styled.div`
 	border-radius: 1.5rem;
 	box-shadow: ${(props) =>
 		props.theme.mode === "dark"
-			? "0 8px 32px rgba(0, 0, 0, 0.2)"
-			: "0 8px 32px rgba(8, 28, 61, 0.05)"};
+			? "0 8px 32px rgba(0, 0, 0, 0.4)"
+			: "0 8px 32px rgba(8, 28, 61, 0.08)"};
 `;
 
 export const Card = UnifiedCard; // Alias for backward compatibility

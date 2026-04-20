@@ -6,23 +6,22 @@ export const TableRoot = styled.div`
   height: 100%;
   width: 100%;
   background-color: ${(props) => props.theme.colors.card};
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   overflow: hidden;
   border: 1px solid ${(props) => props.theme.colors.border};
   border-radius: 2rem;
   transition: ${(props) => props.theme.transitions.default};
   box-shadow: ${(props) =>
     props.theme.mode === "dark"
-      ? props.theme.shadows.lg
-      : props.theme.shadows.md};
+      ? "0 24px 48px rgba(0, 0, 0, 0.6)"
+      : "0 24px 48px rgba(8, 28, 61, 0.12)"};
 `;
 
 export const Toolbar = styled.div`
   padding: 1.5rem 2rem;
   border-bottom: 1px solid ${(props) => props.theme.colors.border};
-  background-color: ${(props) => props.theme.colors.glassBackground};
-  backdrop-filter: blur(20px);
+  background-color: transparent;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -40,13 +39,16 @@ export const StickyHeader = styled.thead`
   position: sticky;
   top: 0;
   z-index: 10;
-  background-color: ${(props) => props.theme.colors.glassBackground};
-  backdrop-filter: blur(16px);
+  background-color: ${(props) => 
+    props.theme.mode === "dark" 
+      ? "rgba(13, 27, 56, 0.8)" 
+      : "rgba(255, 255, 255, 0.8)"};
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid ${(props) => props.theme.colors.border};
 `;
 
 export const TableRow = styled.tr<{ $isSelected?: boolean }>`
-  transition: all 0.2s ease;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   cursor: pointer;
   border-bottom: 1px solid ${(props) => props.theme.colors.border};
   background-color: ${(props) => {
@@ -55,17 +57,19 @@ export const TableRow = styled.tr<{ $isSelected?: boolean }>`
   }};
 
   &:hover {
-    background-color: ${(props) => props.theme.colors.muted};
-    filter: brightness(1.05);
-    transform: none; 
+    filter: brightness(1.03);
+    background-color: ${(props) => 
+      props.theme.mode === "dark" 
+        ? "rgba(255, 255, 255, 0.02)" 
+        : "rgba(8, 28, 61, 0.02)"};
   }
 `;
 
 export const TableCellContent = styled.span`
   font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 500;
   color: ${(props) => props.theme.colors.foreground};
+  transition: color 0.3s ease;
 
   tr:hover & {
     color: ${(props) => props.theme.colors.primary};
@@ -75,8 +79,7 @@ export const TableCellContent = styled.span`
 export const Footer = styled.div`
   padding: 1.5rem 2rem;
   border-top: 1px solid ${(props) => props.theme.colors.border};
-  background-color: ${(props) => props.theme.colors.glassBackground};
-  backdrop-filter: blur(20px);
+  background-color: transparent;
   display: flex;
   flex-direction: column;
   gap: 1rem;

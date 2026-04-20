@@ -6,39 +6,33 @@ import { Loader2, LucideIcon } from "lucide-react";
 import { cn } from "./utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold transition-all active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-deprecated:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-all duration-300 active:scale-[0.96] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-primary/20",
   {
     variants: {
       variant: {
-        // 2. Primary Action Buttons (Vibrant Apple Blue)
-        default: "bg-blue-600 text-white hover:bg-blue-500 shadow-md",
-        primary: "bg-blue-600 text-white hover:bg-blue-500 shadow-md",
+        // Primary: Solid Matte Dark Blue
+        default: "bg-primary text-white shadow-[0_4px_12px_rgba(8,28,61,0.15)] hover:shadow-[0_4px_20px_rgba(8,28,61,0.5)] hover:brightness(110%)",
+        primary: "bg-primary text-white shadow-[0_4px_12px_rgba(8,28,61,0.15)] hover:shadow-[0_4px_20px_rgba(8,28,61,0.5)] hover:brightness(110%)",
         
-        // 1. Utility & Data Action Buttons
-        utility: "border border-border bg-white text-black hover:bg-app-bg hover:border-deep-navy shadow-sm",
+        // Secondary: Translucent Water Morphism Pill
+        secondary: "bg-card backdrop-blur-md text-foreground border border-border hover:bg-card/80 hover:border-primary/40",
         
-        // 1. Import / Upload Data (Soft Background)
-        soft: "bg-app-bg text-deep-navy hover:bg-border/60",
+        // Outline: Glass Border-only
+        outline: "bg-transparent border border-border text-foreground hover:bg-card hover:border-primary/40",
         
-        // 3. Secondary Action Buttons
-        secondary: "bg-app-bg text-deep-navy hover:bg-border/80 border border-transparent",
-        outline: "border border-border bg-white text-black hover:bg-app-bg shadow-sm",
+        // Ghost: Low Profile
+        ghost: "bg-transparent text-foreground hover:bg-card",
         
-        // 1. Download (Vibrant Accent)
-        ghost: "bg-transparent hover:bg-app-bg text-foreground",
-        ghost_accent: "bg-transparent text-vibrant-accent hover:underline hover:bg-app-bg/50",
+        // Destructive: Matte Red
+        destructive: "bg-destructive text-white shadow-sm hover:brightness(110%)",
         
-        // 4. Destructive Action Buttons
-        destructive: "bg-error-crimson text-white hover:bg-error-crimson-dark shadow-sm",
-        destructive_outline: "border border-error-crimson bg-white text-error-crimson hover:bg-error-crimson hover:text-white",
-        
-        link: "text-vibrant-accent underline-offset-4 hover:underline",
+        link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-11 px-6 has-[>svg]:px-4",
-        sm: "h-9 rounded-xl gap-2 px-4 has-[>svg]:px-3 text-xs",
-        lg: "h-14 rounded-2xl px-10 has-[>svg]:px-8 text-base",
-        icon: "size-11 rounded-xl",
+        default: "h-11 px-8 has-[>svg]:px-6",
+        sm: "h-9 px-6 has-[>svg]:px-4 text-xs",
+        lg: "h-14 px-12 has-[>svg]:px-10 text-base",
+        icon: "size-11 rounded-full",
       },
     },
     defaultVariants: {

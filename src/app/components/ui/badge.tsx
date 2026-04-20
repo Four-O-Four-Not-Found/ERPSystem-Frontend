@@ -14,43 +14,45 @@ interface BadgeProps {
 	size?: "sm" | "md";
 }
 
-const getVariantStyles = (variant: BadgeVariant = "default") => {
+const getVariantStyles = (variant: BadgeVariant = "default", themeObj: any) => {
+	const isDark = themeObj.mode === "dark";
+	
 	switch (variant) {
 		case "success":
 			return `
-        background-color: rgba(16, 185, 129, 0.1);
-        color: #34d399;
-        border: 1px solid rgba(16, 185, 129, 0.2);
-      `;
-		case "info":
-			return `
-        background-color: rgba(59, 130, 246, 0.1);
-        color: #60a5fa;
-        border: 1px solid rgba(59, 130, 246, 0.2);
-      `;
-		case "danger":
-			return `
-        background-color: rgba(239, 68, 68, 0.1);
-        color: #f87171;
-        border: 1px solid rgba(239, 68, 68, 0.2);
+        background-color: ${themeObj.colors.status.success}15;
+        color: ${themeObj.colors.status.success};
+        border: 1px solid ${themeObj.colors.status.success}33;
       `;
 		case "warning":
 			return `
-        background-color: rgba(245, 158, 11, 0.1);
-        color: #fbbf24;
-        border: 1px solid rgba(245, 158, 11, 0.2);
+        background-color: ${themeObj.colors.status.warning}15;
+        color: ${themeObj.colors.status.warning};
+        border: 1px solid ${themeObj.colors.status.warning}33;
+      `;
+		case "danger":
+			return `
+        background-color: ${themeObj.colors.status.error}15;
+        color: ${themeObj.colors.status.error};
+        border: 1px solid ${themeObj.colors.status.error}33;
+      `;
+		case "info":
+			return `
+        background-color: ${themeObj.colors.status.info}15;
+        color: ${themeObj.colors.status.info};
+        border: 1px solid ${themeObj.colors.status.info}33;
       `;
 		case "primary":
 			return `
-        background-color: #2563eb;
+        background-color: ${themeObj.colors.primary};
         color: white;
-        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.1);
       `;
 		default:
 			return `
-        background-color: rgba(255, 255, 255, 0.05);
-        color: rgba(255, 255, 255, 0.8);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background-color: ${themeObj.colors.muted};
+        color: ${themeObj.colors.mutedForeground};
+        border: 1px solid ${themeObj.colors.border};
       `;
 	}
 };
@@ -61,15 +63,17 @@ export const Badge = styled.span<BadgeProps>`
 	justify-content: center;
 	gap: 0.375rem;
 	padding: ${(props) =>
-		props.size === "sm" ? "0.125rem 0.5rem" : "0.25rem 0.75rem"};
-	font-size: ${(props) => (props.size === "sm" ? "0.625rem" : "0.7rem")};
-	font-weight: 800;
+		props.size === "sm" ? "0.2rem 0.6rem" : "0.375rem 0.875rem"};
+	font-size: ${(props) => (props.size === "sm" ? "0.6rem" : "0.7rem")};
+	font-weight: 900;
 	text-transform: uppercase;
-	letter-spacing: 0.05em;
-	border-radius: ${theme.borderRadius.full};
+	letter-spacing: 0.1em;
+	border-radius: 9999px;
 	white-space: nowrap;
+	transition: all 0.3s ease;
+	backdrop-filter: blur(4px);
 
-	${(props) => getVariantStyles(props.variant)}
+	${(props) => getVariantStyles(props.variant, props.theme)}
 
 	svg {
 		width: ${(props) => (props.size === "sm" ? "0.75rem" : "0.875rem")};

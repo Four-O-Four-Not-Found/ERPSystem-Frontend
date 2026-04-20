@@ -40,13 +40,9 @@ export default function HubPageLayout({
 			>
 				<div className="px-4 py-3 sm:px-6 lg:px-8 border-b border-transparent flex flex-col items-stretch justify-between shrink-0 gap-3 bg-transparent lg:flex-row lg:items-center lg:gap-6">
 					<div className="min-w-0 overflow-x-auto no-scrollbar">
-						<TabsList className="bg-transparent p-0.5 rounded-lg w-max min-w-full sm:min-w-0 h-auto min-h-9 justify-start">
+						<TabsList className="w-max min-w-full sm:min-w-0">
 							{tabs.map((tab) => (
-								<TabsTrigger
-									key={tab.id}
-									value={tab.id}
-									className="px-6 py-2 h-9 text-[10px] font-black uppercase tracking-widest transition-all duration-300"
-								>
+								<TabsTrigger key={tab.id} value={tab.id}>
 									{tab.icon && <tab.icon size={12} strokeWidth={1.5} />}
 									{tab.label}
 								</TabsTrigger>
