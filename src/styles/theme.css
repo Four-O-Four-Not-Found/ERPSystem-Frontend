@@ -75,6 +75,15 @@
 	--fs-cq-lg: clamp(14px, 2.25cqw, 18px);
 	--fs-cq-xl: clamp(16px, 2.75cqw, 24px);
 	--fs-cq-2xl: clamp(20px, 3.5cqw, 32px);
+
+	/* ERP Button System Palette */
+	--deep-navy: #0a1931;
+	--abyss-dark: #040a18;
+	--vibrant-accent: #2563eb;
+	--secondary-text: #64748b;
+	--app-bg: #f1f5f9;
+	--error-crimson: #ef4444;
+	--error-crimson-dark: #dc2626;
 }
 
 @theme inline {
@@ -125,6 +134,15 @@
 	--font-size-cq-lg: var(--fs-cq-lg);
 	--font-size-cq-xl: var(--fs-cq-xl);
 	--font-size-cq-2xl: var(--fs-cq-2xl);
+
+	/* ERP Colors */
+	--color-deep-navy: var(--deep-navy);
+	--color-abyss-dark: var(--abyss-dark);
+	--color-vibrant-accent: var(--vibrant-accent);
+	--color-secondary-text: var(--secondary-text);
+	--color-app-bg: var(--app-bg);
+	--color-error-crimson: var(--error-crimson);
+	--color-error-crimson-dark: var(--error-crimson-dark);
 }
 
 @layer base {

@@ -42,6 +42,7 @@ import {
 import { DataTable } from "../../../app/components/ui/DataTable";
 import { cn, formatCurrencyValue } from "../../../app/components/ui/utils";
 import { toast } from "sonner";
+import { Button } from "../../../app/components/ui/button";
 
 export default function GlobalInventoryHub() {
 	const { user } = useAuth();
@@ -87,6 +88,9 @@ export default function GlobalInventoryHub() {
 		restockLoading,
 		history: transactions,
 		restockRequests,
+		handleApproveProduct,
+		handleRejectProduct,
+		editingTarget,
 	} = useInventoryPage();
 
 	const [isWarehouseModalOpen, setIsWarehouseModalOpen] = useState(false);
@@ -119,7 +123,7 @@ export default function GlobalInventoryHub() {
 			await updateRestockStatus({
 				id,
 				status: "approved",
-				adminReason: "Approved by Admin",
+				admin_reason: "Approved by Admin",
 			}).unwrap();
 			toast.success("Restock request approved and PO generated");
 		} catch (err) {
@@ -132,7 +136,7 @@ export default function GlobalInventoryHub() {
 			await updateRestockStatus({
 				id,
 				status: "rejected",
-				adminReason: "Declined by Admin",
+				admin_reason: "Declined by Admin",
 			}).unwrap();
 			toast.success("Restock request rejected");
 		} catch (err) {
@@ -144,19 +148,19 @@ export default function GlobalInventoryHub() {
 		() => [
 			{
 				category: "In Stock Assets",
-				count: inventoryHealth.filter((p) => p.health_status === "in_stock")
+				count: inventoryHealth.filter((p: any) => p.health_status === "in_stock")
 					.length,
 				status: "OPTIMAL",
 			},
 			{
 				category: "Low Stock Criticality",
-				count: inventoryHealth.filter((p) => p.health_status === "low_stock")
+				count: inventoryHealth.filter((p: any) => p.health_status === "low_stock")
 					.length,
 				status: "WARNING",
 			},
 			{
 				category: "Stock Outage",
-				count: inventoryHealth.filter((p) => p.health_status === "out_of_stock")
+				count: inventoryHealth.filter((p: any) => p.health_status === "out_of_stock")
 					.length,
 				status: "CRITICAL",
 			},
@@ -201,7 +205,9 @@ export default function GlobalInventoryHub() {
 			toast.success("Product CSV imported");
 			setIsProductImportOpen(false);
 		} catch (err: any) {
-			toast.error(err?.data?.message || err?.message || "Failed to import product CSV");
+			toast.error(
+				err?.data?.message || err?.message || "Failed to import product CSV",
+			);
 			throw err;
 		}
 	};
@@ -259,16 +265,16 @@ export default function GlobalInventoryHub() {
 							</p>
 						</div>
 						{isAdmin && (
-							<B.Button
-								variant="secondary"
+							<Button
+								variant="utility"
 								onClick={() => {
 									setWarehouseForm({ is_active: true });
 									setIsWarehouseModalOpen(true);
 								}}
+								icon={Plus}
 							>
-								<Plus size={14} className="mr-2" />
 								Initialize Node
-							</B.Button>
+							</Button>
 						)}
 					</div>
 
@@ -480,25 +486,27 @@ export default function GlobalInventoryHub() {
 										{(isAdmin ||
 											(isInventoryManager &&
 												selectedWarehouse?.manager_id === user?.staff_id)) && (
-											<B.Button
-												variant="secondary"
+											<Button
+												variant="utility"
 												className="h-9 px-4 text-[10px]"
 												onClick={() => {
 													if (selectedWarehouse)
 														setWarehouseForm(selectedWarehouse);
 													setIsWarehouseModalOpen(true);
 												}}
+												icon={Edit}
 											>
-												<Edit size={12} className="mr-2" /> Node Config
-											</B.Button>
+												Node Config
+											</Button>
 										)}
-										<B.Button
-											variant="secondary"
+										<Button
+											variant="utility"
 											className="h-9 px-4 text-[10px]"
 											onClick={handleExportPDF}
+											icon={Download}
 										>
-											<Download size={12} className="mr-2" /> Sync Report
-										</B.Button>
+											Sync Report
+										</Button>
 									</div>
 								</div>
 
@@ -547,7 +555,9 @@ export default function GlobalInventoryHub() {
 															</label>
 															<select
 																value={statusFilter}
-																onChange={(e) => setStatusFilter(e.target.value)}
+																onChange={(e) =>
+																	setStatusFilter(e.target.value)
+																}
 																className="w-full h-11 rounded-2xl border border-slate-200 bg-white px-4 text-[11px] font-black uppercase outline-none transition-colors focus:border-blue-400"
 															>
 																<option value="all">All Status</option>
@@ -579,6 +589,8 @@ export default function GlobalInventoryHub() {
 													onOpenRestockModal={openRestockModal}
 													onDeleteProduct={handleArchiveProduct}
 													onRestoreProduct={handleRestoreProduct}
+													onApproveProduct={handleApproveProduct}
+													onRejectProduct={handleRejectProduct}
 													onOpenAddModal={openAddModal}
 													onSelect={setSelectedProduct}
 													loading={loading}
@@ -863,7 +875,7 @@ export default function GlobalInventoryHub() {
 								<div
 									className={cn(
 										"flex items-center gap-2 font-black uppercase text-[10px]",
-										selectedProduct.status === "in_stock"
+										selectedProduct.stock_status === "in_stock"
 											? "text-emerald-500"
 											: "text-rose-500",
 									)}
@@ -871,12 +883,12 @@ export default function GlobalInventoryHub() {
 									<div
 										className={cn(
 											"h-1.5 w-1.5 rounded-full pulse",
-											selectedProduct.status === "in_stock"
+											selectedProduct.stock_status === "in_stock"
 												? "bg-emerald-500"
 												: "bg-rose-500",
 										)}
 									/>
-									{selectedProduct.status}
+									{selectedProduct.stock_status === "in_stock" ? "Live Node" : "Low Link"}
 								</div>
 							</div>
 						</div>
@@ -931,11 +943,13 @@ export default function GlobalInventoryHub() {
 								Registry SKU
 							</label>
 							<B.Input
-								placeholder="SKU-XXXXXX"
+								placeholder={editingTarget ? "SKU-XXXXXX" : "AUTO-GENERATED"}
 								value={productForm.sku}
+								readOnly={!editingTarget}
 								onChange={(e) =>
 									setProductForm({ ...productForm, sku: e.target.value })
 								}
+								className={!editingTarget ? "bg-slate-100/50 cursor-not-allowed opacity-60" : ""}
 							/>
 						</div>
 						<div className="space-y-2">

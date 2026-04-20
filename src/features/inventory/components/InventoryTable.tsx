@@ -1,4 +1,4 @@
-import { Package, RotateCcw, Pencil, Trash2, Plus } from "lucide-react";
+import { Package, RotateCcw, Pencil, Trash2, Plus, Check, X } from "lucide-react";
 import { ProductView, ProductStatus } from "../../../core/types/inventory";
 import { InventoryTableProps } from "./InventoryTable.types";
 import { DataTable, Column } from "../../../app/components/ui/DataTable";
@@ -19,6 +19,8 @@ export default function InventoryTable({
 	onOpenEditModal,
 	onDeleteProduct,
 	onRestoreProduct,
+	onApproveProduct,
+	onRejectProduct,
 	onOpenAddModal,
 	onSelect,
 	loading,
@@ -96,10 +98,16 @@ export default function InventoryTable({
 			accessorKey: "status",
 			sortable: true,
 			cell: ({ row }) => (
-				<div className={cn(row.is_deleted && "opacity-40")}>
-					<B.Badge variant={getStatusColor(row.status) as any}>
-						{getStatusLabel(row.status)}
-					</B.Badge>
+				<div className={cn("flex flex-col gap-1", row.is_deleted && "opacity-40")}>
+					{row.status === "approved" ? (
+						<B.Badge variant={getStatusColor(row.stock_status) as any}>
+							{getStatusLabel(row.stock_status)}
+						</B.Badge>
+					) : (
+						<B.Badge variant={row.status === "pending_approval" ? "warning" : "danger"}>
+							{row.status === "pending_approval" ? "Pending Admin" : "Rejected"}
+						</B.Badge>
+					)}
 				</div>
 			),
 		},
@@ -110,7 +118,31 @@ export default function InventoryTable({
 				<div className="flex justify-end items-center gap-3">
 					{!row.is_deleted ? (
 						<>
-							{(isAdmin || isInventoryManager) && (
+							{isAdmin && row.status === "pending_approval" && (
+								<div className="flex items-center gap-1.5 pr-2 border-r border-slate-100 mr-1.5">
+									<button
+										onClick={(e) => {
+											e.stopPropagation();
+											if (onApproveProduct) onApproveProduct(row.product_id);
+										}}
+										className="h-8 w-8 rounded-xl bg-emerald-50 text-emerald-600 hover:bg-emerald-500 hover:text-white flex items-center justify-center transition-all"
+										title="Approve Resource"
+									>
+										<Check size={14} />
+									</button>
+									<button
+										onClick={(e) => {
+											e.stopPropagation();
+											if (onRejectProduct) onRejectProduct(row.product_id);
+										}}
+										className="h-8 w-8 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-500 hover:text-white flex items-center justify-center transition-all"
+										title="Reject Proposal"
+									>
+										<X size={14} />
+									</button>
+								</div>
+							)}
+							{(isAdmin || isInventoryManager) && row.status === "approved" && (
 								<button
 									onClick={(e) => {
 										e.stopPropagation();

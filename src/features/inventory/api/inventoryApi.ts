@@ -64,6 +64,17 @@ export const inventoryApi = baseApi.injectEndpoints({
 			}),
 			invalidatesTags: [{ type: "Inventory", id: "LIST" }],
 		}),
+		updateProductStatus: builder.mutation<
+			Product,
+			{ id: number; status: "approved" | "rejected" }
+		>({
+			query: ({ id, status }) => ({
+				url: `/inventory/${id}/status`,
+				method: "PATCH",
+				body: { status },
+			}),
+			invalidatesTags: [{ type: "Inventory", id: "LIST" }],
+		}),
 		getInventoryHistory: builder.query<
 			PaginatedResponse<InventoryHistoryEntry>,
 			PaginationParams & { warehouseId?: number }
@@ -100,14 +111,18 @@ export const inventoryApi = baseApi.injectEndpoints({
 			{
 				id: string;
 				status: string;
-				adminReason?: string;
-				dateToDeliver?: string | null;
+				admin_reason?: string;
+				date_to_deliver?: string | null;
 			}
 		>({
-			query: ({ id, status, adminReason, dateToDeliver }) => ({
+			query: ({ id, status, admin_reason, date_to_deliver }) => ({
 				url: `/inventory/restock-requests/${id}/status`,
 				method: "PATCH",
-				body: { status, adminReason, dateToDeliver },
+				body: { 
+					status, 
+					admin_reason, 
+					date_to_deliver 
+				},
 			}),
 			invalidatesTags: ["Inventory"],
 		}),
@@ -199,4 +214,5 @@ export const {
 	useGetWarehouseValuationsQuery,
 	useArchiveProductMutation,
 	useRestoreProductMutation,
+	useUpdateProductStatusMutation,
 } = inventoryApi;
