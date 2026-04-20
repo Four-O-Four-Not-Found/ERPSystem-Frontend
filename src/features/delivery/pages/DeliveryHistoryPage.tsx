@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import {
 	CalendarRange,
 	CheckCircle2,
+	Clock3,
 	MapPinned,
 	Package,
 	Phone,
@@ -10,18 +11,15 @@ import {
 	XCircle,
 } from "lucide-react";
 import { useAuth } from "../../../app/auth";
-import { useGetTransactionHistoryQuery } from "../../pos/api/posApi";
+import { useGetAllDeliveriesQuery } from "../api/deliveryApi";
 import { useGetProductsQuery } from "../../inventory/api/inventoryApi";
 
 export default function DeliveryHistoryPage() {
 	const { user } = useAuth();
 	const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
 
-	const { data: historyData, isLoading: historyLoading } =
-		useGetTransactionHistoryQuery({
-			pageNumber: 1,
-			pageSize: 200,
-		});
+	const { data: rawDeliveries, isLoading: historyLoading } =
+		useGetAllDeliveriesQuery({ driver: user?.staff_id || "" });
 	const { data: productsData } = useGetProductsQuery({
 		pageNumber: 1,
 		pageSize: 500,
@@ -30,37 +28,32 @@ export default function DeliveryHistoryPage() {
 	const products = productsData?.data || [];
 
 	const deliveryHistory = useMemo(() => {
-		const orders = historyData?.data || [];
-		return orders
-			.filter((order: any) => {
-				const info = order.delivery_information;
-				if (!info || !user?.staff_id) return false;
-				if (info.driver !== user.staff_id) return false;
-				return ["delivered", "failed"].includes(info.delivery_status);
-			})
+		const deliveries = rawDeliveries || [];
+		return [...deliveries]
+			.filter((d: any) => ["delivered", "failed"].includes(d.delivery_status))
 			.sort(
 				(a: any, b: any) =>
 					new Date(b.created_at || 0).getTime() -
 					new Date(a.created_at || 0).getTime(),
 			);
-	}, [historyData?.data, user?.staff_id]);
+	}, [rawDeliveries]);
 
-	const selectedOrder =
-		deliveryHistory.find((order: any) => order.order_id === selectedOrderId) ||
+	const selectedDelivery =
+		deliveryHistory.find((d: any) => d.order_id === selectedOrderId) ||
 		deliveryHistory[0] ||
 		null;
 
 	const topStats = useMemo(() => {
 		const delivered = deliveryHistory.filter(
-			(order: any) => order.delivery_information?.delivery_status === "delivered",
+			(d: any) => d.delivery_status === "delivered",
 		).length;
 		const failed = deliveryHistory.filter(
-			(order: any) => order.delivery_information?.delivery_status === "failed",
+			(d: any) => d.delivery_status === "failed",
 		).length;
 		const totalMaterials = deliveryHistory.reduce(
-			(sum: number, order: any) =>
+			(sum: number, d: any) =>
 				sum +
-				(order.order_items || []).reduce(
+				(d.order?.order_items || []).reduce(
 					(inner: number, item: any) => inner + (item.quantity || 0),
 					0,
 				),
@@ -73,7 +66,9 @@ export default function DeliveryHistoryPage() {
 	return (
 		<div
 			className="min-h-full bg-[linear-gradient(180deg,#ffffff_0%,#f3f3f3_52%,#fafafa_100%)] px-3 py-4 sm:px-6 sm:py-6 lg:px-8"
-			style={{ fontFamily: '"Poppins", "Inter", ui-sans-serif, system-ui, sans-serif' }}
+			style={{
+				fontFamily: '"Poppins", "Inter", ui-sans-serif, system-ui, sans-serif',
+			}}
 		>
 			<div className="mx-auto max-w-7xl space-y-5">
 				<section className="grid gap-3 md:grid-cols-3">
@@ -155,14 +150,14 @@ export default function DeliveryHistoryPage() {
 								</div>
 							)}
 
-							{deliveryHistory.map((order: any) => {
-								const info = order.delivery_information;
-								const isSelected = selectedOrder?.order_id === order.order_id;
+							{deliveryHistory.map((delivery: any) => {
+								const isSelected =
+									selectedDelivery?.order_id === delivery.order_id;
 								return (
 									<button
 										type="button"
-										key={order.order_id}
-										onClick={() => setSelectedOrderId(order.order_id)}
+										key={delivery.order_id}
+										onClick={() => setSelectedOrderId(delivery.order_id)}
 										className={`w-full rounded-[1.4rem] border px-4 py-4 text-left transition ${
 											isSelected
 												? "border-black bg-black text-white"
@@ -171,15 +166,19 @@ export default function DeliveryHistoryPage() {
 									>
 										<div className="flex items-start justify-between gap-3">
 											<div>
-												<div className={`text-[10px] font-semibold uppercase tracking-[0.18em] ${isSelected ? "text-white/65" : "text-slate-400"}`}>
-													{order.order_id}
+												<div
+													className={`text-[10px] font-semibold uppercase tracking-[0.18em] ${isSelected ? "text-white/65" : "text-slate-400"}`}
+												>
+													{delivery.order_id}
 												</div>
 												<div className="mt-1 text-sm font-semibold">
-													{info?.recipient}
+													{delivery.recipient}
 												</div>
-												<div className={`mt-1 text-xs font-medium ${isSelected ? "text-white/75" : "text-slate-500"}`}>
+												<div
+													className={`mt-1 text-xs font-medium ${isSelected ? "text-white/75" : "text-slate-500"}`}
+												>
 													{new Date(
-														info?.preferred_time || order.created_at,
+														delivery.preferred_time || delivery.created_at,
 													).toLocaleString()}
 												</div>
 											</div>
@@ -187,12 +186,12 @@ export default function DeliveryHistoryPage() {
 												className={`rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] ${
 													isSelected
 														? "bg-white/10 text-white"
-														: info?.delivery_status === "delivered"
+														: delivery.delivery_status === "delivered"
 															? "bg-emerald-50 text-emerald-700"
 															: "bg-rose-50 text-rose-700"
 												}`}
 											>
-												{info?.delivery_status === "delivered"
+												{delivery.delivery_status === "delivered"
 													? "Delivered"
 													: "Undeliverable"}
 											</span>
@@ -204,7 +203,7 @@ export default function DeliveryHistoryPage() {
 					</div>
 
 					<div className="rounded-[1.75rem] border border-black/8 bg-white p-4 shadow-[0_16px_45px_rgba(15,23,42,0.06)] sm:p-5">
-						{selectedOrder ? (
+						{selectedDelivery ? (
 							<div className="space-y-5">
 								<div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
 									<div>
@@ -212,27 +211,31 @@ export default function DeliveryHistoryPage() {
 											Customer Delivery Detail
 										</div>
 										<h2 className="mt-1 text-2xl font-semibold tracking-tight text-slate-950">
-											{selectedOrder.delivery_information?.recipient}
+											{selectedDelivery.recipient}
 										</h2>
 										<p className="mt-1 text-sm font-medium text-slate-500">
-											Full delivery history including materials delivered to this customer.
+											Full delivery history including materials delivered to
+											this customer.
 										</p>
 									</div>
 									<span className="rounded-full bg-black px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white">
-										{selectedOrder.order_id}
+										{selectedDelivery.order_id}
 									</span>
 								</div>
 
 								<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
 									<div className="rounded-2xl bg-[#f4f4f4] px-4 py-3">
 										<div className="flex items-start gap-3">
-											<MapPinned size={18} className="mt-0.5 shrink-0 text-black" />
+											<MapPinned
+												size={18}
+												className="mt-0.5 shrink-0 text-black"
+											/>
 											<div>
 												<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
 													Location
 												</div>
 												<div className="mt-1 text-sm font-semibold text-slate-900">
-													{selectedOrder.delivery_information?.location}
+													{selectedDelivery.location}
 												</div>
 											</div>
 										</div>
@@ -246,7 +249,7 @@ export default function DeliveryHistoryPage() {
 													Receiver
 												</div>
 												<div className="mt-1 text-sm font-semibold text-slate-900">
-													{selectedOrder.delivery_information?.phone}
+													{selectedDelivery.phone}
 												</div>
 											</div>
 										</div>
@@ -254,15 +257,18 @@ export default function DeliveryHistoryPage() {
 
 									<div className="rounded-2xl bg-[#f4f4f4] px-4 py-3">
 										<div className="flex items-start gap-3">
-											<Clock3 size={18} className="mt-0.5 shrink-0 text-black" />
+											<Clock3
+												size={18}
+												className="mt-0.5 shrink-0 text-black"
+											/>
 											<div>
 												<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
 													Schedule
 												</div>
 												<div className="mt-1 text-sm font-semibold text-slate-900">
 													{new Date(
-														selectedOrder.delivery_information?.preferred_time ||
-															selectedOrder.created_at,
+														selectedDelivery.preferred_time ||
+															selectedDelivery.created_at,
 													).toLocaleString()}
 												</div>
 											</div>
@@ -277,8 +283,7 @@ export default function DeliveryHistoryPage() {
 													Status
 												</div>
 												<div className="mt-1 text-sm font-semibold text-slate-900">
-													{selectedOrder.delivery_information?.delivery_status ===
-													"delivered"
+													{selectedDelivery.delivery_status === "delivered"
 														? "Delivered"
 														: "Undeliverable"}
 												</div>
@@ -303,55 +308,65 @@ export default function DeliveryHistoryPage() {
 									</div>
 
 									<div className="mt-4 space-y-3">
-										{(selectedOrder.order_items || []).map((item: any) => {
-											const product = products.find(
-												(p: any) => p.product_id === item.product_id,
-											);
-											return (
-												<div
-													key={item.item_id || `${selectedOrder.order_id}-${item.product_id}`}
-													className="rounded-2xl border border-black/8 bg-white px-4 py-4"
-												>
-													<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-														<div>
-															<div className="text-sm font-semibold text-slate-950">
-																{product?.product_name || `Product #${item.product_id}`}
-															</div>
-															<div className="mt-1 text-xs font-medium text-slate-500">
-																{product?.category || "Uncategorized"} •{" "}
-																{product?.sku || "No SKU"}
-															</div>
-														</div>
-														<div className="grid grid-cols-3 gap-3 text-center sm:min-w-[260px]">
+										{(selectedDelivery.order?.order_items || []).map(
+											(item: any) => {
+												const product = products.find(
+													(p: any) => p.product_id === item.product_id,
+												);
+												return (
+													<div
+														key={
+															item.item_id ||
+															`${selectedDelivery.order_id}-${item.product_id}`
+														}
+														className="rounded-2xl border border-black/8 bg-white px-4 py-4"
+													>
+														<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 															<div>
-																<div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-																	Qty
+																<div className="text-sm font-semibold text-slate-950">
+																	{product?.product_name ||
+																		`Product #${item.product_id}`}
 																</div>
-																<div className="mt-1 text-sm font-semibold text-slate-950">
-																	{item.quantity}
-																</div>
-															</div>
-															<div>
-																<div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-																	Unit
-																</div>
-																<div className="mt-1 text-sm font-semibold text-slate-950">
-																	{Number(item.unit_price || 0).toLocaleString()}
+																<div className="mt-1 text-xs font-medium text-slate-500">
+																	{product?.category || "Uncategorized"} •{" "}
+																	{product?.sku || "No SKU"}
 																</div>
 															</div>
-															<div>
-																<div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
-																	Total
+															<div className="grid grid-cols-3 gap-3 text-center sm:min-w-[260px]">
+																<div>
+																	<div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+																		Qty
+																	</div>
+																	<div className="mt-1 text-sm font-semibold text-slate-950">
+																		{item.quantity}
+																	</div>
 																</div>
-																<div className="mt-1 text-sm font-semibold text-slate-950">
-																	{Number(item.line_total || 0).toLocaleString()}
+																<div>
+																	<div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+																		Unit
+																	</div>
+																	<div className="mt-1 text-sm font-semibold text-slate-950">
+																		{Number(
+																			item.unit_price || 0,
+																		).toLocaleString()}
+																	</div>
+																</div>
+																<div>
+																	<div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+																		Total
+																	</div>
+																	<div className="mt-1 text-sm font-semibold text-slate-950">
+																		{Number(
+																			item.line_total || 0,
+																		).toLocaleString()}
+																	</div>
 																</div>
 															</div>
 														</div>
 													</div>
-												</div>
-											);
-										})}
+												);
+											},
+										)}
 									</div>
 								</div>
 							</div>

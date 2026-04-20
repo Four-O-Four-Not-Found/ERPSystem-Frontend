@@ -15,6 +15,7 @@ export interface DeliveryTicket {
     gas_price_at_time?: number;
     preferred_time?: string | null;
     created_at: string;
+    order?: Order;
 }
 
 export const deliveryApi = baseApi.injectEndpoints({
@@ -23,8 +24,11 @@ export const deliveryApi = baseApi.injectEndpoints({
             query: () => '/deliveries/active',
             providesTags: ['POS', 'Delivery' as any],
         }),
-        getAllDeliveries: builder.query<DeliveryTicket[], void>({
-            query: () => '/deliveries',
+        getAllDeliveries: builder.query<DeliveryTicket[], { driver?: string } | void>({
+            query: (params) => ({
+                url: '/deliveries',
+                params: params || undefined
+            }),
             providesTags: ['POS', 'Delivery' as any],
         }),
         updateDeliveryStatus: builder.mutation<void, { order_id: string; status: string }>({
@@ -32,6 +36,19 @@ export const deliveryApi = baseApi.injectEndpoints({
                 url: `/deliveries/${order_id}/status`,
                 method: 'PATCH',
                 body: { status },
+            }),
+            async onQueryStarted({ order_id, status }, { dispatch, queryFulfilled }) {
+                try {
+                    await queryFulfilled;
+                } catch {}
+            },
+            invalidatesTags: ['POS', 'Delivery' as any],
+        }),
+        assignDriver: builder.mutation<void, { order_id: string; driver_id: string }>({
+            query: ({ order_id, driver_id }) => ({
+                url: `/deliveries/${order_id}/assign`,
+                method: 'PATCH',
+                body: { driver_id },
             }),
             invalidatesTags: ['POS', 'Delivery' as any],
         }),
@@ -42,4 +59,5 @@ export const {
     useGetActiveDeliveriesQuery,
     useGetAllDeliveriesQuery,
     useUpdateDeliveryStatusMutation,
+    useAssignDriverMutation,
 } = deliveryApi;

@@ -3,7 +3,8 @@ export type StaffType =
   | "cashier"
   | "inventory_manager"
   | "warehouse_staff"
-  | "logistics";
+  | "logistics"
+  | "driver";
 
 export interface Staff {
   staff_id: string;

@@ -27,8 +27,9 @@ import { DataTable } from "../../../app/components/ui/DataTable";
 import UniversalTableHeader from "../../../app/components/ui/UniversalTableHeader";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { cn } from "../../../app/components/ui/utils";
-import { useGetActiveDeliveriesQuery, useUpdateDeliveryStatusMutation } from "../api/deliveryApi";
+import { useGetActiveDeliveriesQuery, useUpdateDeliveryStatusMutation, useAssignDriverMutation } from "../api/deliveryApi";
 import { useGetPurchaseOrdersQuery } from "../../suppliers/api/supplierApi";
+import { useGetStaffQuery } from "../../users/api/staffApi";
 
 interface DeliveryItem {
 	id: string;
@@ -118,6 +119,13 @@ export default function DeliveryBoard() {
 	}, []);
 
 	const [updateStatus] = useUpdateDeliveryStatusMutation();
+	const [assignDriver] = useAssignDriverMutation();
+	const { data: staffData } = useGetStaffQuery({ pageNumber: 1, pageSize: 100 });
+	
+	const drivers = useMemo(() => {
+		return (staffData?.data || []).filter(s => s.staff_type === 'driver');
+	}, [staffData]);
+
 	const handleUpdateStatus = async (id: string, newStatus: any) => {
 		try {
 			const orderId = id.split("-")[1];
@@ -127,6 +135,16 @@ export default function DeliveryBoard() {
 			}
 		} catch (err) {
 			console.error("Failed to update status", err);
+		}
+	};
+
+	const handleAssignDriver = async (orderId: string, driverId: string) => {
+		try {
+			const cleanOrderId = orderId.split("-")[1];
+			await assignDriver({ order_id: cleanOrderId, driver_id: driverId }).unwrap();
+			setSelectedItem(null);
+		} catch (err) {
+			console.error("Failed to assign driver", err);
 		}
 	};
 
@@ -278,12 +296,24 @@ export default function DeliveryBoard() {
 				description="Delivery Logistics Context"
 				footer={
 					<div className="flex gap-3 w-full">
-						<B.Button
-							variant="outline"
-							className="flex-1 py-3 text-[10px] font-black uppercase"
-						>
-							Assign Driver
-						</B.Button>
+						<div className="flex-1">
+							<select 
+								className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2 text-[10px] font-black uppercase"
+								onChange={(e) => {
+									if (e.target.value && selectedItem) {
+										handleAssignDriver(selectedItem.id, e.target.value);
+									}
+								}}
+								value=""
+							>
+								<option value="">Assign Driver</option>
+								{drivers.map(d => (
+									<option key={d.staff_id} value={d.staff_id}>
+										{d.information?.firstname} {d.information?.lastname}
+									</option>
+								))}
+							</select>
+						</div>
 						<B.Button
 							variant="primary"
 							className="flex-1 py-3 text-[10px] font-black uppercase"

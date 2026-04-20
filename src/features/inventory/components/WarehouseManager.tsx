@@ -448,7 +448,7 @@ export default function WarehouseManager({
 															"px-2.5 py-1 text-[9px] font-black uppercase tracking-widest rounded-md border",
 															row.status === "approved"
 																? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
-																: row.status === "delivered"
+																: row.status === "received"
 																	? "bg-blue-500/10 text-blue-600 border-blue-500/20"
 																	: row.status === "rejected"
 																		? "bg-rose-500/10 text-rose-600 border-rose-500/20"
@@ -467,27 +467,34 @@ export default function WarehouseManager({
 														{isAdmin && row.status === "pending" && (
 															<>
 																<button
-																	onClick={() => handleApproveRestock(row.request_id)}
+																	onClick={() =>
+																		handleApproveRestock(row.request_id)
+																	}
 																	className="p-1 px-2 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 border border-emerald-500/20 rounded text-[9px] font-black uppercase transition-all"
 																>
 																	Approve
 																</button>
 																<button
-																	onClick={() => handleRejectRestock(row.request_id)}
+																	onClick={() =>
+																		handleRejectRestock(row.request_id)
+																	}
 																	className="p-1 px-2 bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 border border-rose-500/20 rounded text-[9px] font-black uppercase transition-all"
 																>
 																	Reject
 																</button>
 															</>
 														)}
-														{(isAdmin || isInventoryManager) && row.status === "approved" && (
-															<button
-																onClick={() => handleDeliverRestock(row.request_id)}
-																className="p-1 px-2 bg-blue-500 text-white hover:bg-blue-600 rounded text-[9px] font-black uppercase transition-all shadow-sm"
-															>
-																Mark Delivered
-															</button>
-														)}
+														{(isAdmin || isInventoryManager) &&
+															row.status === "approved" && (
+																<button
+																	onClick={() =>
+																		handleDeliverRestock(row.request_id)
+																	}
+																	className="p-1 px-2 bg-blue-500 text-white hover:bg-blue-600 rounded text-[9px] font-black uppercase transition-all shadow-sm"
+																>
+																	Mark Received
+																</button>
+															)}
 													</div>
 												),
 											},
@@ -537,26 +544,37 @@ export default function WarehouseManager({
 										renderExpandableRow={(row: any) => (
 											<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 p-4">
 												<div className="space-y-2">
-													<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">Operation Notes</p>
+													<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">
+														Operation Notes
+													</p>
 													<p className="text-xs font-medium text-foreground bg-background/50 p-3 rounded-xl border border-border/50">
 														{row.notes || "No operational notes provided."}
 													</p>
 												</div>
 												<div className="space-y-2">
-													<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">Admin Logic</p>
+													<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">
+														Admin Logic
+													</p>
 													<p className="text-xs font-medium text-foreground bg-background/50 p-3 rounded-xl border border-border/50">
-														{row.admin_reason || "Awaiting administrative review."}
+														{row.admin_reason ||
+															"Awaiting administrative review."}
 													</p>
 												</div>
 												<div className="space-y-4">
 													<div>
-														<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">Logistics Schedule</p>
+														<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">
+															Logistics Schedule
+														</p>
 														<p className="text-xs font-bold text-primary mt-1">
-															{row.date_to_deliver ? new Date(row.date_to_deliver).toLocaleString() : "TBD"}
+															{row.date_to_deliver
+																? new Date(row.date_to_deliver).toLocaleString()
+																: "TBD"}
 														</p>
 													</div>
 													<div>
-														<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">Requestor Identity</p>
+														<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">
+															Requestor Identity
+														</p>
 														<p className="text-[10px] font-mono font-bold text-foreground mt-1">
 															{row.requestor_staff_id || "SYSTEM_DAEMON"}
 														</p>
@@ -564,16 +582,23 @@ export default function WarehouseManager({
 												</div>
 												<div className="space-y-4">
 													<div>
-														<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">Last Sync Point</p>
+														<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">
+															Last Sync Point
+														</p>
 														<p className="text-[10px] font-bold text-mutedForeground mt-1">
-															{row.updated_at ? new Date(row.updated_at).toLocaleString() : "INITIAL_SYNC"}
+															{row.updated_at
+																? new Date(row.updated_at).toLocaleString()
+																: "INITIAL_SYNC"}
 														</p>
 													</div>
 													{row.is_deleted && (
 														<div className="p-2 bg-red-500/10 border border-red-500/20 rounded-lg">
-															<p className="text-[8px] font-black text-red-500 uppercase tracking-widest">Archived State</p>
+															<p className="text-[8px] font-black text-red-500 uppercase tracking-widest">
+																Archived State
+															</p>
 															<p className="text-[10px] font-bold text-red-600 mt-0.5">
-																By: {row.deleted_by || "System"} at {new Date(row.deleted_at).toLocaleString()}
+																By: {row.deleted_by || "System"} at{" "}
+																{new Date(row.deleted_at).toLocaleString()}
 															</p>
 														</div>
 													)}
@@ -581,7 +606,10 @@ export default function WarehouseManager({
 											</div>
 										)}
 										onRowIdCallback={(row) => row.request_id}
-										externalSortConfig={{ key: restockSort.sortBy, direction: restockSort.sortDirection }}
+										externalSortConfig={{
+											key: restockSort.sortBy,
+											direction: restockSort.sortDirection,
+										}}
 										onSort={onRestockSort}
 										className="bg-card rounded-2xl shadow-sm border border-border"
 									/>
