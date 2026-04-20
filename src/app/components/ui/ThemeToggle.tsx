@@ -9,17 +9,31 @@ const ToggleButton = styled.button`
 	width: 2.5rem;
 	height: 2.5rem;
 	border-radius: 12px;
-	background: ${(props) => props.theme.colors.card};
+	background: ${(props) =>
+		props.theme.mode === "light"
+			? props.theme.colors.white
+			: props.theme.colors.card};
 	border: 1px solid ${(props) => props.theme.colors.border};
-	color: ${(props) => props.theme.colors.foreground};
+	color: ${(props) =>
+		props.theme.mode === "light"
+			? props.theme.colors.primary
+			: props.theme.colors.foreground};
 	cursor: pointer;
 	transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 	backdrop-filter: blur(20px);
+	box-shadow: ${(props) =>
+		props.theme.mode === "light"
+			? "0 12px 24px rgba(8, 28, 61, 0.08)"
+			: "none"};
 
 	&:hover {
-		background: ${(props) => props.theme.colors.glassBackground};
+		background: ${(props) =>
+			props.theme.mode === "light"
+				? props.theme.colors.primary
+				: props.theme.colors.glassBackground};
 		transform: scale(1.05);
 		border-color: ${(props) => props.theme.colors.primary}44;
+		color: ${(props) => props.theme.colors.white};
 	}
 
 	&:active {

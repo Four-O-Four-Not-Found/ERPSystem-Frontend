@@ -5,7 +5,6 @@ import { useAuth } from "../auth";
 import { useNavigate } from "react-router";
 import * as S from "./layout/Sidebar.styles";
 import { getRoleDisplayName, getRoleInitial } from "../../core/utils/authUtils";
-import ThemeToggle from "./ui/ThemeToggle";
 
 interface SidebarProps {
 	collapsed: boolean;
@@ -34,17 +33,14 @@ const Sidebar = ({
 					<S.LogoContainer>
 						<S.LogoImage src="/others/favicon.svg" alt="WareSense logo" />
 						<div>
-							<span className="block font-black text-white text-sm xl:text-base uppercase tracking-widest">
-								WareSense
-							</span>
+							<S.LogoText>WareSense</S.LogoText>
 						</div>
 					</S.LogoContainer>
 				)}
 				<div className="flex items-center gap-2">
-					<ThemeToggle />
 					<button
 						onClick={onToggle}
-						className="p-2 hover:bg-white/10 rounded-lg text-white transition-colors"
+						className="rounded-lg p-2 text-foreground transition-colors hover:bg-primary/10 hover:text-primary"
 					>
 						{collapsed ? <Menu size={20} /> : <ChevronLeft size={20} />}
 					</button>
@@ -72,14 +68,14 @@ const Sidebar = ({
 						>
 							<S.Avatar>{getRoleInitial(user.staff_type)}</S.Avatar>
 							<div className="min-w-0 flex-1 text-left">
-								<div className="text-sm font-semibold text-white truncate truncate tracking-tight">
+								<S.UserName>
 									{`${user.firstname} ${user.lastname}`.trim()}
-								</div>
-								<div className="text-[10px] font-medium text-white/60 uppercase tracking-widest">
+								</S.UserName>
+								<S.UserRole>
 									{getRoleDisplayName(user.staff_type)}
-								</div>
+								</S.UserRole>
 							</div>
-							<ChevronDown size={16} className="text-white/40" />
+							<S.RoleChevron size={16} />
 						</S.RoleButton>
 
 						{roleDropdownOpen && (

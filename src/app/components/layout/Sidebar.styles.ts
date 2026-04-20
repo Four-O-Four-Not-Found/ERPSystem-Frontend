@@ -1,5 +1,6 @@
 import styled from "@emotion/styled";
 import { Link } from "react-router";
+import { ChevronDown } from "lucide-react";
 
 export const Sidebar = styled.aside<{
 	$collapsed: boolean;
@@ -46,6 +47,19 @@ export const LogoContainer = styled.div`
 	display: flex;
 	align-items: center;
 	gap: 0.75rem;
+`;
+
+export const LogoText = styled.span`
+	display: block;
+	font-weight: 900;
+	font-size: 0.875rem;
+	text-transform: uppercase;
+	letter-spacing: 0.2em;
+	color: ${(props) => props.theme.colors.foreground};
+
+	@media (min-width: 1280px) {
+		font-size: 1rem;
+	}
 `;
 
 export const LogoImage = styled.img`
@@ -126,6 +140,29 @@ export const RoleButton = styled.button`
 		background-color: ${(props) => props.theme.colors.primary}1a;
 		border-color: ${(props) => props.theme.colors.primary}44;
 	}
+`;
+
+export const UserName = styled.div`
+	font-size: 0.875rem;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	color: ${(props) => props.theme.colors.foreground};
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+`;
+
+export const UserRole = styled.div`
+	font-size: 0.625rem;
+	font-weight: 500;
+	text-transform: uppercase;
+	letter-spacing: 0.2em;
+	color: ${(props) => props.theme.colors.mutedForeground};
+`;
+
+export const RoleChevron = styled(ChevronDown)`
+	color: ${(props) => props.theme.colors.mutedForeground};
+	flex-shrink: 0;
 `;
 
 export const Avatar = styled.div`

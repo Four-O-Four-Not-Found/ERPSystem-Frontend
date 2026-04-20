@@ -14,6 +14,7 @@ import { useGetProductsQuery } from "../../inventory/api/inventoryApi";
 import { 
     useGetTransactionHistoryQuery, 
     useCreateTransactionMutation,
+    useVoidTransactionMutation,
 } from "../api/posApi";
 import { Product } from "../../../core/types/inventory";
 import { Order } from "../../../core/types/pos";
@@ -22,7 +23,7 @@ import { toast } from "sonner";
 export function usePOSPageV3() {
     const dispatch = useAppDispatch();
     const { data: productsData, isLoading: inventoryLoading } = useGetProductsQuery({ pageNumber: 1, pageSize: 200 });
-    const { data: historyData, isLoading: historyLoading } = useGetTransactionHistoryQuery({ pageNumber: 1, pageSize: 20 });
+    const { data: historyData, isLoading: historyLoading } = useGetTransactionHistoryQuery({ pageNumber: 1, pageSize: 100 });
     const { cart, suspendedOrders, lastTransaction } = useAppSelector((state) => state.pos);
     const { taxConfiguration } = useAppSelector((state) => state.finance);
 
@@ -54,6 +55,7 @@ export function usePOSPageV3() {
     };
 
     const [createTransaction, { isLoading: isCreating }] = useCreateTransactionMutation();
+    const [voidTransaction, { isLoading: isVoiding }] = useVoidTransactionMutation();
 
     const handleFinalizeOrder = async (cashierId: string) => {
         if (cart.length === 0) return;
@@ -87,6 +89,16 @@ export function usePOSPageV3() {
         }
     };
 
+    const handleVoidReceipt = async (id: string | number) => {
+        try {
+            await voidTransaction(String(id)).unwrap();
+            toast.success("Transaction voided successfully");
+        } catch (err: any) {
+            toast.error(err.data?.message || "Failed to void transaction");
+            throw err;
+        }
+    };
+
     return {
         products,
         categories,
@@ -96,6 +108,7 @@ export function usePOSPageV3() {
         subtotal,
         tax,
         total,
+        taxPercentage: taxConfiguration?.percentage || 0,
         amountReceived,
         setAmountReceived,
         paymentMethod,
@@ -114,7 +127,8 @@ export function usePOSPageV3() {
         },
         onRemoveSuspended: (id: string) => dispatch(removeSuspendedOrder(id)),
         handleFinalizeOrder,
-        loading: inventoryLoading || historyLoading || isCreating,
-        recentHistory: historyData?.data || []
+        handleVoidReceipt,
+        loading: inventoryLoading || historyLoading || isCreating || isVoiding,
+        recentHistory: historyData?.data.map((o: any) => ({ ...o, id: o.order_id })) || []
     };
 }
