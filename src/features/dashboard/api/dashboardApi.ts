@@ -59,7 +59,7 @@ export const dashboardApi = baseApi.injectEndpoints({
       providesTags: ['Dashboard', 'Finance'],
     }),
     getSupplierPerformance: builder.query<any[], void>({
-      query: () => '/dashboard/supplier-performance',
+      query: () => '/suppliers/performance',
       providesTags: ['Dashboard', 'Suppliers'],
     }),
   }),

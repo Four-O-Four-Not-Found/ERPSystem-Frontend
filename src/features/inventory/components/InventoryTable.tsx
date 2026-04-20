@@ -6,6 +6,7 @@ import {
 	Plus,
 	Check,
 	X,
+	ShoppingBag,
 } from "lucide-react";
 import { ProductView, ProductStatus } from "../../../core/types/inventory";
 import { InventoryTableProps } from "./InventoryTable.types";
@@ -199,9 +200,9 @@ export default function InventoryTable({
 										e.stopPropagation();
 										onOpenRestockModal(row);
 									}}
-									title="Restock Flow"
+									title="Request Order"
 								>
-									<RotateCcw size={14} />
+									<ShoppingBag size={14} />
 								</IconButton>
 							)}
 							<IconButton

@@ -44,8 +44,8 @@ export default function RestockModal({
               <ShoppingBag size={24} />
             </div>
             <div>
-              <h2 className="text-xl font-black text-slate-900 leading-none">Restock Product</h2>
-              <p className="mt-1.5 text-xs font-bold text-slate-400 uppercase tracking-widest">Send Order via SMS</p>
+              <h2 className="text-xl font-black text-slate-900 leading-none">Create Request Order</h2>
+              <p className="mt-1.5 text-xs font-bold text-slate-400 uppercase tracking-widest">Submit for Admin Approval</p>
             </div>
           </div>
           <button
@@ -76,7 +76,7 @@ export default function RestockModal({
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
             <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">
-              Select Supplier
+              Select Target Supplier
             </label>
             <select
               value={selectedSupplierId}
@@ -96,7 +96,7 @@ export default function RestockModal({
           <div className="grid grid-cols-2 gap-6">
             <div className="space-y-2">
               <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">
-                Order Quantity
+                Requested Quantity
               </label>
               <div className="relative">
                 <input
@@ -127,23 +127,23 @@ export default function RestockModal({
             </div>
           </div>
 
-          <div className="rounded-xl bg-blue-600 p-6 text-white shadow-xl shadow-blue-200">
+          <div className="rounded-xl bg-blue-600 p-6 text-white shadow-xl shadow-blue-200/50 border border-blue-500/20">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10">
                     <Calculator size={20} />
                 </div>
                 <div>
-                    <p className="text-[10px] font-bold text-white/60 uppercase tracking-widest">Estimated Total</p>
+                    <p className="text-[10px] font-bold text-white/60 uppercase tracking-widest">Procurement Value</p>
                     <p className="text-2xl font-black text-white">₱ {totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
                 </div>
               </div>
-              <div className="h-10 w-[1px] bg-white/10" />
+              <div className="h-10 w-[1px] bg-white/10 mx-2" />
               <div className="text-right">
-                <p className="text-[10px] font-bold text-white/60 uppercase tracking-widest">Method</p>
+                <p className="text-[10px] font-bold text-white/60 uppercase tracking-widest">Flow Type</p>
                 <div className="flex items-center gap-1.5 mt-0.5 font-bold">
-                    <Smartphone size={14} />
-                    <span>SMS Order</span>
+                    <Calculator size={14} className="animate-spin-slow" />
+                    <span>In-House Request</span>
                 </div>
               </div>
             </div>
@@ -151,9 +151,9 @@ export default function RestockModal({
 
           <button
             type="submit"
-            className="w-full rounded-lg bg-slate-900 py-5 text-sm font-black text-white shadow-xl shadow-slate-200 transition-all hover:bg-slate-800 hover:-translate-y-0.5 active:translate-y-0"
+            className="w-full rounded-xl bg-slate-900 py-5 text-sm font-black text-white shadow-xl shadow-slate-200 transition-all hover:bg-slate-800 hover:-translate-y-0.5 active:translate-y-0"
           >
-            Confirm & Send SMS Order
+            Submit Request Order
           </button>
         </form>
       </div>

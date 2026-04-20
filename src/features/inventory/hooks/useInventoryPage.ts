@@ -222,7 +222,7 @@ export function useInventoryPage() {
 			// Sanitize input data
 			const sanitizedData = sanitizeObject(data);
 
-			toast.info("Submitting restock request for approval...");
+			toast.info("Submitting Request Order for approval...");
 
 			// Use the new request-approval workflow
 			await createRestockRequest({
@@ -231,15 +231,15 @@ export function useInventoryPage() {
 				warehouse_id: sanitizedData.warehouseId || Number(productForm.warehouse_id) || 1,
 				quantity: sanitizedData.quantity,
 				amount: sanitizedData.quantity * sanitizedData.unitCost,
-				notes: sanitizedData.notes || `Restock request for ${restockTarget.product_name}`,
+				notes: sanitizedData.notes || `Request Order for ${restockTarget.product_name}`,
 				requestor_staff_id: user?.staff_id || "manager",
 			}).unwrap();
 
 			setIsRestockModalOpen(false);
 			setRestockTarget(null);
-			toast.success("Restock request submitted to Admin!");
+			toast.success("Request Order submitted to Admin!");
 		} catch (err: any) {
-			toast.error(err.message || "Failed to submit restock request");
+			toast.error(err.message || "Failed to submit Request Order");
 		}
 	};
 
