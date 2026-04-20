@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../app/components/ui/dialog';
 import { Minus, Plus, ShoppingCart } from 'lucide-react';
 import { Product } from '../../../core/types/inventory';
@@ -14,21 +14,61 @@ export const QuantityModalV3: React.FC<QuantityModalV3Props> = ({
     onConfirm,
     onClose
 }) => {
-    const [quantity, setQuantity] = useState(1);
+    const [quantity, setQuantity] = useState<number | null>(null);
+    const [inputValue, setInputValue] = useState('');
+    const inputRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        if (!product) return;
+        setQuantity(null);
+        setInputValue('');
+        window.setTimeout(() => {
+            inputRef.current?.focus();
+        }, 0);
+    }, [product]);
 
     if (!product) return null;
 
+    const syncQuantity = (nextQuantity: number) => {
+        const safeQuantity = Math.max(1, nextQuantity);
+        setQuantity(safeQuantity);
+        setInputValue(String(safeQuantity));
+    };
+
+    const handleInputChange = (value: string) => {
+        const digitsOnly = value.replace(/\D/g, '');
+        setInputValue(digitsOnly);
+
+        if (!digitsOnly) {
+            return;
+        }
+
+        syncQuantity(parseInt(digitsOnly, 10));
+    };
+
+    const handleInputBlur = () => {
+        if (!inputValue) return;
+        syncQuantity(parseInt(inputValue, 10));
+    };
+
+    const handleConfirm = () => {
+        if (quantity === null || !inputValue) {
+            return;
+        }
+        onConfirm(product, Math.max(1, quantity));
+    };
+
     return (
         <Dialog open={!!product} onOpenChange={onClose}>
-            <DialogContent className="overflow-hidden rounded-2xl border border-slate-800 bg-[#081120] p-0 text-white sm:max-w-md">
-                <DialogHeader className="flex flex-col items-center border-b border-white/10 bg-[#0b1b33] p-8 text-center">
-                    <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-white text-black">
+            <DialogContent className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 text-slate-950 sm:max-w-md">
+                <DialogHeader className="flex flex-col items-center border-b border-slate-200 bg-[#f7fafe] p-8 text-center">
+                    <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#0b1b33] text-white">
                         <ShoppingCart size={32} />
                     </div>
-                    <DialogTitle className="text-xl font-bold uppercase tracking-tighter text-white">
+                    <DialogTitle className="text-xl font-bold uppercase tracking-tighter text-slate-950">
                         Set Quantity
                     </DialogTitle>
-                    <p className="mt-1 text-xs font-bold uppercase tracking-widest text-slate-400">
+                    <p className="mt-1 text-xs font-bold uppercase tracking-widest text-slate-500">
                         {product.product_name}
                     </p>
                 </DialogHeader>
@@ -36,39 +76,53 @@ export const QuantityModalV3: React.FC<QuantityModalV3Props> = ({
                 <div className="flex flex-col items-center p-10">
                     <div className="flex items-center gap-12">
                         <button
-                            onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                            className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-white/15 text-slate-300 transition-all hover:border-white hover:text-white"
+                            onClick={() => syncQuantity((quantity ?? 1) - 1)}
+                            className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-slate-300 text-slate-600 transition-all hover:border-slate-950 hover:text-slate-950"
                         >
                             <Minus size={24} />
                         </button>
 
-                        <span className="w-20 text-center text-6xl font-black tabular-nums text-white">
-                            {quantity}
-                        </span>
+                        <input
+                            ref={inputRef}
+                            type="text"
+                            inputMode="numeric"
+                            value={inputValue}
+                            onChange={(e) => handleInputChange(e.target.value)}
+                            onBlur={handleInputBlur}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    handleConfirm();
+                                }
+                            }}
+                            className="w-24 border-none bg-transparent text-center text-6xl font-black tabular-nums text-slate-950 outline-none"
+                            aria-label="Product quantity"
+                        />
 
                         <button
-                            onClick={() => setQuantity(quantity + 1)}
-                            className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-white/15 text-slate-300 transition-all hover:border-white hover:text-white"
+                            onClick={() => syncQuantity((quantity ?? 0) + 1)}
+                            className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-slate-300 text-slate-600 transition-all hover:border-slate-950 hover:text-slate-950"
                         >
                             <Plus size={24} />
                         </button>
                     </div>
 
-                    <p className="mt-8 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+                    <p className="mt-8 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
                         Price Per Unit: PHP {(product.price / 100).toFixed(2)}
                     </p>
                 </div>
 
-                <div className="flex gap-3 bg-black/30 p-6">
+                <div className="flex gap-3 bg-[#f7fafe] p-6">
                     <button
                         onClick={onClose}
-                        className="flex-1 rounded-xl border border-white/15 bg-transparent py-4 text-xs font-bold uppercase tracking-widest text-slate-300 transition-colors hover:border-white hover:bg-white/5 hover:text-white"
+                        className="flex-1 rounded-xl border border-slate-300 bg-white py-4 text-xs font-bold uppercase tracking-widest text-slate-700 transition-colors hover:border-[#0b1b33] hover:text-slate-950"
                     >
                         Cancel
                     </button>
                     <button
-                        onClick={() => onConfirm(product, quantity)}
-                        className="flex-1 rounded-xl bg-white py-4 text-xs font-bold uppercase tracking-widest text-black transition-all hover:bg-slate-200"
+                        onClick={handleConfirm}
+                        disabled={quantity === null || !inputValue}
+                        className="flex-1 rounded-xl bg-black py-4 text-xs font-bold uppercase tracking-widest text-white transition-all hover:bg-[#0b1b33]"
                     >
                         Add to Order
                     </button>
