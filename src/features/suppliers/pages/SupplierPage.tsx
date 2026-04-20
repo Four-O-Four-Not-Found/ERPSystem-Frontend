@@ -54,15 +54,19 @@ export default function ProcurementPage() {
 	} = useSuppliersPage();
 
 	const [activeTab, setActiveTab] = useState("overview");
-	const [selectedAuditLog, setSelectedAuditLog] = useState<AuditLog | null>(null);
+	const [selectedAuditLog, setSelectedAuditLog] = useState<AuditLog | null>(
+		null,
+	);
 
 	// Real supplier messages from DB
-	const { data: messages = [], isLoading: messagesLoading } = useGetAllSupplierMessagesQuery();
+	const { data: messages = [], isLoading: messagesLoading } =
+		useGetAllSupplierMessagesQuery();
 
 	// Real PO items from DB
-	const { data: selectedPO, isLoading: poItemsLoading } = useGetPurchaseOrderByIdQuery(selectedPOId as string, {
-		skip: !selectedPOId,
-	});
+	const { data: selectedPO, isLoading: poItemsLoading } =
+		useGetPurchaseOrderByIdQuery(selectedPOId as string, {
+			skip: !selectedPOId,
+		});
 	const poItems = selectedPO?.order_items ?? [];
 
 	const { data: auditLogs, isLoading: auditLoading } = useGetAuditLogsQuery({
@@ -70,28 +74,59 @@ export default function ProcurementPage() {
 	});
 
 	const vendorSummary = useMemo(() => {
-		const totalSpend = performanceList.reduce((acc: any, p: any) => acc + (p.total_spend || 0), 0);
-		const avgDelivery = performanceList.length > 0
-			? performanceList.reduce((acc: any, p: any) => acc + (p.avg_delivery_days || 0), 0) / performanceList.length
-			: 0;
-		const activePOs = allPurchaseOrders.filter((po: any) => po.status !== "received" && po.status !== "cancelled").length;
+		const totalSpend = performanceList.reduce(
+			(acc: any, p: any) => acc + (p.total_spend || 0),
+			0,
+		);
+		const avgDelivery =
+			performanceList.length > 0
+				? performanceList.reduce(
+						(acc: any, p: any) => acc + (p.avg_delivery_days || 0),
+						0,
+					) / performanceList.length
+				: 0;
+		const activePOs = allPurchaseOrders.filter(
+			(po: any) => po.status !== "received" && po.status !== "cancelled",
+		).length;
 
 		return [
-			{ metric: "Strategic Vendor Depth", value: suppliers.length.toString(), status: "OPTIMAL" },
-			{ metric: "Network Reliability Index (Spend)", value: `₱${totalSpend.toLocaleString()}`, status: "SYSTEM" },
-			{ metric: "Pending Vouchers (Active)", value: activePOs.toString(), status: "PENDING" },
-			{ metric: "Supply Chain Latency (Avg Days)", value: `${avgDelivery.toFixed(1)}d`, status: "SYSTEM" },
+			{
+				metric: "Strategic Vendor Depth",
+				value: suppliers.length.toString(),
+				status: "OPTIMAL",
+			},
+			{
+				metric: "Network Reliability Index (Spend)",
+				value: `₱${totalSpend.toLocaleString()}`,
+				status: "SYSTEM",
+			},
+			{
+				metric: "Pending Vouchers (Active)",
+				value: activePOs.toString(),
+				status: "PENDING",
+			},
+			{
+				metric: "Supply Chain Latency (Avg Days)",
+				value: `${avgDelivery.toFixed(1)}d`,
+				status: "SYSTEM",
+			},
 		];
 	}, [suppliers, allPurchaseOrders, performanceList]);
 
 	const handleReplyToMessage = (message: any) => {
-		const supplier = suppliers.find((item: any) => item.supplier_id === message.supplier_id);
+		const supplier = suppliers.find(
+			(item: any) => item.supplier_id === message.supplier_id,
+		);
 		if (!supplier?.email) {
 			toast.error("No supplier email is available for this message.");
 			return;
 		}
-		const subject = encodeURIComponent(`Re: Supplier Message ${String(message.message_id).slice(0, 8)}`);
-		const body = encodeURIComponent(`\n\n--- Original message ---\n${message.message_body || ""}`);
+		const subject = encodeURIComponent(
+			`Re: Supplier Message ${String(message.message_id).slice(0, 8)}`,
+		);
+		const body = encodeURIComponent(
+			`\n\n--- Original message ---\n${message.message_body || ""}`,
+		);
 		window.location.href = `mailto:${supplier.email}?subject=${subject}&body=${body}`;
 	};
 
@@ -147,7 +182,13 @@ export default function ProcurementPage() {
 			id: "communications",
 			label: "Supplier Comms",
 			icon: MessageSquare,
-			content: <SupplierComms messages={messages} isLoading={messagesLoading} onReply={handleReplyToMessage} />,
+			content: (
+				<SupplierComms
+					messages={messages}
+					isLoading={messagesLoading}
+					onReply={handleReplyToMessage}
+				/>
+			),
 		},
 		{
 			id: "audit",
@@ -158,10 +199,42 @@ export default function ProcurementPage() {
 					data={auditLogs || []}
 					isLoading={auditLoading}
 					columns={[
-						{ header: "Timestamp", accessorKey: "created_at", cell: ({ row }: any) => <span>{new Date(row.created_at).toLocaleString()}</span> },
-						{ header: "Action", accessorKey: "action", cell: ({ row }: any) => <span className="font-black uppercase text-slate-900">{row.action}</span> },
-						{ header: "Operator", accessorKey: "performed_by" },
-						{ header: "Record Type", accessorKey: "table_name" },
+						{
+							header: "TIMEDATE",
+							accessorKey: "created_at",
+							cell: ({ row }: any) => (
+								<span className="text-[10px] font-bold text-slate-500 uppercase">
+									{new Date(row.created_at).toLocaleString()}
+								</span>
+							),
+						},
+						{
+							header: "RECORD ID",
+							accessorKey: "record_id",
+							cell: ({ row }: any) => (
+								<span className="font-mono text-[10px] font-black text-blue-500 uppercase tracking-tight">
+									#{row.record_id}
+								</span>
+							),
+						},
+						{
+							header: "ACTION",
+							accessorKey: "action",
+							cell: ({ row }: any) => (
+								<span className="px-2 py-0.5 rounded bg-slate-900 text-white text-[9px] font-black uppercase tracking-widest">
+									{row.action}
+								</span>
+							),
+						},
+						{
+							header: "PERFORMED BY",
+							accessorKey: "performed_by",
+							cell: ({ row }: any) => (
+								<span className="text-[11px] font-black text-slate-900 uppercase">
+									{row.performed_by}
+								</span>
+							),
+						},
 					]}
 					onRowClick={(row: any) => setSelectedAuditLog(row)}
 				/>
@@ -171,7 +244,10 @@ export default function ProcurementPage() {
 
 	return (
 		<HubPageLayout tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab}>
-			<AuditLogDrawer log={selectedAuditLog} onClose={() => setSelectedAuditLog(null)} />
+			<AuditLogDrawer
+				log={selectedAuditLog}
+				onClose={() => setSelectedAuditLog(null)}
+			/>
 
 			<RightDrawer
 				isOpen={isDetailDrawerOpen && !!selectedSupplier}
@@ -180,14 +256,24 @@ export default function ProcurementPage() {
 				description="Strategic vendor profile and performance overview."
 				footer={
 					<div className="flex gap-3">
-						<B.Button variant="secondary" onClick={() => setIsDetailDrawerOpen(false)} className="flex-1">Close Profile</B.Button>
+						<B.Button
+							variant="secondary"
+							onClick={() => setIsDetailDrawerOpen(false)}
+							className="flex-1"
+						>
+							Close Profile
+						</B.Button>
 					</div>
 				}
 			>
-				<SupplierDetails supplier={selectedSupplier} performance={selectedPerformance} linkedProductsCount={linkedProductsCount} />
+				<SupplierDetails
+					supplier={selectedSupplier}
+					performance={selectedPerformance}
+					linkedProductsCount={linkedProductsCount}
+				/>
 			</RightDrawer>
 
-			<SupplierModals 
+			<SupplierModals
 				isSupplierModalOpen={isSupplierModalOpen}
 				setIsSupplierModalOpen={setIsSupplierModalOpen}
 				supplierForm={supplierForm}
@@ -195,7 +281,7 @@ export default function ProcurementPage() {
 				handleSaveSupplier={handleSaveSupplier}
 			/>
 
-			<POManifestDrawer 
+			<POManifestDrawer
 				selectedPOId={selectedPOId}
 				onClose={() => setSelectedPOId(null)}
 				poItems={poItems}

@@ -210,23 +210,41 @@ export default function UserManagementPage() {
 						isLoading={auditLoading}
 						columns={[
 							{
-								header: "Timestamp",
+								header: "TIMEDATE",
 								accessorKey: "created_at",
 								cell: ({ row }: any) => (
-									<span>{new Date(row.created_at).toLocaleString()}</span>
+									<span className="text-[10px] font-bold text-slate-500 uppercase">
+										{new Date(row.created_at).toLocaleString()}
+									</span>
 								),
 							},
 							{
-								header: "Action",
+								header: "RECORD ID",
+								accessorKey: "record_id",
+								cell: ({ row }: any) => (
+									<span className="font-mono text-[10px] font-black text-blue-500 uppercase tracking-tight">
+										#{row.record_id}
+									</span>
+								),
+							},
+							{
+								header: "ACTION",
 								accessorKey: "action",
 								cell: ({ row }: any) => (
-									<span className="font-black uppercase text-rose-600">
+									<span className="px-2 py-0.5 rounded bg-rose-50 text-rose-600 text-[9px] font-black uppercase tracking-widest border border-rose-100">
 										{row.action}
 									</span>
 								),
 							},
-							{ header: "Operator", accessorKey: "performed_by" },
-							{ header: "Target ID", accessorKey: "record_id" },
+							{
+								header: "PERFORMED BY",
+								accessorKey: "performed_by",
+								cell: ({ row }: any) => (
+									<span className="text-[11px] font-black text-slate-900 uppercase">
+										{row.performed_by}
+									</span>
+								),
+							},
 						]}
 						onRowClick={(row) => setSelectedAuditLog(row)}
 						className="border-none shadow-none"

@@ -14,12 +14,12 @@ import { useGetAuditLogsQuery } from "../../audit/api/auditApi";
 import { cn } from "../../../app/components/ui/utils";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { Button } from "../../../core/styles/Controls.styles";
-import { 
-	UnifiedCard, 
-	StandardGridRow, 
-	StandardDetailRow, 
+import {
+	UnifiedCard,
+	StandardGridRow,
+	StandardDetailRow,
 	Badge,
-	GlassPanel
+	GlassPanel,
 } from "../../../core/styles/Surfaces.styles";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import { ProductStatus } from "../../../core/types/inventory";
@@ -29,7 +29,9 @@ export default function AdminInventoryCheckPage() {
 	const theme = useTheme();
 	const [activeTab, setActiveTab] = useState("floor");
 	const [searchQuery, setSearchQuery] = useState("");
-	const [statusFilter, setStatusFilter] = useState<"all" | ProductStatus>("all");
+	const [statusFilter, setStatusFilter] = useState<"all" | ProductStatus>(
+		"all",
+	);
 	const [isFloorFilterOpen, setIsFloorFilterOpen] = useState(false);
 	const [selectedDiscrepancy, setSelectedDiscrepancy] = useState<any>(null);
 
@@ -77,10 +79,17 @@ export default function AdminInventoryCheckPage() {
 
 	const floorProducts = products.map((product) => {
 		const totalStocks =
-			product.inventory_levels?.reduce((sum, level) => sum + level.quantity, 0) || 0;
+			product.inventory_levels?.reduce(
+				(sum, level) => sum + level.quantity,
+				0,
+			) || 0;
 		const minimumStock = product.inventory_levels?.[0]?.stock_minimum || 5;
 		const status: ProductStatus =
-			totalStocks === 0 ? "out" : totalStocks <= minimumStock ? "low" : "in_stock";
+			totalStocks === 0
+				? "out"
+				: totalStocks <= minimumStock
+					? "low"
+					: "in_stock";
 
 		return {
 			...product,
@@ -110,9 +119,7 @@ export default function AdminInventoryCheckPage() {
 						<UniversalTableHeader
 							searchTerm={searchQuery}
 							onSearchChange={setSearchQuery}
-							onFilterClick={() =>
-								setIsFloorFilterOpen((current) => !current)
-							}
+							onFilterClick={() => setIsFloorFilterOpen((current) => !current)}
 							showAdd={false}
 							searchPlaceholder="Search floor items..."
 						/>
@@ -253,7 +260,7 @@ export default function AdminInventoryCheckPage() {
 							},
 							{ header: "Reported By", accessorKey: "reportedBy" },
 							{
-								header: "Action",
+								header: "ACTION",
 								accessorKey: "actions",
 								cell: ({ row }: any) => (
 									<Button
