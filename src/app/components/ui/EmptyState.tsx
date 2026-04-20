@@ -13,6 +13,7 @@ const EmptyContainer = styled.div`
   border-radius: ${(props: any) => props.theme.borderRadius.xl};
   height: 100%;
   min-height: 300px;
+  user-select: none;
 `;
 
 const IconWrapper = styled.div`
@@ -25,6 +26,7 @@ const IconWrapper = styled.div`
 	justify-content: center;
 	margin: 0 auto 1.5rem;
 	color: ${(props: any) => props.theme.colors.slate[400]};
+	pointer-events: none;
 	box-shadow: ${(props: any) => props.theme.shadows.sm};
 `;
 

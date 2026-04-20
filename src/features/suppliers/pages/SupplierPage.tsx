@@ -227,7 +227,7 @@ export default function ProcurementPage() {
 							),
 						},
 						{
-							header: "PERFORMED BY",
+							header: "PERFORMED_BY",
 							accessorKey: "performed_by",
 							cell: ({ row }: any) => (
 								<span className="text-[11px] font-black text-slate-900 uppercase">
