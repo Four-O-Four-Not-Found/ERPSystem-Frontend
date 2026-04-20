@@ -96,14 +96,20 @@ export const inventoryApi = baseApi.injectEndpoints({
 		}),
 		getRestockRequests: builder.query<
 			PaginatedResponse<RestockRequest>,
-			PaginationParams & { warehouseId?: number }
+			PaginationParams & { 
+				warehouseId?: number;
+				sortBy?: string;
+				sortDirection?: "asc" | "desc";
+			}
 		>({
-			query: ({ warehouseId, pageNumber, pageSize }) => ({
+			query: ({ warehouseId, pageNumber, pageSize, sortBy, sortDirection }) => ({
 				url: "/inventory/restock-requests",
 				params: { 
 					page_number: pageNumber, 
 					page_size: pageSize, 
-					warehouse_id: warehouseId 
+					warehouse_id: warehouseId,
+					sort_by: sortBy,
+					sort_direction: sortDirection,
 				},
 			}),
 			providesTags: ["Inventory"],

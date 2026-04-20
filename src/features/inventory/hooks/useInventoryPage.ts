@@ -69,6 +69,10 @@ export function useInventoryPage() {
 		null,
 	);
 	const [showArchived, setShowArchived] = useState(false);
+	const [restockSort, setRestockSort] = useState<{
+		sortBy: string;
+		sortDirection: "asc" | "desc";
+	}>({ sortBy: "created_at", sortDirection: "desc" });
 
 	const { data: productsData, isLoading: productsLoading } =
 		useGetProductsQuery({
@@ -90,6 +94,8 @@ export function useInventoryPage() {
 			pageNumber: 1,
 			pageSize: 50,
 			warehouseId: selectedWarehouseId || undefined,
+			sortBy: restockSort.sortBy,
+			sortDirection: restockSort.sortDirection,
 		});
 	const { data: warehousesData, isLoading: warehousesLoading } =
 		useGetWarehousesQuery();
@@ -423,6 +429,8 @@ export function useInventoryPage() {
 		showArchived,
 		setShowArchived,
 		restockLoading,
+		restockSort,
+		setRestockSort,
 		error: null,
 	};
 }
