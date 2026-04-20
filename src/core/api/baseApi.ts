@@ -26,6 +26,11 @@ export const baseApi = createApi({
 	baseQuery: async (args, api, extraOptions) => {
 		let result = await rawBaseQuery(args, api, extraOptions);
 
+		// Handle 400 Bad Request
+		if (result.error && result.error.status === 400) {
+			console.error("BAD REQUEST (400) detected:", result.error.data);
+		}
+
 		// Handle 401 Unauthorized
 		if (result.error && result.error.status === 401) {
 			const isLoginPage = window.location.pathname === "/login";

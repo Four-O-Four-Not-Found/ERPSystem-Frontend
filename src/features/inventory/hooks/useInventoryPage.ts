@@ -228,7 +228,7 @@ export function useInventoryPage() {
 			await createRestockRequest({
 				product_id: restockTarget.product_id,
 				supplier_id: sanitizedData.supplierId,
-				warehouse_id: sanitizedData.warehouseId || Number(productForm.warehouse_id) || 1,
+				warehouse_id: selectedWarehouseId || restockTarget.inventory_levels?.[0]?.warehouse_id || 1,
 				quantity: sanitizedData.quantity,
 				amount: sanitizedData.quantity * sanitizedData.unitCost,
 				notes: sanitizedData.notes || `Request Order for ${restockTarget.product_name}`,
