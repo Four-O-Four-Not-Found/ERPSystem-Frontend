@@ -17,7 +17,7 @@
 			href="/icons/apple-touch-icon.png"
 		/>
 		<link rel="manifest" href="/icons/site.webmanifest" />
-		<title>WareSense System</title>
+		<title>WareSense</title>
 		<style>
 			html,
 			body {
@@ -34,10 +34,13 @@
 		<script>
 			// Emergency Debugger - Handlers for fatal load errors (e.g. missing chunks)
 			window.onerror = function (message, source, lineno, colno, error) {
-				var el = document.getElementById("fatal-error-overlay") || document.createElement("div");
+				var el =
+					document.getElementById("fatal-error-overlay") ||
+					document.createElement("div");
 				el.id = "fatal-error-overlay";
-				el.style.cssText = "position:fixed;inset:0;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;z-index:999999;font-family:system-ui,-apple-system,sans-serif;padding:2rem;line-height:1.6;text-align:center;";
-				
+				el.style.cssText =
+					"position:fixed;inset:0;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;z-index:999999;font-family:system-ui,-apple-system,sans-serif;padding:2rem;line-height:1.6;text-align:center;";
+
 				el.innerHTML = `
 					<div style="max-width:600px;width:100%;">
 						<div style="color:#ef4444;font-weight:900;letter-spacing:0.3em;text-transform:uppercase;font-size:0.75rem;margin-bottom:1.5rem;">System Failure</div>
@@ -54,26 +57,36 @@
 						<button onclick="window.location.reload()" style="margin-top:2.5rem;background:#fff;color:#000;border:none;padding:0.875rem 2rem;border-radius:99rem;font-weight:800;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.1em;cursor:pointer;transition:all 0.2s;">Retry System</button>
 					</div>
 				`;
-				if (!document.getElementById("fatal-error-overlay")) document.body.appendChild(el);
+				if (!document.getElementById("fatal-error-overlay"))
+					document.body.appendChild(el);
 			};
 
 			window.addEventListener(
 				"error",
 				function (e) {
-					if (e.target && (e.target.tagName === "SCRIPT" || e.target.tagName === "LINK")) {
+					if (
+						e.target &&
+						(e.target.tagName === "SCRIPT" || e.target.tagName === "LINK")
+					) {
 						window.onerror(
-							"Uncaught TypeError: Failed to fetch dynamically imported module: " + (e.target.src || e.target.href),
+							"Uncaught TypeError: Failed to fetch dynamically imported module: " +
+								(e.target.src || e.target.href),
 							e.target.baseURI,
 							0,
-							0
+							0,
 						);
 					}
 				},
-				true
+				true,
 			);
 
 			window.onunhandledrejection = function (event) {
-				window.onerror("UNHANDLED PROMISE REJECTION: " + event.reason, "AsyncOperation", 0, 0);
+				window.onerror(
+					"UNHANDLED PROMISE REJECTION: " + event.reason,
+					"AsyncOperation",
+					0,
+					0,
+				);
 			};
 		</script>
 		<div id="root"></div>
