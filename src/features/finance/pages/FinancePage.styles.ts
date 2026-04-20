@@ -1,32 +1,28 @@
 import styled from '@emotion/styled';
-import { theme } from '../../../core/styles/theme';
+import { PageContainer } from '../../../core/styles/Layout.styles';
 
-export const FinanceContainer = styled.div`
+export const FinanceContainer = styled(PageContainer)``;
+
+export const FinanceHeader = styled.div`
+  margin-bottom: 2rem;
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 64px);
-  max-height: calc(100vh - 64px);
-  background-color: ${(props: any) => props.theme.colors.slate[50]};
-  padding: 1rem;
-  gap: 1rem;
-  overflow: hidden;
-`;
-
-export const PageHeader = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
+  gap: 0.5rem;
   
   h1 {
-    font-size: 1rem;
-    text-transform: uppercase;
-    font-weight: 900;
-    color: ${(props: any) => props.theme.colors.slate[900]};
-    letter-spacing: 0.05em;
+    font-size: 1.5rem;
+    font-weight: 950;
+    color: ${(props: any) => props.theme.colors.foreground};
+    letter-spacing: -0.02em;
+    line-height: 1;
   }
   
   p {
-    display: none;
+    font-size: 0.75rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: ${(props: any) => props.theme.colors.mutedForeground};
   }
 `;
 

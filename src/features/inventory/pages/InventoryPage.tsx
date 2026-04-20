@@ -218,14 +218,14 @@ export default function GlobalInventoryHub() {
 			>
 				{selectedProduct && (
 					<div className="space-y-8">
-						<div className="flex flex-col items-center text-center p-8 bg-slate-50 rounded-3xl border border-slate-100 shadow-inner">
-							<div className="h-24 w-24 rounded-2xl bg-white border border-slate-100 flex items-center justify-center text-slate-300 mb-6 shadow-sm">
+						<div className="flex flex-col items-center text-center p-8 bg-background/20 rounded-3xl border border-border">
+							<div className="h-24 w-24 rounded-2xl bg-card border border-border flex items-center justify-center text-mutedForeground/40 mb-6 shadow-sm">
 								<Box size={40} />
 							</div>
-							<h3 className="text-xl font-black text-slate-900 uppercase tracking-tight">
+							<h3 className="text-xl font-black text-foreground uppercase tracking-tight">
 								{selectedProduct.product_name}
 							</h3>
-							<p className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-600 mt-2">
+							<p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mt-2">
 								REGISTRY_SKU: {selectedProduct.sku}
 							</p>
 						</div>

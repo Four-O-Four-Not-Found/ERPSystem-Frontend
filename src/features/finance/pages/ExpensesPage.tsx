@@ -9,6 +9,8 @@ import SupplierPurchaseOrders from "../../suppliers/components/SupplierPurchaseO
 import PODetailDrawer from "../../suppliers/components/PODetailDrawer";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import * as B from "../../../core/styles/BaseComponents.styles";
+import { Button, Input } from "../../../core/styles/Controls.styles";
+import { GlassPanel, UnifiedCard, StandardDetailRow } from "../../../core/styles/Surfaces.styles";
 import { exportService } from "../../../core/services/exportService";
 import { formatCurrencyValue } from "../../../app/components/ui/utils";
 
@@ -63,17 +65,17 @@ export default function ExpensesPage({
 	};
 
 	return (
-		<div className="flex-1 flex flex-col min-h-0 bg-white">
+		<div className="flex-1 flex flex-col min-h-0 bg-background/5">
 			<Tabs.Root
 				defaultValue="ledger"
 				className="flex-1 flex flex-col min-h-0"
 			>
-				<Tabs.List className="px-8 border-b border-slate-50 flex gap-8 bg-slate-50/30">
+				<Tabs.List className="px-8 border-b border-border flex gap-8 bg-glassBackground backdrop-blur-md">
 					{["ledger", "vouchers"].map((tab) => (
 						<Tabs.Trigger
 							key={tab}
 							value={tab}
-							className="py-4 text-[10px] font-black uppercase tracking-widest transition-all data-[state=active]:text-blue-600 data-[state=active]:border-b-2 data-[state=active]:border-blue-600 text-slate-400"
+							className="py-6 text-[10px] font-black uppercase tracking-[0.2em] transition-all data-[state=active]:text-primary data-[state=active]:border-b-2 data-[state=active]:border-primary text-mutedForeground"
 						>
 							{tab === "ledger" ? "Operating Ledger" : "Voucher History"}
 						</Tabs.Trigger>
@@ -124,34 +126,30 @@ export default function ExpensesPage({
 				description="Operational outcome analysis"
 			>
 				{selectedExpense && (
-					<div className="space-y-8">
-						<div className="flex flex-col items-center text-center p-8 bg-slate-50 rounded-xl border border-slate-100">
-							<div className="h-20 w-20 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-rose-500 mb-6">
-								<Receipt size={32} />
-							</div>
-							<h3 className="text-xl font-black text-slate-900 uppercase tracking-tight">
+					<>
+						<div className="flex flex-col items-center text-center p-8 bg-background/20 rounded-2xl border border-border">
+							<GlassPanel className="h-24 w-24 rounded-3xl flex items-center justify-center text-rose-500 mb-6">
+								<Receipt size={40} />
+							</GlassPanel>
+							<h3 className="text-xl font-black text-foreground uppercase tracking-tight leading-tight">
 								{selectedExpense.description}
 							</h3>
 						</div>
-						<div className="p-6 bg-white border border-slate-100 rounded-xl space-y-4">
-							<div className="flex items-center justify-between">
-								<span className="text-[9px] font-black uppercase tracking-widest text-slate-400">
-									Outcome Value
-								</span>
-								<span className="text-lg font-black text-rose-600">
+						<UnifiedCard className="p-6 space-y-0">
+							<StandardDetailRow>
+								<span className="label">Outcome Value</span>
+								<span className="value text-lg text-rose-500">
 									₱{parseFloat(selectedExpense.amount).toLocaleString()}
 								</span>
-							</div>
-							<div className="flex items-center justify-between">
-								<span className="text-[9px] font-black uppercase tracking-widest text-slate-400">
-									Timestamp
-								</span>
-								<span className="text-[10px] font-bold text-slate-900">
+							</StandardDetailRow>
+							<StandardDetailRow>
+								<span className="label">Timestamp</span>
+								<span className="value">
 									{new Date(selectedExpense.created_at).toLocaleString()}
 								</span>
-							</div>
-						</div>
-					</div>
+							</StandardDetailRow>
+						</UnifiedCard>
+					</>
 				)}
 			</RightDrawer>
 
@@ -162,8 +160,8 @@ export default function ExpensesPage({
                 description="Declare an outgoing liability to the audit ledger."
                 footer={
                     <div className="flex gap-3">
-                        <B.Button variant="secondary" onClick={() => setIsExpenseModalOpen(false)} className="flex-1">Cancel</B.Button>
-                        <B.Button variant="primary" onClick={() => {
+                        <Button variant="secondary" onClick={() => setIsExpenseModalOpen(false)} className="flex-1">Cancel</Button>
+                        <Button variant="primary" onClick={() => {
                             if (!expenseForm.description || !expenseForm.amount) {
                                 toast.error("Description and amount are required");
                                 return;
@@ -172,32 +170,34 @@ export default function ExpensesPage({
                             onCreateExpense({ ...expenseForm, amount: rawNumber });
                             setIsExpenseModalOpen(false);
                             setExpenseForm({ description: "", amount: "", type: "expense", status: "pending" });
-                        }} className="flex-1">Submit Liability</B.Button>
+                        }} className="flex-1">Submit Liability</Button>
                     </div>
                 }
             >
                 <div className="space-y-6">
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Expense Declaration</label>
-                        <B.Input 
+                    <div className="space-y-3">
+                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground">Expense Declaration</label>
+                        <Input 
                             placeholder="e.g. Utility Bills - Oct 2023" 
                             value={expenseForm.description}
                             onChange={(e) => setExpenseForm({ ...expenseForm, description: e.target.value })}
                         />
                     </div>
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Declared Value (PHP)</label>
-                        <B.Input 
+                    <div className="space-y-3">
+                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground">Declared Value (PHP)</label>
+                        <Input 
                             type="text"
                             placeholder="₱0.00" 
                             value={expenseForm.amount}
                             onChange={(e) => setExpenseForm({ ...expenseForm, amount: formatCurrencyValue(e.target.value) })}
                         />
                     </div>
-                    <div className="p-4 bg-amber-50 border border-amber-100 rounded-xl text-amber-700 text-xs font-bold flex gap-3">
-                        <Wallet size={16} />
-                        Expense will be initially pending until authorized by administrative personnel.
-                    </div>
+                    <GlassPanel className="p-5 border-amber-500/20 bg-amber-500/5 text-amber-500 text-xs font-bold flex gap-3">
+                        <Wallet size={16} className="shrink-0" />
+                        <span className="uppercase tracking-wider leading-relaxed">
+                            Expense will be initially pending until authorized by administrative personnel.
+                        </span>
+                    </GlassPanel>
                 </div>
             </RightDrawer>
 		</div>

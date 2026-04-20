@@ -1,25 +1,23 @@
 import styled from "@emotion/styled";
-import { Card } from "../../core/styles/BaseComponents.styles";
+import { 
+	UnifiedCard, 
+	InteractiveCard, 
+	StandardDetailRow, 
+	StandardGridRow,
+	GlassPanel 
+} from "../../core/styles/Surfaces.styles";
+import { SearchInputWrapper } from "../../core/styles/Controls.styles";
 
-export const FilterSection = styled(Card)`
+export const FilterSection = styled(UnifiedCard)`
 	display: flex;
 	align-items: center;
 	gap: 1rem;
 	margin-bottom: 1.5rem;
+	padding: 1.25rem 1.5rem;
 `;
 
-export const SearchWrapper = styled.div`
+export const SearchWrapper = styled(SearchInputWrapper)`
 	flex: 1;
-	position: relative;
-
-	svg {
-		position: absolute;
-		left: 0.75rem;
-		top: 50%;
-		transform: translateY(-50%);
-		color: ${(props: any) => props.theme.colors.mutedForeground};
-		pointer-events: none;
-	}
 `;
 
 export const TransactionList = styled.div`
@@ -28,24 +26,18 @@ export const TransactionList = styled.div`
 	gap: 1rem;
 `;
 
-export const TransactionCard = styled.button<{ selected: boolean }>`
+export const TransactionCard = styled(InteractiveCard)<{ selected: boolean }>`
 	width: 100%;
-	text-align: left;
-	background-color: ${(props) => props.theme.colors.card};
-	border-radius: ${(props) => props.theme.borderRadius.lg};
 	padding: 1.25rem;
-	border: 1px solid
-		${(props) =>
-			props.selected ? props.theme.colors.primary : props.theme.colors.border};
+	border-color: ${(props) =>
+		props.selected ? props.theme.colors.primary : props.theme.colors.border};
 	box-shadow: ${(props) => (props.selected ? props.theme.shadows.md : "none")};
-	transition: all 0.2s ease;
-	cursor: pointer;
+	background-color: ${(props) =>
+		props.selected ? props.theme.colors.muted : props.theme.colors.card};
 
 	&:hover {
-		border-color: ${(props) =>
-			props.selected
-				? props.theme.colors.primary
-				: props.theme.colors.slate[300]};
+		transform: translateX(8px);
+		border-color: ${(props) => props.theme.colors.primary}80;
 	}
 `;
 
@@ -69,104 +61,73 @@ export const StickySidebar = styled.div`
 	}
 `;
 
-export const DetailView = styled(Card)`
-	padding: 1.5rem;
+export const DetailView = styled(UnifiedCard)`
+	padding: 0;
+	overflow: hidden;
 `;
 
 export const DetailHeader = styled.div`
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	margin-bottom: 1rem;
+	padding: 1.5rem 2rem;
+	background-color: ${(props) => props.theme.colors.glassBackground};
+	border-bottom: 1px solid ${(props) => props.theme.colors.border};
 
 	h3 {
-		font-weight: ${(props: any) => props.theme.typography.fontWeight.semibold};
+		font-weight: 900;
+		text-transform: uppercase;
+		letter-spacing: 0.1em;
+		font-size: 0.75rem;
 		color: ${(props: any) => props.theme.colors.foreground};
 	}
 `;
 
-export const DetailRow = styled.div`
-	display: grid;
-	grid-template-columns: repeat(2, 1fr);
-	gap: 0.75rem;
-	font-size: 0.875rem;
-	padding-bottom: 1rem;
-	border-bottom: 1px solid ${(props: any) => props.theme.colors.border};
-	margin-bottom: 1rem;
-
-	.label {
-		color: ${(props: any) => props.theme.colors.mutedForeground};
-	}
-
-	.value {
-		font-weight: ${(props: any) => props.theme.typography.fontWeight.medium};
-		color: ${(props: any) => props.theme.colors.foreground};
-		&.mono {
-			font-family: monospace;
-		}
-	}
+export const DetailBody = styled.div`
+	padding: 1.5rem 2rem;
 `;
 
-export const DeliveryInfo = styled.div`
-	background-color: ${(props: any) => props.theme.colors.primary}1a;
-	border-radius: ${(props: any) => props.theme.borderRadius.lg};
-	padding: 1rem;
-	font-size: 0.875rem;
-	margin-bottom: 1rem;
+export const DetailRow = styled(StandardGridRow)``;
+
+export const DeliveryInfo = styled(GlassPanel)`
+	padding: 1.25rem;
+	margin-bottom: 1.5rem;
+	border-radius: 1.5rem;
 
 	.title {
-		font-weight: ${(props: any) => props.theme.typography.fontWeight.medium};
-		color: ${(props: any) => props.theme.colors.foreground};
-		margin-bottom: 0.75rem;
+		font-size: 0.625rem;
+		font-weight: 950;
+		text-transform: uppercase;
+		letter-spacing: 0.15em;
+		color: ${(props) => props.theme.colors.primary};
+		margin-bottom: 1rem;
+		display: block;
 	}
 `;
 
-export const ItemRow = styled.div`
-	display: flex;
-	justify-content: space-between;
-	font-size: 0.875rem;
-	padding: 0.5rem 0;
-
-	&:not(:last-child) {
-		border-bottom: 1px solid ${(props: any) => props.theme.colors.slate[100]};
-	}
-
-	.item-info {
-		flex: 1;
-	}
-
-	.item-name {
-		font-weight: ${(props: any) => props.theme.typography.fontWeight.medium};
-		color: ${(props: any) => props.theme.colors.foreground};
-	}
-
-	.item-meta {
-		font-size: 0.75rem;
-		color: ${(props: any) => props.theme.colors.mutedForeground};
-	}
-
-	.item-price {
-		font-weight: ${(props: any) => props.theme.typography.fontWeight.medium};
-		color: ${(props: any) => props.theme.colors.foreground};
-	}
-`;
+export const ItemRow = styled(StandardDetailRow)``;
 
 export const TotalSection = styled.div`
-	padding-top: 1rem;
-	border-top: 1px solid ${(props: any) => props.theme.colors.slate[200]};
+	padding-top: 1.5rem;
+	margin-top: 1.5rem;
+	border-top: 2px solid ${(props) => props.theme.colors.border};
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
 
 	.label {
-		font-weight: ${(props: any) => props.theme.typography.fontWeight.semibold};
+		font-size: 0.75rem;
+		font-weight: 900;
+		text-transform: uppercase;
+		letter-spacing: 0.1em;
 		color: ${(props: any) => props.theme.colors.foreground};
 	}
 
 	.value {
-		font-size: 1.25rem;
-		font-weight: ${(props: any) => props.theme.typography.fontWeight.bold};
-		color: ${(props: any) => props.theme.colors.foreground};
+		font-size: 1.5rem;
+		font-weight: 950;
+		letter-spacing: -0.02em;
+		color: ${(props) => props.theme.colors.primary};
 	}
 `;
 
@@ -205,15 +166,12 @@ export const ModalOverlay = styled.div`
 	padding: 1rem;
 `;
 
-export const ModalContent = styled.div<{ maxWidth?: string }>`
-	background-color: ${(props: any) => props.theme.colors.card};
-	border-radius: ${(props: any) => props.theme.borderRadius.lg};
-	padding: 1.5rem;
+export const ModalContent = styled(UnifiedCard)<{ maxWidth?: string }>`
+	padding: 0;
 	max-width: ${(props) => props.maxWidth || "56rem"};
 	width: 100%;
 	max-height: 90vh;
 	display: flex;
 	flex-direction: column;
-	box-shadow: ${(props: any) => props.theme.shadows.xl};
-	backdrop-filter: blur(20px);
+	border-radius: 2.5rem;
 `;

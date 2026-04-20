@@ -18,7 +18,8 @@ import {
 	DialogDescription,
 	DialogFooter,
 } from "../../../app/components/ui/dialog";
-import * as B from "../../../core/styles/BaseComponents.styles";
+import { Button } from "../../../core/styles/Controls.styles";
+import { Badge, UnifiedCard, StatCard, GlassPanel } from "../../../core/styles/Surfaces.styles";
 import { exportService } from "../../../core/services/exportService";
 
 // Hooks & API
@@ -155,7 +156,7 @@ export default function SalesPage() {
 
 	return (
 		<div className="h-full w-full flex flex-col overflow-hidden">
-			<div className="flex-1 flex flex-col min-h-0 bg-white">
+			<div className="flex-1 flex flex-col min-h-0">
 				<DataTable
 					data={filteredTransactions}
 					columns={[
@@ -163,7 +164,7 @@ export default function SalesPage() {
 							header: "Transaction ID",
 							accessorKey: "id",
 							cell: ({ row }: any) => (
-								<span className="font-mono text-xs font-black text-slate-900">
+								<span className="font-mono text-xs font-black text-foreground">
 									{row.id}
 								</span>
 							),
@@ -172,24 +173,24 @@ export default function SalesPage() {
 							header: "Type",
 							accessorKey: "type",
 							cell: ({ row }: any) => (
-								<B.Badge
+								<Badge
 									variant={
 										row.type === "inventory_sale"
-											? "info"
+											? "primary"
 											: row.type === "delivery"
-												? "info"
+												? "secondary"
 												: "success"
 									}
 								>
 									{row.type === "inventory_sale" ? "Direct Sale" : row.type}
-								</B.Badge>
+								</Badge>
 							),
 						},
 						{
 							header: "Date & Time",
 							accessorKey: "created_at",
 							cell: ({ row }: any) => (
-								<span className="text-xs font-bold text-slate-500">
+								<span className="text-xs font-bold text-mutedForeground">
 									{new Date(row.created_at).toLocaleString()}
 								</span>
 							),
@@ -200,15 +201,13 @@ export default function SalesPage() {
 							cell: ({ row }: any) => {
 								if (row.cashier_id === "SYSTEM_INV")
 									return (
-										<span className="text-[10px] font-black italic text-slate-400">
-											#STOCK_ADJ
-										</span>
+										<Badge variant="secondary">STOCK ADJ</Badge>
 									);
 								const cashier = staffInformation.find(
 									(info) => info.staff_id === row.cashier_id,
 								);
 								return (
-									<span className="text-xs font-black text-slate-700">
+									<span className="text-xs font-black text-foreground opacity-70">
 										{cashier
 											? `${cashier.information?.firstname} ${cashier.information?.lastname}`
 											: row.cashier_id}
@@ -220,7 +219,7 @@ export default function SalesPage() {
 							header: "Amount",
 							accessorKey: "total",
 							cell: ({ row }: any) => (
-								<span className="text-xs font-black text-slate-900">
+								<span className="text-xs font-black text-foreground">
 									₱{(row.total ?? 0).toLocaleString()}
 								</span>
 							),
@@ -241,10 +240,10 @@ export default function SalesPage() {
 					isLoading={salesLoading || inventoryLoading}
 					className="border-none shadow-none rounded-none"
 					rightActions={
-						<B.Button
+						<Button
 							variant="outline"
 							size="sm"
-							className="h-9 gap-2 bg-white text-[10px] font-black uppercase tracking-widest"
+							className="h-9 gap-2"
 							onClick={async () => {
 								await exportService.exportTransactionsToPDF(
 									filteredTransactions,
@@ -262,7 +261,7 @@ export default function SalesPage() {
 						>
 							<Printer size={14} />
 							Export Ledger
-						</B.Button>
+						</Button>
 					}
 				/>
 			</div>
@@ -274,18 +273,18 @@ export default function SalesPage() {
 				description="Complete itemization & delivery audit"
 				footer={
 					<div className="flex gap-3">
-						<B.Button
-							variant="outline"
+						<Button
+							variant="secondary"
 							size="md"
 							className="flex-1"
 							onClick={() => toast.info("Printing receipt...")}
 						>
 							<Printer size={16} />
 							Print Receipt
-						</B.Button>
+						</Button>
 						{user?.staff_type === "admin" && !selectedTransaction?.is_void && (
-							<B.Button
-								variant="danger"
+							<Button
+								variant="primary"
 								size="md"
 								className="flex-1"
 								onClick={() => setIsVoiding(true)}
@@ -293,7 +292,7 @@ export default function SalesPage() {
 							>
 								<Ban size={16} />
 								{isVoidingTxn ? "Voiding..." : "Void"}
-							</B.Button>
+							</Button>
 						)}
 					</div>
 				}
@@ -335,16 +334,17 @@ export default function SalesPage() {
 						</div>
 					</div>
 					<DialogFooter>
-						<B.Button variant="ghost" onClick={() => setIsVoiding(false)}>
+						<Button variant="outline" size="sm" onClick={() => setIsVoiding(false)}>
 							Cancel
-						</B.Button>
-						<B.Button
-							variant="danger"
+						</Button>
+						<Button
+							variant="primary"
+							size="sm"
 							onClick={handleVoidTransaction}
 							disabled={!voidReason}
 						>
 							Confirm Void
-						</B.Button>
+						</Button>
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>

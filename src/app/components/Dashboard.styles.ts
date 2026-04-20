@@ -1,17 +1,19 @@
 import styled from "@emotion/styled";
+import { UnifiedCard, StatCard, Badge, StandardDetailRow } from "../../core/styles/Surfaces.styles";
 
 export const SectionHeader = styled.h3`
 	font-size: 0.625rem;
 	font-weight: 900;
 	text-transform: uppercase;
 	letter-spacing: 0.3em;
-	color: #94a3b8;
+	color: ${(props) => props.theme.colors.mutedForeground};
 	margin-bottom: 1.5rem;
 `;
 
 export const ReportHeader = styled.div`
-	padding: 1.25rem 1.5rem;
+	padding: 1.5rem 2rem;
 	border-bottom: 1px solid ${(props) => props.theme.colors.border};
+	background-color: ${(props) => props.theme.colors.glassBackground};
 `;
 
 export const StyledTable = styled.table`
@@ -60,47 +62,34 @@ export const StatusBadge = styled.span<{ status: string }>`
 			case "instore":
 			case "approved":
 				return `
-          background-color: #ECFDF5;
-          color: #059669;
+          background-color: ${props.theme.colors.success}15;
+          color: ${props.theme.colors.success};
         `;
 			case "pending":
 			case "ongoing":
 				return `
-          background-color: #FFFBEB;
-          color: #D97706;
+          background-color: ${props.theme.colors.warning}15;
+          color: ${props.theme.colors.warning};
         `;
 			case "rejected":
 			case "void":
 				return `
-          background-color: #FEF2F2;
-          color: #DC2626;
+          background-color: ${props.theme.colors.danger}15;
+          color: ${props.theme.colors.danger};
         `;
 			default:
 				return `
-          background-color: ${props.theme.colors.background};
+          background-color: ${props.theme.colors.muted}40;
           color: ${props.theme.colors.mutedForeground};
         `;
 		}
 	}}
 `;
 
-export const KPICard = styled.div`
-	display: flex;
-	align-items: center;
+export const KPICard = styled(StatCard)`
 	padding: 1.5rem;
-	background-color: ${(props) => props.theme.colors.card};
-	backdrop-filter: blur(20px);
-	border: 1px solid ${(props) => props.theme.colors.border};
-	border-radius: 1rem;
-	box-shadow: ${(props) => props.theme.shadows.sm};
-	transition:
-		transform 0.2s ease,
-		box-shadow 0.2s ease;
-
-	&:hover {
-		transform: translateY(-2px);
-		box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-	}
+	min-width: 0;
+	animation: none; // Disabling individual animations for a cleaner look
 `;
 
 export const KPIIconWrapper = styled.div`
@@ -116,22 +105,13 @@ export const KPIIconWrapper = styled.div`
 	flex-shrink: 0;
 `;
 
-export const ChartCard = styled.div`
-	background-color: ${(props) => props.theme.colors.card};
-	backdrop-filter: blur(20px);
-	border: 1px solid ${(props) => props.theme.colors.border};
-	border-radius: 1.5rem;
-	padding: 1.5rem;
-	box-shadow: ${(props) => props.theme.shadows.sm};
+export const ChartCard = styled(UnifiedCard)`
+	padding: 2rem;
 `;
 
-export const ReportCard = styled.div`
-	background-color: ${(props) => props.theme.colors.card};
-	backdrop-filter: blur(20px);
-	border: 1px solid ${(props) => props.theme.colors.border};
-	border-radius: 1.5rem;
-	overflow: hidden;
-	box-shadow: ${(props) => props.theme.shadows.sm};
+export const ReportCard = styled(UnifiedCard)`
+	padding: 0;
+	border-radius: 2rem;
 `;
 
 export const ReportIconBox = styled.div<{ color?: string }>`
@@ -142,19 +122,8 @@ export const ReportIconBox = styled.div<{ color?: string }>`
 	justify-content: center;
 	border-radius: 1rem;
 	flex-shrink: 0;
-
-	${(props: any) => {
-		switch (props.color) {
-			case "blue":
-				return "background-color: #EFF6FF; color: #2563EB;";
-			case "purple":
-				return "background-color: #FAF5FF; color: #9333EA;";
-			case "green":
-				return "background-color: #ECFDF5; color: #059669;";
-			case "orange":
-				return "background-color: #FFF7ED; color: #EA580C;";
-			default:
-				return "background-color: #F8FAFC; color: #475569;";
-		}
-	}}
+	background-color: ${(props: any) =>
+		props.color && (props.theme.colors as any)[props.color] ? `${(props.theme.colors as any)[props.color]}15` : `${props.theme.colors.primary}15`};
+	color: ${(props: any) =>
+		props.color && (props.theme.colors as any)[props.color] ? (props.theme.colors as any)[props.color] : props.theme.colors.primary};
 `;

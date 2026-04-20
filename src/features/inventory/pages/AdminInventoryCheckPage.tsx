@@ -13,10 +13,20 @@ import { useGetProductsQuery } from "../api/inventoryApi";
 import { useGetAuditLogsQuery } from "../../audit/api/auditApi";
 import { cn } from "../../../app/components/ui/utils";
 import * as B from "../../../core/styles/BaseComponents.styles";
+import { Button } from "../../../core/styles/Controls.styles";
+import { 
+	UnifiedCard, 
+	StandardGridRow, 
+	StandardDetailRow, 
+	Badge,
+	GlassPanel
+} from "../../../core/styles/Surfaces.styles";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import { ProductStatus } from "../../../core/types/inventory";
+import { useTheme } from "@emotion/react";
 
 export default function AdminInventoryCheckPage() {
+	const theme = useTheme();
 	const [activeTab, setActiveTab] = useState("floor");
 	const [searchQuery, setSearchQuery] = useState("");
 	const [statusFilter, setStatusFilter] = useState<"all" | ProductStatus>("all");
@@ -95,8 +105,8 @@ export default function AdminInventoryCheckPage() {
 			label: "Real-time Floor",
 			icon: Package,
 			content: (
-				<div className="flex flex-col h-full bg-slate-50/10">
-					<div className="px-8 py-4 border-b border-slate-50">
+				<div className="flex flex-col h-full bg-background/5">
+					<div className="px-8 py-6 border-b border-border bg-glassBackground backdrop-blur-md">
 						<UniversalTableHeader
 							searchTerm={searchQuery}
 							onSearchChange={setSearchQuery}
@@ -107,9 +117,9 @@ export default function AdminInventoryCheckPage() {
 							searchPlaceholder="Search floor items..."
 						/>
 						{isFloorFilterOpen && (
-							<div className="mt-3 flex flex-wrap items-end gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
+							<UnifiedCard className="mt-4 p-4 flex flex-wrap items-end gap-3">
 								<div className="min-w-[200px]">
-									<label className="mb-2 block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+									<label className="mb-2 block text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground">
 										Health Status
 									</label>
 									<select
@@ -117,7 +127,7 @@ export default function AdminInventoryCheckPage() {
 										onChange={(e) =>
 											setStatusFilter(e.target.value as "all" | ProductStatus)
 										}
-										className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-xs font-black uppercase tracking-widest text-slate-700 outline-none transition-colors focus:border-blue-400"
+										className="h-11 w-full rounded-xl border border-border bg-card px-4 text-xs font-black uppercase tracking-widest text-foreground outline-none transition-colors focus:border-primary/50"
 									>
 										<option value="all">All Statuses</option>
 										<option value="in_stock">In Stock</option>
@@ -125,14 +135,15 @@ export default function AdminInventoryCheckPage() {
 										<option value="out">Out Of Stock</option>
 									</select>
 								</div>
-								<button
-									type="button"
+								<Button
+									variant="outline"
 									onClick={() => setStatusFilter("all")}
-									className="h-11 rounded-xl border border-slate-200 bg-white px-4 text-[11px] font-black uppercase tracking-widest text-slate-500 transition-colors hover:border-slate-300 hover:text-slate-700"
+									size="sm"
+									className="h-11"
 								>
 									Reset Filter
-								</button>
-							</div>
+								</Button>
+							</UnifiedCard>
 						)}
 					</div>
 					<div className="flex-1 min-h-0">
@@ -153,7 +164,7 @@ export default function AdminInventoryCheckPage() {
 									header: "Item Name",
 									accessorKey: "product_name",
 									cell: ({ row }: any) => (
-										<span className="font-bold text-slate-900">
+										<span className="font-bold text-foreground">
 											{row.product_name}
 										</span>
 									),
@@ -185,7 +196,7 @@ export default function AdminInventoryCheckPage() {
 									header: "Last Verified",
 									accessorKey: "updated_at",
 									cell: () => (
-										<span className="text-[10px] text-slate-400">
+										<span className="text-[10px] text-mutedForeground">
 											Today, 09:00 AM
 										</span>
 									),
@@ -202,12 +213,12 @@ export default function AdminInventoryCheckPage() {
 			label: "Audit Reconciliation",
 			icon: ClipboardCheck,
 			content: (
-				<div className="h-full p-8 bg-slate-50/20">
+				<div className="h-full p-8 bg-background/5">
 					<div className="mb-6">
-						<h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">
+						<h3 className="text-xs font-black text-primary uppercase tracking-[0.2em]">
 							Pending Discrepancies
 						</h3>
-						<p className="text-[10px] font-bold text-slate-500 mt-1 uppercase">
+						<p className="text-[10px] font-bold text-mutedForeground mt-1 uppercase tracking-widest">
 							Review physical count deviations and authorize adjustments
 						</p>
 					</div>
@@ -245,16 +256,17 @@ export default function AdminInventoryCheckPage() {
 								header: "Action",
 								accessorKey: "actions",
 								cell: ({ row }: any) => (
-									<button
+									<Button
+										variant="primary"
+										size="sm"
 										onClick={() => setSelectedDiscrepancy(row)}
-										className="px-3 py-1 bg-slate-900 text-white text-[9px] font-black uppercase tracking-widest rounded-lg hover:bg-slate-800 transition-all"
 									>
-										Review Discrepancy
-									</button>
+										Review
+									</Button>
 								),
 							},
 						]}
-						className="bg-white rounded-xl shadow-sm border border-slate-100"
+						className="border-none shadow-none"
 					/>
 				</div>
 			),
@@ -286,10 +298,10 @@ export default function AdminInventoryCheckPage() {
 										className={cn(
 											"px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-widest border",
 											row.Action === "UPDATE"
-												? "bg-blue-50 text-blue-600 border-blue-100"
+												? "bg-primary/10 text-primary border-primary/20"
 												: row.Action === "LOGIN"
-													? "bg-slate-100 text-slate-600 border-slate-200"
-													: "bg-orange-50 text-orange-600 border-orange-100",
+													? "bg-foreground/10 text-foreground border-foreground/20"
+													: "bg-orange-500/10 text-orange-500 border-orange-500/20",
 										)}
 									>
 										{row.Action}
@@ -300,7 +312,7 @@ export default function AdminInventoryCheckPage() {
 								header: "Operator ID",
 								accessorKey: "PerformedBy",
 								cell: ({ row }: any) => (
-									<span className="font-bold text-slate-900">
+									<span className="font-bold text-foreground">
 										{row.PerformedBy}
 									</span>
 								),
@@ -309,7 +321,7 @@ export default function AdminInventoryCheckPage() {
 								header: "Target Entity",
 								accessorKey: "TableName",
 								cell: ({ row }: any) => (
-									<span className="text-slate-400 font-bold uppercase text-[10px]">
+									<span className="text-mutedForeground font-bold uppercase text-[10px]">
 										{row.TableName}
 									</span>
 								),
@@ -338,74 +350,66 @@ export default function AdminInventoryCheckPage() {
 				description="Authorize system stock adjustments"
 				footer={
 					<div className="flex gap-3 w-full">
-						<B.Button
+						<Button
 							variant="secondary"
 							onClick={() => setSelectedDiscrepancy(null)}
 							className="flex-1"
 						>
 							Discard
-						</B.Button>
-						<B.Button
+						</Button>
+						<Button
 							variant="primary"
 							onClick={() => setSelectedDiscrepancy(null)}
 							className="flex-1"
 						>
-							Authorize Adjustment
-						</B.Button>
+							Authorize
+						</Button>
 					</div>
 				}
 			>
 				{selectedDiscrepancy && (
-					<div className="space-y-8">
-						<div className="p-6 bg-slate-50 rounded-xl border border-slate-100">
-							<span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">
+					<div className="space-y-6 p-2">
+						<GlassPanel className="p-6">
+							<span className="text-[9px] font-black uppercase tracking-[0.2em] text-primary block mb-3">
 								Item Affected
 							</span>
-							<h3 className="text-lg font-black text-slate-900 tracking-tight uppercase">
+							<h3 className="text-xl font-black text-foreground tracking-tight uppercase leading-tight">
 								{selectedDiscrepancy.item}
 							</h3>
-							<p className="text-[10px] font-bold text-blue-600 mt-1 uppercase">
+							<p className="text-[10px] font-bold text-mutedForeground mt-2 uppercase tracking-widest">
 								SKU: {selectedDiscrepancy.sku}
 							</p>
-						</div>
+						</GlassPanel>
 
-						<div className="grid grid-cols-2 gap-4">
-							<div className="p-4 bg-white border border-slate-100 rounded-lg">
-								<span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">
-									System Qty
-								</span>
-								<div className="text-lg font-black text-slate-900">
-									{selectedDiscrepancy.systemQty}
-								</div>
+						<StandardGridRow>
+							<div className="field">
+								<span className="label">System Qty</span>
+								<div className="value">{selectedDiscrepancy.systemQty}</div>
 							</div>
-							<div className="p-4 bg-white border border-slate-100 rounded-lg">
-								<span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">
-									Physical Qty
-								</span>
-								<div className="text-lg font-black text-slate-900">
-									{selectedDiscrepancy.physicalQty}
-								</div>
+							<div className="field">
+								<span className="label">Physical Qty</span>
+								<div className="value">{selectedDiscrepancy.physicalQty}</div>
 							</div>
-						</div>
+						</StandardGridRow>
 
-						<div
+						<UnifiedCard
 							className={cn(
-								"p-6 rounded-xl border flex items-center justify-between",
+								"p-6 flex items-center justify-between",
 								selectedDiscrepancy.variance > 0
-									? "bg-emerald-50 border-emerald-100"
-									: "bg-rose-50 border-rose-100",
+									? "border-emerald-500/20 bg-emerald-500/5"
+									: "border-rose-500/20 bg-rose-500/5",
 							)}
 						>
 							<div>
-								<span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-1">
+								<span className="text-[10px] font-black uppercase tracking-widest text-mutedForeground block mb-1">
 									Stock Variation
 								</span>
 								<div
 									className={cn(
 										"text-2xl font-black",
 										selectedDiscrepancy.variance > 0
-											? "text-emerald-600"
-											: "text-rose-600",
+											? "text-emerald-500"
+											: "text-rose-500",
 									)}
 								>
 									{selectedDiscrepancy.variance > 0
@@ -419,35 +423,35 @@ export default function AdminInventoryCheckPage() {
 							) : (
 								<AlertCircle className="text-rose-500" size={32} />
 							)}
-						</div>
+						</UnifiedCard>
 
 						<div className="space-y-4">
-							<h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+							<h4 className="text-[10px] font-black uppercase tracking-widest text-mutedForeground opacity-50">
 								Report Details
 							</h4>
-							<div className="space-y-3">
-								<div className="flex items-center justify-between text-[10px]">
-									<span className="font-bold text-slate-400">REPORTED BY</span>
-									<span className="font-black text-slate-900 uppercase">
+							<div className="space-y-0">
+								<StandardDetailRow>
+									<span className="label">REPORTED BY</span>
+									<span className="value uppercase">
 										{selectedDiscrepancy.reportedBy}
 									</span>
-								</div>
-								<div className="flex items-center justify-between text-[10px]">
-									<span className="font-bold text-slate-400">TIMESTAMP</span>
-									<span className="font-black text-slate-900">
+								</StandardDetailRow>
+								<StandardDetailRow>
+									<span className="label">TIMESTAMP</span>
+									<span className="value">
 										{new Date(selectedDiscrepancy.reportedAt).toLocaleString()}
 									</span>
-								</div>
+								</StandardDetailRow>
 							</div>
 						</div>
 
-						<div className="p-4 bg-amber-50 border border-amber-100 rounded-lg flex gap-3">
+						<GlassPanel className="p-4 flex gap-3 border-amber-500/20 bg-amber-500/5">
 							<AlertCircle className="text-amber-500 shrink-0" size={16} />
-							<p className="text-[9px] font-bold text-amber-900 uppercase leading-relaxed">
+							<p className="text-[10px] font-bold text-amber-500 uppercase leading-relaxed tracking-wider">
 								Authorizing this adjustment will create a corrective inventory
 								transaction and update the master registry.
 							</p>
-						</div>
+						</GlassPanel>
 					</div>
 				)}
 			</RightDrawer>

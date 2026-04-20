@@ -1,11 +1,10 @@
 import styled from "@emotion/styled";
-import { theme } from "../../../core/styles/theme";
 
 export const POSLayout = styled.div`
 	display: grid;
 	height: 100%;
-	background-color: ${theme.colors.background};
-	color: ${theme.colors.foreground};
+	background-color: ${(props) => props.theme.colors.background};
+	color: ${(props) => props.theme.colors.foreground};
 
 	@media (min-width: 1024px) {
 		/* 70/30 Split for expert high-density usage */
@@ -16,13 +15,13 @@ export const POSLayout = styled.div`
 export const MainArea = styled.div`
 	display: flex;
 	flex-direction: column;
-	background-color: ${theme.colors.background};
+	background-color: ${(props) => props.theme.colors.background};
 	overflow: hidden;
 `;
 
 export const POSHeader = styled.div`
-	border-bottom: 1px solid ${theme.colors.border};
-	background-color: ${theme.colors.background};
+	border-bottom: 1px solid ${(props) => props.theme.colors.border};
+	background-color: ${(props) => props.theme.colors.background};
 	padding: 2rem;
 `;
 
@@ -33,8 +32,8 @@ export const HeaderContent = styled.div`
 `;
 
 export const CategoryNav = styled.div`
-	border-bottom: 1px solid ${theme.colors.border};
-	background-color: ${theme.colors.muted};
+	border-bottom: 1px solid ${(props) => props.theme.colors.border};
+	background-color: ${(props) => props.theme.colors.muted};
 	padding: 1rem 2rem;
 `;
 
@@ -51,16 +50,16 @@ export const CategoryList = styled.div`
 		background: transparent;
 	}
 	&::-webkit-scrollbar-thumb {
-		background: ${theme.colors.border};
-		border-radius: ${theme.borderRadius.full};
+		background: ${(props) => props.theme.colors.border};
+		border-radius: ${(props) => props.theme.borderRadius.full};
 	}
 `;
 
 export const CategoryButton = styled.button<{ active: boolean }>`
-	border-radius: ${theme.borderRadius.xl};
+	border-radius: ${(props) => props.theme.borderRadius.xl};
 	padding: 0.625rem 1.5rem;
 	font-size: 0.75rem;
-	font-weight: ${theme.typography.fontWeight.bold};
+	font-weight: ${(props) => props.theme.typography.fontWeight.bold};
 	text-transform: uppercase;
 	letter-spacing: 0.1em;
 	transition: all 0.2s ease;
@@ -75,17 +74,17 @@ export const CategoryButton = styled.button<{ active: boolean }>`
 	${(props) =>
 		props.active
 			? `
-    background-color: ${theme.colors.status.info};
-    color: ${theme.colors.white};
-    box-shadow: 0 4px 12px ${theme.colors.status.info}40;
+    background-color: ${props.theme.colors.status.info};
+    color: ${props.theme.colors.white};
+    box-shadow: 0 4px 12px ${props.theme.colors.status.info}40;
   `
 			: `
-    background-color: ${theme.colors.muted};
-    color: ${theme.colors.mutedForeground};
-    border-color: ${theme.colors.border};
+    background-color: ${props.theme.colors.muted};
+    color: ${props.theme.colors.mutedForeground};
+    border-color: ${props.theme.colors.border};
     &:hover {
-      background-color: ${theme.colors.border};
-      color: ${theme.colors.foreground};
+      background-color: ${props.theme.colors.border};
+      color: ${props.theme.colors.foreground};
     }
   `}
 `;
@@ -94,7 +93,7 @@ export const ProductArea = styled.div`
 	flex: 1;
 	overflow-y: auto;
 	padding: 2rem;
-	background-color: ${theme.colors.background};
+	background-color: ${(props) => props.theme.colors.background};
 
 	&::-webkit-scrollbar {
 		width: 6px;
@@ -103,8 +102,8 @@ export const ProductArea = styled.div`
 		background: transparent;
 	}
 	&::-webkit-scrollbar-thumb {
-		background: ${theme.colors.border};
-		border-radius: ${theme.borderRadius.full};
+		background: ${(props) => props.theme.colors.border};
+		border-radius: ${(props) => props.theme.borderRadius.full};
 	}
 `;
 
@@ -117,22 +116,22 @@ export const SearchBox = styled.div`
 		left: 1.5rem;
 		top: 50%;
 		transform: translateY(-50%);
-		color: ${theme.colors.mutedForeground};
+		color: ${(props) => props.theme.colors.mutedForeground};
 		pointer-events: none;
 	}
 
 	input {
-		background-color: ${theme.colors.muted} !important;
-		border: 2px solid ${theme.colors.border} !important;
-		color: ${theme.colors.white} !important;
+		background-color: ${(props) => props.theme.colors.muted} !important;
+		border: 2px solid ${(props) => props.theme.colors.border} !important;
+		color: ${(props) => props.theme.colors.foreground} !important;
 		padding-left: 4.5rem !important;
 		height: 4.5rem !important;
 		font-size: 1.5rem !important;
 		border-radius: 2rem !important;
 
 		&:focus {
-			border-color: ${theme.colors.status.info} !important;
-			box-shadow: 0 0 20px ${theme.colors.status.info}20 !important;
+			border-color: ${(props) => props.theme.colors.status.info} !important;
+			box-shadow: 0 0 20px ${(props) => props.theme.colors.status.info}20 !important;
 		}
 	}
 `;
@@ -142,21 +141,21 @@ export const VoidButton = styled.button`
 	align-items: center;
 	justify-content: center;
 	gap: 0.5rem;
-	border-radius: ${theme.borderRadius.xl};
-	border: 1px solid ${theme.colors.red[700]}40;
-	background-color: ${theme.colors.red[700]}20;
+	border-radius: ${(props) => props.theme.borderRadius.xl};
+	border: 1px solid ${(props) => props.theme.colors.red[700]}40;
+	background-color: ${(props) => props.theme.colors.red[700]}20;
 	padding: 0.75rem 1.25rem;
 	font-size: 0.75rem;
-	font-weight: ${theme.typography.fontWeight.bold};
-	color: ${theme.colors.red[400]};
+	font-weight: ${(props) => props.theme.typography.fontWeight.bold};
+	color: ${(props) => props.theme.colors.red[400]};
 	text-transform: uppercase;
 	letter-spacing: 0.1em;
 	transition: all 0.2s ease;
 	cursor: pointer;
 
 	&:hover {
-		background-color: ${theme.colors.red[700]}40;
-		color: ${theme.colors.red[300]};
+		background-color: ${(props) => props.theme.colors.red[700]}40;
+		color: ${(props) => props.theme.colors.red[300]};
 	}
 `;
 
@@ -164,13 +163,13 @@ export const CartArea = styled.div`
 	display: flex;
 	flex-direction: column;
 	height: 100%;
-	background-color: ${theme.colors.muted};
-	border-left: 1px solid ${theme.colors.border};
+	background-color: ${(props) => props.theme.colors.muted};
+	border-left: 1px solid ${(props) => props.theme.colors.border};
 `;
 
 export const CartHeader = styled.div`
 	padding: 2rem;
-	border-bottom: 1px solid ${theme.colors.border};
+	border-bottom: 1px solid ${(props) => props.theme.colors.border};
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -178,8 +177,8 @@ export const CartHeader = styled.div`
 
 export const CartFooter = styled.div`
 	padding: 2rem;
-	background-color: ${theme.colors.background};
-	border-top: 1px solid ${theme.colors.border};
+	background-color: ${(props) => props.theme.colors.background};
+	border-top: 1px solid ${(props) => props.theme.colors.border};
 	display: flex;
 	flex-direction: column;
 	gap: 1.5rem;

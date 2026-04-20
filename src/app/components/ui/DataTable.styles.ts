@@ -6,16 +6,16 @@ export const TableRoot = styled.div`
   height: 100%;
   width: 100%;
   background-color: ${(props) => props.theme.colors.card};
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   overflow: hidden;
   border: 1px solid ${(props) => props.theme.colors.border};
-  border-radius: 1.5rem;
+  border-radius: 2rem;
   transition: ${(props) => props.theme.transitions.default};
   box-shadow: ${(props) =>
     props.theme.mode === "dark"
-      ? "0 4px 20px rgba(0, 0, 0, 0.15)"
-      : "0 4px 20px rgba(8, 28, 61, 0.08)"};
+      ? props.theme.shadows.lg
+      : props.theme.shadows.md};
 `;
 
 export const Toolbar = styled.div`
@@ -50,16 +50,12 @@ export const TableRow = styled.tr<{ $isSelected?: boolean }>`
   cursor: pointer;
   border-bottom: 1px solid ${(props) => props.theme.colors.border};
   background-color: ${(props) => {
-    const isDark = props.theme.mode === "dark";
-    if (props.$isSelected) return isDark ? "rgba(255, 255, 255, 0.05)" : "rgba(8, 28, 61, 0.05)";
+    if (props.$isSelected) return props.theme.colors.primary + "15";
     return "transparent";
   }};
 
   &:hover {
-    background-color: ${(props) =>
-      props.theme.mode === "dark"
-        ? "rgba(255, 255, 255, 0.02)"
-        : "rgba(8, 28, 61, 0.02)"};
+    background-color: ${(props) => props.theme.colors.muted};
     filter: brightness(1.05);
     transform: none; 
   }
@@ -69,10 +65,10 @@ export const TableCellContent = styled.span`
   font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: -0.01em;
-  color: ${(props) => props.theme.colors.foreground}e6; // 90% opacity
+  color: ${(props) => props.theme.colors.foreground};
 
   tr:hover & {
-    color: ${(props) => props.theme.colors.foreground};
+    color: ${(props) => props.theme.colors.primary};
   }
 `;
 

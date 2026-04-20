@@ -26,7 +26,20 @@ const common = {
 	},
 	transitions: {
 		default: "all 0.5s cubic-bezier(0.16, 1, 0.3, 1)",
-		fast: "all 0.2s ease",
+		fast: "all 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
+		slow: "all 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
+		bounce: "all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)",
+	},
+	animations: {
+		durations: {
+			fast: "0.2s",
+			default: "0.5s",
+			slow: "0.8s",
+		},
+		curves: {
+			standard: "cubic-bezier(0.16, 1, 0.3, 1)",
+			bounce: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+		},
 	},
 };
 

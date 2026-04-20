@@ -7,8 +7,15 @@ import {
 	Warehouse as WarehouseIcon,
 } from "lucide-react";
 import * as B from "../../../core/styles/BaseComponents.styles";
+import { Button } from "../../../core/styles/Controls.styles";
+import { 
+	StatCard, 
+	InteractiveCard, 
+	StandardDetailRow 
+} from "../../../core/styles/Surfaces.styles";
 import { cn } from "../../../app/components/ui/utils";
 import { Skeleton } from "../../../app/components/ui/skeleton";
+import { useTheme } from "@emotion/react";
 
 interface InventoryOverviewProps {
 	inventoryHealth: any[];
@@ -31,6 +38,7 @@ export default function InventoryOverview({
 	isAdmin,
 	loading,
 }: InventoryOverviewProps) {
+	const theme = useTheme();
 	const stockSummaryData = useMemo(
 		() => [
 			{
@@ -61,59 +69,40 @@ export default function InventoryOverview({
 	);
 
 	return (
-		<div className="p-8 overflow-auto h-full custom-scrollbar bg-slate-50/20">
+		<div className="p-8 overflow-auto h-full custom-scrollbar bg-background/5">
 			<div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
-				{stockSummaryData.map((stat) => (
-					<div
-						key={stat.category}
-						className="p-6 bg-white border border-slate-100 rounded-3xl shadow-sm group hover:shadow-md transition-all"
-					>
-						<div className="flex items-center justify-between mb-4">
-							<div
-								className={cn(
-									"h-10 w-10 rounded-xl flex items-center justify-center transition-colors",
-									stat.status === "OPTIMAL"
-										? "bg-emerald-50 text-emerald-500"
-										: stat.status === "WARNING"
-											? "bg-amber-50 text-amber-500"
-											: stat.status === "CRITICAL"
-												? "bg-rose-50 text-rose-500"
-												: "bg-slate-50 text-slate-400",
-								)}
-							>
-								<Box size={18} />
-							</div>
-							<ArrowUpRight
-								size={14}
-								className="text-slate-300 group-hover:text-slate-400"
-							/>
-						</div>
-						<p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">
-							{stat.category}
-						</p>
-						<p className="text-2xl font-black text-slate-900">
-							{stat.count.toLocaleString()}
-						</p>
-					</div>
+				{stockSummaryData.map((stat, idx) => (
+					<StatCard
+						key={idx}
+						title={stat.category}
+						value={stat.count.toLocaleString()}
+						icon={Box}
+						trend={{
+							value: 0,
+							isUp: true,
+							label: stat.status
+						}}
+					/>
 				))}
 			</div>
 
-			<div className="mb-4 flex items-center justify-between">
+			<div className="mb-6 flex items-center justify-between">
 				<div>
-					<h3 className="text-lg font-black text-slate-900 tracking-tight">
+					<h3 className="text-xl font-black text-foreground tracking-tight">
 						Active Inventory Nodes
 					</h3>
-					<p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-1">
+					<p className="text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground mt-1">
 						Cross-Warehouse Valuation & Health
 					</p>
 				</div>
 				{isAdmin && (
-					<B.Button
-						variant="secondary"
+					<Button
+						variant="primary"
 						onClick={onOpenAddWarehouse}
+						size="sm"
 					>
 						Initialize Node
-					</B.Button>
+					</Button>
 				)}
 			</div>
 
@@ -124,51 +113,44 @@ export default function InventoryOverview({
 					))
 				) : (
 					warehouseValuations.map((w: any) => (
-						<div
+						<InteractiveCard
 							key={w.warehouse_id}
 							onClick={() => {
 								setSelectedWarehouseId(w.warehouse_id);
 								setActiveTab("warehouses");
 							}}
-							className="p-6 bg-white border border-slate-100 rounded-3xl shadow-sm hover:border-blue-200 transition-all cursor-pointer group relative overflow-hidden"
+							className="p-6"
 						>
-							<div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity">
-								<ArrowRight size={16} className="text-blue-500" />
-							</div>
-							<div className="flex items-start gap-4 mb-6">
-								<div className="h-12 w-12 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:bg-blue-50 group-hover:text-blue-500 transition-colors">
+							<div className="flex items-start gap-4 mb-8">
+								<div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300">
 									<WarehouseIcon size={24} />
 								</div>
 								<div>
-									<h5 className="font-black text-slate-900 group-hover:text-blue-600 truncate">
+									<h5 className="font-black text-foreground group-hover:text-primary transition-colors leading-tight">
 										{w.warehouse_name}
 									</h5>
-									<p className="text-[10px] font-medium text-slate-400 truncate max-w-[150px]">
+									<p className="text-[10px] font-bold text-mutedForeground truncate max-w-[150px] mt-1 uppercase tracking-widest">
 										{warehouses.find(
 											(wh) => wh.warehouse_id === w.warehouse_id,
 										)?.location_address || "Physical Node"}
 									</p>
 								</div>
 							</div>
-							<div className="space-y-4">
-								<div className="flex items-center justify-between">
-									<span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-										Total Valuation
-									</span>
-									<span className="text-sm font-black text-slate-900">
+							<div className="space-y-0">
+								<StandardDetailRow>
+									<span className="label">Total Valuation</span>
+									<span className="value">
 										₱{w.monetary_value.toLocaleString()}
 									</span>
-								</div>
-								<div className="flex items-center justify-between">
-									<span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-										Resource Count
-									</span>
-									<span className="text-sm font-black text-slate-900">
+								</StandardDetailRow>
+								<StandardDetailRow>
+									<span className="label">Resource Count</span>
+									<span className="value">
 										{w.total_items} SKU
 									</span>
-								</div>
+								</StandardDetailRow>
 							</div>
-						</div>
+						</InteractiveCard>
 					))
 				)}
 			</div>

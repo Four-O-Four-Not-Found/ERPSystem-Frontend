@@ -22,6 +22,12 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "../../../app/components/ui/tooltip";
+import { 
+	StatCard, 
+	Badge, 
+	UnifiedCard 
+} from "../../../core/styles/Surfaces.styles";
+import { useTheme } from "@emotion/react";
 
 // Components
 import PageLayout7030 from "../../../app/components/layout/PageLayout7030";
@@ -36,6 +42,7 @@ import { useFinancePage } from "../hooks/useFinancePage";
 import * as B from "../../../core/styles/BaseComponents.styles";
 
 export default function FinancePage() {
+	const theme = useTheme();
 	const { user } = useAuth();
 	const isAdmin = user?.staff_type === "admin";
 
@@ -90,27 +97,16 @@ export default function FinancePage() {
 			label: "Overview",
 			icon: LayoutGrid,
 			content: (
-				<div className="p-5 overflow-auto h-full custom-scrollbar bg-slate-50/20">
-					<div className="grid grid-cols-4 gap-4 mb-6">
-						{summaryData.map((item: any, idx: number) => {
-							const Icon = item.icon;
-							return (
-								<div
-									key={idx}
-									className="p-5 bg-white border border-slate-200 rounded-xl flex flex-col gap-3 shadow-sm hover:border-slate-300 transition-all"
-								>
-									<div className="flex items-center justify-between text-slate-500">
-										<span className="text-[10px] font-black uppercase tracking-widest">
-											{item.label}
-										</span>
-										<Icon size={14} />
-									</div>
-									<div className="font-black text-2xl text-slate-900 tracking-tight">
-										{item.value}
-									</div>
-								</div>
-							);
-						})}
+				<div className="p-8 overflow-auto h-full custom-scrollbar bg-background/5">
+					<div className="grid grid-cols-4 gap-6 mb-8">
+						{summaryData.map((item: any, idx: number) => (
+							<StatCard
+								key={idx}
+								title={item.label}
+								value={item.value}
+								icon={item.icon}
+							/>
+						))}
 					</div>
 					<DataTable
 						data={fiscalSummary}
@@ -120,18 +116,18 @@ export default function FinancePage() {
 								accessorKey: "metric",
 								cell: ({ row }: any) => (
 									<div className="flex items-center gap-2">
-										<span className="font-medium text-slate-600">
+										<span className="font-bold text-foreground">
 											{row.metric}
 										</span>
 										<Tooltip>
 											<TooltipTrigger asChild>
-												<button className="text-slate-400 hover:text-slate-600 transition-colors">
+												<button className="text-mutedForeground hover:text-primary transition-colors">
 													<Info size={14} />
 												</button>
 											</TooltipTrigger>
 											<TooltipContent
 												side="right"
-												className="max-w-[200px] text-[10px] font-medium leading-relaxed bg-slate-900 text-white"
+												className="max-w-[200px] text-[10px] font-medium leading-relaxed bg-foreground text-background"
 											>
 												{row.description}
 											</TooltipContent>
@@ -143,7 +139,7 @@ export default function FinancePage() {
 								header: "Performance Value",
 								accessorKey: "value",
 								cell: ({ row }: any) => (
-									<span className="font-black text-slate-900 uppercase tracking-widest">
+									<span className="font-black text-foreground uppercase tracking-widest">
 										{row.value}
 									</span>
 								),
@@ -152,20 +148,19 @@ export default function FinancePage() {
 								header: "Status",
 								accessorKey: "status",
 								cell: ({ row }: any) => (
-									<span
-										className={cn(
-											"text-[10px] font-black uppercase tracking-widest",
+									<Badge
+										variant={
 											row.status === "OPTIMAL"
-												? "text-emerald-500"
+												? "success"
 												: row.status === "INFLOW"
-													? "text-blue-500"
+													? "success"
 													: row.status === "LIABILITY"
-														? "text-rose-500"
-														: "text-slate-400",
-										)}
+														? "danger"
+														: "secondary"
+										}
 									>
 										{row.status}
-									</span>
+									</Badge>
 								),
 							},
 						]}
@@ -202,16 +197,11 @@ export default function FinancePage() {
 									header: "Fiscal Status",
 									accessorKey: "status",
 									cell: ({ row }: any) => (
-										<span
-											className={cn(
-												"px-3 py-1 rounded-md text-[9px] font-black uppercase tracking-widest",
-												row.status === "overdue"
-													? "bg-rose-50 text-rose-500"
-													: "bg-emerald-50 text-emerald-500",
-											)}
+										<Badge
+											variant={row.status === "overdue" ? "danger" : "success"}
 										>
 											{row.status}
-										</span>
+										</Badge>
 									),
 								},
 							]}
@@ -246,16 +236,11 @@ export default function FinancePage() {
 									header: "Settlement State",
 									accessorKey: "status",
 									cell: ({ row }: any) => (
-										<span
-											className={cn(
-												"px-3 py-1 rounded-md text-[9px] font-black uppercase tracking-widest",
-												row.status === "overdue"
-													? "bg-rose-50 text-rose-500"
-													: "bg-blue-50 text-blue-500",
-											)}
+										<Badge
+											variant={row.status === "overdue" ? "danger" : "success"}
 										>
 											{row.status}
-										</span>
+										</Badge>
 									),
 								},
 							]}
@@ -304,9 +289,7 @@ export default function FinancePage() {
 								header: "Action",
 								accessorKey: "action",
 								cell: ({ row }: any) => (
-									<span className="font-black uppercase text-indigo-600">
-										{row.action}
-									</span>
+									<Badge variant="info">{row.action}</Badge>
 								),
 							},
 							{ header: "Operator", accessorKey: "performed_by" },

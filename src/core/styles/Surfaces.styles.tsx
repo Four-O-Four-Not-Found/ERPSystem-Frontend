@@ -1,0 +1,268 @@
+import React from "react";
+import styled from "@emotion/styled";
+import { cn } from "../../app/components/ui/utils";
+
+export const UnifiedCard = styled.div<{ padding?: string; elevated?: boolean }>`
+	background-color: ${(props) => props.theme.colors.card};
+	backdrop-filter: blur(20px);
+	-webkit-backdrop-filter: blur(20px);
+	border-radius: 2rem;
+	border: 1px solid ${(props) => props.theme.colors.border};
+	padding: ${(props) => props.padding || "2rem"};
+	transition: ${(props) => props.theme.transitions.default};
+	container-type: inline-size;
+	min-width: min-content;
+	box-shadow: ${(props) =>
+		props.elevated
+			? props.theme.mode === "dark"
+				? "0 20px 40px rgba(0, 0, 0, 0.4)"
+				: "0 20px 40px rgba(8, 28, 61, 0.12)"
+			: props.theme.mode === "dark"
+				? "0 4px 20px rgba(0, 0, 0, 0.15)"
+				: "0 4px 20px rgba(8, 28, 61, 0.08)"};
+	overflow: hidden;
+	flex-shrink: 0;
+
+	&:hover {
+		filter: brightness(1.02);
+		${(props) => props.elevated && "transform: translateY(-2px);"}
+	}
+`;
+
+export const InteractiveCard = styled(UnifiedCard)`
+	cursor: pointer;
+	border-color: ${(props) => props.theme.colors.border};
+	background-color: ${(props) =>
+		props.theme.mode === "dark"
+			? "rgba(255, 255, 255, 0.01)"
+			: "rgba(255, 255, 255, 0.4)"};
+
+	&:hover {
+		background-color: ${(props) =>
+			props.theme.mode === "dark"
+				? "rgba(255, 255, 255, 0.03)"
+				: "rgba(255, 255, 255, 0.8)"};
+		border-color: ${(props) => props.theme.colors.primary}44;
+		transform: translateX(4px);
+	}
+`;
+
+const StatCardWrapper = styled(UnifiedCard)`
+	display: flex;
+	flex-direction: column;
+	gap: 1.5rem;
+	background-color: ${(props) =>
+		props.theme.mode === "dark"
+			? "rgba(255, 255, 255, 0.02)"
+			: "rgba(255, 255, 255, 0.4)"}; // Lighter matte for stat cards
+	padding: 2rem;
+	animation: slideInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+	min-width: 260px;
+	width: 100%;
+
+	&:hover {
+		background-color: ${(props) =>
+			props.theme.mode === "dark"
+				? "rgba(255, 255, 255, 0.04)"
+				: "rgba(255, 255, 255, 0.7)"}; // Matte hover tint
+		border-color: ${(props) => props.theme.colors.primary}44;
+		transform: scale(1.02);
+	}
+
+	@keyframes slideInUp {
+		from {
+			opacity: 0;
+			transform: translateY(20px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	.label {
+		font-size: 0.625rem;
+		color: ${(props) => props.theme.colors.mutedForeground};
+		font-weight: 900;
+		text-transform: uppercase;
+		letter-spacing: 0.15em;
+	}
+
+	.value {
+		font-size: 1.75rem;
+		font-weight: 950;
+		color: ${(props) => props.theme.colors.foreground};
+		margin-top: 0.5rem;
+		letter-spacing: -0.04em;
+		line-height: 1;
+	}
+`;
+
+interface StatCardProps {
+	title: string;
+	value: string | number;
+	icon?: any;
+	trend?: {
+		value: number;
+		isUp: boolean;
+		label?: string;
+	};
+	className?: string;
+	elevated?: boolean;
+	padding?: string;
+}
+
+export const StatCard = ({ title, value, icon: Icon, trend, ...props }: StatCardProps) => {
+	return (
+		<StatCardWrapper {...props}>
+			<div className="flex items-center justify-between">
+				<span className="label">{title}</span>
+				{Icon && <Icon size={18} className="text-mutedForeground opacity-40" />}
+			</div>
+			<div>
+				<div className="value">{value}</div>
+				{trend && (
+					<div className="flex items-center gap-1.5 mt-2">
+						<span
+							className={cn(
+								"text-[9px] font-black uppercase tracking-widest",
+								trend.isUp ? "text-emerald-500" : "text-rose-500",
+							)}
+						>
+							{trend.isUp ? "+" : "-"}
+							{trend.value}%
+						</span>
+						<span className="text-[9px] font-bold text-mutedForeground uppercase tracking-widest">
+							{trend.label || "vs prev"}
+						</span>
+					</div>
+				)}
+			</div>
+		</StatCardWrapper>
+	);
+};
+
+export const Badge = styled.span<{
+	variant?: "success" | "warning" | "danger" | "info" | "default" | "error" | "primary" | "secondary";
+}>`
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	padding: 0.375rem 0.75rem;
+	font-size: 0.625rem;
+	font-weight: 900;
+	border-radius: 9999px;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	transition: all 0.3s ease;
+
+	${(props) => {
+		const isDark = props.theme.mode === "dark";
+		const variant = props.variant || "default";
+		
+		// Map 'danger' to 'error' and handle 'primary'/'secondary'
+		let color: string;
+		if (variant === "default") {
+			color = props.theme.colors.mutedForeground;
+		} else if (variant === "danger") {
+			color = props.theme.colors.status.error;
+		} else if (variant === "error") {
+			color = props.theme.colors.status.error;
+		} else if (variant === "primary") {
+			color = props.theme.colors.primary;
+		} else if (variant === "secondary") {
+			color = props.theme.colors.mutedForeground;
+		} else if (variant === "success" || variant === "warning" || variant === "info") {
+			color = props.theme.colors.status[variant];
+		} else {
+			color = props.theme.colors.mutedForeground;
+		}
+
+		return `
+      background-color: ${color}15;
+      color: ${color};
+      border: 1px solid ${color}30;
+    `;
+	}}
+`;
+
+export const GlassPanel = styled.div`
+	background: ${(props) => props.theme.colors.glassBackground};
+	backdrop-filter: blur(16px);
+	-webkit-backdrop-filter: blur(16px);
+	border: 1px solid ${(props) => props.theme.colors.glassBorder};
+	border-radius: 1.5rem;
+	box-shadow: ${(props) =>
+		props.theme.mode === "dark"
+			? "0 8px 32px rgba(0, 0, 0, 0.2)"
+			: "0 8px 32px rgba(8, 28, 61, 0.05)"};
+`;
+
+export const Card = UnifiedCard; // Alias for backward compatibility
+
+export const StandardDetailRow = styled.div`
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 1rem 0;
+	border-bottom: 1px solid ${(props) => props.theme.colors.border};
+
+	&:last-child {
+		border-bottom: none;
+	}
+
+	.label {
+		font-size: 0.75rem;
+		font-weight: 900;
+		text-transform: uppercase;
+		letter-spacing: 0.1em;
+		color: ${(props) => props.theme.colors.mutedForeground};
+		flex-shrink: 0;
+	}
+
+	.value {
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: ${(props) => props.theme.colors.foreground};
+		text-align: right;
+		&.mono {
+			font-family: ${(props) => props.theme.typography.monoFamily};
+		}
+	}
+`;
+
+export const StandardGridRow = styled.div`
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 1.5rem;
+	padding: 1rem 0;
+	border-bottom: 1px solid ${(props) => props.theme.colors.border};
+
+	&:last-child {
+		border-bottom: none;
+	}
+
+	.field {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+
+	.label {
+		font-size: 0.625rem;
+		font-weight: 950;
+		text-transform: uppercase;
+		letter-spacing: 0.15em;
+		color: ${(props) => props.theme.colors.mutedForeground};
+	}
+
+	.value {
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: ${(props) => props.theme.colors.foreground};
+		word-break: break-all;
+		&.mono {
+			font-family: ${(props) => props.theme.typography.monoFamily};
+		}
+	}
+`;

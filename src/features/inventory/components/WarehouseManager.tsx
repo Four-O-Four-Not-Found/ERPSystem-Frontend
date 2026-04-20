@@ -106,33 +106,33 @@ export default function WarehouseManager({
 	return (
 		<div className={cn("flex h-full overflow-hidden transition-all duration-300", isSidebarCollapsed ? "gap-0" : "")}>
 			{/* Node Sidebar */}
-			<div className={cn("border-r border-slate-100 flex flex-col bg-slate-50/50 shrink-0 transition-all duration-300", isSidebarCollapsed ? "w-20" : "w-72")}>
-				<div className="p-6 border-b border-slate-100 bg-white relative">
+			<div className={cn("border-r border-border flex flex-col bg-background/40 shrink-0 transition-all duration-300", isSidebarCollapsed ? "w-20" : "w-72")}>
+				<div className="p-6 border-b border-border bg-card relative">
 					<div className={cn("flex items-center justify-between mb-4", isSidebarCollapsed && "justify-center mb-6")}>
 						{!isSidebarCollapsed && (
-							<h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+							<h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground">
 								Active Nodes
 							</h4>
 						)}
 						<button
 							onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-							className={cn("h-6 w-6 rounded-lg bg-slate-50 text-slate-400 flex items-center justify-center hover:bg-slate-100 hover:text-slate-600 transition-colors", isSidebarCollapsed && "absolute -right-3 top-8 z-10 border border-slate-100 shadow-sm bg-white")}
+							className={cn("h-6 w-6 rounded-lg bg-muted text-mutedForeground flex items-center justify-center hover:bg-border transition-colors", isSidebarCollapsed && "absolute -right-3 top-8 z-10 border border-border shadow-sm bg-card")}
 						>
 							{isSidebarCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
 						</button>
 						{!isSidebarCollapsed && isAdmin && (
-							<button onClick={onOpenAddNode} className="hover:text-blue-600 ml-2">
+							<button onClick={onOpenAddNode} className="hover:text-primary ml-2">
 								<Plus size={14} />
 							</button>
 						)}
 					</div>
 					{!isSidebarCollapsed && (
 						<div className="relative">
-							<SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300" size={14} />
+							<SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-mutedForeground/60" size={14} />
 							<input
 								type="text"
 								placeholder="Filter nodes..."
-								className="w-full h-10 pl-9 pr-4 rounded-xl border border-slate-100 text-[11px] font-bold outline-none focus:border-blue-400"
+								className="w-full h-10 pl-9 pr-4 rounded-xl border border-border bg-background/50 text-[11px] font-bold outline-none focus:border-primary"
 							/>
 						</div>
 					)}
@@ -144,22 +144,22 @@ export default function WarehouseManager({
 							onClick={() => setSelectedWarehouseId(w.warehouse_id)}
 							className={cn(
 								"w-full p-4 rounded-2xl flex items-center gap-4 transition-all text-left group",
-								Number(selectedWarehouseId) === w.warehouse_id ? "bg-white shadow-sm border border-slate-100" : "hover:bg-slate-100/50",
+								Number(selectedWarehouseId) === w.warehouse_id ? "bg-card shadow-sm border border-border" : "hover:bg-muted/50",
 								isSidebarCollapsed && "justify-center p-2"
 							)}
 						>
 							<div className={cn(
 								"h-10 w-10 rounded-xl flex items-center justify-center transition-colors shrink-0",
-								Number(selectedWarehouseId) === w.warehouse_id ? "bg-blue-600 text-white shadow-lg shadow-blue-100" : "bg-slate-100 text-slate-400"
+								Number(selectedWarehouseId) === w.warehouse_id ? "bg-primary text-white shadow-lg shadow-primary/10" : "bg-muted text-mutedForeground"
 							)}>
 								<WarehouseIcon size={18} />
 							</div>
 							{!isSidebarCollapsed && (
 								<div className="min-w-0">
-									<p className={cn("text-xs font-black truncate uppercase tracking-tight", Number(selectedWarehouseId) === w.warehouse_id ? "text-slate-900" : "text-slate-600")}>
+									<p className={cn("text-xs font-black truncate uppercase tracking-tight", Number(selectedWarehouseId) === w.warehouse_id ? "text-foreground" : "text-foreground/70")}>
 										{w.warehouse_name}
 									</p>
-									<p className="text-[9px] font-bold text-slate-400 truncate tracking-tight">
+									<p className="text-[9px] font-bold text-mutedForeground truncate tracking-tight">
 										{w.location_address}
 									</p>
 								</div>
@@ -170,22 +170,22 @@ export default function WarehouseManager({
 			</div>
 
 			{/* Main Operations Area */}
-			<div className="flex-1 flex flex-col min-w-0 bg-white shadow-inner">
+			<div className="flex-1 flex flex-col min-w-0 bg-background/5">
 				{!selectedWarehouseId ? (
-					<div className="h-full flex flex-col items-center justify-center text-center p-12 bg-slate-50/20">
-						<div className="h-32 w-32 rounded-3xl bg-white border border-slate-100 flex items-center justify-center text-slate-100 mb-8 shadow-sm">
+					<div className="h-full flex flex-col items-center justify-center text-center p-12 bg-background/20">
+						<div className="h-32 w-32 rounded-3xl bg-card border border-border flex items-center justify-center text-mutedForeground/20 mb-8 shadow-sm">
 							<WarehouseIcon size={64} strokeWidth={1} />
 						</div>
-						<h3 className="text-xl font-black text-slate-900 tracking-tight uppercase mb-2">
+						<h3 className="text-xl font-black text-foreground tracking-tight uppercase mb-2">
 							Select Operations Node
 						</h3>
-						<p className="text-sm font-medium text-slate-400 max-w-xs">
+						<p className="text-sm font-medium text-mutedForeground max-w-xs">
 							Access centralized stock control, restock workflows, and transaction ledgers for a specific hub.
 						</p>
 					</div>
 				) : (
 					<div className="h-full flex flex-col overflow-hidden">
-						<div className="px-8 border-b border-slate-50 flex items-center justify-between h-14 bg-white shrink-0">
+						<div className="px-8 border-b border-border flex items-center justify-between h-14 bg-card shrink-0">
 							<div className="flex h-full">
 								{["inventory", "restock", "movement", "audit"].map((tab) => (
 									<button
@@ -193,12 +193,12 @@ export default function WarehouseManager({
 										onClick={() => setWarehouseSubTab(tab)}
 										className={cn(
 											"px-6 h-full text-[10px] font-black uppercase tracking-widest transition-all relative",
-											warehouseSubTab === tab ? "text-blue-600" : "text-slate-400 hover:text-slate-600"
+											warehouseSubTab === tab ? "text-primary" : "text-mutedForeground hover:text-foreground"
 										)}
 									>
 										{tab}
 										{warehouseSubTab === tab && (
-											<div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 rounded-t-full" />
+											<div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-t-full" />
 										)}
 									</button>
 								))}
@@ -225,10 +225,10 @@ export default function WarehouseManager({
 							</div>
 						</div>
 
-						<div className="flex-1 overflow-hidden bg-white">
+						<div className="flex-1 overflow-hidden bg-background/5">
 							{warehouseSubTab === "inventory" && (
 								<div className="h-full flex flex-col">
-									<div className="px-8 py-4 border-b border-slate-50 flex items-center justify-between shrink-0">
+									<div className="px-8 py-4 border-b border-border flex items-center justify-between shrink-0">
 										<UniversalTableHeader
 											searchTerm={searchQuery}
 											onSearchChange={setSearchQuery}
@@ -238,16 +238,16 @@ export default function WarehouseManager({
 											onAddClick={openAddProduct}
 											searchPlaceholder="Filter node resources..."
 										/>
-										<div className="flex items-center gap-4 ml-6 pl-6 border-l border-slate-100">
+										<div className="flex items-center gap-4 ml-6 pl-6 border-l border-border">
 											<label className="flex items-center gap-2 cursor-pointer group">
 												<div
 													className={cn(
 														"h-4 w-4 rounded border transition-all flex items-center justify-center",
-														showArchived ? "bg-slate-900 border-slate-900" : "border-slate-200 group-hover:border-slate-300"
+														showArchived ? "bg-foreground border-foreground" : "border-border group-hover:border-mutedForeground"
 													)}
 													onClick={() => setShowArchived(!showArchived)}
 												>
-													{showArchived && <Check size={10} className="text-white" />}
+													{showArchived && <Check size={10} className="text-background" />}
 												</div>
 												<span className="text-[10px] font-black uppercase tracking-widest text-slate-400 group-hover:text-slate-600">
 													Show Archived

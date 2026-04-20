@@ -168,7 +168,7 @@ export default function UserManagementPage() {
 							/>
 						</div>
 						<div className="space-y-6">
-							<h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">
+							<h3 className="text-xs font-black uppercase tracking-[0.2em] text-mutedForeground">
 								Personnel Insights
 							</h3>
 							<DataTable
@@ -190,7 +190,7 @@ export default function UserManagementPage() {
 								]}
 								className="border-none shadow-none"
 							/>
-							<div className="mt-8 p-6 bg-slate-50 border border-slate-100 rounded-xl flex items-center gap-4 text-slate-400 italic text-xs">
+							<div className="mt-8 p-6 bg-muted/30 border border-border rounded-xl flex items-center gap-4 text-mutedForeground italic text-xs">
 								<LayoutGrid size={16} />
 								Personnel nodes operating within baseline parameters.
 							</div>
@@ -275,33 +275,33 @@ export default function UserManagementPage() {
 			>
 				{selectedUser && (
 					<div className="space-y-8">
-						<div className="flex flex-col items-center text-center p-8 bg-slate-50 rounded-xl border border-slate-100">
-							<div className="h-24 w-24 rounded-xl bg-white border-2 border-slate-200 flex items-center justify-center text-slate-400 mb-6 shadow-sm">
+						<div className="flex flex-col items-center text-center p-8 bg-background/20 rounded-xl border border-border">
+							<div className="h-24 w-24 rounded-xl bg-card border border-border flex items-center justify-center text-mutedForeground mb-6 shadow-sm">
 								<User size={48} />
 							</div>
-							<h3 className="text-xl font-black text-slate-900 uppercase tracking-tight">
+							<h3 className="text-xl font-black text-foreground uppercase tracking-tight">
 								{selectedUser.fullname}
 							</h3>
-							<p className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-500 mt-2">
+							<p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mt-2">
 								{selectedUser.id}
 							</p>
 						</div>
 
 						<div className="grid grid-cols-2 gap-4">
-							<div className="p-5 bg-white border border-slate-100 rounded-lg">
-								<span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">
+							<div className="p-5 bg-card border border-border rounded-lg">
+								<span className="text-[9px] font-black uppercase tracking-widest text-mutedForeground block mb-2">
 									Primary Role
 								</span>
-								<div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-xs">
-									<Shield size={14} className="text-blue-500" />
+								<div className="flex items-center gap-2 text-foreground font-bold uppercase text-xs">
+									<Shield size={14} className="text-primary" />
 									{selectedUser.role}
 								</div>
 							</div>
-							<div className="p-5 bg-white border border-slate-100 rounded-lg">
-								<span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">
+							<div className="p-5 bg-card border border-border rounded-lg">
+								<span className="text-[9px] font-black uppercase tracking-widest text-mutedForeground block mb-2">
 									Account Status
 								</span>
-								<div className="flex items-center gap-2 text-emerald-600 font-bold uppercase text-xs">
+								<div className="flex items-center gap-2 text-emerald-500 font-bold uppercase text-xs">
 									<div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
 									Active
 								</div>
@@ -309,26 +309,26 @@ export default function UserManagementPage() {
 						</div>
 
 						<div className="space-y-4">
-							<h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+							<h4 className="text-[10px] font-black uppercase tracking-widest text-mutedForeground">
 								Communication Channels
 							</h4>
-							<div className="space-y-4 text-xs font-bold text-slate-900">
+							<div className="space-y-4 text-xs font-bold text-foreground">
 								<div className="flex items-center gap-4 pl-2">
-									<Phone size={16} className="text-slate-400" />
+									<Phone size={16} className="text-mutedForeground" />
 									<p>{selectedUser.phone || "No contact provided"}</p>
 								</div>
 								<div className="flex items-center gap-4 pl-2">
-									<Mail size={16} className="text-slate-400" />
+									<Mail size={16} className="text-mutedForeground" />
 									<p className="truncate">{selectedUser.email}</p>
 								</div>
 							</div>
 						</div>
 
 						<div className="space-y-4">
-							<h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+							<h4 className="text-[10px] font-black uppercase tracking-widest text-mutedForeground">
 								Session History
 							</h4>
-							<div className="flex items-center gap-4 pl-2 text-slate-400 italic text-[10px] border-l-2 border-slate-100">
+							<div className="flex items-center gap-4 pl-2 text-mutedForeground italic text-[10px] border-l-2 border-border">
 								<History size={14} />
 								No active session logs found for this cycle.
 							</div>

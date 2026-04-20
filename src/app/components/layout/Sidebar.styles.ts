@@ -18,10 +18,7 @@ export const Sidebar = styled.aside<{
 	overflow: hidden;
 	z-index: 100;
 	border-radius: 0;
-	box-shadow: ${(props) =>
-		props.theme.mode === "dark"
-			? "10px 0 40px rgba(0, 0, 0, 0.1)"
-			: "10px 0 40px rgba(8, 28, 61, 0.04)"};
+	box-shadow: ${(props) => props.theme.shadows.lg};
 
 	@media (max-width: 1023px) {
 		position: fixed;
@@ -88,15 +85,14 @@ export const StyledNavLink = styled(Link, {
 		const isDark = props.theme.mode === "dark";
 		return props.$active
 			? `
-    background-color: ${isDark ? "rgba(255, 255, 255, 0.05)" : "rgba(8, 28, 61, 0.05)"};
+    background-color: ${props.theme.colors.primary}15;
     backdrop-filter: blur(8px);
-    border: 1px solid ${isDark ? "rgba(255, 255, 255, 0.1)" : "rgba(8, 28, 61, 0.1)"};
-    color: ${props.theme.colors.foreground};
-    box-shadow: inset 0 0 20px ${isDark ? "rgba(255, 255, 255, 0.02)" : "rgba(8, 28, 61, 0.02)"};
+    border: 1px solid ${props.theme.colors.primary}33;
+    color: ${props.theme.colors.primary};
   `
 			: `
     &:hover {
-      background-color: ${isDark ? "rgba(255, 255, 255, 0.03)" : "rgba(8, 28, 61, 0.03)"};
+      background-color: ${props.theme.colors.foreground}0a;
       color: ${props.theme.colors.foreground};
     }
   `;
@@ -127,10 +123,7 @@ export const RoleButton = styled.button`
 	cursor: pointer;
 
 	&:hover {
-		background-color: ${(props) =>
-			props.theme.mode === "dark"
-				? "rgba(255, 255, 255, 0.08)"
-				: "rgba(8, 28, 61, 0.08)"};
+		background-color: ${(props) => props.theme.colors.primary}1a;
 		border-color: ${(props) => props.theme.colors.primary}44;
 	}
 `;
