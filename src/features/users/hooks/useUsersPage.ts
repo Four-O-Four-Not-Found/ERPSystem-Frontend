@@ -55,18 +55,35 @@ export function useUsersPage() {
     const generateTemporaryPassword = () =>
         `Temp${Math.random().toString(36).slice(-6)}!${Date.now().toString().slice(-4)}`;
 
+    const normalizePhoneNumber = (value: string) => {
+        const digits = (value || "").replace(/\D/g, "");
+        return digits || "";
+    };
+
+    const formatApiError = (err: any) => {
+        const validationErrors = err?.data?.errors as Record<string, string[]> | undefined;
+        if (validationErrors) {
+            const firstMessage = Object.values(validationErrors).flat()[0];
+            if (firstMessage) return firstMessage;
+        }
+        return err?.data?.message || err?.message || "Failed to save user";
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
             const temporaryPassword = editingUserId ? undefined : generateTemporaryPassword();
+            const normalizedPhone = normalizePhoneNumber(formValues.phone);
             const staffPayload: any = {
-                email: formValues.email,
-                staff_type: formValues.role,
-                ...(temporaryPassword ? { password: temporaryPassword } : {}),
+                staff: {
+                    email: formValues.email,
+                    staff_type: formValues.role,
+                    ...(temporaryPassword ? { password: temporaryPassword } : {}),
+                },
                 information: {
                     firstname: formValues.firstname,
                     lastname: formValues.lastname,
-                    phone_number: formValues.phone
+                    phone_number: normalizedPhone
                 }
             };
             if (editingUserId) {
@@ -91,8 +108,8 @@ export function useUsersPage() {
             }
             setIsModalOpen(false);
             setEditingUserId(null);
-        } catch (err) {
-            toast.error("Failed to save user");
+        } catch (err: any) {
+            toast.error(formatApiError(err));
         }
     };
 

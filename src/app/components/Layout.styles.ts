@@ -178,6 +178,10 @@ export const Header = styled.header`
 	z-index: 40;
 	box-shadow: ${theme.shadows.sm};
 
+	@media (max-width: 640px) {
+		padding: 0 0.875rem;
+	}
+
 	@media (min-width: 1024px) {
 		padding: 0 1.5rem;
 	}
@@ -191,13 +195,9 @@ export const MobileHamburger = styled.button`
 	background: transparent;
 	border: none;
 	cursor: pointer;
-	display: flex;
+	display: none;
 	align-items: center;
 	justify-content: center;
-
-	@media (min-width: 1024px) {
-		display: none;
-	}
 `;
 
 export const DropdownMenu = styled.div<{

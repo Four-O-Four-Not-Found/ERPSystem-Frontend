@@ -137,10 +137,10 @@ export function DataTable<T>({
 		>
 			{/* Table Header / Toolbar */}
 			{(onSearchChange || leftActions || rightActions || filterActions) && (
-				<div className="p-4 border-b border-border bg-secondary/20 flex flex-wrap items-center justify-between gap-4 shrink-0">
-					<div className="flex items-center gap-4 flex-1">
+				<div className="p-4 border-b border-border bg-secondary/20 flex flex-col items-stretch justify-between gap-4 shrink-0 sm:flex-row sm:flex-wrap sm:items-center">
+					<div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-center">
 						{onSearchChange && (
-							<div className="relative flex-1 max-w-sm">
+							<div className="relative flex-1 sm:max-w-sm">
 								<Search
 									className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
 									size={16}
@@ -157,20 +157,20 @@ export function DataTable<T>({
 						)}
 						{filterActions}
 					</div>
-					<div className="flex items-center gap-2">{rightActions}</div>
+					<div className="flex flex-wrap items-center gap-2">{rightActions}</div>
 				</div>
 			)}
 
 			{/* Main Table Body */}
 			<div className="flex-1 overflow-auto custom-scrollbar relative">
-				<table className="w-full border-collapse">
+				<table className="w-full min-w-[720px] border-collapse">
 					<thead className="sticky top-0 z-10 bg-white/95 backdrop-blur-sm border-b border-border">
 						<tr>
 							{columns.map((column, idx) => (
 								<th
 									key={idx}
 									className={cn(
-										"text-left px-6 py-4 text-cq-2xs font-semibold uppercase tracking-wider text-muted-foreground select-none transition-colors",
+										"text-left px-4 py-3 sm:px-6 sm:py-4 text-cq-2xs font-semibold uppercase tracking-wider text-muted-foreground select-none transition-colors",
 										column.sortable && "cursor-pointer hover:bg-secondary/50",
 									)}
 									onClick={() =>
@@ -253,7 +253,7 @@ export function DataTable<T>({
 												<td
 													key={colIdx}
 													className={cn(
-														"px-6 py-4",
+														"px-4 py-3 sm:px-6 sm:py-4",
 														isNumericOrId && "font-mono tabular-nums",
 													)}
 												>
@@ -271,8 +271,8 @@ export function DataTable<T>({
 
 			{/* Pagination Footer */}
 			{showFooter && (
-				<div className="px-6 py-4 border-t border-border bg-secondary/10 flex items-center justify-between shrink-0">
-					<div className="flex items-center gap-4">
+				<div className="px-4 py-4 sm:px-6 border-t border-border bg-secondary/10 flex flex-col gap-3 shrink-0 sm:flex-row sm:items-center sm:justify-between">
+					<div className="flex flex-wrap items-center gap-4">
 						<div className="flex items-center gap-2">
 							<span className="text-cq-2xs font-black uppercase tracking-widest text-slate-400">
 								Show
@@ -302,7 +302,7 @@ export function DataTable<T>({
 						</div>
 					</div>
 
-					<div className="flex items-center gap-2">
+					<div className="flex items-center justify-end gap-2">
 						<B.Button
 							variant="outline"
 							size="sm"

@@ -36,6 +36,14 @@ const defaultProductForm = {
   warehouse_id: "",
 };
 
+const parseNumericInput = (value: unknown): number => {
+  if (typeof value === "number") return value;
+  if (typeof value !== "string") return NaN;
+
+  const normalized = value.replace(/[^0-9.-]/g, "");
+  return normalized ? Number(normalized) : NaN;
+};
+
 export function useInventoryPage() {
   const { user } = useAuth();
   
@@ -122,6 +130,7 @@ export function useInventoryPage() {
   const handleSaveProduct = async () => {
     // 1. Sanitize the form data
     const sanitizedForm = sanitizeObject(productForm);
+    const parsedPrice = parseNumericInput(sanitizedForm.price);
 
     // 2. Comprehensive Validation
     if (!sanitizedForm.sku || !sanitizedForm.product_name) {
@@ -129,8 +138,8 @@ export function useInventoryPage() {
         return;
     }
 
-    if (isNaN(Number(sanitizedForm.price)) || Number(sanitizedForm.price) < 0) {
-        toast.error("Price must be a non-negative number");
+    if (isNaN(parsedPrice) || parsedPrice < 0) {
+        toast.error("Unit Appraisal must be a valid non-negative amount");
         return;
     }
 
@@ -140,7 +149,7 @@ export function useInventoryPage() {
       category: sanitizedForm.category,
       stock_initial: Number(sanitizedForm.stocks) || 0,
       stock_maximum: Number(sanitizedForm.stock_maximum) || 0,
-      price: Number(sanitizedForm.price),
+      price: parsedPrice,
       added_by: user?.staff_id || sanitizedForm.added_by,
       supplier_id: sanitizedForm.supplier_id ? Number(sanitizedForm.supplier_id) : null,
       unit_of_measure: sanitizedForm.unit_of_measure,

@@ -41,14 +41,14 @@ const RightDrawer: React.FC<RightDrawerProps> = ({
 				className={cn(
 					"bg-white border-slate-100 flex flex-col p-0",
 					isMobile
-						? "h-[85vh] rounded-t-[2.5rem] border-t"
+						? "h-[88vh] rounded-t-[2rem] border-t"
 						: "sm:max-w-xl border-l",
 				)}
 			>
 				<SheetHeader
 					className={cn(
-						"p-8 border-b border-slate-50 shrink-0",
-						isMobile && "pb-6 pt-10",
+						"border-b border-slate-50 shrink-0 p-5 sm:p-6 lg:p-8",
+						isMobile && "pb-5 pt-10",
 					)}
 				>
 					{isMobile && (
@@ -64,13 +64,13 @@ const RightDrawer: React.FC<RightDrawerProps> = ({
 					)}
 				</SheetHeader>
 				<div
-					className="flex-1 overflow-y-auto custom-scrollbar p-8"
+					className="flex-1 overflow-y-auto custom-scrollbar p-5 sm:p-6 lg:p-8"
 					style={{ containerType: "inline-size" }}
 				>
 					{children}
 				</div>
 				{footer && (
-					<div className="p-6 pb-10 lg:pb-6 border-t border-slate-100 bg-slate-50/50 shrink-0">
+					<div className="border-t border-slate-100 bg-slate-50/50 shrink-0 p-4 pb-8 sm:p-6 lg:pb-6">
 						{footer}
 					</div>
 				)}

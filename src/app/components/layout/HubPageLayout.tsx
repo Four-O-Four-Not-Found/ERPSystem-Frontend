@@ -42,14 +42,14 @@ export default function HubPageLayout({
         onValueChange={onTabChange} 
         className="flex-1 flex flex-col min-h-0 bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm"
       >
-        <div className="px-8 py-3 border-b border-slate-100 flex flex-nowrap items-center justify-between shrink-0 gap-6 bg-slate-50/30">
-          <div className="flex items-center gap-6">
-            <TabsList className="bg-slate-100/50 p-0.5 rounded-lg w-fit h-9">
+        <div className="px-4 py-3 sm:px-6 lg:px-8 border-b border-slate-100 flex flex-col items-stretch justify-between shrink-0 gap-3 bg-slate-50/30 lg:flex-row lg:items-center lg:gap-6">
+          <div className="min-w-0 overflow-x-auto no-scrollbar">
+            <TabsList className="bg-slate-100/50 p-0.5 rounded-lg w-max min-w-full sm:min-w-0 h-auto min-h-9 justify-start">
               {tabs.map((tab) => (
                 <TabsTrigger 
                   key={tab.id} 
                   value={tab.id} 
-                  className="px-4 py-1.5 text-[9px] font-black uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm flex items-center gap-2 h-7"
+                  className="px-3 py-1.5 sm:px-4 text-[9px] font-black uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm flex items-center gap-2 h-7 whitespace-nowrap"
                 >
                   {tab.icon && <tab.icon size={11} />}
                   {tab.label}
@@ -58,7 +58,7 @@ export default function HubPageLayout({
             </TabsList>
           </div>
           {rightActions && (
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               {rightActions}
             </div>
           )}
