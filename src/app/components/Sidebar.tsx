@@ -1,0 +1,118 @@
+import { useState } from "react";
+import { useLocation } from "react-router";
+import { Menu, ChevronLeft, ChevronDown, Eye, LogOut } from "lucide-react";
+import { type UserRole, useAuth } from "../auth";
+import { useNavigate } from "react-router";
+import * as S from "./Layout.styles";
+import { getRoleDisplayName, getRoleInitial } from "../../core/utils/authUtils";
+
+interface SidebarProps {
+	collapsed: boolean;
+	onToggle: () => void;
+	navItems: any[];
+}
+
+const Sidebar = ({ collapsed, onToggle, navItems }: SidebarProps) => {
+	const [roleDropdownOpen, setRoleDropdownOpen] = useState(false);
+	const location = useLocation();
+	const navigate = useNavigate();
+	const { user, logout } = useAuth();
+
+	if (!user) return null;
+
+	return (
+		<S.Sidebar collapsed={collapsed}>
+			<S.SidebarHeader>
+				{!collapsed && (
+					<S.LogoContainer>
+						<S.LogoImage src="/logo.jpg" alt="Hardware ERP logo" />
+						<div>
+							<span className="block font-semibold text-slate-900 text-sm xl:text-base">
+								FLOREMI
+							</span>
+						</div>
+					</S.LogoContainer>
+				)}
+				{collapsed && (
+					<S.LogoImage src="/logo.jpg" alt="Hardware ERP logo" />
+				)}
+				<button
+					onClick={onToggle}
+					className="p-2 hover:bg-emerald-50 rounded-lg text-slate-600"
+				>
+					{collapsed ? <Menu size={20} /> : <ChevronLeft size={20} />}
+				</button>
+			</S.SidebarHeader>
+
+			<S.NavContainer>
+				{navItems.map((item) => {
+					const Icon = item.icon;
+					const isActive = location.pathname === item.path;
+					return (
+						<S.StyledNavLink
+							key={item.path}
+							to={item.path}
+							active={isActive}
+						>
+							<Icon size={20} />
+							{!collapsed && <span>{item.label}</span>}
+						</S.StyledNavLink>
+					);
+				})}
+			</S.NavContainer>
+
+			{user.staff_type === "cashier" && !collapsed && (
+				<S.UserProfileCard>
+					<div className="relative">
+						<S.RoleButton
+							onClick={() => setRoleDropdownOpen(!roleDropdownOpen)}
+						>
+							<S.Avatar>{getRoleInitial(user.staff_type)}</S.Avatar>
+							<div className="min-w-0 flex-1 text-left">
+								<div className="text-sm font-medium text-slate-900 truncate">
+									{`${user.firstname} ${user.lastname}`.trim()}
+								</div>
+								<div className="text-xs text-slate-500">
+									{getRoleDisplayName(user.staff_type)}
+								</div>
+							</div>
+							<ChevronDown size={16} className="text-slate-400" />
+						</S.RoleButton>
+
+						{roleDropdownOpen && (
+							<>
+								<div
+									className="fixed inset-0 z-10"
+									onClick={() => setRoleDropdownOpen(false)}
+								/>
+								<S.DropdownMenu>
+									<S.DropdownItem
+										onClick={() => {
+											navigate("/profile");
+											setRoleDropdownOpen(false);
+										}}
+									>
+										<Eye size={16} />
+										View Profile
+									</S.DropdownItem>
+									<S.DropdownItem
+										variant="danger"
+										onClick={() => {
+											navigate("/loading?mode=logout");
+											setRoleDropdownOpen(false);
+										}}
+									>
+										<LogOut size={16} />
+										Sign out
+									</S.DropdownItem>
+								</S.DropdownMenu>
+							</>
+						)}
+					</div>
+				</S.UserProfileCard>
+			)}
+		</S.Sidebar>
+	);
+};
+
+export default Sidebar;

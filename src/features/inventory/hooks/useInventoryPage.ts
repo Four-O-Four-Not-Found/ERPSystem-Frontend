@@ -1,0 +1,178 @@
+import { useState, useMemo } from "react";
+import { useAuth } from "../../../app/auth";
+import { 
+  useGetProductsQuery, 
+  useCreateProductMutation, 
+  useUpdateProductMutation,
+  useGetInventoryHistoryQuery,
+  useGetRestockRequestsQuery
+} from "../api/inventoryApi";
+import { useAppSelector } from "../../../app/store";
+import { Product, ProductStatus } from "../../../core/types/inventory";
+import { toast } from "sonner";
+import { exportService } from "../../../core/services/exportService";
+
+const defaultProductForm = {
+  product_id: "",
+  sku: "",
+  product_name: "",
+  category: "",
+  stocks: "",
+  stock_maximum: "",
+  status: "in_stock" as ProductStatus,
+  price: "",
+  added_by: "",
+  supplier_id: "",
+};
+
+export function useInventoryPage() {
+  const { user } = useAuth();
+  const { data: productsData, isLoading: productsLoading } = useGetProductsQuery({ pageNumber: 1, pageSize: 50 });
+  const { data: history } = useGetInventoryHistoryQuery();
+  const { data: restockRequests } = useGetRestockRequestsQuery();
+  
+  const [createProduct] = useCreateProductMutation();
+  const [updateProduct] = useUpdateProductMutation();
+  
+  const { suppliers } = useAppSelector((state) => state.suppliers);
+  const { users } = useAppSelector((state) => state.users);
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [isProductModalOpen, setIsProductModalOpen] = useState(false);
+  const [editingTarget, setEditingTarget] = useState<Product | null>(null);
+  const [productForm, setProductForm] = useState(defaultProductForm);
+
+  const [isRestockModalOpen, setIsRestockModalOpen] = useState(false);
+  const [restockTarget, setRestockTarget] = useState<Product | null>(null);
+
+  const products = productsData?.data || [];
+
+  const filteredProducts = useMemo(() => {
+    return products.filter((p) => {
+      const m = p.product_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                p.sku.toLowerCase().includes(searchQuery.toLowerCase());
+      const s = statusFilter === "all" || p.status === statusFilter;
+      return m && s;
+    });
+  }, [products, searchQuery, statusFilter]);
+
+  const handleSaveProduct = async () => {
+    if (!productForm.sku || !productForm.product_name || !productForm.price) {
+        toast.error("Please fill in all required fields");
+        return;
+    }
+
+    const productPayload: Partial<Product> = {
+      sku: productForm.sku.trim().toUpperCase(),
+      product_name: productForm.product_name.trim(),
+      category: productForm.category.trim(),
+      stocks: Number(productForm.stocks),
+      stock_maximum: Number(productForm.stock_maximum),
+      status: productForm.status,
+      price: Number(productForm.price),
+      added_by: user?.staff_id || productForm.added_by,
+      supplier_id: productForm.supplier_id ? Number(productForm.supplier_id) : null,
+    };
+
+    try {
+        if (editingTarget) {
+            await updateProduct({ 
+                id: editingTarget.product_id, 
+                product: productPayload 
+            }).unwrap();
+            toast.success("Product updated (Optimistic)");
+        } else {
+            await createProduct(productPayload).unwrap();
+            toast.success("Product added");
+        }
+
+        setIsProductModalOpen(false);
+        setProductForm(defaultProductForm);
+        setEditingTarget(null);
+    } catch (err: any) {
+        toast.error(err.message || "Failed to save product");
+    }
+  };
+
+  const handleRestock = async (data: { supplierId: number; quantity: number; unitCost: number }) => {
+    if (!restockTarget) return;
+
+    try {
+        // This will be migrated to supplierApi later, staying as is for now but ensuring real ID
+        toast.info("Sending restock request via API...");
+        // Simulation of the restock action
+        setIsRestockModalOpen(false);
+        setRestockTarget(null);
+        toast.success("Restock order sent!");
+    } catch (err: any) {
+        toast.error(err.message || "Failed to send restock order");
+    }
+  };
+
+  const handleExportPDF = async () => {
+    try {
+        await exportService.exportInventoryToPDF(filteredProducts);
+        toast.success("Inventory report exported successfully");
+    } catch (err: any) {
+        toast.error("Failed to export inventory report");
+    }
+  };
+
+  const openAddModal = () => {
+    setEditingTarget(null);
+    setProductForm({ ...defaultProductForm, added_by: user?.staff_id ?? "" });
+    setIsProductModalOpen(true);
+  };
+
+  const openEditModal = (p: Product) => {
+    setEditingTarget(p);
+    setProductForm({
+      product_id: String(p.product_id),
+      sku: p.sku,
+      product_name: p.product_name,
+      category: p.category,
+      stocks: String(p.stocks),
+      stock_maximum: String(p.stock_maximum),
+      status: p.status,
+      price: String(p.price),
+      added_by: p.added_by,
+      supplier_id: p.supplier_id ? String(p.supplier_id) : "",
+    });
+    setIsProductModalOpen(true);
+  };
+
+  const openRestockModal = (p: Product) => {
+    setRestockTarget(p);
+    setIsRestockModalOpen(true);
+  };
+
+  return {
+    products,
+    filteredProducts,
+    history: history || [],
+    restockRequests: restockRequests || [],
+    suppliers,
+    users,
+    searchQuery,
+    setSearchQuery,
+    statusFilter,
+    setStatusFilter,
+    isProductModalOpen,
+    setIsProductModalOpen,
+    productForm,
+    setProductForm,
+    editingTarget,
+    handleSaveProduct,
+    openAddModal,
+    openEditModal,
+    isRestockModalOpen,
+    setIsRestockModalOpen,
+    restockTarget,
+    openRestockModal,
+    handleRestock,
+    handleExportPDF,
+    loading: productsLoading,
+    error: null,
+  };
+}

@@ -1,21 +1,33 @@
+import { lazy, Suspense } from "react";
 import { createBrowserRouter, Outlet } from "react-router";
 import Layout from "./components/Layout";
 import Dashboard from "./components/Dashboard";
-import POSScreen from "./components/POSScreen";
-import InventoryScreen from "./components/InventoryScreen";
-import SupplierScreen from "./components/SupplierScreen";
-import FinanceScreen from "./components/FinanceScreen";
-import TransactionHistory from "./components/TransactionHistory";
-import LoginScreen from "./components/LoginScreen";
-import LoadingScreen from "./components/LoadingScreen";
-import UserManagement from "./components/UserManagement";
-import ProfileScreen from "./components/ProfileScreen";
 import { AuthProvider } from "./auth";
+import LoadingBar from "./components/LoadingBar";
+import LoadingScreen from "./components/LoadingScreen";
+
+// Lazy loaded feature pages
+const POSPage = lazy(() => import("../features/pos/pages/POSPage"));
+const InventoryPage = lazy(() => import("../features/inventory/pages/InventoryPage"));
+const SupplierPage = lazy(() => import("../features/suppliers/pages/SupplierPage"));
+const FinancePage = lazy(() => import("../features/finance/pages/FinancePage"));
+const UserManagementPage = lazy(() => import("../features/users/pages/UserManagementPage"));
+const TransactionHistory = lazy(() => import("./components/TransactionHistory"));
+const LoginScreen = lazy(() => import("./components/LoginScreen"));
+const ProfileScreen = lazy(() => import("./components/ProfileScreen"));
+
+function SuspenseLayout() {
+  return (
+    <Suspense fallback={<LoadingBar />}>
+      <Outlet />
+    </Suspense>
+  );
+}
 
 function AuthProviderLayout() {
   return (
     <AuthProvider>
-      <Outlet />
+       <SuspenseLayout />
     </AuthProvider>
   );
 }
@@ -37,12 +49,12 @@ export const router = createBrowserRouter([
         Component: Layout,
         children: [
           { index: true, Component: Dashboard },
-          { path: "pos", Component: POSScreen },
+          { path: "pos", Component: POSPage },
           { path: "transactions", Component: TransactionHistory },
-          { path: "inventory", Component: InventoryScreen },
-          { path: "suppliers", Component: SupplierScreen },
-          { path: "finance", Component: FinanceScreen },
-          { path: "users", Component: UserManagement },
+          { path: "inventory", Component: InventoryPage },
+          { path: "suppliers", Component: SupplierPage },
+          { path: "finance", Component: FinancePage },
+          { path: "users", Component: UserManagementPage },
           { path: "profile", Component: ProfileScreen },
         ],
       },

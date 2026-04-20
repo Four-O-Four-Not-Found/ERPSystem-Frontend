@@ -1,0 +1,45 @@
+import { baseApi } from "../../../core/api/baseApi";
+
+export interface FinanceSummary {
+  totalRevenue: number;
+  totalExpenses: number;
+  netProfit: number;
+  cashBalance: number;
+}
+
+export interface FinanceChartEntry {
+  month: string;
+  revenue: number;
+}
+
+export interface Transaction {
+  id: string;
+  type: 'revenue' | 'expense';
+  description: string;
+  amount: string;
+  date: string;
+  status: 'completed' | 'pending';
+}
+
+export const financeApi = baseApi.injectEndpoints({
+  endpoints: (builder) => ({
+    getFinanceSummary: builder.query<FinanceSummary, void>({
+      query: () => '/finance/summary',
+      providesTags: ['Finance'],
+    }),
+    getRevenueExpenseReport: builder.query<FinanceChartEntry[], void>({
+      query: () => '/finance/reports/revenue-expenses',
+      providesTags: ['Finance'],
+    }),
+    getTransactions: builder.query<Transaction[], void>({
+      query: () => '/finance/transactions',
+      providesTags: ['Finance'],
+    }),
+  }),
+});
+
+export const {
+  useGetFinanceSummaryQuery,
+  useGetRevenueExpenseReportQuery,
+  useGetTransactionsQuery,
+} = financeApi;

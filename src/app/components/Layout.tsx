@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Outlet, Link, Navigate, useLocation } from "react-router";
+import { Outlet, Navigate, useLocation } from "react-router";
 import {
+<<<<<<< HEAD
   LayoutDashboard,
   ShoppingCart,
   Package,
@@ -18,73 +19,71 @@ import {
 import { roleAllowedRoutes, roleDefaultRoute, type UserRole, useAuth } from "../auth";
 import { useNavigate } from "react-router";
 import { companyLogoUrl } from "../../lib/companyBranding";
+=======
+	roleAllowedRoutes,
+	roleDefaultRoute,
+	useAuth,
+} from "../auth";
+import * as S from "./Layout.styles";
+import { navItems, pageMeta } from "./layout/layoutConfig";
+import Sidebar from "./Sidebar";
+import Header from "./Header";
+>>>>>>> d0e7895b4018dd3be663ea4e3e0d2d7443ea010a
 
 const Layout = () => {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [roleDropdownOpen, setRoleDropdownOpen] = useState(false);
-  const location = useLocation();
-  const navigate = useNavigate();
-  const { user, isAuthenticated, logout } = useAuth();
+	const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+	const location = useLocation();
+	const { user, isAuthenticated } = useAuth();
 
-  useEffect(() => {
-    const updateSidebarState = () => {
-      setSidebarCollapsed(window.innerWidth < 1024);
-    };
+	useEffect(() => {
+		const updateSidebarState = () => {
+			setSidebarCollapsed(window.innerWidth < 1024);
+		};
 
-    updateSidebarState();
-    window.addEventListener("resize", updateSidebarState);
-    return () => window.removeEventListener("resize", updateSidebarState);
-  }, []);
+		updateSidebarState();
+		window.addEventListener("resize", updateSidebarState);
+		return () => window.removeEventListener("resize", updateSidebarState);
+	}, []);
 
-  if (!isAuthenticated || !user) {
-    return <Navigate to="/login" replace />;
-  }
+	if (!isAuthenticated || !user) {
+		return <Navigate to="/login" replace />;
+	}
 
-  const navItems = [
-    { path: "/", icon: LayoutDashboard, label: "Dashboard", roles: ["admin"] },
-    { path: "/pos", icon: ShoppingCart, label: "Sales", roles: ["cashier"] },
-    { path: "/transactions", icon: Receipt, label: "Transactions", roles: ["admin", "cashier"] },
-    { path: "/inventory", icon: Package, label: "Inventory", roles: ["admin", "inventory_manager"] },
-    { path: "/suppliers", icon: Users, label: "Suppliers", roles: ["admin", "inventory_manager"] },
-    { path: "/users", icon: UserCog, label: "User Management", roles: ["admin"] },
-    { path: "/finance", icon: DollarSign, label: "Finance", roles: ["admin"] },
-  ];
-  const pageMeta: Record<string, { title: string; subtitle: string }> = {
-    "/": { title: "Dashboard Overview", subtitle: "Real-time metrics and system status" },
-    "/pos": { title: "Point of Sale", subtitle: "Process sales and create customer orders" },
-    "/transactions": { title: "Transaction History", subtitle: "View and manage all sales transactions" },
-    "/inventory": { title: "Inventory Management", subtitle: "Track and manage product stock levels" },
-    "/suppliers": { title: "Supplier Management", subtitle: "Manage suppliers and procurement" },
-    "/users": { title: "User Management", subtitle: "Create, edit, and control staff access" },
-    "/finance": { title: "Finance Dashboard", subtitle: "Financial overview and accounting" },
-    "/profile": { title: "My Profile", subtitle: "View your account and staff information" },
-  };
+	const filteredNavItems = navItems.filter((item) =>
+		item.roles.includes(user.staff_type),
+	);
+	const allowedRoutes = roleAllowedRoutes[user.staff_type];
+	const isRouteAllowed = allowedRoutes.includes(location.pathname);
+	const currentPage = pageMeta[location.pathname] ?? pageMeta["/"];
+	
+	const showTopProfile = true;
+	const showTopNotifications = user.staff_type !== "cashier";
+	const hideTopHeader =
+		user.staff_type === "cashier" && location.pathname === "/pos";
 
-  const filteredNavItems = navItems.filter((item) => item.roles.includes(user.staff_type));
-  const allowedRoutes = roleAllowedRoutes[user.staff_type];
-  const isRouteAllowed = allowedRoutes.includes(location.pathname);
-  const currentPage = pageMeta[location.pathname] ?? pageMeta["/"];
-  const showTopProfile = true;
-  const showTopNotifications = user.staff_type !== "cashier";
-  const hideTopHeader = user.staff_type === "cashier" && location.pathname === "/pos";
+	if (!isRouteAllowed) {
+		return <Navigate to={roleDefaultRoute[user.staff_type]} replace />;
+	}
 
-  if (!isRouteAllowed) {
-    return <Navigate to={roleDefaultRoute[user.staff_type]} replace />;
-  }
+	return (
+		<S.LayoutWrapper>
+			<Sidebar 
+				collapsed={sidebarCollapsed} 
+				onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
+				navItems={filteredNavItems}
+			/>
 
-  const getRoleDisplayName = (role: UserRole) => {
-    switch (role) {
-      case "admin":
-        return "Admin";
-      case "cashier":
-        return "Cashier";
-      case "inventory_manager":
-        return "Inventory Manager";
-      default:
-        return role;
-    }
-  };
+			<S.MainContent>
+				{!hideTopHeader && (
+					<Header 
+						title={currentPage.title}
+						subtitle={currentPage.subtitle}
+						showNotifications={showTopNotifications}
+						showProfile={showTopProfile}
+					/>
+				)}
 
+<<<<<<< HEAD
   const getRoleInitial = (role: UserRole) => {
     switch (role) {
       case "admin":
@@ -298,6 +297,14 @@ const Layout = () => {
       </div>
     </div>
   );
+=======
+				<main className="flex-1 overflow-auto">
+					<Outlet />
+				</main>
+			</S.MainContent>
+		</S.LayoutWrapper>
+	);
+>>>>>>> d0e7895b4018dd3be663ea4e3e0d2d7443ea010a
 };
 
 export default Layout;
