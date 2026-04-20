@@ -1,8 +1,27 @@
 import { useState, useMemo } from "react";
-import { Box, History, Activity, Bell, Check, X } from "lucide-react";
+import { 
+	Box, 
+	History, 
+	Activity, 
+	Bell, 
+	Check, 
+	X, 
+	Warehouse as WarehouseIcon, 
+	Plus, 
+	Filter,
+	ArrowRight,
+	TrendingUp,
+	ShieldAlert,
+	ArrowUpRight,
+	Download,
+	Edit,
+	Archive,
+	RotateCcw,
+	Search
+} from "lucide-react";
 import InventoryTable from "../components/InventoryTable";
 import { useInventoryPage } from "../hooks/useInventoryPage";
-import { ProductView } from "../../../core/types/inventory";
+import { ProductView, Warehouse } from "../../../core/types/inventory";
 import { useAuth } from "../../../app/auth";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
@@ -15,26 +34,22 @@ import { useGetAuditLogsQuery, AuditLog } from "../../audit/api/auditApi";
 import {
 	useUploadProductsCsvMutation,
 	useUploadWarehousesCsvMutation,
-	useGetInventoryHistoryQuery,
-	useGetRestockRequestsQuery,
 	useUpdateRestockRequestStatusMutation,
+	useCreateWarehouseMutation,
+	useUpdateWarehouseMutation,
 } from "../api/inventoryApi";
 import { DataTable } from "../../../app/components/ui/DataTable";
 import { cn, formatCurrencyValue } from "../../../app/components/ui/utils";
+import { toast } from "sonner";
 
 export default function GlobalInventoryHub() {
 	const { user } = useAuth();
-	const [selectedProduct, setSelectedProduct] = useState<ProductView | null>(
-		null,
-	);
+	const [selectedProduct, setSelectedProduct] = useState<ProductView | null>(null);
 	const [isRegistryFilterOpen, setIsRegistryFilterOpen] = useState(false);
 	const [isProductImportOpen, setIsProductImportOpen] = useState(false);
-	const [isWarehouseImportOpen, setIsWarehouseImportOpen] = useState(false);
-
-	const [uploadProductsCsv, { isLoading: isUploadingProducts }] =
-		useUploadProductsCsvMutation();
-	const [uploadWarehousesCsv, { isLoading: isUploadingWarehouses }] =
-		useUploadWarehousesCsvMutation();
+	
+	const [uploadProductsCsv, { isLoading: isUploadingProducts }] = useUploadProductsCsvMutation();
+	
 	const {
 		filteredProducts,
 		searchQuery,
@@ -57,67 +72,82 @@ export default function GlobalInventoryHub() {
 		setIsRestockModalOpen,
 		restockTarget,
 		handleRestock,
+		handleArchiveProduct,
+		handleRestoreProduct,
 		suppliers,
 		warehouseValuations,
+		selectedWarehouseId,
+		setSelectedWarehouseId,
+		showArchived,
+		setShowArchived,
+		restockLoading,
+        history: transactions,
+        restockRequests
 	} = useInventoryPage();
+
+	const [isWarehouseModalOpen, setIsWarehouseModalOpen] = useState(false);
+	const [warehouseForm, setWarehouseForm] = useState<Partial<Warehouse>>({
+		warehouse_name: "",
+		location_address: "",
+		is_active: true
+	});
+
+	const [createWarehouse] = useCreateWarehouseMutation();
+	const [updateWarehouse] = useUpdateWarehouseMutation();
 
 	const isAdmin = user?.staff_type === "admin";
 	const isInventoryManager = user?.staff_type === "inventory_manager";
 
 	const [activeTab, setActiveTab] = useState("overview");
-	const [selectedAuditLog, setSelectedAuditLog] = useState<AuditLog | null>(
-		null,
-	);
+	const [selectedAuditLog, setSelectedAuditLog] = useState<AuditLog | null>(null);
 
 	const { data: auditLogs, isLoading: auditLoading } = useGetAuditLogsQuery({
 		tableName: "products",
 	});
 
-	// Real inventory transactions from DB
-	const { data: transactionsPaged, isLoading: transactionsLoading } =
-		useGetInventoryHistoryQuery({ pageNumber: 1, pageSize: 50 });
-	const transactions = transactionsPaged?.data ?? [];
-
-	// Real restock requests from DB
-	const { data: restockPaged, isLoading: restockLoading } =
-		useGetRestockRequestsQuery({ pageNumber: 1, pageSize: 50 });
-	const restockRequests = restockPaged?.data ?? [];
 	const [updateRestockStatus] = useUpdateRestockRequestStatusMutation();
 
 	const handleApproveRestock = async (id: string) => {
-		await updateRestockStatus({
-			id,
-			status: "approved",
-			adminReason: "Approved by Admin",
-		});
+		try {
+            await updateRestockStatus({
+                id,
+                status: "approved",
+                adminReason: "Approved by Admin",
+            }).unwrap();
+            toast.success("Restock request approved and PO generated");
+        } catch (err) {
+            toast.error("Failed to approve restock");
+        }
 	};
 
 	const handleRejectRestock = async (id: string) => {
-		await updateRestockStatus({
-			id,
-			status: "rejected",
-			adminReason: "Declined by Admin",
-		});
+		try {
+            await updateRestockStatus({
+                id,
+                status: "rejected",
+                adminReason: "Declined by Admin",
+            }).unwrap();
+            toast.success("Restock request rejected");
+        } catch (err) {
+            toast.error("Failed to reject restock");
+        }
 	};
 
 	const stockSummaryData = useMemo(
 		() => [
 			{
 				category: "In Stock Assets",
-				count: inventoryHealth.filter((p) => p.health_status === "in_stock")
-					.length,
+				count: inventoryHealth.filter((p) => p.health_status === "in_stock").length,
 				status: "OPTIMAL",
 			},
 			{
 				category: "Low Stock Criticality",
-				count: inventoryHealth.filter((p) => p.health_status === "low_stock")
-					.length,
+				count: inventoryHealth.filter((p) => p.health_status === "low_stock").length,
 				status: "WARNING",
 			},
 			{
 				category: "Stock Outage",
-				count: inventoryHealth.filter((p) => p.health_status === "out_of_stock")
-					.length,
+				count: inventoryHealth.filter((p) => p.health_status === "out_of_stock").length,
 				status: "CRITICAL",
 			},
 			{
@@ -129,357 +159,349 @@ export default function GlobalInventoryHub() {
 		[inventoryHealth],
 	);
 
+	const [warehouseSubTab, setWarehouseSubTab] = useState("inventory");
+
+	const selectedWarehouse = useMemo(
+		() => warehouses.find((w) => w.warehouse_id === Number(selectedWarehouseId)),
+		[warehouses, selectedWarehouseId],
+	);
+
+	const handleSaveWarehouse = async () => {
+		try {
+			if (warehouseForm.warehouse_id) {
+				await updateWarehouse({
+					id: warehouseForm.warehouse_id,
+					warehouse: warehouseForm,
+				}).unwrap();
+				toast.success("Warehouse updated");
+			} else {
+				await createWarehouse(warehouseForm).unwrap();
+				toast.success("Warehouse initialized");
+			}
+			setIsWarehouseModalOpen(false);
+		} catch (err: any) {
+			toast.error("Failed to save warehouse");
+		}
+	};
+
 	const tabs = [
 		{
 			id: "overview",
 			label: "Overview",
-			icon: Box,
+			icon: TrendingUp,
 			content: (
-				<div className="p-5 overflow-auto h-full custom-scrollbar bg-slate-50/20">
-					<DataTable
-						data={stockSummaryData}
-						columns={[
-							{ header: "Resource Category", accessorKey: "category" },
-							{
-								header: "Node Count",
-								accessorKey: "count",
-								cell: ({ row }: any) => (
-									<span className="font-black text-slate-900">{row.count}</span>
-								),
-							},
-							{
-								header: "System Status",
-								accessorKey: "status",
-								cell: ({ row }: any) => (
-									<span
+				<div className="p-8 overflow-auto h-full custom-scrollbar bg-slate-50/20">
+					<div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+						{stockSummaryData.map((stat) => (
+							<div
+								key={stat.category}
+								className="p-6 bg-white border border-slate-100 rounded-3xl shadow-sm group hover:shadow-md transition-all"
+							>
+								<div className="flex items-center justify-between mb-4">
+									<div
 										className={cn(
-											"text-[10px] font-black uppercase tracking-widest",
-											row.status === "OPTIMAL"
-												? "text-emerald-500"
-												: row.status === "WARNING"
-													? "text-amber-500"
-													: row.status === "CRITICAL"
-														? "text-rose-500"
-														: "text-slate-400",
+											"h-10 w-10 rounded-xl flex items-center justify-center transition-colors",
+											stat.status === "OPTIMAL" ? "bg-emerald-50 text-emerald-500" :
+											stat.status === "WARNING" ? "bg-amber-50 text-amber-500" :
+											stat.status === "CRITICAL" ? "bg-rose-50 text-rose-500" : "bg-slate-50 text-slate-400",
 										)}
 									>
-										{row.status}
-									</span>
-								),
-							},
-						]}
-						className="border-none shadow-none"
-					/>
-
-					{/* Warehouse Strategic Assets Section */}
-					<div className="mt-8 mb-4 px-1">
-						<h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-4 flex items-center gap-2">
-							Warehouse Node Valuations
-							<div className="h-px flex-1 bg-slate-100" />
-						</h4>
-						<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-							{warehouseValuations.map((w: any) => (
-								<div
-									key={w.warehouse_id}
-									className="p-6 bg-white border border-slate-100 rounded-2xl shadow-sm hover:shadow-md transition-all group"
-								>
-									<div className="flex items-center justify-between mb-4">
-										<div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:bg-blue-50 group-hover:text-blue-500 transition-colors">
-											<Box size={20} />
-										</div>
-										<div className="text-right">
-											<p className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">
-												Total Assets
-											</p>
-											<p className="text-sm font-black text-slate-900">
-												₱{w.monetary_value.toLocaleString()}
-											</p>
-										</div>
+										<Box size={18} />
 									</div>
-									<h5 className="text-xs font-black uppercase tracking-tight text-slate-900 group-hover:text-blue-600 transition-colors">
-										{w.warehouse_name}
-									</h5>
-									<div className="mt-4 flex items-center justify-between border-t border-slate-50 pt-4">
-										<span className="text-[9px] font-black uppercase tracking-widest text-slate-400">
-											Items Cataloged
-										</span>
-										<span className="text-xs font-black text-slate-600">
-											{w.total_items} (Units)
-										</span>
+									<ArrowUpRight size={14} className="text-slate-300 group-hover:text-slate-400" />
+								</div>
+								<p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{stat.category}</p>
+								<p className="text-2xl font-black text-slate-900">{stat.count.toLocaleString()}</p>
+							</div>
+						))}
+					</div>
+
+					<div className="mb-4 flex items-center justify-between">
+						<div>
+							<h3 className="text-lg font-black text-slate-900 tracking-tight">Active Inventory Nodes</h3>
+							<p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-1">Cross-Warehouse Valuation & Health</p>
+						</div>
+						<B.Button variant="secondary" onClick={() => { setWarehouseForm({ is_active: true }); setIsWarehouseModalOpen(true); }}>
+							<Plus size={14} className="mr-2" />
+							Initialize Node
+						</B.Button>
+					</div>
+
+					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+						{warehouseValuations.map((w: any) => (
+							<div
+								key={w.warehouse_id}
+								onClick={() => {
+									setSelectedWarehouseId(w.warehouse_id);
+									setActiveTab("warehouses");
+								}}
+								className="p-6 bg-white border border-slate-100 rounded-3xl shadow-sm hover:border-blue-200 transition-all cursor-pointer group relative overflow-hidden"
+							>
+								<div className="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity">
+									<ArrowRight size={16} className="text-blue-500" />
+								</div>
+								<div className="flex items-start gap-4 mb-6">
+									<div className="h-12 w-12 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:bg-blue-50 group-hover:text-blue-500 transition-colors">
+										<WarehouseIcon size={24} />
+									</div>
+									<div>
+										<h5 className="font-black text-slate-900 group-hover:text-blue-600 truncate">{w.warehouse_name}</h5>
+										<p className="text-[10px] font-medium text-slate-400 truncate max-w-[150px]">
+											{warehouses.find(wh => wh.warehouse_id === w.warehouse_id)?.location_address || "Physical Node"}
+										</p>
 									</div>
 								</div>
+								<div className="space-y-4">
+									<div className="flex items-center justify-between">
+										<span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Total Valuation</span>
+										<span className="text-sm font-black text-slate-900">₱{w.monetary_value.toLocaleString()}</span>
+									</div>
+									<div className="flex items-center justify-between">
+										<span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Resource Count</span>
+										<span className="text-sm font-black text-slate-900">{w.total_items} SKU</span>
+									</div>
+								</div>
+							</div>
+						))}
+					</div>
+				</div>
+			),
+		},
+		{
+			id: "warehouses",
+			label: "Warehouses",
+			icon: WarehouseIcon,
+			content: (
+				<div className="flex h-full overflow-hidden">
+					<div className="w-72 border-r border-slate-100 flex flex-col bg-slate-50/50 shrink-0">
+						<div className="p-6 border-b border-slate-100 bg-white">
+							<div className="flex items-center justify-between mb-4">
+								<h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Active Nodes</h4>
+								<button onClick={() => { setWarehouseForm({ is_active: true }); setIsWarehouseModalOpen(true); }} className="hover:text-blue-600">
+									<Plus size={14} />
+								</button>
+							</div>
+							<div className="relative">
+								<Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300" size={14} />
+								<input type="text" placeholder="Filter nodes..." className="w-full h-10 pl-9 pr-4 rounded-xl border border-slate-100 text-[11px] font-bold outline-none focus:border-blue-400" />
+							</div>
+						</div>
+						<div className="flex-1 overflow-auto p-3 space-y-1 custom-scrollbar">
+							{warehouses.map((w) => (
+								<button
+									key={w.warehouse_id}
+									onClick={() => setSelectedWarehouseId(w.warehouse_id)}
+									className={cn(
+										"w-full p-4 rounded-2xl flex items-center gap-4 transition-all text-left group",
+										Number(selectedWarehouseId) === w.warehouse_id ? "bg-white shadow-sm border border-slate-100" : "hover:bg-slate-100/50"
+									)}
+								>
+									<div className={cn(
+										"h-10 w-10 rounded-xl flex items-center justify-center transition-colors shrink-0",
+										Number(selectedWarehouseId) === w.warehouse_id ? "bg-blue-600 text-white shadow-lg shadow-blue-100" : "bg-slate-100 text-slate-400"
+									)}>
+										<WarehouseIcon size={18} />
+									</div>
+									<div className="min-w-0">
+										<p className={cn("text-xs font-black truncate uppercase tracking-tight", Number(selectedWarehouseId) === w.warehouse_id ? "text-slate-900" : "text-slate-600")}>
+											{w.warehouse_name}
+										</p>
+										<p className="text-[9px] font-bold text-slate-400 truncate tracking-tight">{w.location_address}</p>
+									</div>
+								</button>
 							))}
 						</div>
 					</div>
-				</div>
-			),
-		},
-		{
-			id: "stocks",
-			label: "Master Registry",
-			icon: History,
-			content: (
-				<div className="flex flex-col h-full">
-					<div className="px-8 py-4 border-b border-slate-50">
-						<UniversalTableHeader
-							searchTerm={searchQuery}
-							onSearchChange={setSearchQuery}
-							onFilterClick={() =>
-								setIsRegistryFilterOpen((current) => !current)
-							}
-							onExportClick={handleExportPDF}
-							onImportClick={() => setIsProductImportOpen(true)}
-							onAddClick={openAddModal}
-							searchPlaceholder="Filter SKU or Item Name..."
-						/>
-						{isRegistryFilterOpen && (
-							<div className="mt-3 flex flex-wrap items-end gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
-								<div className="min-w-[200px]">
-									<label className="mb-2 block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
-										Stock Status
-									</label>
-									<select
-										value={statusFilter}
-										onChange={(e) => setStatusFilter(e.target.value)}
-										className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-xs font-black uppercase tracking-widest text-slate-700 outline-none transition-colors focus:border-blue-400"
-									>
-										<option value="all">All Statuses</option>
-										<option value="in_stock">In Stock</option>
-										<option value="low">Low Stock</option>
-										<option value="out">Out of Stock</option>
-									</select>
+
+					<div className="flex-1 flex flex-col min-w-0 bg-white shadow-inner">
+						{!selectedWarehouseId ? (
+							<div className="h-full flex flex-col items-center justify-center text-center p-12 bg-slate-50/20">
+								<div className="h-32 w-32 rounded-3xl bg-white border border-slate-100 flex items-center justify-center text-slate-100 mb-8 shadow-sm">
+									<WarehouseIcon size={64} strokeWidth={1} />
 								</div>
-								<button
-									type="button"
-									onClick={() => setStatusFilter("all")}
-									className="h-11 rounded-xl border border-slate-200 bg-white px-4 text-[11px] font-black uppercase tracking-widest text-slate-500 transition-colors hover:border-slate-300 hover:text-slate-700"
-								>
-									Reset Filter
-								</button>
+								<h3 className="text-xl font-black text-slate-900 tracking-tight uppercase mb-2">Select Operations Node</h3>
+								<p className="text-sm font-medium text-slate-400 max-w-xs">Access centralized stock control, restock workflows, and transaction ledgers for a specific hub.</p>
+							</div>
+						) : (
+							<div className="h-full flex flex-col overflow-hidden">
+								<div className="px-8 py-6 border-b border-slate-50 flex items-center justify-between bg-white shrink-0">
+									<div className="flex items-center gap-5">
+										<div className="h-14 w-14 rounded-2xl bg-slate-900 flex items-center justify-center text-white shadow-xl shadow-slate-200">
+											<WarehouseIcon size={28} />
+										</div>
+										<div>
+											<div className="flex items-center gap-3">
+												<h2 className="text-xl font-black text-slate-900 tracking-tight uppercase">{selectedWarehouse?.warehouse_name}</h2>
+												<span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 text-[9px] font-black uppercase tracking-widest border border-emerald-100">Live</span>
+											</div>
+											<p className="text-xs font-bold text-slate-400 mt-1">{selectedWarehouse?.location_address}</p>
+										</div>
+									</div>
+									<div className="flex gap-2">
+										<B.Button variant="secondary" onClick={() => { if (selectedWarehouse) setWarehouseForm(selectedWarehouse); setIsWarehouseModalOpen(true); }}>
+											<Edit size={14} className="mr-2" /> Node Config
+										</B.Button>
+										<B.Button variant="secondary" onClick={handleExportPDF}>
+											<Download size={14} className="mr-2" /> Sync Report
+										</B.Button>
+									</div>
+								</div>
+
+								<div className="px-8 border-b border-slate-50 flex items-center h-12 bg-slate-50/20 shrink-0">
+									<div className="flex h-full">
+										{["inventory", "restock", "movement", "audit"].map((tab) => (
+											<button
+												key={tab}
+												onClick={() => setWarehouseSubTab(tab)}
+												className={cn(
+													"px-6 h-full text-[10px] font-black uppercase tracking-widest transition-all relative",
+													warehouseSubTab === tab ? "text-blue-600" : "text-slate-400 hover:text-slate-600"
+												)}
+											>
+												{tab}
+												{warehouseSubTab === tab && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 rounded-t-full" />}
+											</button>
+										))}
+									</div>
+								</div>
+
+								<div className="flex-1 overflow-hidden bg-white">
+									{warehouseSubTab === "inventory" && (
+										<div className="h-full flex flex-col">
+											<div className="px-8 py-4 border-b border-slate-50 flex items-center justify-between shrink-0">
+												<UniversalTableHeader
+													searchTerm={searchQuery}
+													onSearchChange={setSearchQuery}
+													onFilterClick={() => setIsRegistryFilterOpen(!isRegistryFilterOpen)}
+													onExportClick={handleExportPDF}
+													onImportClick={() => setIsProductImportOpen(true)}
+													onAddClick={openAddModal}
+													searchPlaceholder="Filter node resources..."
+												/>
+												<div className="flex items-center gap-4 ml-6 pl-6 border-l border-slate-100">
+													<label className="flex items-center gap-2 cursor-pointer group">
+														<div 
+                                                            className={cn("h-4 w-4 rounded border transition-all flex items-center justify-center", showArchived ? "bg-slate-900 border-slate-900" : "border-slate-200 group-hover:border-slate-300")} 
+                                                            onClick={() => setShowArchived(!showArchived)}
+                                                        >
+															{showArchived && <Check size={10} className="text-white" />}
+														</div>
+														<span className="text-[10px] font-black uppercase tracking-widest text-slate-400 group-hover:text-slate-600">Show Archived</span>
+													</label>
+												</div>
+											</div>
+											<div className="flex-1 min-h-0 overflow-auto custom-scrollbar">
+												<InventoryTable
+													products={filteredProducts}
+													isAdmin={isAdmin}
+													isInventoryManager={isInventoryManager}
+													onOpenEditModal={openEditModal}
+													onOpenRestockModal={openRestockModal}
+													onDeleteProduct={handleArchiveProduct}
+                                                    onRestoreProduct={handleRestoreProduct}
+													onOpenAddModal={openAddModal}
+													onSelect={setSelectedProduct}
+													loading={loading}
+												/>
+											</div>
+										</div>
+									)}
+
+									{warehouseSubTab === "restock" && (
+										<div className="h-full p-8 bg-slate-50/20 overflow-auto custom-scrollbar">
+											<DataTable
+												data={restockRequests}
+												isLoading={restockLoading}
+												columns={[
+													{ header: "ID", accessorKey: "request_id", cell: ({ row }: any) => <span className="font-mono text-[10px] font-black text-slate-400 tracking-tight">#{row.request_id.slice(0, 8)}</span> },
+													{ 
+                                                        header: "Resource Mapping", 
+                                                        accessorKey: "product.product_name",
+                                                        cell: ({ row }: any) => (
+                                                            <div className="flex flex-col">
+                                                                <span className="text-[11px] font-black text-slate-900 uppercase">{row.product?.product_name || "Syncing..."}</span>
+                                                                <span className="text-[9px] font-bold text-slate-400 font-mono tracking-tight">{row.product?.sku}</span>
+                                                            </div>
+                                                        )
+                                                    },
+													{ header: "Net Units", accessorKey: "quantity", cell: ({ row }: any) => <span className="font-black font-mono">{row.quantity}</span> },
+													{ header: "Asset Value", accessorKey: "amount", cell: ({ row }: any) => <span className="font-black text-slate-900">₱{row.amount?.toLocaleString()}</span> },
+													{ 
+                                                        header: "Current State", 
+                                                        accessorKey: "status", 
+                                                        cell: ({ row }: any) => (
+                                                            <span className={cn("px-2.5 py-1 text-[9px] font-black uppercase tracking-widest rounded-md border",
+                                                                row.status === "approved" ? "bg-emerald-50 text-emerald-600 border-emerald-100" :
+                                                                row.status === "rejected" ? "bg-rose-50 text-rose-600 border-rose-100" : "bg-amber-50 text-amber-600 border-amber-100"
+                                                            )}>{row.status}</span>
+                                                        )
+                                                    },
+													{
+														header: "Operations",
+														accessorKey: "actions",
+														cell: ({ row }: any) => (
+															<div className="flex items-center gap-2">
+																{isAdmin && row.status === "pending" && (
+																	<>
+																		<button onClick={() => handleApproveRestock(row.request_id)} className="h-8 w-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-100"><Check size={14} /></button>
+																		<button onClick={() => handleRejectRestock(row.request_id)} className="h-8 w-8 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-lg shadow-slate-100"><X size={14} /></button>
+																	</>
+																)}
+															</div>
+														),
+													},
+												]}
+												className="bg-white rounded-2xl shadow-sm border border-slate-100"
+											/>
+										</div>
+									)}
+
+									{warehouseSubTab === "movement" && (
+										<div className="h-full p-8 bg-slate-50/20 overflow-auto custom-scrollbar">
+											<DataTable
+												data={transactions}
+												isLoading={loading || restockLoading}
+												columns={[
+													{ header: "Flux ID", accessorKey: "transaction_id", cell: ({ row }: any) => <span className="font-mono text-[10px] font-black text-slate-400">#{row.transaction_id}</span> },
+													{ 
+                                                        header: "Resource Mapping", 
+                                                        accessorKey: "product.product_name",
+                                                        cell: ({ row }: any) => (
+                                                            <div className="flex flex-col text-slate-900">
+                                                                <span className="text-[11px] font-black uppercase">{row.product?.product_name}</span>
+                                                                <span className="text-[9px] font-bold text-slate-400 font-mono">#{row.product?.sku}</span>
+                                                            </div>
+                                                        )
+                                                    },
+													{ header: "Delta Flux", accessorKey: "transaction_type", cell: ({ row }: any) => <span className={cn("px-2 py-0.5 text-[9px] font-black uppercase tracking-widest rounded bg-slate-50 border border-slate-100", row.transaction_type === "restock" ? "text-emerald-500" : row.transaction_type === "sale" ? "text-blue-500" : "text-orange-500")}>{row.transaction_type}</span> },
+													{ header: "Net Units", accessorKey: "quantity_change", cell: ({ row }: any) => <span className={cn("font-mono font-black", row.quantity_change > 0 ? "text-emerald-500" : "text-rose-500")}>{row.quantity_change > 0 ? `+${row.quantity_change}` : row.quantity_change}</span> },
+													{ header: "Sync Timestamp", accessorKey: "created_at", cell: ({ row }: any) => <span className="text-[10px] font-bold text-slate-400 uppercase">{new Date(row.created_at || row.transaction_date).toLocaleString()}</span> },
+												]}
+												className="bg-white rounded-2xl shadow-sm border border-slate-100"
+											/>
+										</div>
+									)}
+
+									{warehouseSubTab === "audit" && (
+										<div className="h-full p-8 bg-slate-50/20 overflow-auto custom-scrollbar">
+											<DataTable
+												data={auditLogs || []}
+												isLoading={auditLoading}
+												columns={[
+													{ header: "Log Protocol", accessorKey: "created_at", cell: ({ row }: any) => <span className="text-[10px] font-bold text-slate-400 uppercase">{new Date(row.created_at).toLocaleString()}</span> },
+													{ header: "Operation", accessorKey: "action", cell: ({ row }: any) => <span className="px-2 py-0.5 rounded bg-slate-900 text-white text-[9px] font-black uppercase tracking-widest">{row.action}</span> },
+													{ header: "Operator Core", accessorKey: "performed_by", cell: ({ row }: any) => <span className="text-[11px] font-black text-slate-900 uppercase">{row.performed_by || "SYSTEM_DAEMON"}</span> },
+													{ header: "Entitiy Ref", accessorKey: "record_id", cell: ({ row }: any) => <span className="font-mono text-[10px] font-black text-blue-500">#{row.record_id}</span> },
+												]}
+												onRowClick={setSelectedAuditLog}
+												className="bg-white rounded-2xl shadow-sm border border-slate-100"
+											/>
+										</div>
+									)}
+								</div>
 							</div>
 						)}
 					</div>
-					<div className="flex-1 min-h-0">
-						<InventoryTable
-							products={filteredProducts}
-							isAdmin={isAdmin}
-							isInventoryManager={isInventoryManager}
-							onOpenEditModal={(p) => {
-								setSelectedProduct(p);
-								openEditModal(p);
-							}}
-							onOpenRestockModal={(p) => openRestockModal(p)}
-							onDeleteProduct={() => {}}
-							onOpenAddModal={openAddModal}
-							onSelect={(p) => setSelectedProduct(p)}
-							loading={loading}
-						/>
-					</div>
-				</div>
-			),
-		},
-		{
-			id: "transactions",
-			label: "Movement Pipeline",
-			icon: Activity,
-			content: (
-				<div className="h-full p-8 bg-slate-50/20">
-					<DataTable
-						data={transactions}
-						isLoading={transactionsLoading}
-						columns={[
-							{
-								header: "Txn ID",
-								accessorKey: "transaction_id",
-								cell: ({ row }: any) => (
-									<span className="font-mono text-xs font-black text-slate-400">
-										#{row.transaction_id}
-									</span>
-								),
-							},
-							{
-								header: "Product ID",
-								accessorKey: "product_id",
-								cell: ({ row }: any) => (
-									<span className="font-bold text-slate-900">
-										{row.product_id}
-									</span>
-								),
-							},
-							{ header: "Warehouse", accessorKey: "warehouse_id" },
-							{
-								header: "Type",
-								accessorKey: "transaction_type",
-								cell: ({ row }: any) => (
-									<span
-										className={`px-2 py-0.5 text-[10px] font-black uppercase tracking-widest rounded border ${
-											row.transaction_type === "restock"
-												? "bg-emerald-50 text-emerald-600 border-emerald-100"
-												: row.transaction_type === "sale"
-													? "bg-blue-50 text-blue-600 border-blue-100"
-													: "bg-orange-50 text-orange-600 border-orange-100"
-										}`}
-									>
-										{row.transaction_type}
-									</span>
-								),
-							},
-							{
-								header: "Qty Change",
-								accessorKey: "quantity_change",
-								cell: ({ row }: any) => (
-									<span
-										className={`font-mono text-xs font-black ${row.quantity_change > 0 ? "text-emerald-500" : "text-rose-500"}`}
-									>
-										{row.quantity_change > 0
-											? `+${row.quantity_change}`
-											: row.quantity_change}
-									</span>
-								),
-							},
-							{ header: "Ref ID", accessorKey: "reference_id" },
-							{
-								header: "Date",
-								accessorKey: "created_at",
-								cell: ({ row }: any) => (
-									<span className="text-xs text-slate-500">
-										{new Date(
-											row.created_at || row.transaction_date,
-										).toLocaleString()}
-									</span>
-								),
-							},
-						]}
-						className="bg-white rounded-xl shadow-sm border border-slate-100"
-					/>
-				</div>
-			),
-		},
-		{
-			id: "restock",
-			label: "Restock Queue",
-			icon: Bell,
-			content: (
-				<div className="h-full p-8 bg-slate-50/20">
-					<DataTable
-						data={restockRequests}
-						isLoading={restockLoading}
-						columns={[
-							{
-								header: "Req ID",
-								accessorKey: "request_id",
-								cell: ({ row }: any) => (
-									<span className="font-mono text-xs font-black text-slate-900">
-										{row.request_id}
-									</span>
-								),
-							},
-							{ header: "Product", accessorKey: "product_id" },
-							{
-								header: "Qty",
-								accessorKey: "quantity",
-								cell: ({ row }: any) => (
-									<span className="font-bold font-mono">{row.quantity}</span>
-								),
-							},
-							{
-								header: "Amount",
-								accessorKey: "amount",
-								cell: ({ row }: any) => (
-									<span className="font-black text-slate-900">
-										₱{row.amount.toLocaleString()}
-									</span>
-								),
-							},
-							{
-								header: "Notes",
-								accessorKey: "notes",
-								cell: ({ row }: any) => (
-									<span className="text-xs text-slate-500 italic max-w-[150px] truncate block">
-										{row.notes}
-									</span>
-								),
-							},
-							{ header: "Requested By", accessorKey: "requested_by" },
-							{
-								header: "Status",
-								accessorKey: "status",
-								cell: ({ row }: any) => (
-									<span
-										className={`px-2 py-0.5 text-[10px] font-black uppercase tracking-widest rounded-full border ${
-											row.status === "approved"
-												? "bg-emerald-50 text-emerald-600 border-emerald-100"
-												: row.status === "rejected"
-													? "bg-rose-50 text-rose-600 border-rose-100"
-													: "bg-amber-50 text-amber-600 border-amber-100"
-										}`}
-									>
-										{row.status}
-									</span>
-								),
-							},
-							{
-								header: "Actions",
-								accessorKey: "actions",
-								cell: ({ row }: any) => (
-									<div className="flex items-center gap-2">
-										{isAdmin && row.status === "pending" && (
-											<>
-												<button
-													onClick={() => handleApproveRestock(row.request_id)}
-													className="h-7 w-7 rounded border border-emerald-200 text-emerald-500 hover:bg-emerald-50 flex items-center justify-center transition-colors"
-												>
-													<Check size={14} />
-												</button>
-												<button
-													onClick={() => handleRejectRestock(row.request_id)}
-													className="h-7 w-7 rounded border border-rose-200 text-rose-500 hover:bg-rose-50 flex items-center justify-center transition-colors"
-												>
-													<X size={14} />
-												</button>
-											</>
-										)}
-									</div>
-								),
-							},
-						]}
-						className="bg-white rounded-xl shadow-sm border border-slate-100"
-					/>
-				</div>
-			),
-		},
-		{
-			id: "audit",
-			label: "Audit Stream",
-			icon: History,
-			content: (
-				<div className="h-full">
-					<DataTable
-						data={auditLogs || []}
-						isLoading={auditLoading}
-						columns={[
-							{
-								header: "Timestamp",
-								accessorKey: "created_at",
-								cell: ({ row }: any) => (
-									<span>{new Date(row.created_at).toLocaleString()}</span>
-								),
-							},
-							{
-								header: "Action",
-								accessorKey: "action",
-								cell: ({ row }: any) => (
-									<span className="font-black uppercase text-blue-600">
-										{row.action}
-									</span>
-								),
-							},
-							{ header: "Operator", accessorKey: "performed_by" },
-							{ header: "Entity ID", accessorKey: "record_id" },
-						]}
-						onRowClick={(row) => setSelectedAuditLog(row)}
-						className="border-none shadow-none"
-					/>
 				</div>
 			),
 		},
@@ -490,63 +512,30 @@ export default function GlobalInventoryHub() {
 			<RightDrawer
 				isOpen={!!selectedProduct}
 				onClose={() => setSelectedProduct(null)}
-				title="Inventory Item Detail"
-				description={`${selectedProduct?.product_name || "Item"} SKU: ${selectedProduct?.sku || "N/A"}`}
+				title="Resource Telemetry"
+				description={`${selectedProduct?.product_name || "Entity"} SKU: ${selectedProduct?.sku || "SYNC_NULL"}`}
 			>
 				{selectedProduct && (
 					<div className="space-y-8">
-						<div className="flex flex-col items-center text-center p-8 bg-slate-50 rounded-xl border border-slate-100">
-							<div className="h-24 w-24 rounded-xl bg-white border-2 border-slate-200 flex items-center justify-center text-slate-500 mb-6 shadow-sm">
+						<div className="flex flex-col items-center text-center p-8 bg-slate-50 rounded-3xl border border-slate-100 shadow-inner">
+							<div className="h-24 w-24 rounded-2xl bg-white border border-slate-100 flex items-center justify-center text-slate-300 mb-6 shadow-sm">
 								<Box size={40} />
 							</div>
-							<h3 className="text-lg font-black text-slate-900 uppercase tracking-tight">
-								{selectedProduct.product_name}
-							</h3>
-							<p className="text-[9px] font-black uppercase tracking-[0.2em] text-blue-600 mt-2">
-								SKU: {selectedProduct.sku}
-							</p>
+							<h3 className="text-xl font-black text-slate-900 uppercase tracking-tight">{selectedProduct.product_name}</h3>
+							<p className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-600 mt-2">REGISTRY_SKU: {selectedProduct.sku}</p>
 						</div>
 
-						<div className="grid grid-cols-1 gap-3">
-							<div className="p-5 bg-white border border-slate-100 rounded-lg flex items-center justify-between">
-								<span className="text-[9px] font-black uppercase tracking-widest text-slate-400">
-									Available Stock
-								</span>
-								<span className="text-sm font-black text-slate-900">
-									{selectedProduct.stocks} (Units)
-								</span>
+						<div className="grid grid-cols-1 gap-4">
+							<div className="p-6 bg-white border border-slate-100 rounded-2xl flex items-center justify-between shadow-sm">
+								<span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Flux Capacitance</span>
+								<span className="text-sm font-black text-slate-900">{selectedProduct.stocks} Units</span>
 							</div>
-							<div className="p-5 bg-white border border-slate-100 rounded-lg flex items-center justify-between">
-								<span className="text-[9px] font-black uppercase tracking-widest text-slate-400">
-									Health State
-								</span>
-								<div
-									className={`flex items-center gap-2 font-black uppercase text-[10px] ${
-										selectedProduct.status === "in_stock"
-											? "text-emerald-500"
-											: "text-rose-500"
-									}`}
-								>
-									<div
-										className={`h-1.5 w-1.5 rounded-full ${
-											selectedProduct.status === "in_stock"
-												? "bg-emerald-500"
-												: "bg-rose-500"
-										}`}
-									/>
+							<div className="p-6 bg-white border border-slate-100 rounded-2xl flex items-center justify-between shadow-sm">
+								<span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Liveness State</span>
+								<div className={cn("flex items-center gap-2 font-black uppercase text-[10px]", selectedProduct.status === "in_stock" ? "text-emerald-500" : "text-rose-500")}>
+									<div className={cn("h-1.5 w-1.5 rounded-full pulse", selectedProduct.status === "in_stock" ? "bg-emerald-500" : "bg-rose-500")} />
 									{selectedProduct.status}
 								</div>
-							</div>
-						</div>
-
-						<div className="space-y-4">
-							<h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-								Audit Pulse
-							</h4>
-							<div className="flex items-center gap-4 pl-2 text-slate-400 italic text-[10px] border-l-2 border-slate-100">
-								<History size={14} />
-								SKU movement cycles are being synchronized with centralized
-								audit logs.
 							</div>
 						</div>
 					</div>
@@ -556,137 +545,81 @@ export default function GlobalInventoryHub() {
 			<RightDrawer
 				isOpen={isProductModalOpen}
 				onClose={() => setIsProductModalOpen(false)}
-				title={
-					productForm.product_id
-						? "Edit Inventory Item"
-						: "Add New Inventory Item"
-				}
-				description="Register or modify a SKU in the global catalog"
+				title={productForm.product_id ? "Sync Resource Registry" : "Initialize Resource SKU"}
+				description="Register or modify high-priority assets in the global distributed ledger."
 				footer={
 					<div className="flex gap-3">
-						<B.Button
-							variant="secondary"
-							onClick={() => setIsProductModalOpen(false)}
-							className="flex-1"
-						>
-							Cancel
-						</B.Button>
-						<B.Button
-							variant="primary"
-							onClick={handleSaveProduct}
-							className="flex-1"
-						>
-							Confirm Details
-						</B.Button>
+						<B.Button variant="secondary" onClick={() => setIsProductModalOpen(false)} className="flex-1">Abort Sync</B.Button>
+						<B.Button variant="primary" onClick={handleSaveProduct} className="flex-1">Commit Specs</B.Button>
 					</div>
 				}
 			>
 				<div className="space-y-6">
 					<div className="space-y-2">
-						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-							Product Name
-						</label>
-						<B.Input
-							placeholder="e.g. Premium Cement 40kg"
-							value={productForm.product_name}
-							onChange={(e) =>
-								setProductForm({ ...productForm, product_name: e.target.value })
-							}
-						/>
+						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Resource Label</label>
+						<B.Input placeholder="e.g. Industrial Polymer A-12" value={productForm.product_name} onChange={(e) => setProductForm({ ...productForm, product_name: e.target.value })} />
 					</div>
 					<div className="grid grid-cols-2 gap-4">
 						<div className="space-y-2">
-							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-								SKU Code
-							</label>
-							<B.Input
-								placeholder="SKU-XXX-000"
-								value={productForm.sku}
-								onChange={(e) =>
-									setProductForm({ ...productForm, sku: e.target.value })
-								}
-							/>
+							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Registry SKU</label>
+							<B.Input placeholder="SKU-XXXXXX" value={productForm.sku} onChange={(e) => setProductForm({ ...productForm, sku: e.target.value })} />
 						</div>
 						<div className="space-y-2">
-							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-								Initial Stock
-							</label>
-							<B.Input
-								type="number"
-								placeholder="0"
-								value={productForm.stocks}
-								onChange={(e) =>
-									setProductForm({ ...productForm, stocks: e.target.value })
-								}
-							/>
+							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Init Quantity</label>
+							<B.Input type="number" placeholder="0" value={productForm.stocks} onChange={(e) => setProductForm({ ...productForm, stocks: e.target.value })} />
 						</div>
 					</div>
-					<div className="grid grid-cols-2 gap-4 mt-4">
+					<div className="grid grid-cols-2 gap-4">
 						<div className="space-y-2">
-							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-								Target Warehouse
-							</label>
-							<select
-								className="w-full p-4 border border-slate-100 rounded-2xl bg-slate-50 text-xs font-bold uppercase"
-								value={productForm.warehouse_id}
-								onChange={(e) =>
-									setProductForm({
-										...productForm,
-										warehouse_id: e.target.value,
-									})
-								}
-							>
-								<option value="" disabled>
-									Select Warehouse
-								</option>
-								{warehouses.map((w) => (
-									<option key={w.warehouse_id} value={w.warehouse_id}>
-										{w.warehouse_name}
-									</option>
-								))}
+							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Node Affinity</label>
+							<select className="w-full h-12 px-4 border border-slate-100 rounded-2xl bg-slate-50 text-[11px] font-black uppercase outline-none focus:border-blue-400 transition-colors" value={productForm.warehouse_id} onChange={(e) => setProductForm({ ...productForm, warehouse_id: e.target.value })}>
+								<option value="" disabled>Select Hub</option>
+								{warehouses.map((w) => <option key={w.warehouse_id} value={w.warehouse_id}>{w.warehouse_name}</option>)}
 							</select>
 						</div>
 						<div className="space-y-2">
-							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-								Price
-							</label>
-							<B.Input
-								type="text"
-								placeholder="₱0.00"
-								value={productForm.price || ""}
-								onChange={(e) =>
-									setProductForm({
-										...productForm,
-										price: formatCurrencyValue(e.target.value),
-									})
-								}
-							/>
+							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Unit Appraisal</label>
+							<B.Input type="text" placeholder="₱0.00" value={productForm.price || ""} onChange={(e) => setProductForm({ ...productForm, price: formatCurrencyValue(e.target.value) })} />
 						</div>
 					</div>
 				</div>
 			</RightDrawer>
 
-			<CSVImporter
-				isOpen={isProductImportOpen}
-				onClose={() => setIsProductImportOpen(false)}
-				title="Import Products"
-				templateUrl="/templates/products_template.csv"
-				isUploading={isUploadingProducts}
-				onUpload={async (file) => {
-					await uploadProductsCsv(file).unwrap();
-				}}
-			/>
-
-			<CSVImporter
-				isOpen={isWarehouseImportOpen}
-				onClose={() => setIsWarehouseImportOpen(false)}
-				title="Import Warehouses"
-				templateUrl="/templates/warehouses_template.csv"
-				isUploading={isUploadingWarehouses}
-				onUpload={async (file) => {
-					await uploadWarehousesCsv(file).unwrap();
-				}}
-			/>
+			<RightDrawer
+				isOpen={isWarehouseModalOpen}
+				onClose={() => setIsWarehouseModalOpen(false)}
+				title={warehouseForm.warehouse_id ? "Config Operations Node" : "Initialize New Node"}
+				description="Configure localized warehouse metadata and operational status."
+				footer={
+					<div className="flex gap-3">
+						<B.Button variant="secondary" onClick={() => setIsWarehouseModalOpen(false)} className="flex-1">Discard</B.Button>
+						<B.Button variant="primary" onClick={handleSaveWarehouse} className="flex-1">Sync Hub</B.Button>
+					</div>
+				}
+			>
+				<div className="space-y-6">
+					<div className="space-y-2">
+						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Node Name</label>
+						<B.Input placeholder="e.g. Cebu Central Distribution" value={warehouseForm.warehouse_name} onChange={(e) => setWarehouseForm({ ...warehouseForm, warehouse_name: e.target.value })} />
+					</div>
+					<div className="space-y-2">
+						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Physical Location</label>
+						<B.Input placeholder="Complete address/coordinates" value={warehouseForm.location_address} onChange={(e) => setWarehouseForm({ ...warehouseForm, location_address: e.target.value })} />
+					</div>
+					<div className="p-5 bg-slate-50 border border-slate-100 rounded-2xl flex items-center justify-between">
+						<div>
+							<p className="text-[10px] font-black uppercase tracking-widest text-slate-900">Operational Status</p>
+							<p className="text-[9px] font-bold text-slate-400">Enable/Disable resource flux for this node.</p>
+						</div>
+						<div 
+							onClick={() => setWarehouseForm({ ...warehouseForm, is_active: !warehouseForm.is_active })}
+							className={cn("h-6 w-11 rounded-full p-1 cursor-pointer transition-colors", warehouseForm.is_active ? "bg-blue-600" : "bg-slate-300")}
+						>
+							<div className={cn("h-4 w-4 rounded-full bg-white transition-transform", warehouseForm.is_active ? "translate-x-5" : "translate-x-0")} />
+						</div>
+					</div>
+				</div>
+			</RightDrawer>
 
 			{isRestockModalOpen && restockTarget && (
 				<RestockModal

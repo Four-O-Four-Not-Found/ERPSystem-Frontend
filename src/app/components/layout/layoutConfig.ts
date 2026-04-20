@@ -33,12 +33,6 @@ export const navItems = [
 		roles: ["admin", "inventory_manager"],
 	},
 	{
-		path: "/warehouse",
-		icon: ShieldCheck,
-		label: "Warehouse",
-		roles: ["inventory_manager", "admin"],
-	},
-	{
 		path: "/admin/suppliers",
 		icon: Users,
 		label: "Logistics",

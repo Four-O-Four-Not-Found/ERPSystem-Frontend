@@ -30,6 +30,7 @@ export interface Product {
 	price: number;
 	added_by: string;
 	supplier_id: number | null;
+	is_deleted: boolean;
 	inventory_levels?: InventoryLevel[];
 }
 
@@ -39,6 +40,7 @@ export interface ProductView extends Product {
 	stock_minimum: number;
 	location_aisle: string;
 	status: ProductStatus;
+	is_deleted: boolean;
 }
 
 export interface InventoryHistoryEntry {

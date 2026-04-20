@@ -27,7 +27,7 @@ import { DataTable } from "../../../app/components/ui/DataTable";
 import UniversalTableHeader from "../../../app/components/ui/UniversalTableHeader";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { cn } from "../../../app/components/ui/utils";
-import { useGetActiveDeliveriesQuery } from "../api/deliveryApi";
+import { useGetActiveDeliveriesQuery, useUpdateDeliveryStatusMutation } from "../api/deliveryApi";
 import { useGetPurchaseOrdersQuery } from "../../suppliers/api/supplierApi";
 
 interface DeliveryItem {
@@ -117,8 +117,17 @@ export default function DeliveryBoard() {
 		return () => window.removeEventListener("resize", checkMobile);
 	}, []);
 
-	const handleUpdateStatus = (id: string, newStatus: any) => {
-		console.log(`Updating ${id} to ${newStatus}`);
+	const [updateStatus] = useUpdateDeliveryStatusMutation();
+	const handleUpdateStatus = async (id: string, newStatus: any) => {
+		try {
+			const orderId = id.split("-")[1];
+			// If it's a PO, we might handle it differently, but for sales fulfillment:
+			if (id.startsWith("DLV")) {
+				await updateStatus({ order_id: orderId, status: newStatus }).unwrap();
+			}
+		} catch (err) {
+			console.error("Failed to update status", err);
+		}
 	};
 
 	const currentItems = (activeView === "sales" ? salesItems : poItems).filter(

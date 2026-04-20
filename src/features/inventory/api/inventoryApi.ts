@@ -4,10 +4,10 @@ import { PaginatedResponse, PaginationParams } from "../../../core/api/types";
 
 export const inventoryApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getProducts: builder.query<PaginatedResponse<Product>, PaginationParams>({
-      query: (params: PaginationParams) => ({
+    getProducts: builder.query<PaginatedResponse<Product>, PaginationParams & { warehouseId?: number; includeArchived?: boolean }>({
+      query: ({ warehouseId, includeArchived, ...params }) => ({
         url: '/inventory',
-        params,
+        params: { ...params, warehouseId, includeArchived },
       }),
       providesTags: (result: PaginatedResponse<Product> | undefined) =>
         result
@@ -25,40 +25,39 @@ export const inventoryApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: [{ type: 'Inventory', id: 'LIST' }],
     }),
-    updateProduct: builder.mutation<void, { id: number; product: Partial<Product> }>({
-      query: ({ id, product }: { id: number; product: Partial<Product> }) => ({
+    updateProduct: builder.mutation<Product, { id: number; product: Partial<Product> }>({
+      query: ({ id, product }) => ({
         url: `/inventory/${id}`,
         method: 'PUT',
         body: product,
       }),
-      async onQueryStarted({ id, product }: { id: number; product: Partial<Product> }, { dispatch, queryFulfilled }: { dispatch: any; queryFulfilled: any }) {
-        const patchResult = dispatch(
-          inventoryApi.util.updateQueryData('getProducts', { pageNumber: 1, pageSize: 50 }, (draft: PaginatedResponse<Product>) => {
-            const index = draft.data.findIndex((p: Product) => p.product_id === id);
-            if (index !== -1) {
-              draft.data[index] = { ...draft.data[index], ...product };
-            }
-          })
-        );
-        try {
-          await queryFulfilled;
-        } catch {
-          patchResult.undo();
-        }
-      },
-      invalidatesTags: (result: any, error: any, { id }: { id: number }) => [{ type: 'Inventory', id }],
+      invalidatesTags: (result, error, { id }) => [{ type: 'Inventory', id }, { type: 'Inventory', id: 'LIST' }],
     }),
-    getInventoryHistory: builder.query<PaginatedResponse<InventoryHistoryEntry>, PaginationParams>({
-      query: (params) => ({
+    archiveProduct: builder.mutation<void, number>({
+      query: (id) => ({
+        url: `/inventory/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: [{ type: 'Inventory', id: 'LIST' }],
+    }),
+    restoreProduct: builder.mutation<void, number>({
+      query: (id) => ({
+        url: `/inventory/${id}/restore`,
+        method: 'POST',
+      }),
+      invalidatesTags: [{ type: 'Inventory', id: 'LIST' }],
+    }),
+    getInventoryHistory: builder.query<PaginatedResponse<InventoryHistoryEntry>, PaginationParams & { warehouseId?: number }>({
+      query: ({ warehouseId, ...params }) => ({
         url: '/inventory/history',
-        params,
+        params: { ...params, warehouseId },
       }),
       providesTags: ['Inventory'],
     }),
-    getRestockRequests: builder.query<PaginatedResponse<RestockRequest>, PaginationParams>({
-      query: (params) => ({
+    getRestockRequests: builder.query<PaginatedResponse<RestockRequest>, PaginationParams & { warehouseId?: number }>({
+      query: ({ warehouseId, ...params }) => ({
         url: '/inventory/restock-requests',
-        params,
+        params: { ...params, warehouseId },
       }),
       providesTags: ['Inventory'],
     }),
@@ -153,5 +152,7 @@ export const {
   useGetProductBySkuQuery,
   useGetInventoryHealthQuery,
   useGetWarehouseValuationsQuery,
+  useArchiveProductMutation,
+  useRestoreProductMutation,
 } = inventoryApi;
 

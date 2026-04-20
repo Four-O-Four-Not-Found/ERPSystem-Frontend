@@ -9,7 +9,9 @@ import {
   useGetWarehousesQuery,
   useGetInventoryHealthQuery,
   useGetWarehouseValuationsQuery,
-  useCreateRestockRequestMutation
+  useCreateRestockRequestMutation,
+  useArchiveProductMutation,
+  useRestoreProductMutation
 } from "../api/inventoryApi";
 import { useGetSuppliersQuery, useRestockMutation } from "../../suppliers/api/supplierApi";
 import { useAppSelector } from "../../../app/store";
@@ -40,19 +42,30 @@ export function useInventoryPage() {
   // Pagination State
   const [productPage, setProductPage] = useState(1);
   const [historyPage, setHistoryPage] = useState(1);
-  const pageSize = 15;
+  const pageSize = 20;
+
+  // Hub Reorganization State
+  const [selectedWarehouseId, setSelectedWarehouseId] = useState<number | null>(null);
+  const [showArchived, setShowArchived] = useState(false);
 
   const { data: productsData, isLoading: productsLoading } = useGetProductsQuery({ 
     pageNumber: productPage, 
-    pageSize 
+    pageSize,
+    warehouseId: selectedWarehouseId || undefined,
+    includeArchived: showArchived
   });
   
   const { data: historyData, isLoading: historyLoading } = useGetInventoryHistoryQuery({ 
     pageNumber: historyPage, 
-    pageSize 
+    pageSize,
+    warehouseId: selectedWarehouseId || undefined
   });
   
-  const { data: restockData } = useGetRestockRequestsQuery({ pageNumber: 1, pageSize: 50 });
+  const { data: restockData, isLoading: restockLoading } = useGetRestockRequestsQuery({ 
+    pageNumber: 1, 
+    pageSize: 50,
+    warehouseId: selectedWarehouseId || undefined
+  });
   const { data: warehousesData, isLoading: warehousesLoading } = useGetWarehousesQuery();
   const { data: healthData } = useGetInventoryHealthQuery();
   const { data: valuationsData } = useGetWarehouseValuationsQuery();
@@ -64,6 +77,8 @@ export function useInventoryPage() {
   const [createProduct] = useCreateProductMutation();
   const [updateProduct] = useUpdateProductMutation();
   const [createRestockRequest] = useCreateRestockRequestMutation();
+  const [archiveProduct] = useArchiveProductMutation();
+  const [restoreProduct] = useRestoreProductMutation();
   const [restock] = useRestockMutation();
   
   const { users } = useAppSelector((state) => state.users);
@@ -186,6 +201,24 @@ export function useInventoryPage() {
     }
   };
 
+  const handleArchiveProduct = async (id: number) => {
+    try {
+        await archiveProduct(id).unwrap();
+        toast.success("Product moved to archive");
+    } catch (err: any) {
+        toast.error("Failed to archive product");
+    }
+  };
+
+  const handleRestoreProduct = async (id: number) => {
+    try {
+        await restoreProduct(id).unwrap();
+        toast.success("Product restored to registry");
+    } catch (err: any) {
+        toast.error("Failed to restore product");
+    }
+  };
+
   const openAddModal = () => {
     setEditingTarget(null);
     setProductForm({ ...defaultProductForm, added_by: user?.staff_id ?? "" });
@@ -247,11 +280,21 @@ export function useInventoryPage() {
     openRestockModal,
     handleRestock,
     handleExportPDF,
+    handleArchiveProduct,
+    handleRestoreProduct,
+    productPage,
+    setProductPage,
+    historyPage,
     setHistoryPage,
     warehouses: warehousesData || [],
     inventoryHealth: healthData || [],
     warehouseValuations: valuationsData || [],
     loading: productsLoading || historyLoading || warehousesLoading || suppliersLoading,
+    selectedWarehouseId,
+    setSelectedWarehouseId,
+    showArchived,
+    setShowArchived,
+    restockLoading,
     error: null,
   };
 }
