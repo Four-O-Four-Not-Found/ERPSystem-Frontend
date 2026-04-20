@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { roleDefaultRoute, useAuth } from "../auth";
 import { LoadingIndicator } from "./LoadingScreen";
+import { companyLogoUrl } from "../../lib/companyBranding";
 
 export default function LoginScreen() {
   const { isAuthenticated, login, user } = useAuth();
@@ -73,7 +74,7 @@ export default function LoginScreen() {
             <div className="space-y-6">
               <div className="inline-flex w-fit max-w-full items-center gap-3 rounded-full border border-white/25 bg-white/10 px-4 py-2 backdrop-blur">
                 <img
-                  src="/logo.jpg"
+                  src={companyLogoUrl}
                   alt="Hardware ERP logo"
                   className="h-10 w-10 rounded-full border border-white/30 object-cover"
                 />
@@ -117,7 +118,7 @@ export default function LoginScreen() {
 
               <div className="relative mb-6 flex items-center gap-3 sm:mb-8 sm:gap-4">
                 <img
-                  src="/logo.jpg"
+                  src={companyLogoUrl}
                   alt="Hardware ERP logo"
                   className="h-14 w-14 rounded-2xl border border-emerald-200 object-cover shadow-sm sm:h-16 sm:w-16"
                 />

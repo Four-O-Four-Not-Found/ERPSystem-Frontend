@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { roleAllowedRoutes, roleDefaultRoute, type UserRole, useAuth } from "../auth";
 import { useNavigate } from "react-router";
+import { companyLogoUrl } from "../../lib/companyBranding";
 
 const Layout = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -110,7 +111,7 @@ const Layout = () => {
           {!sidebarCollapsed && (
             <div className="flex items-center gap-3">
               <img
-                src="/logo.jpg"
+                src={companyLogoUrl}
                 alt="Hardware ERP logo"
                 className="h-10 w-10 rounded-xl border border-emerald-100 object-cover"
               />
@@ -121,7 +122,7 @@ const Layout = () => {
           )}
           {sidebarCollapsed && (
             <img
-              src="/logo.jpg"
+              src={companyLogoUrl}
               alt="Hardware ERP logo"
               className="h-9 w-9 rounded-xl border border-emerald-100 object-cover"
             />

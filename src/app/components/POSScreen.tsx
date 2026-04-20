@@ -7,6 +7,7 @@ import { LoadingIndicator } from "./LoadingScreen";
 import { getProductStatus, type OrdersDelivery, type OrdersDeliveryInformation, type OrdersDeliveryItem, type OrdersInstore, type OrdersInstoreItem, type Product, useOrdersDeliveryData, useOrdersDeliveryInformationsData, useOrdersDeliveryItemsData, useOrdersInstoreData, useOrdersInstoreItemsData, useProductsData, useTaxConfigurationData } from "../data/erpStore";
 import { useAuth } from "../auth";
 import { toast } from "sonner";
+import { companyLogoUrl } from "../../lib/companyBranding";
 
 type CartRow = { product_id: number; sku: string; product_name: string; price: number; quantity: number };
 
@@ -838,7 +839,7 @@ const POSScreen = () => {
                     <div className="rounded-3xl border border-emerald-100 bg-[linear-gradient(135deg,#f0fdf4_0%,#fff7ed_100%)] px-5 py-5 print:rounded-none print:border-b print:border-x-0 print:border-t-0 print:px-0 print:py-3">
                       <div className="flex items-center justify-center gap-3">
                         <img
-                          src="/logo.jpg"
+                          src={companyLogoUrl}
                           alt="Hardware ERP logo"
                           className="h-12 w-12 rounded-2xl border border-emerald-100 object-cover print:h-9 print:w-9 print:rounded-lg"
                         />
