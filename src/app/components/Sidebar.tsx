@@ -23,19 +23,21 @@ const Sidebar = ({
 	const location = useLocation();
 	const navigate = useNavigate();
 	const { user, logout } = useAuth();
+	
+	const isEffectiveCollapsed = mobileOpen ? false : collapsed;
 
 	if (!user) return null;
 
 	return (
-		<S.Sidebar $collapsed={collapsed} $mobileOpen={mobileOpen}>
-			<S.SidebarHeader $collapsed={collapsed}>
-				<S.LogoContainer $collapsed={collapsed}>
+		<S.Sidebar $collapsed={isEffectiveCollapsed} $mobileOpen={mobileOpen}>
+			<S.SidebarHeader $collapsed={isEffectiveCollapsed}>
+				<S.LogoContainer $collapsed={isEffectiveCollapsed}>
 					<S.LogoImage
 						src={user.staff_type === "logistics" ? "/others/favicon.svg" : "/others/logo-badge.svg"}
 						alt="WareSense logo"
 						$plain={user.staff_type === "logistics"}
 					/>
-					{!collapsed && (
+					{!isEffectiveCollapsed && (
 						<div>
 							<S.LogoText>WareSense</S.LogoText>
 						</div>
@@ -46,7 +48,7 @@ const Sidebar = ({
 						onClick={onToggle}
 						className="rounded-lg p-2 text-foreground transition-colors hover:bg-primary/10 hover:text-primary"
 					>
-						{collapsed ? <Menu size={20} /> : <ChevronLeft size={20} />}
+						{isEffectiveCollapsed ? <Menu size={20} /> : <ChevronLeft size={20} />}
 					</button>
 				</div>
 			</S.SidebarHeader>
@@ -58,13 +60,13 @@ const Sidebar = ({
 					return (
 						<S.StyledNavLink key={item.path} to={item.path} $active={isActive}>
 							<Icon size={20} />
-							{!collapsed && <span>{item.label}</span>}
+							{!isEffectiveCollapsed && <span>{item.label}</span>}
 						</S.StyledNavLink>
 					);
 				})}
 			</S.NavContainer>
 
-			{!collapsed && (
+			{!isEffectiveCollapsed && (
 				<S.UserProfileCard>
 					<div className="relative">
 						<S.RoleButton

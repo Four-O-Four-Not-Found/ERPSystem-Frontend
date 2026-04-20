@@ -26,7 +26,7 @@ const UniversalTableHeader: React.FC<UniversalTableHeaderProps> = ({
   return (
     <S.ActionRow className="sticky top-0 z-30 bg-white/80 backdrop-blur-md pb-2 lg:pb-0 mb-2">
       {/* Search Bar */}
-      <div className="relative flex-1 lg:max-w-md">
+      <div className="relative w-full lg:max-w-md">
         <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
           <Search size={16} className="text-slate-400" />
         </div>
@@ -36,7 +36,7 @@ const UniversalTableHeader: React.FC<UniversalTableHeaderProps> = ({
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={searchPlaceholder}
           style={{ paddingLeft: '2.75rem' }}
-          className="h-10 lg:h-11 shadow-sm lg:shadow-none"
+          className="h-10 lg:h-11 shadow-sm lg:shadow-none bg-white"
         />
       </div>
 

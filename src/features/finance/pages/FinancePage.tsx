@@ -97,8 +97,8 @@ export default function FinancePage() {
 			label: "Overview",
 			icon: LayoutGrid,
 			content: (
-				<div className="p-8 overflow-auto h-full custom-scrollbar bg-background/5">
-					<div className="grid grid-cols-4 gap-6 mb-8">
+				<div className="p-4 sm:p-8 overflow-auto h-full custom-scrollbar bg-background/5">
+					<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
 						{summaryData.map((item: any, idx: number) => (
 							<StatCard
 								key={idx}

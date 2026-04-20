@@ -328,7 +328,7 @@ export default function DeliveryBoard() {
 						<div className="p-6 bg-slate-50 rounded-xl border border-slate-100 flex items-center gap-4">
 							<Truck size={20} className="text-slate-400" />
 							<div>
-								<h3 className="text-xs font-black text-slate-900 uppercase tracking-tight">
+								<h3 className="text-xs font-black text-slate-900 uppercase tracking-tight truncate max-w-[200px]">
 									{selectedItem.customer}
 								</h3>
 								<p className="text-[9px] font-bold text-slate-400 mt-1">
@@ -337,7 +337,7 @@ export default function DeliveryBoard() {
 							</div>
 						</div>
 
-						<div className="grid grid-cols-2 gap-4">
+						<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 							<div className="p-4 bg-white border border-slate-100 rounded-lg">
 								<span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">
 									Distance

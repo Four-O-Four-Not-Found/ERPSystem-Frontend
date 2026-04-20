@@ -59,7 +59,7 @@ const Header = ({
 
 			<div className="flex items-center gap-2 sm:gap-6">
 				{/* System Clock */}
-				<div className="flex items-center gap-2 px-4 py-2 bg-secondary/30 rounded-lg border border-border hidden md:flex">
+				<div className="flex items-center gap-2 px-4 py-2 bg-secondary/30 rounded-lg border border-border hidden lg:flex">
 					<Clock size={14} className="text-primary" />
 					<span className="text-[11px] font-semibold text-foreground tracking-widest tabular-nums">
 						{formatTime(currentTime)}

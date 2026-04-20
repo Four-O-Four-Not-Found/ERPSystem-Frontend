@@ -18,7 +18,7 @@ export const MainContent = styled.div`
 	background: transparent;
 
 	@media (max-width: 1023px) {
-		padding-bottom: 64px;
+		padding-bottom: 74px;
 	}
 `;
 

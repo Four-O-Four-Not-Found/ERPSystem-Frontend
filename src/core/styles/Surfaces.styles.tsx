@@ -9,9 +9,14 @@ export const UnifiedCard = styled.div<{ padding?: string; elevated?: boolean }>`
 			: props.theme.colors.card};
 	backdrop-filter: blur(16px);
 	-webkit-backdrop-filter: blur(16px);
-	border-radius: 2rem;
+	border-radius: 1.5rem;
 	border: 1px solid ${(props) => props.theme.colors.border};
-	padding: ${(props) => props.padding || "2rem"};
+	padding: ${(props) => props.padding || "1rem"};
+	
+	@media (min-width: 1024px) {
+		border-radius: 2rem;
+		padding: ${(props) => props.padding || "2rem"};
+	}
 	transition: ${(props) => props.theme.transitions.default};
 	container-type: inline-size;
 	min-width: min-content;
@@ -58,10 +63,14 @@ const StatCardWrapper = styled(UnifiedCard)`
 		props.theme.mode === "dark"
 			? "rgba(255, 255, 255, 0.02)"
 			: props.theme.colors.white};
-	padding: 2rem;
+	padding: 1.25rem;
 	animation: slideInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-	min-width: 260px;
+	min-width: 0;
 	width: 100%;
+
+	@media (min-width: 1024px) {
+		padding: 2rem;
+	}
 
 	&:hover {
 		background-color: ${(props) =>
@@ -89,6 +98,9 @@ const StatCardWrapper = styled(UnifiedCard)`
 		font-weight: 900;
 		text-transform: uppercase;
 		letter-spacing: 0.15em;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	.value {
@@ -97,7 +109,10 @@ const StatCardWrapper = styled(UnifiedCard)`
 		color: ${(props) => props.theme.colors.foreground};
 		margin-top: 0.5rem;
 		letter-spacing: -0.02em;
-		line-height: 1;
+		line-height: 1.1;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 `;
 

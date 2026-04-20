@@ -17,7 +17,7 @@ export const Sidebar = styled.aside<{
 	flex-direction: column;
 	transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 	overflow: hidden;
-	z-index: 100;
+	z-index: 1100;
 	border-radius: 0;
 	box-shadow: ${(props) => props.theme.shadows.lg};
 
@@ -26,11 +26,12 @@ export const Sidebar = styled.aside<{
 		top: 0;
 		bottom: 0;
 		left: 0;
-		width: 80% !important;
-		max-width: 300px;
+		width: 85% !important;
+		max-width: 320px;
 		transform: ${(props) =>
 			props.$mobileOpen ? "translateX(0)" : "translateX(-100%)"};
-		box-shadow: 20px 0 50px rgba(0, 0, 0, 0.5);
+		box-shadow: 20px 0 80px rgba(0, 0, 0, 0.4);
+		border-radius: 0 2rem 2rem 0;
 	}
 `;
 

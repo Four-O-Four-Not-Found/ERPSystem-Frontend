@@ -1,10 +1,10 @@
 import styled from "@emotion/styled";
 
 export const PageContainer = styled.div`
-	padding: 1rem 0.75rem;
+	padding: 0.75rem;
 	display: flex;
 	flex-direction: column;
-	gap: 1rem;
+	gap: 0.75rem;
 	height: 100%;
 	min-height: 0;
 	width: 100%;
@@ -13,19 +13,17 @@ export const PageContainer = styled.div`
 	container-type: inline-size;
 	transition: background-color 0.5s ease;
 
-	@media (min-width: 640px) {
-		padding-left: 1rem;
-		padding-right: 1rem;
-	}
-
 	@media (min-width: 1024px) {
-		padding-left: 1rem;
-		padding-right: 1rem;
+		padding: 2rem;
+		gap: 1.5rem;
 	}
 `;
 
 export const PageHeader = styled.div`
-	margin-bottom: 1rem;
+	margin-bottom: 0.5rem;
+	@media (min-width: 1024px) {
+		margin-bottom: 1.5rem;
+	}
 `;
 
 export const Grid = styled.div<{
@@ -37,13 +35,14 @@ export const Grid = styled.div<{
 		${(props) => props.columns?.default || 1},
 		minmax(min-content, 1fr)
 	);
-	gap: ${(props) => props.gap || "1.5rem"};
+	gap: ${(props) => props.gap || "0.75rem"};
 
 	@media (min-width: 768px) {
 		grid-template-columns: repeat(
 			${(props) => props.columns?.md || props.columns?.default || 1},
 			minmax(min-content, 1fr)
 		);
+		gap: ${(props) => props.gap || "1rem"};
 	}
 
 	@media (min-width: 1024px) {
@@ -52,6 +51,7 @@ export const Grid = styled.div<{
 				props.columns?.lg || props.columns?.md || props.columns?.default || 1},
 			minmax(min-content, 1fr)
 		);
+		gap: ${(props) => props.gap || "1.5rem"};
 	}
 `;
 

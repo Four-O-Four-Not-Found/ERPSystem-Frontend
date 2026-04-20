@@ -69,8 +69,8 @@ export default function InventoryOverview({
 	);
 
 	return (
-		<div className="p-8 overflow-auto h-full custom-scrollbar bg-background/5">
-			<div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+		<div className="p-4 sm:p-8 overflow-auto h-full custom-scrollbar bg-background/5">
+			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-10">
 				{stockSummaryData.map((stat, idx) => (
 					<StatCard
 						key={idx}
