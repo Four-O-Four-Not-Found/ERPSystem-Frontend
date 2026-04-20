@@ -14,7 +14,7 @@ export interface Receivable {
   id: string;
   customer: string;
   amount: number;
-  dueDate: string;
+  due_date: string;
   status: string;
 }
 
@@ -22,7 +22,7 @@ export interface Payable {
   id: string;
   description: string;
   amount: number;
-  dueDate: string;
+  due_date: string;
   source: string;
   status: string;
 }
@@ -33,15 +33,13 @@ export interface FinanceChartEntry {
 }
 
 export interface Transaction {
-  expense_id: string; // Synced with expenses.expense_id
+  id: string;
   type: 'revenue' | 'expense';
   description: string;
-  amount: string;
-  category: string;
-  logged_by?: string;
+  amount: number;
+  total: number;
   status: string;
-  created_at: string;
-  updated_at?: string;
+  date: string;
 }
 
 export const financeApi = baseApi.injectEndpoints({

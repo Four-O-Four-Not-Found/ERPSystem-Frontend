@@ -12,10 +12,11 @@ export const auditApi = baseApi.injectEndpoints({
 				url: "/audit-logs",
 				params: params || undefined,
 			}),
-			providesTags: ["Staff"], // Using Staff tags as context for baseApi if needed, or I could add Audit
+			providesTags: ["Audit"],
 		}),
 		getAuditLogById: builder.query<AuditLog, string>({
 			query: (id) => `/audit-logs/${id}`,
+			providesTags: (result, error, id) => [{ type: "Audit", id }],
 		}),
 		createAuditLog: builder.mutation<void, Partial<AuditLog>>({
 			query: (log) => ({
@@ -23,7 +24,7 @@ export const auditApi = baseApi.injectEndpoints({
 				method: "POST",
 				body: log,
 			}),
-			invalidatesTags: ["Staff"],
+			invalidatesTags: ["Audit"],
 		}),
 	}),
 });

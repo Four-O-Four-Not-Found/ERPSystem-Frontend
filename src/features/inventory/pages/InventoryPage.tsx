@@ -120,18 +120,18 @@ export default function GlobalInventoryHub() {
 	const handleApproveRestock = async (id: string) => {
 		try {
 			await updateRestockStatus({ id, status: "approved", admin_reason: "Approved by Admin" }).unwrap();
-			toast.success("Restock request approved");
+			toast.success("Request Order approved");
 		} catch (err) {
-			toast.error("Failed to approve restock");
+			toast.error("Failed to approve Request Order");
 		}
 	};
 
 	const handleRejectRestock = async (id: string) => {
 		try {
 			await updateRestockStatus({ id, status: "rejected", admin_reason: "Declined by Admin" }).unwrap();
-			toast.success("Restock request rejected");
+			toast.success("Request Order rejected");
 		} catch (err) {
-			toast.error("Failed to reject restock");
+			toast.error("Failed to reject Request Order");
 		}
 	};
 

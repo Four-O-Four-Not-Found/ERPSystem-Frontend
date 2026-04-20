@@ -187,7 +187,7 @@ export default function WarehouseManager({
 					<div className="h-full flex flex-col overflow-hidden">
 						<div className="px-8 border-b border-border flex items-center justify-between h-14 bg-card shrink-0">
 							<div className="flex h-full">
-								{["inventory", "restock", "movement", "audit"].map((tab) => (
+								{["inventory", "request_orders", "movement", "audit"].map((tab) => (
 									<button
 										key={tab}
 										onClick={() => setWarehouseSubTab(tab)}
@@ -196,7 +196,7 @@ export default function WarehouseManager({
 											warehouseSubTab === tab ? "text-primary" : "text-mutedForeground hover:text-foreground"
 										)}
 									>
-										{tab}
+										{tab === "request_orders" ? "Request Orders" : tab}
 										{warehouseSubTab === tab && (
 											<div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-t-full" />
 										)}
@@ -306,14 +306,14 @@ export default function WarehouseManager({
 								</div>
 							)}
 
-							{warehouseSubTab === "restock" && (
+							{warehouseSubTab === "request_orders" && (
 								<div className="h-full p-8 bg-slate-50/20 overflow-auto custom-scrollbar">
 									<DataTable
 										data={restockRequests}
 										isLoading={restockLoading}
 										columns={[
 											{
-												header: "ID",
+												header: "Request ID",
 												accessorKey: "request_id",
 												cell: ({ row }: any) => (
 													<span className="font-mono text-[10px] font-black text-slate-400 tracking-tight">
@@ -322,7 +322,7 @@ export default function WarehouseManager({
 												),
 											},
 											{
-												header: "Resource Mapping",
+												header: "Requested Resource",
 												accessorKey: "product.product_name",
 												cell: ({ row }: any) => (
 													<div className="flex flex-col">
@@ -336,7 +336,7 @@ export default function WarehouseManager({
 												),
 											},
 											{
-												header: "Net Units",
+												header: "Requested Units",
 												accessorKey: "quantity",
 												cell: ({ row }: any) => (
 													<span className="font-black font-mono">
@@ -345,7 +345,7 @@ export default function WarehouseManager({
 												),
 											},
 											{
-												header: "Asset Value",
+												header: "Procurement Value",
 												accessorKey: "amount",
 												cell: ({ row }: any) => (
 													<span className="font-black text-slate-900">
@@ -354,7 +354,7 @@ export default function WarehouseManager({
 												),
 											},
 											{
-												header: "Current State",
+												header: "Approval State",
 												accessorKey: "status",
 												cell: ({ row }: any) => (
 													<span className={cn(
@@ -368,7 +368,7 @@ export default function WarehouseManager({
 												),
 											},
 											{
-												header: "Operations",
+												header: "Admin Actions",
 												accessorKey: "actions",
 												cell: ({ row }: any) => (
 													<div className="flex items-center gap-2">
@@ -377,12 +377,14 @@ export default function WarehouseManager({
 																<button
 																	onClick={() => handleApproveRestock(row.request_id)}
 																	className="h-8 w-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-100"
+																	title="Approve Request"
 																>
 																	<Check size={14} />
 																</button>
 																<button
 																	onClick={() => handleRejectRestock(row.request_id)}
 																	className="h-8 w-8 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-lg shadow-slate-100"
+																	title="Decline Request"
 																>
 																	<Plus size={14} className="rotate-45" />
 																</button>
