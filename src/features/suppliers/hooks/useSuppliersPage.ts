@@ -3,6 +3,7 @@ import { useAppSelector } from "../../../app/store";
 import { useGetProductsQuery } from "../../inventory/api/inventoryApi";
 import { useGetSuppliersQuery, Supplier, useGetPurchaseOrdersQuery, useGetSupplierPerformanceQuery, useCreateSupplierMutation, useUpdateSupplierMutation } from "../api/supplierApi";
 import { toast } from "sonner";
+import { sanitizeObject } from "../../../core/utils/sanitization";
 
 export function useSuppliersPage() {
     const { data: suppliersData, isLoading: suppliersLoading } = useGetSuppliersQuery({ pageNumber: 1, pageSize: 50 });
@@ -38,11 +39,12 @@ export function useSuppliersPage() {
         }
 
         try {
+            const sanitizedForm = sanitizeObject(supplierForm);
             if (editingTarget) {
-                await updateSupplier({ id: editingTarget.supplier_id, supplier: supplierForm }).unwrap();
+                await updateSupplier({ id: editingTarget.supplier_id, supplier: sanitizedForm }).unwrap();
                 toast.success("Supplier updated successfully");
             } else {
-                await createSupplier(supplierForm).unwrap();
+                await createSupplier(sanitizedForm).unwrap();
                 toast.success("Supplier added successfully");
             }
             setIsSupplierModalOpen(false);

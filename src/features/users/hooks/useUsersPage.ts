@@ -6,6 +6,7 @@ import {
     useUpdateStaffMutation, 
     useToggleStaffStatusMutation 
 } from "../api/staffApi";
+import { sanitizeObject } from "../../../core/utils/sanitization";
 
 export function useUsersPage() {
     const { data: pagedStaff, isLoading } = useGetStaffQuery({ pageNumber: 1, pageSize: 50 });
@@ -72,20 +73,24 @@ export function useUsersPage() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
+            // 1. Sanitize the form data using DOMPurify-powered utility
+            const sanitizedForm = sanitizeObject(formValues);
+
             const temporaryPassword = editingUserId ? undefined : generateTemporaryPassword();
-            const normalizedPhone = normalizePhoneNumber(formValues.phone);
+            const normalizedPhone = normalizePhoneNumber(sanitizedForm.phone);
+            
+            // 2. Build flat payload matching backend Staff model
             const staffPayload: any = {
-                staff: {
-                    email: formValues.email,
-                    staff_type: formValues.role,
-                    ...(temporaryPassword ? { password: temporaryPassword } : {}),
-                },
+                email: sanitizedForm.email,
+                staff_type: sanitizedForm.role,
+                ...(temporaryPassword ? { password: temporaryPassword } : {}),
                 information: {
-                    firstname: formValues.firstname,
-                    lastname: formValues.lastname,
+                    firstname: sanitizedForm.firstname,
+                    lastname: sanitizedForm.lastname,
                     phone_number: normalizedPhone
                 }
             };
+
             if (editingUserId) {
                 await updateStaff({ id: editingUserId, staff: staffPayload }).unwrap();
                 toast.success("User updated successfully");

@@ -215,19 +215,23 @@ export function useInventoryPage() {
 		quantity: number;
 		unitCost: number;
 		warehouseId?: number;
+		notes?: string;
 	}) => {
 		if (!restockTarget) return;
 		try {
+			// Sanitize input data
+			const sanitizedData = sanitizeObject(data);
+
 			toast.info("Submitting restock request for approval...");
 
 			// Use the new request-approval workflow
 			await createRestockRequest({
 				product_id: restockTarget.product_id,
-				supplier_id: data.supplierId,
-				warehouse_id: data.warehouseId || Number(productForm.warehouse_id) || 1,
-				quantity: data.quantity,
-				amount: data.quantity * data.unitCost,
-				notes: `Restock request for ${restockTarget.product_name}`,
+				supplier_id: sanitizedData.supplierId,
+				warehouse_id: sanitizedData.warehouseId || Number(productForm.warehouse_id) || 1,
+				quantity: sanitizedData.quantity,
+				amount: sanitizedData.quantity * sanitizedData.unitCost,
+				notes: sanitizedData.notes || `Restock request for ${restockTarget.product_name}`,
 				requestor_staff_id: user?.staff_id || "manager",
 			}).unwrap();
 

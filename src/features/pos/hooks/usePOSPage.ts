@@ -15,6 +15,7 @@ import {
 import { Product } from "../../../core/types/inventory";
 import { Order, OrderItem } from "../../../core/types/pos";
 import { toast } from "sonner";
+import { sanitizeObject } from "../../../core/utils/sanitization";
 
 export function usePOSPage() {
     const dispatch = useAppDispatch();
@@ -114,6 +115,9 @@ export function usePOSPage() {
         if (!pendingOrderType) return;
 
         try {
+            // Sanitize delivery data if it exists
+            const sanitizedDelivery = deliveryData ? sanitizeObject(deliveryData) : null;
+
             const orderData: any = {
                 order_type: pendingOrderType,
                 payment_status: "paid",
@@ -132,22 +136,24 @@ export function usePOSPage() {
                 }))
             };
 
-            if (pendingOrderType === "delivery" && deliveryData) {
+            if (pendingOrderType === "delivery" && sanitizedDelivery) {
                 orderData.delivery_information = {
-                    recipient: deliveryData.recipient,
-                    phone: deliveryData.phone,
-                    location: deliveryData.location,
+                    recipient: sanitizedDelivery.recipient,
+                    phone: sanitizedDelivery.phone,
+                    location: sanitizedDelivery.location,
                     total_weight_kg: 10, // Hardcoded for now
-                    distance_km: Number(deliveryData.distance),
+                    distance_km: Number(sanitizedDelivery.distance),
                     gas_price_at_time: 62.5,
-                    driver: deliveryData.driver,
+                    driver: sanitizedDelivery.driver,
                     delivery_status: "pending",
-                    latitude: deliveryData.latitude,
-                    longitude: deliveryData.longitude
+                    latitude: sanitizedDelivery.latitude,
+                    longitude: sanitizedDelivery.longitude
                 };
             }
 
-            await createTransaction(orderData).unwrap();
+            // Sanitize the final order data before transmission
+            const sanitizedOrder = sanitizeObject(orderData);
+            await createTransaction(sanitizedOrder).unwrap();
             
             toast.success("Order completed successfully");
             setShowPaymentModal(false);

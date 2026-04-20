@@ -8,6 +8,7 @@ import {
   useGetAccountsReceivableQuery,
   useGetAccountsPayableQuery
 } from "../api/financeApi";
+import { sanitizeObject, sanitizeString } from "../../../core/utils/sanitization";
 
 export function useFinancePage(page: number = 1, pageSize: number = 20) {
   const { data: summary, isLoading: summaryLoading } = useGetFinanceSummaryQuery();
@@ -21,7 +22,8 @@ export function useFinancePage(page: number = 1, pageSize: number = 20) {
 
   const handleUpdateStatus = async (id: string | number, status: string) => {
     try {
-      await updateStatus({ id, status }).unwrap();
+      const sanitizedStatus = sanitizeString(status);
+      await updateStatus({ id, status: sanitizedStatus }).unwrap();
     } catch (err) {
       console.error("Failed to update status", err);
     }
@@ -29,7 +31,8 @@ export function useFinancePage(page: number = 1, pageSize: number = 20) {
 
   const handleCreateExpense = async (expense: any) => {
     try {
-      await createExpense(expense).unwrap();
+      const sanitizedExpense = sanitizeObject(expense);
+      await createExpense(sanitizedExpense).unwrap();
     } catch (err) {
       console.error("Failed to create expense", err);
     }
