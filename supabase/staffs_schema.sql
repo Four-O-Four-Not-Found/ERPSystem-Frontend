@@ -18,7 +18,7 @@ create table if not exists public.staff_information (
   lastname text not null,
   middlename text null default '',
   address text null default '',
-  phone_number bigint null,
+  phone_number text null,
   resume text null default ''
 );
 
@@ -76,6 +76,7 @@ $$;
 grant execute on function public.authenticate_staff(text, text) to anon, authenticated;
 
 drop function if exists public.create_staff_account(text, text, text, text, text, text, bigint, text);
+drop function if exists public.create_staff_account(text, text, text, text, text, text, text, text);
 create or replace function public.create_staff_account(
   new_staff_id text,
   new_staff_type text,
@@ -83,7 +84,7 @@ create or replace function public.create_staff_account(
   new_password text,
   new_firstname text,
   new_lastname text,
-  new_phone_number bigint,
+  new_phone_number text,
   new_status text default 'active'
 )
 returns table (
@@ -116,16 +117,17 @@ begin
 end;
 $$;
 
-grant execute on function public.create_staff_account(text, text, text, text, text, text, bigint, text) to anon, authenticated;
+grant execute on function public.create_staff_account(text, text, text, text, text, text, text, text) to anon, authenticated;
 
 drop function if exists public.update_staff_account(text, text, text, text, text, bigint);
+drop function if exists public.update_staff_account(text, text, text, text, text, text);
 create or replace function public.update_staff_account(
   target_staff_id text,
   next_staff_type text,
   next_email text,
   next_firstname text,
   next_lastname text,
-  next_phone_number bigint
+  next_phone_number text
 )
 returns table (
   staff_id text,
@@ -158,16 +160,17 @@ begin
 end;
 $$;
 
-grant execute on function public.update_staff_account(text, text, text, text, text, bigint) to anon, authenticated;
+grant execute on function public.update_staff_account(text, text, text, text, text, text) to anon, authenticated;
 
 drop function if exists public.update_staff_profile(text, text, text, text, text, bigint, text);
+drop function if exists public.update_staff_profile(text, text, text, text, text, text, text);
 create or replace function public.update_staff_profile(
   target_staff_id text,
   next_firstname text,
   next_lastname text,
   next_middlename text,
   next_address text,
-  next_phone_number bigint,
+  next_phone_number text,
   next_resume text
 )
 returns table (
@@ -176,7 +179,7 @@ returns table (
   lastname text,
   middlename text,
   address text,
-  phone_number bigint,
+  phone_number text,
   resume text
 )
 language plpgsql
@@ -307,7 +310,7 @@ set
 
 insert into public.staff_information (staff_id, firstname, lastname, middlename, address, phone_number, resume)
 values
-  ('STF-ADMIN-001', 'Miguel', 'Santos', '', 'Davao City', 639171111111, ''),
-  ('STF-CASH-001', 'Clara', 'Reyes', '', 'Davao City', 639181111111, ''),
-  ('STF-INV-001', 'Jasper', 'Cruz', '', 'Davao City', 639191111111, '')
+  ('STF-ADMIN-001', 'Miguel', 'Santos', '', 'Davao City', '639171111111', ''),
+  ('STF-CASH-001', 'Clara', 'Reyes', '', 'Davao City', '639181111111', ''),
+  ('STF-INV-001', 'Jasper', 'Cruz', '', 'Davao City', '639191111111', '')
 on conflict do nothing;

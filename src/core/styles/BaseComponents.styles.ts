@@ -6,7 +6,8 @@ export const PageContainer = styled.div`
 	display: flex;
 	flex-direction: column;
 	gap: 1rem;
-	height: calc(100vh - 4.25rem);
+	height: 100%;
+	min-height: 0;
 	width: 100%;
 	overflow: hidden;
 	background-color: ${theme.colors.background};
@@ -281,6 +282,7 @@ export const ActionRow = styled.div`
 	align-items: center;
 	justify-content: space-between;
 	gap: 1rem;
+	flex-wrap: wrap;
 	margin-bottom: 1.5rem;
 `;
 
@@ -288,6 +290,7 @@ export const FilterGroup = styled.div`
 	display: flex;
 	align-items: center;
 	gap: 0.75rem;
+	flex-wrap: wrap;
 `;
 
 export const IconButton = styled.button`
@@ -340,7 +343,8 @@ export const Grid = styled.div<{
 export const MainLayout7030 = styled.div`
 	display: flex;
 	flex-direction: column;
-	height: 90vh;
+	height: 100%;
+	min-height: 0;
 	gap: 1.5rem;
 	width: 100%;
 
@@ -353,6 +357,7 @@ export const LeftColumn = styled.div`
 	flex: 1;
 	height: 100%;
 	min-height: 0;
+	min-width: 0;
 	display: flex;
 	flex-direction: column;
 
@@ -372,6 +377,7 @@ export const RightColumn = styled.div`
 		max-width: 30%;
 		height: 100%;
 		min-height: 0;
+		min-width: 0;
 		container-type: inline-size;
 	}
 `;

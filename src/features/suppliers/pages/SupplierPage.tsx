@@ -20,6 +20,7 @@ import {
 } from "../api/supplierApi";
 import SupplierTable from "../components/SupplierTable";
 import POKanbanBoard from "../components/POKanbanBoard";
+import SupplierDetails from "../components/SupplierDetails";
 import { useSuppliersPage } from "../hooks/useSuppliersPage";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import * as B from "../../../core/styles/BaseComponents.styles";
@@ -33,6 +34,7 @@ export default function ProcurementPage() {
 	const {
 		suppliers,
 		purchaseOrders,
+		selectedSupplier,
 		selectedSupplierId,
 		setSelectedSupplierId,
 		searchQuery,
@@ -40,6 +42,7 @@ export default function ProcurementPage() {
 		allPurchaseOrders,
 		selectedPerformance,
 		performanceList,
+		linkedProductsCount,
 		isSupplierModalOpen,
 		setIsSupplierModalOpen,
 		supplierForm,
@@ -334,6 +337,34 @@ export default function ProcurementPage() {
 				log={selectedAuditLog}
 				onClose={() => setSelectedAuditLog(null)}
 			/>
+
+			<RightDrawer
+				isOpen={isDetailDrawerOpen && !!selectedSupplier}
+				onClose={() => setIsDetailDrawerOpen(false)}
+				title={selectedSupplier?.supplier_name || "Vendor Profile"}
+				description={
+					selectedSupplier?.contact_person
+						? `Primary contact: ${selectedSupplier.contact_person}`
+						: "Strategic vendor profile and performance overview."
+				}
+				footer={
+					<div className="flex gap-3">
+						<B.Button
+							variant="secondary"
+							onClick={() => setIsDetailDrawerOpen(false)}
+							className="flex-1"
+						>
+							Close Profile
+						</B.Button>
+					</div>
+				}
+			>
+				<SupplierDetails
+					supplier={selectedSupplier}
+					performance={selectedPerformance}
+					linkedProductsCount={linkedProductsCount}
+				/>
+			</RightDrawer>
 
 			<RightDrawer
 				isOpen={isSupplierModalOpen}

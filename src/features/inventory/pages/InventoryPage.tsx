@@ -35,7 +35,6 @@ import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
 import { useGetAuditLogsQuery, AuditLog } from "../../audit/api/auditApi";
 import {
 	useUploadProductsCsvMutation,
-	useUploadWarehousesCsvMutation,
 	useUpdateRestockRequestStatusMutation,
 	useCreateWarehouseMutation,
 	useUpdateWarehouseMutation,
@@ -193,6 +192,17 @@ export default function GlobalInventoryHub() {
 			setIsWarehouseModalOpen(false);
 		} catch (err: any) {
 			toast.error("Failed to save warehouse");
+		}
+	};
+
+	const handleProductCsvUpload = async (file: File) => {
+		try {
+			await uploadProductsCsv(file).unwrap();
+			toast.success("Product CSV imported");
+			setIsProductImportOpen(false);
+		} catch (err: any) {
+			toast.error(err?.data?.message || err?.message || "Failed to import product CSV");
+			throw err;
 		}
 	};
 
@@ -528,6 +538,38 @@ export default function GlobalInventoryHub() {
 													</label>
 												</div>
 											</div>
+											{isRegistryFilterOpen && (
+												<div className="px-8 py-4 border-b border-slate-100 bg-slate-50/50 shrink-0">
+													<div className="flex flex-wrap items-end gap-4">
+														<div className="min-w-[220px]">
+															<label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-slate-400">
+																Stock Status
+															</label>
+															<select
+																value={statusFilter}
+																onChange={(e) => setStatusFilter(e.target.value)}
+																className="w-full h-11 rounded-2xl border border-slate-200 bg-white px-4 text-[11px] font-black uppercase outline-none transition-colors focus:border-blue-400"
+															>
+																<option value="all">All Status</option>
+																<option value="in_stock">In Stock</option>
+																<option value="low">Low Stock</option>
+																<option value="out">Out of Stock</option>
+															</select>
+														</div>
+														<B.Button
+															variant="secondary"
+															onClick={() => {
+																setStatusFilter("all");
+																setSearchQuery("");
+																setIsRegistryFilterOpen(false);
+															}}
+														>
+															<RotateCcw size={14} className="mr-2" />
+															Reset
+														</B.Button>
+													</div>
+												</div>
+											)}
 											<div className="flex-1 min-h-0 overflow-auto custom-scrollbar">
 												<InventoryTable
 													products={filteredProducts}
@@ -1054,6 +1096,14 @@ export default function GlobalInventoryHub() {
 					onSubmit={handleRestock}
 				/>
 			)}
+
+			<CSVImporter
+				isOpen={isProductImportOpen}
+				onClose={() => setIsProductImportOpen(false)}
+				onUpload={handleProductCsvUpload}
+				title="Import Warehouse Inventory CSV"
+				isUploading={isUploadingProducts}
+			/>
 
 			<AuditLogDrawer
 				log={selectedAuditLog}
