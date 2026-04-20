@@ -15,6 +15,7 @@ import { auditApi } from "../features/audit/api/auditApi";
 import { setMemoryToken } from "../core/api/baseApi";
 
 import { UserRole, roleDefaultRoute, roleAllowedRoutes } from "./authConstants";
+export type { UserRole };
 
 type AuthUser = {
 	staff_id: string;

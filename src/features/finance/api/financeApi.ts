@@ -33,12 +33,15 @@ export interface FinanceChartEntry {
 }
 
 export interface Transaction {
-  id: string;
+  expense_id: string; // Synced with expenses.expense_id
   type: 'revenue' | 'expense';
   description: string;
   amount: string;
-  date: string;
-  status: 'completed' | 'pending';
+  category: string;
+  logged_by?: string;
+  status: string;
+  created_at: string;
+  updated_at?: string;
 }
 
 export const financeApi = baseApi.injectEndpoints({

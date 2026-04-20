@@ -3,7 +3,7 @@ import styled from "@emotion/styled";
 export const Overlay = styled.div`
   position: fixed;
   inset: 0;
-  background-color: rgba(15, 23, 42, 0.4);
+  background-color: ${(props: any) => props.theme.colors.overlay};
   backdrop-filter: blur(8px);
   z-index: 100;
   display: flex;
@@ -22,11 +22,12 @@ export const Overlay = styled.div`
 export const DialogContainer = styled.div`
   width: 100%;
   max-width: 650px;
-  background-color: white;
+  background-color: ${(props: any) => props.theme.colors.glassBackground};
+  backdrop-filter: blur(40px);
   border-radius: 2rem;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  box-shadow: ${(props: any) => props.theme.shadows.xl};
   overflow: hidden;
-  border: 1px solid #f1f5f9;
+  border: 1px solid ${(props: any) => props.theme.colors.glassBorder};
   
   animation: slideIn 0.2s ease-out;
   

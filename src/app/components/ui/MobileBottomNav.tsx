@@ -10,9 +10,9 @@ const BottomNavContainer = styled.nav`
   left: 0;
   right: 0;
   height: 64px;
-  background: rgba(15, 23, 42, 0.8);
+  background: ${(props: any) => props.theme.colors.glassBackground};
   backdrop-filter: blur(20px);
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid ${(props: any) => props.theme.colors.glassBorder};
   display: flex;
   align-items: center;
   justify-content: space-around;
@@ -31,7 +31,7 @@ const NavButton = styled.button<{ active: boolean }>`
   gap: 4px;
   background: none;
   border: none;
-  color: ${props => props.active ? theme.colors.status.info : theme.colors.dark.mutedForeground};
+  color: ${(props) => props.active ? props.theme.colors.status.info : props.theme.colors.mutedForeground};
   transition: all 0.2s ease;
   flex: 1;
   padding: 8px 0;

@@ -1,5 +1,4 @@
 import styled from '@emotion/styled';
-import { theme } from '../../../core/styles/theme';
 import { Card } from '../../../core/styles/BaseComponents.styles';
 
 export const InventoryContainer = styled.div`
@@ -15,7 +14,7 @@ export const InventoryContainer = styled.div`
 export const ControlCard = styled(Card)`
   border-radius: 1.5rem;
   padding: 1.25rem;
-  box-shadow: ${theme.shadows.sm};
+  box-shadow: ${(props: any) => props.theme.shadows.sm};
   flex-shrink: 0;
   margin-bottom: 0.25rem;
 `;
@@ -35,7 +34,7 @@ export const SearchWrapper = styled.div`
     left: 1.25rem;
     top: 50%;
     transform: translateY(-50%);
-    color: ${theme.colors.gray[300]};
+    color: ${(props: any) => props.theme.colors.mutedForeground};
     pointer-events: none;
   }
 `;
@@ -52,24 +51,24 @@ export const FilterWrapper = styled.div`
     align-items: center;
     justify-content: center;
     border-radius: 1.25rem;
-    background-color: ${theme.colors.gray[50]};
-    color: ${theme.colors.gray[400]};
+    background-color: ${(props: any) => props.theme.colors.muted};
+    color: ${(props: any) => props.theme.colors.mutedForeground};
   }
   
   select {
     border-radius: 1rem;
-    border: 1px solid ${theme.colors.gray[100]};
-    background-color: ${theme.colors.gray[50]};
+    border: 1px solid ${(props: any) => props.theme.colors.border};
+    background-color: ${(props: any) => props.theme.colors.card};
     padding: 0.875rem 1.5rem;
     font-size: 0.875rem;
     font-weight: 900;
-    color: ${theme.colors.gray[900]};
+    color: ${(props: any) => props.theme.colors.foreground};
     outline: none;
     transition: all 0.2s ease;
     
     &:focus {
-      background-color: ${theme.colors.white};
-      border-color: ${theme.colors.blue[400]};
+      background-color: ${(props: any) => props.theme.colors.card};
+      border-color: ${(props: any) => props.theme.colors.primary}88;
     }
   }
 `;
@@ -80,7 +79,7 @@ export const ActionRow = styled.div`
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  border-top: 1px solid ${theme.colors.gray[50]};
+  border-top: 1px solid ${(props: any) => props.theme.colors.border};
   padding-top: 1.5rem;
 `;
 
@@ -100,18 +99,18 @@ export const StyledRestockButton = styled.button`
   align-items: center;
   gap: 0.625rem;
   border-radius: 1rem;
-  background-color: ${theme.colors.orange[500]};
+  background-color: ${(props: any) => props.theme.colors.orange[500]};
   padding: 0.75rem 1.5rem;
   font-size: 0.875rem;
   font-weight: 900;
-  color: ${theme.colors.white};
-  box-shadow: 0 10px 15px -3px ${theme.colors.orange[500]}33;
+  color: #FFFFFF;
+  box-shadow: 0 10px 15px -3px rgba(249, 115, 22, 0.2);
   transition: all 0.2s ease;
   border: none;
   cursor: pointer;
   
   &:hover {
-    background-color: ${theme.colors.orange[600]};
+    background-color: ${(props: any) => props.theme.colors.orange[600]};
     transform: translateY(-2px);
   }
 `;
@@ -121,18 +120,18 @@ export const NewProductButton = styled.button`
   align-items: center;
   gap: 0.625rem;
   border-radius: 1rem;
-  background-color: ${theme.colors.gray[900]};
+  background-color: ${(props: any) => props.theme.colors.primary};
   padding: 0.75rem 1.5rem;
   font-size: 0.875rem;
   font-weight: 900;
-  color: ${theme.colors.white};
-  box-shadow: 0 20px 25px -5px ${theme.colors.black}1a;
+  color: #FFFFFF;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
   transition: all 0.2s ease;
   border: none;
   cursor: pointer;
   
   &:hover {
-    background-color: ${theme.colors.gray[800]};
+    filter: brightness(1.1);
     transform: translateY(-2px);
   }
 `;
@@ -144,15 +143,15 @@ export const ExportPDFButton = styled.button`
   align-items: center;
   justify-content: center;
   border-radius: 1rem;
-  background-color: ${theme.colors.blue[50]};
-  color: ${theme.colors.blue[600]};
-  box-shadow: 0 1px 2px 0 ${theme.colors.black}0d;
+  background-color: ${(props: any) => props.theme.colors.primary}1a;
+  color: ${(props: any) => props.theme.colors.primary};
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   transition: all 0.2s ease;
   border: none;
   cursor: pointer;
   
   &:hover {
-    background-color: ${theme.colors.blue[600]};
-    color: ${theme.colors.white};
+    background-color: ${(props: any) => props.theme.colors.primary};
+    color: ${(props: any) => props.theme.colors.white};
   }
 `;

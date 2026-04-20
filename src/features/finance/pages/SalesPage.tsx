@@ -70,7 +70,7 @@ export default function SalesPage() {
 		const posTransactions = orders.map((order) => ({
 			id: order.order_id || "",
 			type: order.order_type,
-			date_time: order.date_time,
+			created_at: order.created_at,
 			cashier_id: order.cashier_id,
 			total: order.total_amount,
 			is_void: order.is_void,
@@ -95,7 +95,7 @@ export default function SalesPage() {
 					...item, 
 					id: `INV-${item.transaction_id}`,
 					type: "inventory_sale",
-					date_time: item.created_at || item.transaction_date,
+					created_at: item.created_at || item.transaction_date,
 					cashier_id: "SYSTEM_INV",
 					total: Math.abs(item.quantity_change) * unitPrice,
 					is_void: false,
@@ -105,7 +105,8 @@ export default function SalesPage() {
 
 		return [...posTransactions, ...inventorySales].sort(
 			(a, b) =>
-				new Date(b.date_time).getTime() - new Date(a.date_time).getTime(),
+				new Date(b.created_at || "").getTime() -
+				new Date(a.created_at || "").getTime(),
 		);
 	}, [orders, inventoryHistory, products]);
 
@@ -186,10 +187,10 @@ export default function SalesPage() {
 						},
 						{
 							header: "Date & Time",
-							accessorKey: "date_time",
+							accessorKey: "created_at",
 							cell: ({ row }: any) => (
 								<span className="text-xs font-bold text-slate-500">
-									{new Date(row.date_time).toLocaleString()}
+									{new Date(row.created_at).toLocaleString()}
 								</span>
 							),
 						},

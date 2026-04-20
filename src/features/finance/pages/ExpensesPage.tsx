@@ -147,7 +147,7 @@ export default function ExpensesPage({
 									Timestamp
 								</span>
 								<span className="text-[10px] font-bold text-slate-900">
-									{new Date(selectedExpense.date).toLocaleString()}
+									{new Date(selectedExpense.created_at).toLocaleString()}
 								</span>
 							</div>
 						</div>

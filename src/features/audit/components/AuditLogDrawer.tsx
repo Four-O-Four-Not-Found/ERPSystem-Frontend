@@ -14,17 +14,7 @@ import {
 	FileType,
 } from "lucide-react";
 
-interface AuditLog {
-	log_id: string;
-	table_name: string;
-	record_id: string;
-	action: string;
-	old_data: any;
-	new_data: any;
-	performed_by: string;
-	created_at: string;
-	metadata?: any;
-}
+import { AuditLog } from "../../../core/types/audit";
 
 interface AuditLogDrawerProps {
 	log: AuditLog | null;

@@ -1,16 +1,6 @@
 import { baseApi } from "../../../core/api/baseApi";
 
-export interface AuditLog {
-	log_id: string;
-	table_name: string;
-	record_id: string;
-	action: string;
-	old_data: any;
-	new_data: any;
-	performed_by: string;
-	created_at: string;
-	metadata?: any;
-}
+import { AuditLog } from "../../../core/types/audit";
 
 export const auditApi = baseApi.injectEndpoints({
 	endpoints: (builder) => ({
@@ -43,3 +33,4 @@ export const {
 	useGetAuditLogByIdQuery,
 	useCreateAuditLogMutation,
 } = auditApi;
+export type { AuditLog };

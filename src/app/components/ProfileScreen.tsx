@@ -177,7 +177,7 @@ export default function ProfileScreen() {
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-[radial-gradient(circle_at_top_left,_rgba(22,163,74,0.14),_transparent_28%),radial-gradient(circle_at_bottom_right,_rgba(220,38,38,0.12),_transparent_30%),linear-gradient(180deg,_#f8fffb_0%,_#ffffff_42%,_#fff8f6_100%)] px-3 py-6 sm:px-4 lg:px-6">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-background px-3 py-6 sm:px-4 lg:px-6">
       <div className="flex-shrink-0">
         <div className="relative w-full overflow-hidden rounded-[1.75rem] bg-[linear-gradient(135deg,_#14532d_0%,_#16a34a_46%,_#b91c1c_100%)] px-6 py-8 text-white sm:px-8 sm:py-10">
           <div className="absolute inset-0 opacity-20 [background-image:radial-gradient(rgba(255,255,255,0.45)_1px,transparent_1px)] [background-size:18px_18px]" />
@@ -215,7 +215,7 @@ export default function ProfileScreen() {
       <div className="mt-5 min-h-0 flex-1 overflow-y-auto pr-1">
         <div className="grid gap-5 pb-1 lg:grid-cols-[1.02fr_0.98fr]">
           <div className="space-y-6">
-            <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-5">
+            <div className="rounded-3xl border border-border bg-muted/30 p-5 backdrop-blur-md">
               <div className="flex items-center gap-3">
                 <div className="rounded-2xl bg-emerald-100 p-3 text-emerald-700">
                   <UserCircle2 size={20} />
@@ -229,42 +229,42 @@ export default function ProfileScreen() {
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 <label className="block">
                   <div className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">First Name</div>
-                  <input value={profileForm.firstname} onChange={(event) => handleProfileFieldChange("firstname", event.target.value)} className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-300" />
+                  <input value={profileForm.firstname} onChange={(event) => handleProfileFieldChange("firstname", event.target.value)} className="w-full rounded-2xl border border-border bg-card/50 px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary/30" />
                 </label>
                 <label className="block">
                   <div className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Last Name</div>
-                  <input value={profileForm.lastname} onChange={(event) => handleProfileFieldChange("lastname", event.target.value)} className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-300" />
+                  <input value={profileForm.lastname} onChange={(event) => handleProfileFieldChange("lastname", event.target.value)} className="w-full rounded-2xl border border-border bg-card/50 px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary/30" />
                 </label>
                 <label className="block">
                   <div className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Middle Name</div>
-                  <input value={profileForm.middlename} onChange={(event) => handleProfileFieldChange("middlename", event.target.value)} className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-300" />
+                  <input value={profileForm.middlename} onChange={(event) => handleProfileFieldChange("middlename", event.target.value)} className="w-full rounded-2xl border border-border bg-card/50 px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary/30" />
                 </label>
                 <label className="block">
                   <div className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Phone Number</div>
-                  <input value={profileForm.phone} onChange={(event) => handleProfileFieldChange("phone", event.target.value)} className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-300" />
+                  <input value={profileForm.phone} onChange={(event) => handleProfileFieldChange("phone", event.target.value)} className="w-full rounded-2xl border border-border bg-card/50 px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary/30" />
                 </label>
               </div>
             </div>
 
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="rounded-3xl border border-border bg-card/60 p-5 shadow-sm backdrop-blur-xl">
               <div className="flex items-center gap-3">
-                <div className="rounded-2xl bg-red-100 p-3 text-red-700">
+                <div className="rounded-2xl bg-red-100/10 p-3 text-red-700">
                   <MapPin size={20} />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold text-slate-900">Address & Resume</h2>
-                  <p className="text-sm text-slate-500">Editable profile notes stored in Supabase.</p>
+                  <h2 className="text-lg font-semibold text-foreground">Address & Resume</h2>
+                  <p className="text-sm text-muted-foreground">Editable profile notes stored in Supabase.</p>
                 </div>
               </div>
 
               <div className="mt-5 space-y-4">
                 <label className="block">
                   <div className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Address</div>
-                  <textarea value={profileForm.address} onChange={(event) => handleProfileFieldChange("address", event.target.value)} rows={3} className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-300" />
+                  <textarea value={profileForm.address} onChange={(event) => handleProfileFieldChange("address", event.target.value)} rows={3} className="w-full rounded-2xl border border-border bg-muted/40 px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary/30" />
                 </label>
                 <label className="block">
                   <div className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Resume</div>
-                  <textarea value={profileForm.resume} onChange={(event) => handleProfileFieldChange("resume", event.target.value)} rows={4} className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-300" />
+                  <textarea value={profileForm.resume} onChange={(event) => handleProfileFieldChange("resume", event.target.value)} rows={4} className="w-full rounded-2xl border border-border bg-muted/40 px-4 py-3 text-sm text-foreground outline-none transition focus:border-primary/30" />
                 </label>
               </div>
 
@@ -278,14 +278,14 @@ export default function ProfileScreen() {
           </div>
 
           <div className="space-y-6">
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="rounded-3xl border border-border bg-card/60 p-5 shadow-sm backdrop-blur-xl">
               <div className="flex items-center gap-3">
-                <div className="rounded-2xl bg-emerald-100 p-3 text-emerald-700">
+                <div className="rounded-2xl bg-emerald-100/10 p-3 text-emerald-700">
                   <ShieldCheck size={20} />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold text-slate-900">Account Access</h2>
-                  <p className="text-sm text-slate-500">Email is read-only. Other account details are shown for reference.</p>
+                  <h2 className="text-lg font-semibold text-foreground">Account Access</h2>
+                  <p className="text-sm text-muted-foreground">Email is read-only. Other account details are shown for reference.</p>
                 </div>
               </div>
 
@@ -297,7 +297,7 @@ export default function ProfileScreen() {
                   </div>
                   <div className="mt-2 text-sm font-medium text-slate-900">{getRoleLabel(user?.staff_type ?? "")}</div>
                 </div>
-                <label className="block rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4">
+                <label className="block rounded-2xl border border-border bg-muted/40 px-4 py-4">
                   <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
                     <Mail size={14} />
                     Email
@@ -314,7 +314,7 @@ export default function ProfileScreen() {
               </div>
             </div>
 
-            <div className="rounded-3xl border border-amber-100 bg-[linear-gradient(180deg,rgba(255,251,235,0.95),rgba(255,255,255,1))] p-5 shadow-sm">
+            <div className="rounded-3xl border border-warning/15 bg-card/60 p-5 shadow-sm backdrop-blur-xl">
               <div className="flex items-center gap-3">
                 <div className="rounded-2xl bg-amber-100 p-3 text-amber-700">
                   <KeyRound size={20} />
@@ -328,15 +328,15 @@ export default function ProfileScreen() {
               <div className="mt-5 space-y-4">
                 <label className="block">
                   <div className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Current Password</div>
-                  <input type="password" value={passwordForm.currentPassword} onChange={(event) => handlePasswordFieldChange("currentPassword", event.target.value)} className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-amber-300" />
+                  <input type="password" value={passwordForm.currentPassword} onChange={(event) => handlePasswordFieldChange("currentPassword", event.target.value)} className="w-full rounded-2xl border border-border bg-card/50 px-4 py-3 text-sm text-foreground outline-none transition focus:border-warning/30" />
                 </label>
                 <label className="block">
                   <div className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">New Password</div>
-                  <input type="password" value={passwordForm.newPassword} onChange={(event) => handlePasswordFieldChange("newPassword", event.target.value)} className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-amber-300" />
+                  <input type="password" value={passwordForm.newPassword} onChange={(event) => handlePasswordFieldChange("newPassword", event.target.value)} className="w-full rounded-2xl border border-border bg-card/50 px-4 py-3 text-sm text-foreground outline-none transition focus:border-warning/30" />
                 </label>
                 <label className="block">
                   <div className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">Confirm New Password</div>
-                  <input type="password" value={passwordForm.confirmPassword} onChange={(event) => handlePasswordFieldChange("confirmPassword", event.target.value)} className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-amber-300" />
+                  <input type="password" value={passwordForm.confirmPassword} onChange={(event) => handlePasswordFieldChange("confirmPassword", event.target.value)} className="w-full rounded-2xl border border-border bg-card/50 px-4 py-3 text-sm text-foreground outline-none transition focus:border-warning/30" />
                 </label>
               </div>
 

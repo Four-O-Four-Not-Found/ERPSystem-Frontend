@@ -2,7 +2,6 @@ import * as React from "react";
 import {
 	Search,
 	ArrowUpDown,
-	LucideIcon,
 	ChevronLeft,
 	ChevronRight,
 } from "lucide-react";
@@ -11,6 +10,8 @@ import * as B from "../../../core/styles/BaseComponents.styles";
 import { Alert, AlertTitle, AlertDescription } from "./alert";
 import { AlertCircle } from "lucide-react";
 import EmptyState from "./EmptyState";
+import * as S from "./DataTable.styles";
+import { useDataTable } from "./hooks/useDataTable";
 
 export interface Column<T> {
 	header: string;
@@ -34,7 +35,6 @@ export interface DataTableProps<T> {
 	rowIdAccessor?: keyof T | string;
 	className?: string;
 	isLoading?: boolean;
-	// Pagination Props
 	currentPage?: number;
 	totalPages?: number;
 	pageSize?: number;
@@ -54,7 +54,6 @@ export function DataTable<T>({
 	leftActions,
 	rightActions,
 	filterActions,
-	sortActions,
 	onRowClick,
 	selectedId,
 	rowIdAccessor = "id",
@@ -69,81 +68,30 @@ export function DataTable<T>({
 	isError,
 	errorMessage = "An unexpected error occurred while retrieving data records.",
 }: DataTableProps<T>) {
-	const [sortConfig, setSortConfig] = React.useState<{
-		key: string;
-		direction: "asc" | "desc";
-	} | null>(null);
+	const {
+		activePage,
+		activePageSize,
+		effectiveTotalPages,
+		paginatedData,
+		sortConfig,
+		handleSort,
+		handlePageChange,
+		setInternalPageSize
+	} = useDataTable(data, currentPage, pageSize, onPageChange, onPageSizeChange);
 
-	// Autonomous Pagination State
-	const [internalPage, setInternalPage] = React.useState(1);
-	const [internalPageSize, setInternalPageSize] = React.useState(10);
-
-	const isControlled = currentPage !== undefined;
-	const activePage = isControlled ? currentPage : internalPage;
-	const activePageSize = pageSize || internalPageSize;
-
-	const handleSort = (key: string) => {
-		let direction: "asc" | "desc" = "asc";
-		if (
-			sortConfig &&
-			sortConfig.key === key &&
-			sortConfig.direction === "asc"
-		) {
-			direction = "desc";
-		}
-		setSortConfig({ key, direction });
-	};
-
-	const sortedData = React.useMemo(() => {
-		if (!sortConfig) return data;
-		const sorted = [...data].sort((a, b) => {
-			const aValue = (a as any)[sortConfig.key];
-			const bValue = (b as any)[sortConfig.key];
-
-			if (aValue < bValue) return sortConfig.direction === "asc" ? -1 : 1;
-			if (aValue > bValue) return sortConfig.direction === "asc" ? 1 : -1;
-			return 0;
-		});
-		return sorted;
-	}, [data, sortConfig]);
-
-	const effectiveTotalPages = isControlled
-		? totalPages || 1
-		: Math.ceil(data.length / activePageSize);
-
-	const paginatedData = React.useMemo(() => {
-		if (isControlled) return sortedData;
-		const start = (activePage - 1) * activePageSize;
-		return sortedData.slice(start, start + activePageSize);
-	}, [sortedData, activePage, activePageSize, isControlled]);
-
-	const handlePageChange = (newPage: number) => {
-		if (isControlled) {
-			onPageChange?.(newPage);
-		} else {
-			setInternalPage(newPage);
-		}
-	};
-
-	const showFooter = isControlled || data.length > 10;
+	const showFooter = (currentPage !== undefined) || data.length > 10;
 
 	return (
-		<div
-			className={cn(
-				"flex flex-col h-full bg-card rounded-lg border border-border shadow-md overflow-hidden",
-				className,
-			)}
-			style={{ containerType: "inline-size" }}
-		>
-			{/* Table Header / Toolbar */}
+		<S.TableRoot className={className}>
+			{/* Glass Toolbar */}
 			{(onSearchChange || leftActions || rightActions || filterActions) && (
-				<div className="p-4 border-b border-border bg-secondary/20 flex flex-col items-stretch justify-between gap-4 shrink-0 sm:flex-row sm:flex-wrap sm:items-center">
+				<S.Toolbar>
 					<div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-center">
 						{onSearchChange && (
-							<div className="relative flex-1 sm:max-w-sm">
+							<div className="relative flex-1 sm:max-w-md group">
 								<Search
-									className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-									size={16}
+									className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-blue-500 transition-colors"
+									size={18}
 								/>
 								<B.Input
 									placeholder={searchPlaceholder}
@@ -151,27 +99,27 @@ export function DataTable<T>({
 									onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
 										onSearchChange(e.target.value)
 									}
-									className="pl-10 h-10 text-xs bg-white"
+									className="pl-12 h-12"
 								/>
 							</div>
 						)}
 						{filterActions}
 					</div>
-					<div className="flex flex-wrap items-center gap-2">{rightActions}</div>
-				</div>
+					<div className="flex flex-wrap items-center gap-3">{rightActions}</div>
+				</S.Toolbar>
 			)}
 
-			{/* Main Table Body */}
+			{/* MacOS Glass Table Body */}
 			<div className="flex-1 overflow-auto custom-scrollbar relative">
-				<table className="w-full min-w-[720px] border-collapse">
-					<thead className="sticky top-0 z-10 bg-white/95 backdrop-blur-sm border-b border-border">
+				<table className="w-full min-w-[800px] border-collapse">
+					<S.StickyHeader>
 						<tr>
 							{columns.map((column, idx) => (
 								<th
 									key={idx}
 									className={cn(
-										"text-left px-4 py-3 sm:px-6 sm:py-4 text-cq-2xs font-semibold uppercase tracking-wider text-muted-foreground select-none transition-colors",
-										column.sortable && "cursor-pointer hover:bg-secondary/50",
+										"text-left px-6 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground select-none transition-colors",
+										column.sortable && "cursor-pointer hover:bg-primary/5 hover:text-primary",
 									)}
 									onClick={() =>
 										column.sortable && handleSort(column.accessorKey.toString())
@@ -182,45 +130,48 @@ export function DataTable<T>({
 										{column.sortable && (
 											<ArrowUpDown
 												size={12}
-												className="text-muted-foreground/30"
+												className={cn(
+													"transition-opacity",
+													sortConfig?.key === column.accessorKey ? "opacity-100 text-primary" : "opacity-30"
+												)}
 											/>
 										)}
 									</div>
 								</th>
 							))}
 						</tr>
-					</thead>
-					<tbody className="divide-y divide-border">
+					</S.StickyHeader>
+					<tbody className="divide-y divide-transparent">
 						{isError ? (
 							<tr>
-								<td colSpan={columns.length} className="px-6 py-20 text-center">
+								<td colSpan={columns.length} className="px-6 py-24 text-center">
 									<Alert
 										variant="destructive"
-										className="mx-auto max-w-md text-left"
+										className="mx-auto max-w-md bg-red-500/10 border-red-500/20 text-red-500"
 									>
 										<AlertCircle className="h-4 w-4" />
-										<AlertTitle>Synchronization Failure</AlertTitle>
+										<AlertTitle className="font-bold">SYNC_FAILURE</AlertTitle>
 										<AlertDescription>{errorMessage}</AlertDescription>
 									</Alert>
 								</td>
 							</tr>
 						) : isLoading ? (
 							<tr>
-								<td colSpan={columns.length} className="px-6 py-20 text-center">
-									<div className="flex flex-col items-center gap-3 opacity-60">
-										<div className="h-6 w-6 border-2 border-border border-t-primary rounded-full animate-spin" />
-										<span className="text-cq-2xs font-medium uppercase tracking-widest text-muted-foreground">
-											Synchronizing Ledger...
+								<td colSpan={columns.length} className="px-6 py-24 text-center">
+									<div className="flex flex-col items-center gap-4">
+										<div className="h-8 w-8 border-2 border-primary/10 border-t-primary rounded-full animate-spin" />
+										<span className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground animate-pulse">
+											Synchronizing_Ledger...
 										</span>
 									</div>
 								</td>
 							</tr>
 						) : paginatedData.length === 0 ? (
 							<tr>
-								<td colSpan={columns.length} className="px-6 py-20 text-center">
+								<td colSpan={columns.length} className="px-6 py-24 text-center">
 									<EmptyState
-										title="No matching records detected"
-										description="Refine your search parameters or check the filter criteria to locate the desired institutional records."
+										title="No records found"
+										description="The registry did not return any matching operational data nodes."
 										icon={Search}
 									/>
 								</td>
@@ -233,13 +184,10 @@ export function DataTable<T>({
 								const isSelected = selectedId === rowId;
 
 								return (
-									<tr
+									<S.TableRow
 										key={rowId}
+										$isSelected={isSelected}
 										onClick={() => onRowClick?.(row)}
-										className={cn(
-											"group transition-colors cursor-pointer",
-											isSelected ? "bg-secondary" : "hover:bg-slate-50",
-										)}
 									>
 										{columns.map((column, colIdx) => {
 											const value = (row as any)[column.accessorKey as string];
@@ -253,15 +201,19 @@ export function DataTable<T>({
 												<td
 													key={colIdx}
 													className={cn(
-														"px-4 py-3 sm:px-6 sm:py-4",
-														isNumericOrId && "font-mono tabular-nums",
+														"px-8 py-6",
+														isNumericOrId && "font-mono tabular-nums text-primary/80 font-bold",
 													)}
 												>
-													{column.cell ? column.cell({ row }) : value}
+													{column.cell ? column.cell({ row }) : (
+														<S.TableCellContent>
+															{value}
+														</S.TableCellContent>
+													)}
 												</td>
 											);
 										})}
-									</tr>
+									</S.TableRow>
 								);
 							})
 						)}
@@ -269,63 +221,62 @@ export function DataTable<T>({
 				</table>
 			</div>
 
-			{/* Pagination Footer */}
+			{/* Glass Pagination Footer */}
 			{showFooter && (
-				<div className="px-4 py-4 sm:px-6 border-t border-border bg-secondary/10 flex flex-col gap-3 shrink-0 sm:flex-row sm:items-center sm:justify-between">
-					<div className="flex flex-wrap items-center gap-4">
-						<div className="flex items-center gap-2">
-							<span className="text-cq-2xs font-black uppercase tracking-widest text-slate-400">
-								Show
+				<S.Footer>
+					<div className="flex flex-wrap items-center gap-6">
+						<div className="flex items-center gap-3">
+							<span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+								SHOW
 							</span>
 							<select
 								value={activePageSize}
 								onChange={(e) => {
 									const newSize = Number(e.target.value);
-									if (onPageSizeChange) {
-										onPageSizeChange(newSize);
-									} else {
+									if (onPageSizeChange) onPageSizeChange(newSize);
+									else {
 										setInternalPageSize(newSize);
-										setInternalPage(1);
+										handlePageChange(1);
 									}
 								}}
-								className="h-8 px-2 rounded-lg border border-slate-200 bg-white text-[10px] font-black outline-none focus:border-blue-400 cursor-pointer"
+								className="h-9 px-3 rounded-xl border border-border bg-card text-[10px] font-black text-foreground outline-none focus:border-primary/30 cursor-pointer transition-all"
 							>
 								{[10, 20, 50, 100].map((size) => (
 									<option key={size} value={size}>
-										{size} Rows
+										{size} ROWS
 									</option>
 								))}
 							</select>
 						</div>
-						<div className="hidden sm:block text-cq-2xs font-black uppercase tracking-widest text-slate-400">
-							Page {activePage} of {effectiveTotalPages || 1}
+						<div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+							PAGE <span className="text-primary">{activePage}</span> / {totalPages || effectiveTotalPages || 1}
 						</div>
 					</div>
 
-					<div className="flex items-center justify-end gap-2">
+					<div className="flex items-center justify-end gap-3">
 						<B.Button
 							variant="outline"
 							size="sm"
 							onClick={() => handlePageChange(activePage - 1)}
 							disabled={activePage === 1 || isLoading}
-							className="h-8 px-3 gap-2 bg-white"
+							className="h-10 px-5 gap-2"
 						>
-							<ChevronLeft size={14} />
-							<span className="hidden sm:inline">Prev</span>
+							<ChevronLeft size={16} />
+							<span className="text-xs font-bold uppercase tracking-widest">Prev</span>
 						</B.Button>
 						<B.Button
 							variant="outline"
 							size="sm"
 							onClick={() => handlePageChange(activePage + 1)}
-							disabled={activePage === effectiveTotalPages || isLoading}
-							className="h-8 px-3 gap-2 bg-white"
+							disabled={activePage === (totalPages || effectiveTotalPages) || isLoading}
+							className="h-10 px-5 gap-2"
 						>
-							<span className="hidden sm:inline">Next</span>
-							<ChevronRight size={14} />
+							<span className="text-xs font-bold uppercase tracking-widest">Next</span>
+							<ChevronRight size={16} />
 						</B.Button>
 					</div>
-				</div>
+				</S.Footer>
 			)}
-		</div>
+		</S.TableRoot>
 	);
 }

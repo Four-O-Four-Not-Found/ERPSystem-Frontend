@@ -21,7 +21,12 @@ export interface DeliveryInformation {
   gas_price_at_time: number;
   driver?: string;
   preferred_time?: string;
-  delivery_status?: "pending" | "in_transit" | "delivered" | "failed";
+  latitude?: number;
+  longitude?: number;
+  delivery_status?: string;
+  created_at?: string;
+  updated_at?: string;
+  is_deleted?: boolean;
 }
 
 export interface Order {
@@ -29,7 +34,6 @@ export interface Order {
   order_type: "instore" | "delivery";
   payment_status: "pending" | "paid" | "refunded";
   fulfillment_warehouse_id: number;
-  date_time: string;
   cashier_id: string;
   subtotal: number;
   tax_amount: number;
@@ -38,4 +42,7 @@ export interface Order {
   is_void: boolean;
   order_items: OrderItem[];
   delivery_information?: DeliveryInformation;
+  created_at?: string;
+  updated_at?: string;
+  is_deleted?: boolean;
 }

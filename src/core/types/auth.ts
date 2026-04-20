@@ -4,18 +4,24 @@ export interface Staff {
   staff_id: string;
   staff_type: StaffType;
   email: string;
-  password: string;
+  password_hash: string;
   status: "active" | "inactive";
+  created_at: string;
+  updated_at?: string;
+  is_deleted: boolean;
   information?: StaffInformation;
 }
 
 export interface StaffInformation {
-  staff_info_id?: number;
-  staff_id?: string;
+  staff_info_id: number;
+  staff_id: string;
   firstname: string;
   lastname: string;
   middlename?: string;
   address?: string;
-  phone_number?: string;
   resume?: string;
+  phone_number?: string;
+  created_at: string;
+  updated_at?: string;
+  is_deleted: boolean;
 }

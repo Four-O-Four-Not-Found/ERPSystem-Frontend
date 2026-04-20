@@ -34,26 +34,26 @@ const TransactionDetailView = ({
               <S.DetailRow>
                 <div className="label">movement_id:</div>
                 <div className="value mono">{transaction.transaction_id}</div>
-                <div className="label">date_time:</div>
-                <div className="value">{new Date(transaction.transaction_date).toLocaleString()}</div>
+                <div className="label">created_at:</div>
+                <div className="value">{new Date(transaction.created_at).toLocaleString()}</div>
                 <div className="label">warehouse_id:</div>
                 <div className="value">{transaction.warehouse_id}</div>
                 <div className="label">type:</div>
-                <div className="value font-bold uppercase text-blue-700">{transaction.transaction_type.replace('_', ' ')}</div>
+                <div className="value font-bold uppercase text-primary">{transaction.transaction_type.replace('_', ' ')}</div>
               </S.DetailRow>
               
-              <div className="p-4 bg-gray-50 rounded-lg border border-gray-100">
+              <div className="p-4 bg-muted/30 rounded-lg border border-border">
                 <div className="flex items-center gap-3 mb-2">
-                   <div className="w-10 h-10 bg-white border border-gray-200 rounded flex items-center justify-center font-bold text-gray-400">
+                   <div className="w-10 h-10 bg-card border border-border rounded flex items-center justify-center font-bold text-muted-foreground">
                     #
                    </div>
                    <div>
-                      <div className="font-bold text-gray-900">{transaction.product?.product_name || `Product #${transaction.product_id}`}</div>
-                      <div className="text-xs text-gray-500">{transaction.product?.sku}</div>
+                      <div className="font-bold text-foreground">{transaction.product?.product_name || `Product #${transaction.product_id}`}</div>
+                      <div className="text-xs text-muted-foreground">{transaction.product?.sku}</div>
                    </div>
                 </div>
-                <div className="flex justify-between items-center pt-2 border-t border-gray-200 mt-2">
-                   <span className="text-sm text-gray-600">Quantity Changed:</span>
+                <div className="flex justify-between items-center pt-2 border-t border-border mt-2">
+                   <span className="text-sm text-muted-foreground">Quantity Changed:</span>
                    <span className={`text-lg font-black ${transaction.quantity_change >= 0 ? "text-emerald-600" : "text-red-600"}`}>
                       {transaction.quantity_change >= 0 ? "+" : ""}{transaction.quantity_change}
                    </span>
@@ -62,8 +62,8 @@ const TransactionDetailView = ({
 
               {transaction.reference_id && (
                  <div className="text-sm">
-                    <span className="text-gray-500">reference_id:</span>
-                    <span className="ml-2 font-mono text-gray-700">{transaction.reference_id}</span>
+                    <span className="text-muted-foreground">reference_id:</span>
+                    <span className="ml-2 font-mono text-foreground">{transaction.reference_id}</span>
                  </div>
               )}
             </>
@@ -73,8 +73,8 @@ const TransactionDetailView = ({
               <S.DetailRow>
                 <div className="label">{transaction.type === "delivery" ? "order_delivery_id" : "order_instore_id"}:</div>
                 <div className="value mono">{transaction.id}</div>
-                <div className="label">date_time:</div>
-                <div className="value">{new Date(transaction.date_time).toLocaleString()}</div>
+                <div className="label">created_at:</div>
+                <div className="value">{new Date(transaction.created_at).toLocaleString()}</div>
                 <div className="label">cashier_id:</div>
                 <div className="value">{transaction.cashier_id}</div>
                 <div className="label">is_void:</div>
@@ -85,24 +85,24 @@ const TransactionDetailView = ({
                 <S.DeliveryInfo>
                   <div className="title">orders_delivery_informations</div>
                   <div className="grid grid-cols-2 gap-2">
-                    <div className="text-gray-600">recipient:</div>
-                    <div className="font-medium text-gray-900">{transaction.delivery_information.recipient}</div>
-                    <div className="text-gray-600">phone:</div>
-                    <div className="font-medium text-gray-900">{transaction.delivery_information.phone}</div>
-                    <div className="text-gray-600">location:</div>
-                    <div className="font-medium text-gray-900">{transaction.delivery_information.location}</div>
-                    <div className="text-gray-600">distance:</div>
-                    <div className="font-medium text-gray-900">{transaction.delivery_information.distance_km} km</div>
-                    <div className="text-gray-600">delivery_fee:</div>
-                    <div className="font-medium text-gray-900">₱ {(transaction.total ?? 0).toLocaleString()}</div>
-                    <div className="text-gray-600">driver:</div>
-                    <div className="font-medium text-gray-900">{transaction.delivery_information.driver}</div>
+                    <div className="text-muted-foreground">recipient:</div>
+                    <div className="font-medium text-foreground">{transaction.delivery_information.recipient}</div>
+                    <div className="text-muted-foreground">phone:</div>
+                    <div className="font-medium text-foreground">{transaction.delivery_information.phone}</div>
+                    <div className="text-muted-foreground">location:</div>
+                    <div className="font-medium text-foreground">{transaction.delivery_information.location}</div>
+                    <div className="text-muted-foreground">distance:</div>
+                    <div className="font-medium text-foreground">{transaction.delivery_information.distance_km} km</div>
+                    <div className="text-muted-foreground">delivery_fee:</div>
+                    <div className="font-medium text-foreground">₱ {(transaction.total ?? 0).toLocaleString()}</div>
+                    <div className="text-muted-foreground">driver:</div>
+                    <div className="font-medium text-foreground">{transaction.delivery_information.driver}</div>
                   </div>
                 </S.DeliveryInfo>
               )}
 
               <div>
-                <h4 className="font-medium text-gray-900 mb-3">Items</h4>
+                <h4 className="font-medium text-foreground mb-3">Items</h4>
                 <div className="space-y-1">
                   {transaction.items.map((item: any) => {
                     const product = products.find((p) => p.product_id === item.product_id);
@@ -126,6 +126,7 @@ const TransactionDetailView = ({
             </>
           )}
         </div>
+        
       </S.DetailView>
   );
 };

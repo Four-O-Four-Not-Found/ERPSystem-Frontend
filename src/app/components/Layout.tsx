@@ -3,7 +3,7 @@ import { Outlet, Navigate, useLocation } from "react-router";
 import { useAuth } from "../auth";
 import { roleAllowedRoutes, roleDefaultRoute } from "../authConstants";
 
-import * as S from "./Layout.styles";
+import * as S from "./layout/Shell.styles";
 import { navItems, pageMeta } from "./layout/layoutConfig";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
@@ -82,6 +82,13 @@ const Layout = () => {
 
 	return (
 		<S.LayoutWrapper>
+			{/* Shared Atmospheric Background */}
+			<div className="fixed inset-0 z-0 pointer-events-none">
+				<div className="absolute top-[-10%] left-[-5%] h-[70%] w-[70%] rounded-full bg-blue-600/5 blur-[130px] animate-pulse duration-[10000ms]" />
+				<div className="absolute bottom-[-10%] right-[-10%] h-[60%] w-[60%] rounded-full bg-indigo-600/5 blur-[130px]" />
+				<div className="absolute inset-0 opacity-[0.03] [background-image:radial-gradient(circle_at_center,_currentColor_1px,_transparent_1px)] [background-size:40px_40px] text-foreground" />
+			</div>
+
 			<S.SidebarOverlay $show={mobileOpen} onClick={() => setMobileOpen(false)} />
 			
 			{!hideShell && (

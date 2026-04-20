@@ -11,9 +11,9 @@ export default function TransactionsTable({ transactions, onViewStatement }: Tra
   const columns: Column<FinanceTransactionPreview>[] = [
     {
       header: "ID",
-      accessorKey: "id",
+      accessorKey: "transaction_id",
       cell: ({ row }) => (
-        <span className="font-mono text-[11px] font-black text-slate-400">{row.id}</span>
+        <span className="font-mono text-[11px] font-black text-slate-400">{row.transaction_id}</span>
       )
     },
     {
@@ -40,10 +40,10 @@ export default function TransactionsTable({ transactions, onViewStatement }: Tra
     },
     {
       header: "Date",
-      accessorKey: "date",
+      accessorKey: "created_at",
       sortable: true,
       cell: ({ row }) => (
-        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{row.date}</span>
+        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{row.created_at}</span>
       )
     },
     {

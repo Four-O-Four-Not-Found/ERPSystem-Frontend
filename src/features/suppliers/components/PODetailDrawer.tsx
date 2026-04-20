@@ -31,8 +31,8 @@ const PODetailDrawer: React.FC<PODetailDrawerProps> = ({
     <SlidePanel 
       isOpen={isOpen} 
       onClose={onClose} 
-      title={`Purchase Order: ${order.voucher_id || order.id}`}
-      description={`Vendor: ${order.supplier_name}`}
+      title={`Purchase Order: ${order.po_id}`}
+      description={`Vendor: ${order.supplier?.supplier_name || order.supplier_id}`}
     >
       <div className="space-y-8 pb-20">
         {/* Progress Tracker */}
@@ -74,11 +74,11 @@ const PODetailDrawer: React.FC<PODetailDrawerProps> = ({
             </div>
             <div className="relative z-10">
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-400 mb-2">Total Contract Value</p>
-                <h3 className="text-4xl font-black tracking-tighter mb-4">₱{order.total_amount?.toLocaleString()}</h3>
+                <h3 className="text-4xl font-black tracking-tighter mb-4">₱{(order.total_amount / 100).toLocaleString()}</h3>
                 <div className="flex gap-4">
                     <div className="flex flex-col">
                         <span className="text-[9px] font-bold text-slate-500 uppercase">Items Counts</span>
-                        <span className="text-sm font-black">{order.items?.length || 0} SKUs</span>
+                        <span className="text-sm font-black">{order.order_items?.length || 0} SKUs</span>
                     </div>
                     <div className="h-8 w-px bg-slate-800" />
                     <div className="flex flex-col">
@@ -96,14 +96,14 @@ const PODetailDrawer: React.FC<PODetailDrawerProps> = ({
                 Manifest Details
             </h4>
             <div className="border border-slate-100 rounded-2xl overflow-hidden divide-y divide-slate-100">
-                {order.items?.map((item: any, idx: number) => (
+                {order.order_items?.map((item: any, idx: number) => (
                     <div key={idx} className="p-4 bg-white flex items-center justify-between hover:bg-slate-50/50 transition-colors">
                         <div>
-                            <p className="text-xs font-black text-slate-900 uppercase tracking-tight">{item.product_name}</p>
-                            <p className="text-[10px] font-medium text-slate-400">Qty: {item.quantity} units @ ₱{item.unit_cost.toLocaleString()}</p>
+                            <p className="text-xs font-black text-slate-900 uppercase tracking-tight">{item.product?.product_name || `Product #${item.product_id}`}</p>
+                            <p className="text-[10px] font-medium text-slate-400">Qty: {item.quantity} units @ ₱{(item.unit_cost / 100).toLocaleString()}</p>
                         </div>
                         <div className="text-right">
-                             <p className="text-xs font-black text-slate-900">₱{(item.quantity * item.unit_cost).toLocaleString()}</p>
+                             <p className="text-xs font-black text-slate-900">₱{(item.total_cost / 100).toLocaleString()}</p>
                         </div>
                     </div>
                 ))}
@@ -132,7 +132,7 @@ const PODetailDrawer: React.FC<PODetailDrawerProps> = ({
         <div className="grid grid-cols-1 gap-4 pt-6">
             {order.status === 'ordered' && (
                 <button 
-                    onClick={() => onStatusChange(order.id, 'received')}
+                    onClick={() => onStatusChange(order.po_id, 'received')}
                     className="w-full py-4 rounded-2xl bg-emerald-600 text-white font-black text-xs uppercase tracking-[0.2em] shadow-lg shadow-emerald-100 hover:bg-emerald-700 transition-all active:scale-[0.98]"
                 >
                     Confirm & Receive Goods
@@ -140,7 +140,7 @@ const PODetailDrawer: React.FC<PODetailDrawerProps> = ({
             )}
             {order.status === 'draft' && (
                 <button 
-                    onClick={() => onStatusChange(order.id, 'ordered')}
+                    onClick={() => onStatusChange(order.po_id, 'ordered')}
                     className="w-full py-4 rounded-2xl bg-blue-600 text-white font-black text-xs uppercase tracking-[0.2em] shadow-lg shadow-blue-100 hover:bg-blue-700 transition-all"
                 >
                     Dispatch Purchase Order

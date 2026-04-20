@@ -87,7 +87,7 @@ describe("Frontend Mutation Flow (MSW Integration)", () => {
 
     it("should successfully trigger toggleStaffStatus (Soft Delete)", async () => {
       const result = await store.dispatch(
-        staffApi.endpoints.toggleStaffStatus.initiate("test-staff-123")
+        staffApi.endpoints.toggleStaffStatus.initiate({ id: "test-staff-123" })
       );
       expect(result.data).toHaveProperty("staff_id");
     });

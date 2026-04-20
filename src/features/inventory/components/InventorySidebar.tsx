@@ -72,7 +72,7 @@ export default function InventorySidebar({
 														`product_id ${request.product_id}`}
 												</div>
 												<div className="text-xs text-gray-500">
-													{request.po_id || (request as any).poId} • {rid}
+													{rid}
 												</div>
 											</div>
 											<span className="rounded-full bg-amber-50 px-2 py-1 text-[11px] font-medium text-amber-700">
@@ -101,8 +101,8 @@ export default function InventorySidebar({
 											</span>
 											<span>
 												Requested at:{" "}
-												{request.requested_at
-													? new Date(request.requested_at).toLocaleString()
+												{request.created_at
+													? new Date(request.created_at).toLocaleString()
 													: "N/A"}
 											</span>
 										</div>

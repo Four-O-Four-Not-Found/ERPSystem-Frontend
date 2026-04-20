@@ -33,8 +33,8 @@ export default function SupplierTable({
       sortable: true,
       cell: ({ row }: { row: Supplier }) => (
         <div className="flex flex-col">
-          <span className="text-xs font-black text-slate-900 uppercase tracking-tight">{row.supplier_name}</span>
-          <span className="text-[9px] font-bold text-slate-500 uppercase tracking-widest">ID: {row.supplier_id}</span>
+          <span className="text-xs font-black text-white uppercase tracking-tight">{row.supplier_name}</span>
+          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">ID: {row.supplier_id}</span>
         </div>
       )
     },
@@ -49,6 +49,16 @@ export default function SupplierTable({
       )
     },
     {
+      header: "Contact Intelligence",
+      accessorKey: "contact_person",
+      cell: ({ row }: { row: Supplier }) => (
+        <div className="flex flex-col">
+          <span className="text-[10px] font-black text-white uppercase tracking-tight">{row.contact_person || "Unassigned"}</span>
+          <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{row.phone_number}</span>
+        </div>
+      )
+    },
+    {
       header: "Operations",
       accessorKey: "actions",
       cell: ({ row }: { row: Supplier }) => (
@@ -57,7 +67,7 @@ export default function SupplierTable({
             e.stopPropagation();
             onViewDetails(row);
           }}
-          className="flex items-center gap-1.5 px-3 py-1 rounded-lg border border-slate-200 bg-white text-[9px] font-black uppercase tracking-widest text-slate-600 hover:bg-slate-900 hover:text-white hover:border-slate-900 transition-all shadow-sm"
+          className="flex items-center gap-1.5 px-3 py-1 rounded-lg border border-white/10 bg-white/[0.05] text-[9px] font-black uppercase tracking-widest text-slate-200 hover:bg-white hover:text-black hover:border-white transition-all shadow-sm"
         >
           <Eye size={12} />
           View Profile

@@ -68,7 +68,7 @@ export function usePOSPageV3() {
                 tax_amount: tax,
                 total_amount: total,
                 is_void: false,
-                date_time: new Date().toISOString(),
+                created_at: new Date().toISOString(),
                 order_items: cart.map(item => ({
                     product_id: item.product_id,
                     quantity: item.quantity,

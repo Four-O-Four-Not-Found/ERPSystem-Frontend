@@ -3,8 +3,9 @@ import { useLocation } from "react-router";
 import { Menu, ChevronLeft, ChevronDown, Eye, LogOut } from "lucide-react";
 import { useAuth } from "../auth";
 import { useNavigate } from "react-router";
-import * as S from "./Layout.styles";
+import * as S from "./layout/Sidebar.styles";
 import { getRoleDisplayName, getRoleInitial } from "../../core/utils/authUtils";
+import ThemeToggle from "./ui/ThemeToggle";
 
 interface SidebarProps {
 	collapsed: boolean;
@@ -31,7 +32,7 @@ const Sidebar = ({
 			<S.SidebarHeader $collapsed={collapsed}>
 				{!collapsed && (
 					<S.LogoContainer>
-						<S.LogoImage src="/icons/favicon.svg" alt="WareSense logo" />
+						<S.LogoImage src="/others/favicon.svg" alt="WareSense logo" />
 						<div>
 							<span className="block font-black text-white text-sm xl:text-base uppercase tracking-widest">
 								WareSense
@@ -39,12 +40,15 @@ const Sidebar = ({
 						</div>
 					</S.LogoContainer>
 				)}
-				<button
-					onClick={onToggle}
-					className="p-2 hover:bg-white/10 rounded-lg text-white transition-colors"
-				>
-					{collapsed ? <Menu size={20} /> : <ChevronLeft size={20} />}
-				</button>
+				<div className="flex items-center gap-2">
+					<ThemeToggle />
+					<button
+						onClick={onToggle}
+						className="p-2 hover:bg-white/10 rounded-lg text-white transition-colors"
+					>
+						{collapsed ? <Menu size={20} /> : <ChevronLeft size={20} />}
+					</button>
+				</div>
 			</S.SidebarHeader>
 
 			<S.NavContainer>

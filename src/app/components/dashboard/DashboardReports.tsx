@@ -175,10 +175,10 @@ const DashboardReports = ({
             placeholder="Search reports (Inventory, Sales, Finance...)" 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 h-11 text-xs font-black uppercase tracking-widest border-slate-200 bg-white shadow-sm"
+            className="pl-10 h-11 text-xs font-black uppercase tracking-widest border-border bg-card shadow-sm"
           />
         </div>
-        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+        <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
           Showing {filteredReports.length} of {reports.length} Reports
         </p>
       </div>
@@ -193,10 +193,10 @@ const DashboardReports = ({
                 </S.ReportIconBox>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="font-black text-[10px] uppercase tracking-widest text-slate-400 group-hover:text-slate-900 transition-colors">{report.title}</h3>
-                    <ExternalLink size={12} className="text-slate-300 group-hover:text-slate-900 transition-colors" />
+                    <h3 className="font-black text-[10px] uppercase tracking-widest text-muted-foreground group-hover:text-foreground transition-colors">{report.title}</h3>
+                    <ExternalLink size={12} className="text-muted-foreground/40 group-hover:text-foreground transition-colors" />
                   </div>
-                  <p className="text-xs font-black text-slate-900 mt-0.5">{report.description}</p>
+                  <p className="text-xs font-black text-foreground mt-0.5">{report.description}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -220,9 +220,9 @@ const DashboardReports = ({
         ))}
 
         {filteredReports.length === 0 && (
-          <div className="py-20 text-center bg-slate-50 rounded-[2rem] border border-dashed border-slate-200">
-            <Search className="mx-auto text-slate-300 mb-4" size={32} />
-            <p className="text-xs font-black uppercase tracking-widest text-slate-400">No reports match your search criteria</p>
+          <div className="py-20 text-center bg-muted/30 rounded-[2rem] border border-dashed border-border">
+            <Search className="mx-auto text-muted-foreground/40 mb-4" size={32} />
+            <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">No reports match your search criteria</p>
           </div>
         )}
       </div>

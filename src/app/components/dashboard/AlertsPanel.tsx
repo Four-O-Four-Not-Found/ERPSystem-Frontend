@@ -17,9 +17,9 @@ interface AlertsPanelProps {
 
 const AlertsPanel: React.FC<AlertsPanelProps> = ({ alerts, onAlertClick }) => {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm h-full flex flex-col">
-      <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
-        <h3 className="text-sm font-black uppercase tracking-widest text-slate-900 flex items-center gap-2">
+    <div className="bg-card/70 rounded-2xl border border-border overflow-hidden shadow-sm h-full flex flex-col backdrop-blur-md">
+      <div className="px-6 py-4 border-b border-border bg-muted/40 flex items-center justify-between">
+        <h3 className="text-sm font-black uppercase tracking-widest text-foreground flex items-center gap-2">
           <AlertTriangle size={16} className="text-orange-500" />
           Critical Alerts
         </h3>
@@ -31,10 +31,10 @@ const AlertsPanel: React.FC<AlertsPanelProps> = ({ alerts, onAlertClick }) => {
       <div className="flex-1 overflow-auto p-4 space-y-3 custom-scrollbar">
         {alerts.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
-            <div className="h-12 w-12 rounded-full bg-emerald-50 flex items-center justify-center mb-3">
+            <div className="h-12 w-12 rounded-full bg-emerald-500/10 flex items-center justify-center mb-3">
               <ShieldCheck className="text-emerald-500" size={24} />
             </div>
-            <p className="text-xs font-black uppercase tracking-widest text-slate-400">All systems green</p>
+            <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">All systems green</p>
           </div>
         ) : (
           alerts.map((alert) => (
@@ -59,10 +59,10 @@ const AlertsPanel: React.FC<AlertsPanelProps> = ({ alerts, onAlertClick }) => {
                       {alert.title}
                     </p>
                     {alert.count && (
-                      <span className="text-[10px] font-black text-slate-400">#{alert.count} items</span>
+                      <span className="text-[10px] font-black text-muted-foreground">#{alert.count} items</span>
                     )}
                   </div>
-                  <p className="text-[11px] font-medium text-slate-500 mt-1 leading-relaxed">
+                  <p className="text-[11px] font-medium text-muted-foreground mt-1 leading-relaxed">
                     {alert.message}
                   </p>
                 </div>
@@ -73,8 +73,8 @@ const AlertsPanel: React.FC<AlertsPanelProps> = ({ alerts, onAlertClick }) => {
         )}
       </div>
 
-      <div className="p-4 border-t border-slate-50 bg-slate-50/30">
-        <button className="w-full py-2 rounded-lg text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-slate-900 transition-colors">
+      <div className="p-4 border-t border-border bg-muted/20">
+        <button className="w-full py-2 rounded-lg text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground transition-colors">
           View Resolution History
         </button>
       </div>

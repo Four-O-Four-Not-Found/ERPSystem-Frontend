@@ -10,6 +10,9 @@ export interface Supplier {
   phone_number: string;
   email: string;
   status: SupplierStatus;
+  created_at?: string;
+  updated_at?: string;
+  is_deleted?: boolean;
 }
 
 export interface SupplierPerformance {
@@ -23,36 +26,33 @@ export interface SupplierPerformance {
 }
 
 export interface PurchaseOrderItem {
-  po_item_id?: number;
-  po_id?: string;
+  item_id: number; // Synced with purchase_order_items.item_id
+  po_id: string;
   product_id: number;
-  quantity_ordered: number;
+  quantity: number;
   unit_cost: number;
-  line_cost?: number;
-
-  // PascalCase fallbacks for backend compatibility
-  PoItemId?: number;
-  ProductId?: number;
-  QuantityOrdered?: number;
-  UnitCost?: number | string;
-  LineCost?: number | string;
+  total_cost: number; // Synced with purchase_order_items.total_cost
+  created_at?: string;
+  updated_at?: string;
+  is_deleted?: boolean;
 
   // Navigation properties
   product?: Product;
-  Product?: Product & { ProductName?: string }; // Handling potential nested ProductName
 }
 
 export interface PurchaseOrder {
-  po_id?: string;
+  po_id: string;
   supplier_id: number;
   ordered_by: string;
   destination_warehouse_id: number;
   status: PurchaseOrderStatus;
-  total_cost: number;
-  created_at: string;
+  total_amount: number; // Synced with purchase_orders.total_amount
+  notes?: string;
   received_at?: string;
+  created_at: string;
+  updated_at?: string;
+  is_deleted: boolean;
   order_items: PurchaseOrderItem[];
-  OrderItems?: PurchaseOrderItem[]; // Fallback for C# naming
   supplier?: Supplier;
   destination_warehouse?: import("./inventory").Warehouse;
 }
@@ -63,4 +63,7 @@ export interface SupplierMessage {
   message_body: string;
   status: "pending" | "sent" | "failed";
   sent_at?: string;
+  created_at?: string;
+  updated_at?: string;
+  is_deleted?: boolean;
 }

@@ -106,7 +106,7 @@ export default function DeliveryBoard() {
 						? "delivered"
 						: "pending",
 			priority: "normal",
-			weight: `${p.total_cost.toLocaleString()} PHP`,
+			weight: `${p.total_amount.toLocaleString()} PHP`,
 		}));
 	}, [poRaw]);
 

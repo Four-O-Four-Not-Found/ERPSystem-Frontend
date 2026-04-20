@@ -6,7 +6,7 @@ export const FinanceContainer = styled.div`
   flex-direction: column;
   height: calc(100vh - 64px);
   max-height: calc(100vh - 64px);
-  background-color: ${theme.colors.gray[50]};
+  background-color: ${(props: any) => props.theme.colors.slate[50]};
   padding: 1rem;
   gap: 1rem;
   overflow: hidden;
@@ -21,7 +21,7 @@ export const PageHeader = styled.div`
     font-size: 1rem;
     text-transform: uppercase;
     font-weight: 900;
-    color: ${theme.colors.gray[900]};
+    color: ${(props: any) => props.theme.colors.slate[900]};
     letter-spacing: 0.05em;
   }
   

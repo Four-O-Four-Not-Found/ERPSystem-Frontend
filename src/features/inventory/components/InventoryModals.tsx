@@ -1,0 +1,286 @@
+import * as B from "../../../core/styles/BaseComponents.styles";
+import RightDrawer from "../../../app/components/ui/RightDrawer";
+import RestockModal from "../components/RestockModal";
+import { formatCurrencyValue } from "../../../app/components/ui/utils";
+import CSVImporter from "../../../app/components/ui/CSVImporter";
+import { ProductView, Warehouse } from "../../../core/types/inventory";
+
+interface InventoryModalsProps {
+	// Product Modal
+	isProductModalOpen: boolean;
+	setIsProductModalOpen: (b: boolean) => void;
+	productForm: any;
+	setProductForm: (f: any) => void;
+	editingTarget: boolean;
+	handleSaveProduct: () => void;
+	warehouses: Warehouse[];
+	
+	// Warehouse Modal
+	isWarehouseModalOpen: boolean;
+	setIsWarehouseModalOpen: (b: boolean) => void;
+	warehouseForm: Partial<Warehouse>;
+	setWarehouseForm: (f: any) => void;
+	handleSaveWarehouse: () => void;
+	
+	// Restock Modal
+	isRestockModalOpen: boolean;
+	setIsRestockModalOpen: (b: boolean) => void;
+	restockTarget: ProductView | null;
+	suppliers: any[];
+	handleRestock: (r: any) => void;
+	
+	// CSV Modal
+	isProductImportOpen: boolean;
+	setIsProductImportOpen: (b: boolean) => void;
+	handleProductCsvUpload: (file: File) => Promise<void>;
+	isUploadingProducts: boolean;
+}
+
+export default function InventoryModals({
+	isProductModalOpen,
+	setIsProductModalOpen,
+	productForm,
+	setProductForm,
+	editingTarget,
+	handleSaveProduct,
+	warehouses,
+	isWarehouseModalOpen,
+	setIsWarehouseModalOpen,
+	warehouseForm,
+	setWarehouseForm,
+	handleSaveWarehouse,
+	isRestockModalOpen,
+	setIsRestockModalOpen,
+	restockTarget,
+	suppliers,
+	handleRestock,
+	isProductImportOpen,
+	setIsProductImportOpen,
+	handleProductCsvUpload,
+	isUploadingProducts,
+}: InventoryModalsProps) {
+	return (
+		<>
+			{/* Product Modal */}
+			<RightDrawer
+				isOpen={isProductModalOpen}
+				onClose={() => setIsProductModalOpen(false)}
+				title={
+					productForm.product_id
+						? "Sync Resource Registry"
+						: "Initialize Resource SKU"
+				}
+				description="Register or modify high-priority assets in the global distributed ledger."
+				footer={
+					<div className="flex gap-3">
+						<B.Button
+							variant="secondary"
+							onClick={() => setIsProductModalOpen(false)}
+							className="flex-1"
+						>
+							Abort Sync
+						</B.Button>
+						<B.Button
+							variant="primary"
+							onClick={handleSaveProduct}
+							className="flex-1"
+						>
+							Commit Specs
+						</B.Button>
+					</div>
+				}
+			>
+				<div className="space-y-6">
+					<div className="space-y-2">
+						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+							Resource Label
+						</label>
+						<B.Input
+							placeholder="e.g. Industrial Polymer A-12"
+							value={productForm.product_name}
+							onChange={(e: any) =>
+								setProductForm({ ...productForm, product_name: e.target.value })
+							}
+						/>
+					</div>
+					<div className="grid grid-cols-2 gap-4">
+						<div className="space-y-2">
+							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+								Registry SKU
+							</label>
+							<B.Input
+								placeholder={editingTarget ? "SKU-XXXXXX" : "AUTO-GENERATED"}
+								value={productForm.sku}
+								readOnly={!editingTarget}
+								onChange={(e: any) =>
+									setProductForm({ ...productForm, sku: e.target.value })
+								}
+								className={!editingTarget ? "bg-slate-100/50 cursor-not-allowed opacity-60" : ""}
+							/>
+						</div>
+						<div className="space-y-2">
+							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+								Init Quantity
+							</label>
+							<B.Input
+								type="number"
+								placeholder="0"
+								value={productForm.stocks}
+								onChange={(e: any) =>
+									setProductForm({ ...productForm, stocks: e.target.value })
+								}
+							/>
+						</div>
+					</div>
+					<div className="grid grid-cols-2 gap-4">
+						<div className="space-y-2">
+							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+								Node Affinity
+							</label>
+							<select
+								className="w-full h-12 px-4 border border-slate-100 rounded-2xl bg-slate-50 text-[11px] font-black uppercase outline-none focus:border-blue-400 transition-colors"
+								value={productForm.warehouse_id}
+								onChange={(e: any) =>
+									setProductForm({
+										...productForm,
+										warehouse_id: e.target.value,
+									})
+								}
+							>
+								<option value="" disabled>
+									Select Hub
+								</option>
+								{warehouses.map((w) => (
+									<option key={w.warehouse_id} value={w.warehouse_id}>
+										{w.warehouse_name}
+									</option>
+								))}
+							</select>
+						</div>
+						<div className="space-y-2">
+							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+								Unit Appraisal
+							</label>
+							<B.Input
+								type="text"
+								placeholder="₱0.00"
+								value={productForm.price || ""}
+								onChange={(e: any) =>
+									setProductForm({
+										...productForm,
+										price: formatCurrencyValue(e.target.value),
+									})
+								}
+							/>
+						</div>
+					</div>
+				</div>
+			</RightDrawer>
+
+			{/* Warehouse Modal */}
+			<RightDrawer
+				isOpen={isWarehouseModalOpen}
+				onClose={() => setIsWarehouseModalOpen(false)}
+				title={
+					warehouseForm.warehouse_id
+						? "Config Operations Node"
+						: "Initialize New Node"
+				}
+				description="Configure localized warehouse metadata and operational status."
+				footer={
+					<div className="flex gap-3">
+						<B.Button
+							variant="secondary"
+							onClick={() => setIsWarehouseModalOpen(false)}
+							className="flex-1"
+						>
+							Discard
+						</B.Button>
+						<B.Button
+							variant="primary"
+							onClick={handleSaveWarehouse}
+							className="flex-1"
+						>
+							Sync Hub
+						</B.Button>
+					</div>
+				}
+			>
+				<div className="space-y-6">
+					<div className="space-y-2">
+						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+							Node Name
+						</label>
+						<B.Input
+							placeholder="e.g. Cebu Central Distribution"
+							value={warehouseForm.warehouse_name}
+							onChange={(e: any) =>
+								setWarehouseForm({
+									...warehouseForm,
+									warehouse_name: e.target.value,
+								})
+							}
+						/>
+					</div>
+					<div className="space-y-2">
+						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+							Physical Location
+						</label>
+						<B.Input
+							placeholder="Complete address/coordinates"
+							value={warehouseForm.location_address}
+							onChange={(e: any) =>
+								setWarehouseForm({
+									...warehouseForm,
+									location_address: e.target.value,
+								})
+							}
+						/>
+					</div>
+					<div className="p-5 bg-slate-50 border border-slate-100 rounded-2xl flex items-center justify-between">
+						<div>
+							<p className="text-[10px] font-black uppercase tracking-widest text-slate-900">
+								Operational Status
+							</p>
+							<p className="text-[9px] font-bold text-slate-400">
+								Enable/Disable resource flux for this node.
+							</p>
+						</div>
+						<div
+							onClick={() =>
+								setWarehouseForm({
+									...warehouseForm,
+									is_active: !warehouseForm.is_active,
+								})
+							}
+							className={`h-6 w-11 rounded-full p-1 cursor-pointer transition-colors ${warehouseForm.is_active ? "bg-blue-600" : "bg-slate-300"}`}
+						>
+							<div
+								className={`h-4 w-4 rounded-full bg-white transition-transform ${warehouseForm.is_active ? "translate-x-5" : "translate-x-0"}`}
+							/>
+						</div>
+					</div>
+				</div>
+			</RightDrawer>
+
+			{/* Restock Modal */}
+			{isRestockModalOpen && restockTarget && (
+				<RestockModal
+					product={restockTarget}
+					suppliers={suppliers}
+					onClose={() => setIsRestockModalOpen(false)}
+					onSubmit={handleRestock}
+				/>
+			)}
+
+			{/* CSV Import Modal */}
+			<CSVImporter
+				isOpen={isProductImportOpen}
+				onClose={() => setIsProductImportOpen(false)}
+				onUpload={handleProductCsvUpload}
+				title="Import Warehouse Inventory CSV"
+				isUploading={isUploadingProducts}
+			/>
+		</>
+	);
+}

@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Bell, ChevronDown, Eye, LogOut, Clock, Menu } from "lucide-react";
 import { useAuth } from "../auth";
 import { useNavigate } from "react-router";
-import * as S from "./Layout.styles";
+import * as S from "./layout/Header.styles";
 import { getRoleDisplayName, getRoleInitial } from "../../core/utils/authUtils";
 
 interface HeaderProps {

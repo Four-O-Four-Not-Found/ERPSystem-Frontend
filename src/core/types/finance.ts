@@ -25,17 +25,20 @@ export interface Expense {
   expense_id: number;
   description: string;
   amount: number;
-  expense_date: string;
   category: string;
   reference_po_id: string | null;
   logged_by: string | null;
+  status: string;
+  created_at: string;
+  updated_at?: string;
+  is_deleted?: boolean;
 }
 
 export interface FinanceTransactionPreview {
-  id: string;
+  transaction_id: string;
   type: string;
   description: string;
   amount: string;
-  date: string;
+  created_at: string;
   status: string;
 }

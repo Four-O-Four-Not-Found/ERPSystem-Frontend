@@ -1,0 +1,524 @@
+import { useState } from "react";
+import {
+	Warehouse as WarehouseIcon,
+	ChevronLeft,
+	ChevronRight,
+	Plus,
+	Search as SearchIcon,
+	Edit,
+	Download,
+	RotateCcw,
+	Check,
+} from "lucide-react";
+import * as B from "../../../core/styles/BaseComponents.styles";
+import { cn } from "../../../app/components/ui/utils";
+import UniversalTableHeader from "../../../app/components/ui/UniversalTableHeader";
+import InventoryTable from "../components/InventoryTable";
+import { DataTable } from "../../../app/components/ui/DataTable";
+
+interface WarehouseManagerProps {
+	warehouses: any[];
+	selectedWarehouseId: string | number | null;
+	setSelectedWarehouseId: (id: number | null) => void;
+	isAdmin: boolean;
+	isInventoryManager: boolean;
+	user: any;
+	onOpenAddNode: () => void;
+	onOpenEditNode: (warehouse: any) => void;
+	onExportReport: () => void;
+	onImportCsv: () => void;
+	
+	// Data
+	filteredProducts: any[];
+	restockRequests: any[];
+	transactions: any[];
+	auditLogs: any[];
+	loading: boolean;
+	restockLoading: boolean;
+	auditLoading: boolean;
+	
+	// Filters
+	searchQuery: string;
+	setSearchQuery: (q: string) => void;
+	statusFilter: string;
+	setStatusFilter: (s: string) => void;
+	showArchived: boolean;
+	setShowArchived: (b: boolean) => void;
+	
+	// Handlers
+	openAddProduct: () => void;
+	openEditProduct: (p: any) => void;
+	openRestockModal: (p: any) => void;
+	handleArchiveProduct: (id: number) => void;
+	handleRestoreProduct: (id: number) => void;
+	handleApproveProduct: (id: number) => void;
+	handleRejectProduct: (id: number) => void;
+	handleApproveRestock: (id: string) => void;
+	handleRejectRestock: (id: string) => void;
+	onSelectProduct: (p: any) => void;
+	onSelectAuditLog: (l: any) => void;
+}
+
+export default function WarehouseManager({
+	warehouses,
+	selectedWarehouseId,
+	setSelectedWarehouseId,
+	isAdmin,
+	isInventoryManager,
+	user,
+	onOpenAddNode,
+	onOpenEditNode,
+	onExportReport,
+	onImportCsv,
+	filteredProducts,
+	restockRequests,
+	transactions,
+	auditLogs,
+	loading,
+	restockLoading,
+	auditLoading,
+	searchQuery,
+	setSearchQuery,
+	statusFilter,
+	setStatusFilter,
+	showArchived,
+	setShowArchived,
+	openAddProduct,
+	openEditProduct,
+	openRestockModal,
+	handleArchiveProduct,
+	handleRestoreProduct,
+	handleApproveProduct,
+	handleRejectProduct,
+	handleApproveRestock,
+	handleRejectRestock,
+	onSelectProduct,
+	onSelectAuditLog,
+}: WarehouseManagerProps) {
+	const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+	const [warehouseSubTab, setWarehouseSubTab] = useState("inventory");
+	const [isRegistryFilterOpen, setIsRegistryFilterOpen] = useState(false);
+
+	const selectedWarehouse = warehouses.find(
+		(w) => w.warehouse_id === Number(selectedWarehouseId)
+	);
+
+	return (
+		<div className={cn("flex h-full overflow-hidden transition-all duration-300", isSidebarCollapsed ? "gap-0" : "")}>
+			{/* Node Sidebar */}
+			<div className={cn("border-r border-slate-100 flex flex-col bg-slate-50/50 shrink-0 transition-all duration-300", isSidebarCollapsed ? "w-20" : "w-72")}>
+				<div className="p-6 border-b border-slate-100 bg-white relative">
+					<div className={cn("flex items-center justify-between mb-4", isSidebarCollapsed && "justify-center mb-6")}>
+						{!isSidebarCollapsed && (
+							<h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+								Active Nodes
+							</h4>
+						)}
+						<button
+							onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+							className={cn("h-6 w-6 rounded-lg bg-slate-50 text-slate-400 flex items-center justify-center hover:bg-slate-100 hover:text-slate-600 transition-colors", isSidebarCollapsed && "absolute -right-3 top-8 z-10 border border-slate-100 shadow-sm bg-white")}
+						>
+							{isSidebarCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
+						</button>
+						{!isSidebarCollapsed && isAdmin && (
+							<button onClick={onOpenAddNode} className="hover:text-blue-600 ml-2">
+								<Plus size={14} />
+							</button>
+						)}
+					</div>
+					{!isSidebarCollapsed && (
+						<div className="relative">
+							<SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300" size={14} />
+							<input
+								type="text"
+								placeholder="Filter nodes..."
+								className="w-full h-10 pl-9 pr-4 rounded-xl border border-slate-100 text-[11px] font-bold outline-none focus:border-blue-400"
+							/>
+						</div>
+					)}
+				</div>
+				<div className="flex-1 overflow-auto p-3 space-y-2 custom-scrollbar">
+					{warehouses.map((w) => (
+						<button
+							key={w.warehouse_id}
+							onClick={() => setSelectedWarehouseId(w.warehouse_id)}
+							className={cn(
+								"w-full p-4 rounded-2xl flex items-center gap-4 transition-all text-left group",
+								Number(selectedWarehouseId) === w.warehouse_id ? "bg-white shadow-sm border border-slate-100" : "hover:bg-slate-100/50",
+								isSidebarCollapsed && "justify-center p-2"
+							)}
+						>
+							<div className={cn(
+								"h-10 w-10 rounded-xl flex items-center justify-center transition-colors shrink-0",
+								Number(selectedWarehouseId) === w.warehouse_id ? "bg-blue-600 text-white shadow-lg shadow-blue-100" : "bg-slate-100 text-slate-400"
+							)}>
+								<WarehouseIcon size={18} />
+							</div>
+							{!isSidebarCollapsed && (
+								<div className="min-w-0">
+									<p className={cn("text-xs font-black truncate uppercase tracking-tight", Number(selectedWarehouseId) === w.warehouse_id ? "text-slate-900" : "text-slate-600")}>
+										{w.warehouse_name}
+									</p>
+									<p className="text-[9px] font-bold text-slate-400 truncate tracking-tight">
+										{w.location_address}
+									</p>
+								</div>
+							)}
+						</button>
+					))}
+				</div>
+			</div>
+
+			{/* Main Operations Area */}
+			<div className="flex-1 flex flex-col min-w-0 bg-white shadow-inner">
+				{!selectedWarehouseId ? (
+					<div className="h-full flex flex-col items-center justify-center text-center p-12 bg-slate-50/20">
+						<div className="h-32 w-32 rounded-3xl bg-white border border-slate-100 flex items-center justify-center text-slate-100 mb-8 shadow-sm">
+							<WarehouseIcon size={64} strokeWidth={1} />
+						</div>
+						<h3 className="text-xl font-black text-slate-900 tracking-tight uppercase mb-2">
+							Select Operations Node
+						</h3>
+						<p className="text-sm font-medium text-slate-400 max-w-xs">
+							Access centralized stock control, restock workflows, and transaction ledgers for a specific hub.
+						</p>
+					</div>
+				) : (
+					<div className="h-full flex flex-col overflow-hidden">
+						<div className="px-8 border-b border-slate-50 flex items-center justify-between h-14 bg-white shrink-0">
+							<div className="flex h-full">
+								{["inventory", "restock", "movement", "audit"].map((tab) => (
+									<button
+										key={tab}
+										onClick={() => setWarehouseSubTab(tab)}
+										className={cn(
+											"px-6 h-full text-[10px] font-black uppercase tracking-widest transition-all relative",
+											warehouseSubTab === tab ? "text-blue-600" : "text-slate-400 hover:text-slate-600"
+										)}
+									>
+										{tab}
+										{warehouseSubTab === tab && (
+											<div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 rounded-t-full" />
+										)}
+									</button>
+								))}
+							</div>
+							<div className="flex gap-2 pr-2">
+								{(isAdmin || (isInventoryManager && selectedWarehouse?.manager_id === user?.staff_id)) && (
+									<B.Button
+										variant="secondary"
+										className="h-9 px-4 text-[10px]"
+										onClick={() => onOpenEditNode(selectedWarehouse)}
+									>
+										<Edit size={14} className="mr-2" />
+										Node Config
+									</B.Button>
+								)}
+								<B.Button
+									variant="secondary"
+									className="h-9 px-4 text-[10px]"
+									onClick={onExportReport}
+								>
+									<Download size={14} className="mr-2" />
+									Sync Report
+								</B.Button>
+							</div>
+						</div>
+
+						<div className="flex-1 overflow-hidden bg-white">
+							{warehouseSubTab === "inventory" && (
+								<div className="h-full flex flex-col">
+									<div className="px-8 py-4 border-b border-slate-50 flex items-center justify-between shrink-0">
+										<UniversalTableHeader
+											searchTerm={searchQuery}
+											onSearchChange={setSearchQuery}
+											onFilterClick={() => setIsRegistryFilterOpen(!isRegistryFilterOpen)}
+											onExportClick={onExportReport}
+											onImportClick={onImportCsv}
+											onAddClick={openAddProduct}
+											searchPlaceholder="Filter node resources..."
+										/>
+										<div className="flex items-center gap-4 ml-6 pl-6 border-l border-slate-100">
+											<label className="flex items-center gap-2 cursor-pointer group">
+												<div
+													className={cn(
+														"h-4 w-4 rounded border transition-all flex items-center justify-center",
+														showArchived ? "bg-slate-900 border-slate-900" : "border-slate-200 group-hover:border-slate-300"
+													)}
+													onClick={() => setShowArchived(!showArchived)}
+												>
+													{showArchived && <Check size={10} className="text-white" />}
+												</div>
+												<span className="text-[10px] font-black uppercase tracking-widest text-slate-400 group-hover:text-slate-600">
+													Show Archived
+												</span>
+											</label>
+										</div>
+									</div>
+									{isRegistryFilterOpen && (
+										<div className="px-8 py-4 border-b border-slate-100 bg-slate-50/50 shrink-0">
+											<div className="flex flex-wrap items-end gap-4">
+												<div className="min-w-[220px]">
+													<label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-slate-400">
+														Stock Status
+													</label>
+													<select
+														value={statusFilter}
+														onChange={(e) => setStatusFilter(e.target.value)}
+														className="w-full h-11 rounded-2xl border border-slate-200 bg-white px-4 text-[11px] font-black uppercase outline-none transition-colors focus:border-blue-400"
+													>
+														<option value="all">All Status</option>
+														<option value="in_stock">In Stock</option>
+														<option value="low">Low Stock</option>
+														<option value="out">Out of Stock</option>
+													</select>
+												</div>
+												<B.Button
+													variant="secondary"
+													onClick={() => {
+														setStatusFilter("all");
+														setSearchQuery("");
+														setIsRegistryFilterOpen(false);
+													}}
+												>
+													<RotateCcw size={14} className="mr-2" />
+													Reset
+												</B.Button>
+											</div>
+										</div>
+									)}
+									<div className="flex-1 min-h-0 overflow-auto custom-scrollbar">
+										<InventoryTable
+											products={filteredProducts}
+											isAdmin={isAdmin}
+											isInventoryManager={isInventoryManager}
+											onOpenEditModal={openEditProduct}
+											onOpenRestockModal={openRestockModal}
+											onDeleteProduct={handleArchiveProduct}
+											onRestoreProduct={handleRestoreProduct}
+											onApproveProduct={handleApproveProduct}
+											onRejectProduct={handleRejectProduct}
+											onOpenAddModal={openAddProduct}
+											onSelect={onSelectProduct}
+											loading={loading}
+										/>
+									</div>
+								</div>
+							)}
+
+							{warehouseSubTab === "restock" && (
+								<div className="h-full p-8 bg-slate-50/20 overflow-auto custom-scrollbar">
+									<DataTable
+										data={restockRequests}
+										isLoading={restockLoading}
+										columns={[
+											{
+												header: "ID",
+												accessorKey: "request_id",
+												cell: ({ row }: any) => (
+													<span className="font-mono text-[10px] font-black text-slate-400 tracking-tight">
+														#{row.request_id.slice(0, 8)}
+													</span>
+												),
+											},
+											{
+												header: "Resource Mapping",
+												accessorKey: "product.product_name",
+												cell: ({ row }: any) => (
+													<div className="flex flex-col">
+														<span className="text-[11px] font-black text-slate-900 uppercase">
+															{row.product?.product_name || "Syncing..."}
+														</span>
+														<span className="text-[9px] font-bold text-slate-400 font-mono tracking-tight">
+															{row.product?.sku}
+														</span>
+													</div>
+												),
+											},
+											{
+												header: "Net Units",
+												accessorKey: "quantity",
+												cell: ({ row }: any) => (
+													<span className="font-black font-mono">
+														{row.quantity}
+													</span>
+												),
+											},
+											{
+												header: "Asset Value",
+												accessorKey: "amount",
+												cell: ({ row }: any) => (
+													<span className="font-black text-slate-900">
+														₱{row.amount?.toLocaleString()}
+													</span>
+												),
+											},
+											{
+												header: "Current State",
+												accessorKey: "status",
+												cell: ({ row }: any) => (
+													<span className={cn(
+														"px-2.5 py-1 text-[9px] font-black uppercase tracking-widest rounded-md border",
+														row.status === "approved" ? "bg-emerald-50 text-emerald-600 border-emerald-100"
+														: row.status === "rejected" ? "bg-rose-50 text-rose-600 border-rose-100"
+														: "bg-amber-50 text-amber-600 border-amber-100"
+													)}>
+														{row.status}
+													</span>
+												),
+											},
+											{
+												header: "Operations",
+												accessorKey: "actions",
+												cell: ({ row }: any) => (
+													<div className="flex items-center gap-2">
+														{isAdmin && row.status === "pending" && (
+															<>
+																<button
+																	onClick={() => handleApproveRestock(row.request_id)}
+																	className="h-8 w-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-100"
+																>
+																	<Check size={14} />
+																</button>
+																<button
+																	onClick={() => handleRejectRestock(row.request_id)}
+																	className="h-8 w-8 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-lg shadow-slate-100"
+																>
+																	<Plus size={14} className="rotate-45" />
+																</button>
+															</>
+														)}
+													</div>
+												),
+											},
+										]}
+										className="bg-white rounded-2xl shadow-sm border border-slate-100"
+									/>
+								</div>
+							)}
+
+							{warehouseSubTab === "movement" && (
+								<div className="h-full p-8 bg-slate-50/20 overflow-auto custom-scrollbar">
+									<DataTable
+										data={transactions}
+										isLoading={loading || restockLoading}
+										columns={[
+											{
+												header: "Flux ID",
+												accessorKey: "transaction_id",
+												cell: ({ row }: any) => (
+													<span className="font-mono text-[10px] font-black text-slate-400">
+														#{row.transaction_id}
+													</span>
+												),
+											},
+											{
+												header: "Resource Mapping",
+												accessorKey: "product.product_name",
+												cell: ({ row }: any) => (
+													<div className="flex flex-col text-slate-900">
+														<span className="text-[11px] font-black uppercase">
+															{row.product?.product_name}
+														</span>
+														<span className="text-[9px] font-bold text-slate-400 font-mono">
+															#{row.product?.sku}
+														</span>
+													</div>
+												),
+											},
+											{
+												header: "Delta Flux",
+												accessorKey: "transaction_type",
+												cell: ({ row }: any) => (
+													<span className={cn(
+														"px-2 py-0.5 text-[9px] font-black uppercase tracking-widest rounded bg-slate-50 border border-slate-100",
+														row.transaction_type === "restock" ? "text-emerald-500"
+														: row.transaction_type === "sale" ? "text-blue-500"
+														: "text-orange-500"
+													)}>
+														{row.transaction_type}
+													</span>
+												),
+											},
+											{
+												header: "Net Units",
+												accessorKey: "quantity_change",
+												cell: ({ row }: any) => (
+													<span className={cn(
+														"font-mono font-black",
+														row.quantity_change > 0 ? "text-emerald-500" : "text-rose-500"
+													)}>
+														{row.quantity_change > 0 ? `+${row.quantity_change}` : row.quantity_change}
+													</span>
+												),
+											},
+											{
+												header: "Sync Timestamp",
+												accessorKey: "created_at",
+												cell: ({ row }: any) => (
+													<span className="text-[10px] font-bold text-slate-400 uppercase">
+														{new Date(row.created_at || row.transaction_date).toLocaleString()}
+													</span>
+												),
+											},
+										]}
+										className="bg-white rounded-2xl shadow-sm border border-slate-100"
+									/>
+								</div>
+							)}
+
+							{warehouseSubTab === "audit" && (
+								<div className="h-full p-8 bg-slate-50/20 overflow-auto custom-scrollbar">
+									<DataTable
+										data={auditLogs}
+										isLoading={auditLoading}
+										columns={[
+											{
+												header: "Log Protocol",
+												accessorKey: "created_at",
+												cell: ({ row }: any) => (
+													<span className="text-[10px] font-bold text-slate-400 uppercase">
+														{new Date(row.created_at).toLocaleString()}
+													</span>
+												),
+											},
+											{
+												header: "Operation",
+												accessorKey: "action",
+												cell: ({ row }: any) => (
+													<span className="px-2 py-0.5 rounded bg-slate-900 text-white text-[9px] font-black uppercase tracking-widest">
+														{row.action}
+													</span>
+												),
+											},
+											{
+												header: "Operator Core",
+												accessorKey: "performed_by",
+												cell: ({ row }: any) => (
+													<span className="text-[11px] font-black text-slate-900 uppercase">
+														{row.performed_by || "SYSTEM_DAEMON"}
+													</span>
+												),
+											},
+											{
+												header: "Entitiy Ref",
+												accessorKey: "record_id",
+												cell: ({ row }: any) => (
+													<span className="font-mono text-[10px] font-black text-blue-500">
+														#{row.record_id}
+													</span>
+												),
+											},
+										]}
+										onRowClick={onSelectAuditLog}
+										className="bg-white rounded-2xl shadow-sm border border-slate-100"
+									/>
+								</div>
+							)}
+						</div>
+					</div>
+				)}
+			</div>
+		</div>
+	);
+}

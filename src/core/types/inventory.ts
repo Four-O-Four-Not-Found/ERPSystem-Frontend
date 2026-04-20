@@ -16,7 +16,9 @@ export interface InventoryLevel {
 	location_aisle: string;
 	stock_minimum: number;
 	stock_maximum: number;
-	last_updated: string;
+	created_at: string;
+	updated_at: string;
+	is_deleted: boolean;
 	warehouse?: Warehouse;
 }
 
@@ -61,17 +63,18 @@ export interface InventoryHistoryEntry {
 
 export interface RestockRequest {
 	request_id: string;
-	po_id: string;
 	product_id: number;
 	warehouse_id: number;
 	supplier_id: number;
 	quantity: number;
-	date_to_deliver: string;
 	amount: number;
 	notes: string;
 	requested_by: string;
-	requestor_staff_id: string | null;
-	requested_at: string;
 	status: "pending" | "approved" | "rejected";
 	admin_reason: string;
+	date_to_deliver: string;
+	requestor_staff_id: string | null;
+	created_at: string;
+	updated_at: string;
+	is_deleted: boolean;
 }

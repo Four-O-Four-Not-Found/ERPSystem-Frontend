@@ -1,27 +1,33 @@
 import styled from "@emotion/styled";
 import { Link } from "react-router";
-import { theme } from "../../core/styles/theme";
 
 export const LayoutWrapper = styled.div`
 	display: flex;
 	height: 100vh;
 	width: 100vw;
-	background-color: ${theme.colors.background};
+	background-color: ${(props) => props.theme.colors.background};
 	overflow: hidden;
+	position: relative;
 `;
 
 export const Sidebar = styled.aside<{
 	$collapsed: boolean;
 	$mobileOpen?: boolean;
 }>`
-	border-right: 1px solid ${theme.colors.dark.border};
-	background-color: ${theme.colors.dark.background};
-	transition: ${theme.transitions.default};
+	width: ${(props) => (props.$collapsed ? "6rem" : "20rem")};
+	height: 100vh;
+	margin: 0;
+	background-color: ${(props) => props.theme.colors.glassBackground};
+	backdrop-filter: blur(16px);
+	-webkit-backdrop-filter: blur(16px);
+	border-right: 1px solid ${(props) => props.theme.colors.glassBorder};
 	display: flex;
 	flex-direction: column;
-	width: ${(props) => (props.$collapsed ? "5.5rem" : "18rem")};
-	z-index: 1001;
-	box-shadow: ${theme.shadows.lg};
+	transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+	overflow: hidden;
+	z-index: 100;
+	border-radius: 0;
+	box-shadow: 10px 0 40px rgba(0, 0, 0, 0.1);
 
 	@media (max-width: 1023px) {
 		position: fixed;
@@ -32,15 +38,15 @@ export const Sidebar = styled.aside<{
 		max-width: 300px;
 		transform: ${(props) =>
 			props.$mobileOpen ? "translateX(0)" : "translateX(-100%)"};
-		box-shadow: 20px 0 50px rgba(0, 0, 0, 0.2);
+		box-shadow: 20px 0 50px rgba(0, 0, 0, 0.5);
 	}
 `;
 
 export const SidebarOverlay = styled.div<{ $show: boolean }>`
 	position: fixed;
 	inset: 0;
-	background: rgba(15, 23, 42, 0.4);
-	backdrop-filter: blur(4px);
+	background: rgba(0, 0, 0, 0.6);
+	backdrop-filter: blur(8px);
 	z-index: 1000;
 	display: ${(props) => (props.$show ? "block" : "none")};
 	transition: opacity 0.3s ease;
@@ -51,12 +57,12 @@ export const SidebarOverlay = styled.div<{ $show: boolean }>`
 `;
 
 export const SidebarHeader = styled.div<{ $collapsed?: boolean }>`
-	height: 4.5rem;
+	height: 5.5rem;
 	display: flex;
 	align-items: center;
 	justify-content: ${(props) => (props.$collapsed ? "center" : "space-between")};
-	padding: 0 1rem;
-	border-bottom: 1px solid ${theme.colors.dark.border};
+	padding: 0 1.5rem;
+	border-bottom: 1px solid ${(props) => props.theme.colors.glassBorder};
 `;
 
 export const LogoContainer = styled.div`
@@ -66,19 +72,21 @@ export const LogoContainer = styled.div`
 `;
 
 export const LogoImage = styled.img`
-	height: 2.5rem;
-	width: 2.5rem;
-	border-radius: ${theme.borderRadius.xl};
-	border: 1px solid ${theme.colors.secondary};
-	object-fit: cover;
+	height: 2.25rem;
+	width: 2.25rem;
+	border-radius: 0.75rem;
+	border: 1px solid ${(props: any) => props.theme.colors.glassBorder};
+	object-fit: contain;
+	padding: 0.25rem;
+	background-color: transparent;
 `;
 
 export const NavContainer = styled.nav`
 	flex: 1;
-	padding: 0.75rem;
+	padding: 1rem;
 	display: flex;
 	flex-direction: column;
-	gap: 0.25rem;
+	gap: 0.5rem;
 `;
 
 export const StyledNavLink = styled(Link, {
@@ -87,25 +95,28 @@ export const StyledNavLink = styled(Link, {
 	display: flex;
 	align-items: center;
 	gap: 0.75rem;
-	padding: 0.75rem 1rem;
-	border-radius: ${theme.borderRadius.md};
-	transition: ${theme.transitions.default};
+	padding: 0.875rem 1rem;
+	border-radius: ${(props: any) => props.theme.borderRadius.lg};
+	transition: ${(props: any) => props.theme.transitions.default};
 	text-decoration: none;
-	font-weight: ${theme.typography.fontWeight.medium};
-	letter-spacing: 0.02em;
-	font-size: 0.8125rem;
-	color: ${theme.colors.dark.mutedForeground};
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	font-size: 0.875rem;
+	color: ${(props) => props.$active ? props.theme.colors.white : 'rgba(255, 255, 255, 0.5)'};
 
 	${(props) =>
 		props.$active
 			? `
-    background-color: rgba(255, 255, 255, 0.1);
-    color: ${theme.colors.white};
+    background-color: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: ${props.theme.colors.foreground};
+    box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.02);
   `
 			: `
     &:hover {
-      background-color: rgba(255, 255, 255, 0.05);
-      color: ${theme.colors.white};
+      background-color: rgba(255, 255, 255, 0.03);
+      color: ${props.theme.colors.foreground};
     }
   `}
 
@@ -115,9 +126,9 @@ export const StyledNavLink = styled(Link, {
 `;
 
 export const UserProfileCard = styled.div`
-	border-top: 1px solid ${theme.colors.dark.border};
-	padding: 1rem;
-	margin-top: auto; /* Push to bottom */
+	border-top: 1px solid ${(props: any) => props.theme.colors.glassBorder};
+	padding: 1.5rem 1rem;
+	margin-top: auto;
 `;
 
 export const RoleButton = styled.button`
@@ -125,17 +136,17 @@ export const RoleButton = styled.button`
 	width: 100%;
 	align-items: center;
 	gap: 0.75rem;
-	border-radius: ${theme.borderRadius.lg};
-	border: 1px solid ${theme.colors.dark.border};
+	border-radius: ${(props: any) => props.theme.borderRadius.xl};
+	border: 1px solid ${(props: any) => props.theme.colors.glassBorder};
 	background-color: rgba(255, 255, 255, 0.05);
 	color: white;
-	padding: 0.75rem;
-	transition: ${theme.transitions.default};
+	padding: 0.875rem;
+	transition: ${(props: any) => props.theme.transitions.default};
 	cursor: pointer;
 
 	&:hover {
-		background-color: rgba(255, 255, 255, 0.1);
-		border-color: rgba(255, 255, 255, 0.2);
+		background-color: rgba(255, 255, 255, 0.08);
+		border-color: rgba(37, 99, 235, 0.3);
 	}
 `;
 
@@ -145,14 +156,15 @@ export const Avatar = styled.div`
 	border-radius: 50%;
 	background: linear-gradient(
 		to bottom right,
-		${theme.colors.primary},
-		${theme.colors.secondary}
+		${(props: any) => props.theme.colors.primary},
+		#60a5fa
 	);
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	color: ${theme.colors.white};
+	color: ${(props: any) => props.theme.colors.white};
 	font-size: 0.875rem;
+	font-weight: bold;
 `;
 
 export const MainContent = styled.div`
@@ -161,43 +173,45 @@ export const MainContent = styled.div`
 	flex-direction: column;
 	overflow: hidden;
 	height: 100vh;
+	background: transparent;
 
 	@media (max-width: 1023px) {
-		padding-bottom: 64px; /* Space for BottomNav */
+		padding-bottom: 64px;
 	}
 `;
 
 export const Header = styled.header`
-	height: 4.5rem;
-	background-color: ${theme.colors.white};
-	border-bottom: 1px solid ${theme.colors.border};
+	height: 5.5rem;
+	background-color: ${(props) => props.theme.colors.glassBackground};
+	backdrop-filter: blur(16px);
+	-webkit-backdrop-filter: blur(16px);
+	border-bottom: 1px solid ${(props) => props.theme.colors.glassBorder};
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	padding: 0 1.5rem;
+	padding: 0 2.5rem;
 	z-index: 40;
-	box-shadow: ${theme.shadows.sm};
 
 	@media (max-width: 640px) {
-		padding: 0 0.875rem;
-	}
-
-	@media (min-width: 1024px) {
-		padding: 0 1.5rem;
+		padding: 0 1rem;
 	}
 `;
 
 export const MobileHamburger = styled.button`
 	padding: 0.5rem;
 	margin-right: 0.5rem;
-	border-radius: ${theme.borderRadius.lg};
-	color: ${theme.colors.slate[600]};
-	background: transparent;
-	border: none;
+	border-radius: ${(props: any) => props.theme.borderRadius.lg};
+	color: white;
+	background: rgba(255, 255, 255, 0.05);
+	border: 1px solid ${(props: any) => props.theme.colors.glassBorder};
 	cursor: pointer;
 	display: none;
 	align-items: center;
 	justify-content: center;
+
+	@media (max-width: 1023px) {
+		display: flex;
+	}
 `;
 
 export const DropdownMenu = styled.div<{
@@ -211,12 +225,13 @@ export const DropdownMenu = styled.div<{
 			? "bottom: calc(100% + 0.5rem);"
 			: "top: calc(100% + 0.5rem);"}
   z-index: 20;
-	width: 13rem;
+	width: 16rem;
 	overflow: hidden;
-	border-radius: ${theme.borderRadius.xl};
-	border: 1px solid ${theme.colors.secondary};
-	background-color: ${theme.colors.primary}; /* Deep Navy */
-	box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.5);
+	border-radius: 1.5rem;
+	border: 1px solid rgba(255, 255, 255, 0.1);
+	background-color: rgba(10, 25, 47, 0.85);
+	backdrop-filter: blur(32px);
+	box-shadow: 0 30px 100px -20px rgba(0, 0, 0, 0.7);
 `;
 
 export const DropdownItem = styled.button<{ $variant?: "danger" | "default" }>`
@@ -224,11 +239,9 @@ export const DropdownItem = styled.button<{ $variant?: "danger" | "default" }>`
 	width: 100%;
 	align-items: center;
 	gap: 0.75rem;
-	padding: 0.875rem 1.125rem;
-	font-size: 0.75rem;
-	font-weight: 800;
-	text-transform: uppercase;
-	letter-spacing: 0.05em;
+	padding: 1rem 1.25rem;
+	font-size: 0.8125rem;
+	font-weight: 600;
 	transition: all 0.2s ease;
 	background: transparent;
 	border: none;
@@ -238,14 +251,17 @@ export const DropdownItem = styled.button<{ $variant?: "danger" | "default" }>`
 		props.$variant === "danger"
 			? `
     color: #ff4d4d;
-    &:hover { background-color: rgba(255, 77, 77, 0.15); }
+    &:hover { background-color: rgba(255, 77, 77, 0.1); }
   `
 			: `
-    color: ${theme.colors.white};
-    &:hover { background-color: ${theme.colors.secondary}; }
+    color: ${props.theme.colors.foreground}cc;
+    &:hover { 
+		background-color: rgba(255, 255, 255, 0.05); 
+		color: ${props.theme.colors.foreground};
+	}
   `}
 
 	&:not(:last-child) {
-		border-bottom: 1px solid ${theme.colors.secondary};
+		border-bottom: 1px solid ${(props) => props.theme.colors.glassBorder};
 	}
 `;

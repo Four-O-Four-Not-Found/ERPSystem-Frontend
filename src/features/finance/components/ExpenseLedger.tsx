@@ -47,14 +47,14 @@ export default function ExpenseLedger({
         columns={[
           { 
             header: "Timestamp", 
-            accessorKey: "date",
+            accessorKey: "created_at",
             cell: ({ row }: any) => (
                 <div className="flex flex-col">
                   <p className="text-xs font-bold text-slate-900">
-                    {row.date ? new Date(row.date).toLocaleDateString() : "N/A"}
+                    {row.created_at ? new Date(row.created_at).toLocaleDateString() : "N/A"}
                   </p>
                   <p className="text-[10px] font-medium text-slate-400">
-                    {row.date ? new Date(row.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "--:--"}
+                    {row.created_at ? new Date(row.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "--:--"}
                   </p>
                 </div>
             )
@@ -65,16 +65,16 @@ export default function ExpenseLedger({
             cell: ({ row }: any) => (
                 <div className="flex flex-col">
                   <span className="text-xs font-black text-slate-900 uppercase tracking-tight">{row.description}</span>
-                  <span className="text-[10px] font-medium text-slate-400 uppercase tracking-widest">ID: {row.id}</span>
+                  <span className="text-[10px] font-medium text-slate-400 uppercase tracking-widest">ID: {row.expense_id}</span>
                 </div>
             )
           },
           { 
             header: "Category", 
             accessorKey: "category",
-            cell: () => (
+            cell: ({ row }: any) => (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-black uppercase">
-                  Operating
+                  {row.category || "General"}
                 </span>
             )
           },
@@ -110,13 +110,13 @@ export default function ExpenseLedger({
                   {isAdmin && row.status === 'pending' && (
                     <>
                       <button 
-                        onClick={(e) => { e.stopPropagation(); onUpdateStatus?.(row.id, 'approved'); }}
+                        onClick={(e) => { e.stopPropagation(); onUpdateStatus?.(row.expense_id, 'approved'); }}
                         className="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase tracking-widest hover:bg-emerald-100 transition-all"
                       >
                         Approve
                       </button>
                       <button 
-                        onClick={(e) => { e.stopPropagation(); onUpdateStatus?.(row.id, 'rejected'); }}
+                        onClick={(e) => { e.stopPropagation(); onUpdateStatus?.(row.expense_id, 'rejected'); }}
                         className="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-black uppercase tracking-widest hover:bg-rose-100 transition-all"
                       >
                         Reject

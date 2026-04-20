@@ -22,13 +22,11 @@ import {
 	useGetRecentActivityQuery,
 } from "../../features/dashboard/api/dashboardApi";
 import * as B from "../../core/styles/BaseComponents.styles";
-import { KPISkeleton, TableSkeleton } from "./ui/SkeletonLoaders";
 import { Alert, AlertTitle, AlertDescription } from "./ui/alert";
-import { AlertCircle, AlertTriangle } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { Skeleton } from "./ui/skeleton";
 import MessageDrawer from "./ui/MessageDrawer";
 import { DataTable } from "./ui/DataTable";
-import { cn } from "./ui/utils";
 import {
 	Tooltip,
 	TooltipContent,
@@ -36,6 +34,7 @@ import {
 	TooltipProvider,
 } from "./ui/tooltip";
 import { Info } from "lucide-react";
+import * as S from "./Dashboard.styles";
 
 const Dashboard = () => {
 	const [isMessagesOpen, setIsMessagesOpen] = useState(false);
@@ -148,16 +147,6 @@ const Dashboard = () => {
 
 	const recentTransactions = activity?.recent_transactions || [];
 
-	const icons: Record<string, any> = {
-		blue: "bg-blue-50 text-blue-600 border-blue-100",
-		emerald: "bg-emerald-50 text-emerald-600 border-emerald-100",
-		amber: "bg-amber-50 text-amber-600 border-amber-100",
-		red: "bg-red-50 text-red-600 border-red-100",
-		indigo: "bg-indigo-50 text-indigo-600 border-indigo-100",
-		rose: "bg-rose-50 text-rose-600 border-rose-100",
-		slate: "bg-slate-50 text-slate-600 border-slate-100",
-	};
-
 	const [isMobile, setIsMobile] = useState(false);
 	useEffect(() => {
 		const checkMobile = () => setIsMobile(window.innerWidth < 1024);
@@ -174,9 +163,7 @@ const Dashboard = () => {
 			content: (
 				<div className="p-8 space-y-12 overflow-auto h-full custom-scrollbar">
 					<div className="space-y-6">
-						<h3 className="text-cq-xs font-black uppercase tracking-[0.3em] text-slate-400">
-							Global Operational Status
-						</h3>
+						<S.SectionHeader>Global Operational Status</S.SectionHeader>
 
 						{statsError && (
 							<Alert variant="destructive" className="mb-6">
@@ -184,13 +171,6 @@ const Dashboard = () => {
 								<AlertTitle>Critical Hub Failure</AlertTitle>
 								<AlertDescription>
 									Unable to synchronize with core financial metrics.
-									{statsErrorInfo &&
-									"data" in statsErrorInfo &&
-									typeof statsErrorInfo.data === "object" &&
-									statsErrorInfo.data !== null &&
-									"message" in statsErrorInfo.data
-										? String(statsErrorInfo.data.message)
-										: "Please check your network connection."}
 								</AlertDescription>
 							</Alert>
 						)}
@@ -222,25 +202,19 @@ const Dashboard = () => {
 										>
 											<div className="space-y-4 w-full">
 												<div className="flex items-center justify-between">
-													<div
-														className={cn(
-															"p-2 rounded-xl border transition-all duration-300 group-hover:scale-110",
-															icons[item.color] || icons.slate,
-														)}
-													>
+													<div className="p-2 rounded-xl border border-primary/10 bg-primary/5 text-primary transition-all duration-300 group-hover:scale-110">
 														<Icon size={16} />
 													</div>
 													{item.change && (
-														<span
-															className={cn(
-																"text-cq-2xs font-black px-2 py-0.5 rounded-full",
+														<B.Badge
+															variant={
 																item.change.startsWith("+")
-																	? "bg-emerald-50 text-emerald-600"
-																	: "bg-red-50 text-red-600",
-															)}
+																	? "success"
+																	: "danger"
+															}
 														>
 															{item.change}
-														</span>
+														</B.Badge>
 													)}
 												</div>
 												<div className="space-y-1">
@@ -251,7 +225,7 @@ const Dashboard = () => {
 																<TooltipTrigger asChild>
 																	<Info
 																		size={10}
-																		className="cursor-help text-slate-300"
+																		className="cursor-help opacity-40 hover:opacity-100 transition-opacity"
 																	/>
 																</TooltipTrigger>
 																<TooltipContent side="top">
@@ -274,10 +248,8 @@ const Dashboard = () => {
 						)}
 					</div>
 
-					<div className="space-y-6 pt-12 border-t border-slate-50">
-						<h3 className="text-cq-xs font-black uppercase tracking-[0.2em] text-slate-400">
-							Real-time Transaction Edge
-						</h3>
+					<div className="space-y-6 pt-12 border-t border-border">
+						<S.SectionHeader>Audit Logs</S.SectionHeader>
 						<DataTable
 							data={recentTransactions}
 							isLoading={activityLoading}
@@ -293,7 +265,7 @@ const Dashboard = () => {
 									header: "Nominal Amount",
 									accessorKey: "amount",
 									cell: ({ row }: any) => (
-										<span className="font-black">
+										<span className="font-black text-primary">
 											₱{(row.amount ?? 0).toLocaleString()}
 										</span>
 									),
@@ -329,7 +301,7 @@ const Dashboard = () => {
 								header: "Domain Hub",
 								accessorKey: "table_name",
 								cell: ({ row }: any) => (
-									<span className="font-black uppercase text-slate-400">
+									<span className="font-black uppercase opacity-60">
 										{row.table_name}
 									</span>
 								),
@@ -338,9 +310,7 @@ const Dashboard = () => {
 								header: "System Action",
 								accessorKey: "action",
 								cell: ({ row }: any) => (
-									<span className="font-black uppercase text-blue-600">
-										{row.action}
-									</span>
+									<B.Badge variant="info">{row.action}</B.Badge>
 								),
 							},
 							{ header: "Responsible Staff", accessorKey: "performed_by" },
@@ -362,12 +332,13 @@ const Dashboard = () => {
 			onTabChange={setActiveTab}
 			rightActions={
 				<div className="flex items-center gap-3">
-					<div className="flex items-center gap-2 px-4 py-2 bg-emerald-50 rounded-xl border border-emerald-100">
+					<B.Badge
+						variant="success"
+						className="gap-2 px-4 py-2 border-emerald-500/20 bg-emerald-500/5"
+					>
 						<div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-						<span className="text-cq-2xs font-black uppercase tracking-widest text-emerald-700">
-							System Link Active
-						</span>
-					</div>
+						SYSTEM LINK ACTIVE
+					</B.Badge>
 					<B.IconButton onClick={() => setIsMessagesOpen(true)}>
 						<Bell size={18} />
 					</B.IconButton>
