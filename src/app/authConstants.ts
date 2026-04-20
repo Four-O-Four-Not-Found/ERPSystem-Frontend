@@ -1,9 +1,10 @@
-export type UserRole = "admin" | "cashier" | "inventory_manager";
+export type UserRole = "admin" | "cashier" | "inventory_manager" | "logistics";
 
 export const roleDefaultRoute: Record<UserRole, string> = {
   admin: "/",
   cashier: "/pos",
   inventory_manager: "/admin/inventory",
+  logistics: "/pending-deliveries",
 };
 
 export const roleAllowedRoutes: Record<UserRole, string[]> = {
@@ -31,4 +32,5 @@ export const roleAllowedRoutes: Record<UserRole, string[]> = {
     "/dispatch",
     "/pos"
   ],
+  logistics: ["/pending-deliveries", "/profile"],
 };

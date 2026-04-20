@@ -31,7 +31,7 @@ const Sidebar = ({
 			<S.SidebarHeader $collapsed={collapsed}>
 				{!collapsed && (
 					<S.LogoContainer>
-						<S.LogoImage src="/others/favicon.svg" alt="WareSense logo" />
+						<S.LogoImage src="/others/logo-badge.svg" alt="WareSense logo" />
 						<div>
 							<S.LogoText>WareSense</S.LogoText>
 						</div>

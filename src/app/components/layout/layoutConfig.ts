@@ -56,6 +56,12 @@ export const navItems = [
 		label: "Deliveries",
 		roles: ["inventory_manager", "admin"],
 	},
+	{
+		path: "/pending-deliveries",
+		icon: ClipboardList,
+		label: "Pending Deliveries",
+		roles: ["logistics"],
+	},
 ];
 
 export const pageMeta: Record<string, { title: string; subtitle: string }> = {
@@ -94,6 +100,10 @@ export const pageMeta: Record<string, { title: string; subtitle: string }> = {
 	"/dispatch": {
 		title: "Dispatch Board",
 		subtitle: "Logistics Coordination & Route Management",
+	},
+	"/pending-deliveries": {
+		title: "Pending Deliveries",
+		subtitle: "Driver Queue & Delivery Assignment Overview",
 	},
 	"/settings": {
 		title: "System Core",

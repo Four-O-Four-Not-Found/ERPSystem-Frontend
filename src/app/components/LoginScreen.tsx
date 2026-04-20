@@ -6,25 +6,64 @@ import {
 	EyeOff,
 	Lock,
 	User,
-	ChevronDown,
 	LayoutGrid,
 	Terminal,
 	ShieldCheck,
-	Command,
 	Sparkles,
+	Hammer,
+	Package,
+	Wrench,
 } from "lucide-react";
 import { useAuth } from "../auth";
 import { roleDefaultRoute } from "../authConstants";
 import { useGetStaffQuery } from "../../features/users/api/staffApi";
-
-import { 
-	Select, 
-	SelectContent, 
-	SelectItem, 
-	SelectTrigger, 
-	SelectValue 
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
 } from "./ui/select";
 import { LoadingIndicator } from "./LoadingIndicator";
+
+const rotatingFeatureSets = [
+	[
+		{
+			label: "Real-time Metrics",
+			icon: Sparkles,
+			desc: "Instant stock valuation",
+		},
+		{
+			label: "Unified Registry",
+			icon: LayoutGrid,
+			desc: "Central supplier hub",
+		},
+	],
+	[
+		{
+			label: "Counter Sales",
+			icon: Hammer,
+			desc: "Fast hardware checkout flow",
+		},
+		{
+			label: "Material Ledger",
+			icon: Package,
+			desc: "Tracked stock movement history",
+		},
+	],
+	[
+		{
+			label: "Service Dispatch",
+			icon: Wrench,
+			desc: "Repair and support coordination",
+		},
+		{
+			label: "Purchase Control",
+			icon: LayoutGrid,
+			desc: "Supplier-linked reorder planning",
+		},
+	],
+];
 
 export default function LoginScreen() {
 	const { isAuthenticated, login, user } = useAuth();
@@ -35,8 +74,14 @@ export default function LoginScreen() {
 	const [password, setPassword] = useState("");
 	const [showPassword, setShowPassword] = useState(false);
 	const [errorMessage, setErrorMessage] = useState("");
+	const heroHeadline =
+		"Control sales, stock, and suppliers from one hardware command center.";
+	const heroDescription =
+		"Built for tool counters, warehouse teams, and purchasing desks that need fast access to orders, inventory, and finance snapshots.";
+	const [typedHeadline, setTypedHeadline] = useState("");
+	const [typedDescription, setTypedDescription] = useState("");
+	const [featureSetIndex, setFeatureSetIndex] = useState(0);
 
-	// Fetch staff members for the dropdown
 	const { data: staffData, isLoading: staffLoading } = useGetStaffQuery({
 		pageSize: 100,
 		pageNumber: 1,
@@ -56,6 +101,52 @@ export default function LoginScreen() {
 		return () => window.clearTimeout(timeout);
 	}, []);
 
+	useEffect(() => {
+		if (pageLoading) return;
+
+		setTypedHeadline("");
+		setTypedDescription("");
+
+		let headlineIndex = 0;
+		let descriptionIndex = 0;
+		let descriptionTimer: number | undefined;
+
+		const headlineTimer = window.setInterval(() => {
+			headlineIndex += 1;
+			setTypedHeadline(heroHeadline.slice(0, headlineIndex));
+
+			if (headlineIndex >= heroHeadline.length) {
+				window.clearInterval(headlineTimer);
+
+				descriptionTimer = window.setInterval(() => {
+					descriptionIndex += 1;
+					setTypedDescription(heroDescription.slice(0, descriptionIndex));
+
+					if (descriptionIndex >= heroDescription.length) {
+						window.clearInterval(descriptionTimer);
+					}
+				}, 16);
+			}
+		}, 24);
+
+		return () => {
+			window.clearInterval(headlineTimer);
+			if (descriptionTimer) {
+				window.clearInterval(descriptionTimer);
+			}
+		};
+	}, [pageLoading, heroDescription, heroHeadline]);
+
+	useEffect(() => {
+		if (pageLoading) return;
+
+		const featureTimer = window.setInterval(() => {
+			setFeatureSetIndex((current) => (current + 1) % rotatingFeatureSets.length);
+		}, 2800);
+
+		return () => window.clearInterval(featureTimer);
+	}, [pageLoading]);
+
 	if (isAuthenticated) {
 		return (
 			<Navigate to={roleDefaultRoute[user?.staff_type ?? "admin"]} replace />
@@ -64,7 +155,7 @@ export default function LoginScreen() {
 
 	if (pageLoading) {
 		return (
-			<div className="flex min-h-screen items-center justify-center bg-background">
+			<div className="flex min-h-screen items-center justify-center bg-white">
 				<LoadingIndicator />
 			</div>
 		);
@@ -89,104 +180,183 @@ export default function LoginScreen() {
 	};
 
 	return (
-		<div className="relative min-h-screen w-full overflow-hidden bg-background font-sans selection:bg-primary/30">
-			{/* Shared Atmospheric Background */}
+		<div className="relative min-h-screen w-full overflow-hidden bg-white font-sans text-slate-950 selection:bg-[#081C3D]/15">
 			<div className="fixed inset-0 z-0">
-				<div className="absolute top-[-10%] left-[-5%] h-[70%] w-[70%] rounded-full bg-blue-600/5 blur-[130px] animate-pulse duration-[10000ms]" />
-				<div className="absolute bottom-[0%] right-[-10%] h-[60%] w-[60%] rounded-full bg-indigo-600/5 blur-[130px]" />
-				<div className="absolute top-[30%] left-[40%] h-[40%] w-[40%] rounded-full bg-purple-600/5 blur-[100px]" />
-				<div className="absolute inset-0 opacity-[0.03] [background-image:radial-gradient(circle_at_center,_currentColor_1px,_transparent_1px)] [background-size:40px_40px] text-foreground" />
+				<div className="absolute left-[-5%] top-[-10%] h-[70%] w-[70%] animate-pulse rounded-full bg-[#081C3D]/6 blur-[130px] duration-[10000ms]" />
+				<div className="absolute bottom-0 right-[-10%] h-[60%] w-[60%] rounded-full bg-black/5 blur-[130px]" />
+				<div className="absolute left-[40%] top-[30%] h-[40%] w-[40%] rounded-full bg-[#1A365D]/4 blur-[100px]" />
+				<div className="absolute inset-0 text-slate-950 opacity-[0.03] [background-image:radial-gradient(circle_at_center,_currentColor_1px,_transparent_1px)] [background-size:40px_40px]" />
 			</div>
 
 			<div className="relative z-10 grid min-h-screen w-full xl:grid-cols-[1.24fr_0.76fr]">
-				{/* Left Section: Branding & Marketing */}
-				<section className="relative hidden flex-col justify-between overflow-hidden px-12 py-16 xl:flex">
-					<div className="max-w-2xl space-y-12">
+				<section className="relative hidden flex-col justify-between overflow-hidden border-r border-[#081C3D]/12 bg-[linear-gradient(135deg,_rgba(255,255,255,0.96)_0%,_rgba(235,242,250,0.95)_28%,_rgba(8,28,61,0.12)_58%,_rgba(8,28,61,0.24)_100%)] px-12 py-16 xl:flex">
+					<div className="max-w-2xl space-y-7">
 						<div className="flex items-center gap-4">
-							<div className="flex h-12 w-12 items-center justify-center rounded-xl bg-card border border-border backdrop-blur-xl">
-								<Command className="text-primary" size={24} />
+							<div className="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-200 bg-white shadow-sm">
+								<img
+									src="/others/favicon.svg"
+									alt="WareSense logo"
+									className="h-8 w-8 object-contain"
+								/>
 							</div>
 							<div>
-								<h3 className="text-sm font-black uppercase tracking-[0.3em] text-foreground">WareSense System</h3>
-								<p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Intelligent Warehouse Management</p>
+								<h3 className="text-sm font-black uppercase tracking-[0.3em] text-slate-950">
+									WARESENSE
+								</h3>
+								<p className="text-[10px] font-bold uppercase tracking-widest text-[#081C3D]">
+									Intelligent Hardware Management ERP
+								</p>
 							</div>
 						</div>
 
-						<div className="space-y-6">
-							<h1 className="text-5xl font-black leading-[1.1] tracking-tight text-foreground lg:text-6xl">
-								Control sales, stock, and suppliers from one <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-indigo-500">hardware command center.</span>
+						<div className="space-y-4">
+							<h1 className="min-h-[7.75rem] text-5xl font-black leading-[1.1] tracking-tight text-slate-950 lg:min-h-[9rem] lg:text-6xl">
+								{typedHeadline.includes("hardware command center.") ? (
+									<>
+										{typedHeadline.replace("hardware command center.", "")}
+										<span className="text-[#081C3D]">
+											hardware command center.
+										</span>
+									</>
+								) : (
+									typedHeadline
+								)}
+								<span className="ml-1 inline-block h-[0.95em] w-[0.12em] animate-pulse rounded-full bg-[#081C3D] align-[-0.08em]" />
 							</h1>
-							<p className="max-w-xl text-lg font-medium leading-relaxed text-slate-400">
-								Built for tool counters, warehouse teams, and purchasing desks that need fast access to orders, inventory, and finance snapshots.
+							<p className="min-h-[5rem] max-w-xl text-lg font-medium leading-relaxed text-slate-600">
+								{typedDescription}
 							</p>
 						</div>
 
-						<div className="grid grid-cols-2 gap-8">
-							{[
-								{ label: "Real-time Metrics", icon: Sparkles, desc: "Instant stock valuation" },
-								{ label: "Unified Registry", icon: LayoutGrid, desc: "Central supplier hub" }
-							].map((item, i) => (
-								<div key={i} className="group flex items-start gap-4 p-6 rounded-3xl border border-border bg-card/40 backdrop-blur-md transition-all hover:bg-card/60 hover:border-primary/20">
-									<div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+						<div key={featureSetIndex} className="grid grid-cols-2 gap-8 pt-1">
+							{rotatingFeatureSets[featureSetIndex].map((item, i) => (
+								<div
+									key={`${featureSetIndex}-${item.label}`}
+									className="group flex translate-y-3 animate-[featureSwapIn_520ms_ease-out_forwards] items-start gap-4 rounded-3xl border border-slate-200 bg-white p-6 opacity-0 shadow-sm transition-all hover:border-[#081C3D]/20 hover:bg-[#f7fafe]"
+									style={{ animationDelay: `${120 + i * 100}ms` }}
+								>
+									<div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#081C3D]/10 text-[#081C3D]">
 										<item.icon size={20} />
 									</div>
 									<div>
-										<h4 className="text-sm font-bold text-foreground mb-0.5">{item.label}</h4>
-										<p className="text-xs font-medium text-slate-500">{item.desc}</p>
+										<h4 className="mb-0.5 text-sm font-bold text-slate-950">
+											{item.label}
+										</h4>
+										<p className="text-xs font-medium text-slate-500">
+											{item.desc}
+										</p>
 									</div>
+								</div>
+							))}
+						</div>
+
+						<div className="flex flex-wrap gap-3 pt-1">
+							{[
+								{ label: "Tools", icon: Hammer },
+								{ label: "Materials", icon: Package },
+								{ label: "Service Desk", icon: Wrench },
+							].map((item, index) => (
+								<div
+									key={item.label}
+									className="flex translate-y-3 animate-[fadeSlideIn_700ms_ease-out_forwards] items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-[11px] font-black uppercase tracking-[0.2em] text-[#081C3D] opacity-0 shadow-sm"
+									style={{ animationDelay: `${520 + index * 120}ms` }}
+								>
+									<item.icon size={14} />
+									<span>{item.label}</span>
 								</div>
 							))}
 						</div>
 					</div>
 
-					<div className="flex items-center gap-8 text-[10px] font-black tracking-[0.25em] text-slate-600 uppercase">
-						<div className="flex items-center gap-2">
-							<div className="h-1.5 w-1.5 rounded-full bg-blue-500/50" />
-							CORE_ENGINE_v3.2
-						</div>
-						<div className="flex items-center gap-2">
-							<div className="h-1.5 w-1.5 rounded-full bg-slate-700" />
-							SECURE_VAULT_AES256
-						</div>
-					</div>
+					<style>{`
+						@keyframes fadeSlideIn {
+							from {
+								opacity: 0;
+								transform: translateY(16px);
+							}
+							to {
+								opacity: 1;
+								transform: translateY(0);
+							}
+						}
+
+						@keyframes featureSwapIn {
+							from {
+								opacity: 0;
+								transform: translateY(12px) scale(0.985);
+							}
+							to {
+								opacity: 1;
+								transform: translateY(0) scale(1);
+							}
+						}
+					`}</style>
+
 				</section>
 
-				{/* Right Section: Master Auth Panel */}
-				<section className="flex min-h-screen items-center justify-center bg-black/20 px-6 py-12 backdrop-blur-3xl xl:bg-transparent xl:backdrop-blur-none">
+				<section className="flex min-h-screen items-start justify-center bg-transparent px-6 py-12 xl:pt-16">
 					<div className="relative w-full max-w-[420px]">
-						{/* Floating Glass Portal */}
-						<div className="relative overflow-hidden rounded-[4rem] border border-border bg-card p-10 shadow-lg backdrop-blur-3xl sm:p-14">
-							{/* Soft Gradient Overlay */}
-							<div className="absolute inset-0 rounded-[4rem] bg-gradient-to-tr from-primary/[0.05] via-transparent to-transparent pointer-events-none" />
-							
+						<div className="relative overflow-hidden rounded-[4rem] border border-white/20 bg-[linear-gradient(155deg,_#12315C_0%,_#0E2748_62%,_#0A1E37_100%)] p-10 shadow-[0_36px_100px_rgba(8,28,61,0.28)] sm:p-14">
+							<div className="pointer-events-none absolute inset-0 rounded-[4rem] bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.18),_transparent_42%)]" />
+							<div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-white/35" />
+
 							<div className="relative space-y-10">
-								<div className="text-center space-y-2">
-									<div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-xl shadow-blue-900/20">
-										<ShieldCheck className="text-white" size={32} />
+								<div className="space-y-2 text-center">
+									<div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/30 bg-white shadow-xl shadow-black/20">
+										<img
+											src="/others/favicon.svg"
+											alt="WareSense logo"
+											className="h-10 w-10 object-contain"
+										/>
 									</div>
-									<h2 className="text-3xl font-black tracking-tight text-foreground">Sign in</h2>
-									<p className="text-sm font-medium text-muted-foreground capitalize">Restricted operational workspace</p>
+									<h2 className="text-3xl font-black tracking-tight text-white">
+										Sign in
+									</h2>
+									<p className="text-sm font-medium capitalize text-white/80">
+										Restricted operational workspace
+									</p>
+									<div className="flex items-center justify-center gap-2 pt-2 text-[10px] font-black uppercase tracking-[0.2em] text-white/65">
+										<Hammer size={12} className="text-white" />
+										<span>Tools</span>
+										<span className="text-white/30">|</span>
+										<Package size={12} className="text-white" />
+										<span>Materials</span>
+										<span className="text-white/30">|</span>
+										<Wrench size={12} className="text-white" />
+										<span>Operations</span>
+									</div>
 								</div>
 
 								<form onSubmit={handleSubmit} className="space-y-8">
 									<div className="space-y-5">
 										<div className="space-y-2">
-											<label className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-300 ml-1">Staff Identifier</label>
+											<label className="ml-1 text-[10px] font-black uppercase tracking-[0.25em] text-white/78">
+												Staff Identifier
+											</label>
 											<div className="group relative">
-												<User className="absolute left-5 top-1/2 -translate-y-1/2 z-20 text-slate-400 transition-colors group-focus-within:text-blue-400" size={18} />
-												
-												<Select 
-													value={username} 
+												<User
+													className="absolute left-5 top-1/2 z-20 -translate-y-1/2 text-white/45 transition-colors group-focus-within:text-white"
+													size={18}
+												/>
+
+												<Select
+													value={username}
 													onValueChange={(val) => {
 														setUsername(val);
 														setErrorMessage("");
 													}}
 													disabled={isSubmitting || staffLoading}
 												>
-													<SelectTrigger className="h-14 w-full rounded-2xl border-border bg-muted/40 pl-14 pr-6 text-foreground focus:ring-primary/10">
-														<SelectValue placeholder={staffLoading ? "SYNCHRONIZING..." : "SELECT PROFILE"} />
+													<SelectTrigger className="h-14 w-full rounded-2xl border border-white/18 bg-white/10 pl-14 pr-6 text-white focus:border-white/40 focus:ring-white/10">
+														<SelectValue
+															placeholder={
+																staffLoading
+																	? "SYNCHRONIZING..."
+																	: "SELECT PROFILE"
+															}
+														/>
 													</SelectTrigger>
-													<SelectContent className="bg-background/90 backdrop-blur-3xl border-border rounded-2xl">
+													<SelectContent className="rounded-2xl border-slate-200 bg-white backdrop-blur-3xl">
 														{sortedStaffList.map((s) => (
 															<SelectItem key={s.staff_id} value={s.staff_id}>
 																{s.staff_id}
@@ -198,9 +368,14 @@ export default function LoginScreen() {
 										</div>
 
 										<div className="space-y-2">
-											<label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 ml-1">Access Key</label>
+											<label className="ml-1 text-[10px] font-black uppercase tracking-[0.2em] text-white/78">
+												Access Key
+											</label>
 											<div className="group relative">
-												<Lock className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-500 transition-colors group-focus-within:text-blue-400" size={18} />
+												<Lock
+													className="absolute left-5 top-1/2 -translate-y-1/2 text-white/45 transition-colors group-focus-within:text-white"
+													size={18}
+												/>
 												<input
 													type={showPassword ? "text" : "password"}
 													value={password}
@@ -209,22 +384,26 @@ export default function LoginScreen() {
 														setPassword(e.target.value);
 														setErrorMessage("");
 													}}
-													className="h-14 w-full rounded-2xl border border-border bg-muted/40 pl-14 pr-14 text-foreground outline-none transition-all placeholder:text-muted-foreground focus:border-primary/40 focus:bg-muted/60 focus:ring-4 focus:ring-primary/10"
+													className="h-14 w-full rounded-2xl border border-white/18 bg-white/10 pl-14 pr-14 text-white outline-none transition-all placeholder:text-white/35 focus:border-white/40 focus:bg-white/12 focus:ring-4 focus:ring-white/10"
 													placeholder="••••••••"
 												/>
 												<button
 													type="button"
 													onClick={() => setShowPassword(!showPassword)}
-													className="absolute right-5 top-1/2 -translate-y-1/2 text-slate-600 hover:text-white transition-colors"
+													className="absolute right-5 top-1/2 -translate-y-1/2 text-white/70 transition-colors hover:text-white"
 												>
-													{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+													{showPassword ? (
+														<EyeOff size={18} />
+													) : (
+														<Eye size={18} />
+													)}
 												</button>
 											</div>
 										</div>
 									</div>
 
 									{errorMessage && (
-										<div className="flex items-center gap-3 rounded-2xl border border-red-500/20 bg-red-500/10 px-5 py-4 text-xs font-bold uppercase tracking-wider text-red-400 animate-in fade-in slide-in-from-top-1">
+										<div className="animate-in fade-in slide-in-from-top-1 flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 px-5 py-4 text-xs font-bold uppercase tracking-wider text-white">
 											<AlertTriangle size={18} className="shrink-0" />
 											<p>{errorMessage}</p>
 										</div>
@@ -233,7 +412,7 @@ export default function LoginScreen() {
 									<button
 										type="submit"
 										disabled={isSubmitting}
-										className="group relative flex h-16 w-full items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 font-black tracking-[0.1em] text-white transition-all hover:scale-[1.02] active:scale-[0.98] hover:shadow-[0_0_30px_rgba(37,99,235,0.4)] disabled:opacity-50"
+										className="group relative flex h-16 w-full items-center justify-center overflow-hidden rounded-2xl bg-white font-black tracking-[0.1em] text-[#081C3D] transition-all hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(255,255,255,0.18)] active:scale-[0.98] disabled:opacity-50"
 									>
 										<div className="relative z-10 flex items-center gap-3 uppercase">
 											{isSubmitting ? (
@@ -242,20 +421,17 @@ export default function LoginScreen() {
 													<span>Authorizing...</span>
 												</>
 											) : (
-												<>
-													<span>Access Workspace</span>
-												</>
+												<span>Access Workspace</span>
 											)}
 										</div>
-										<div className="absolute inset-0 translate-y-full bg-gradient-to-t from-white/20 to-transparent transition-transform duration-500 group-hover:translate-y-0" />
+										<div className="absolute inset-0 translate-y-full bg-gradient-to-t from-[#081C3D]/8 to-transparent transition-transform duration-500 group-hover:translate-y-0" />
 									</button>
 								</form>
 							</div>
 						</div>
 
-						{/* Quick Login Info Badge */}
-						<div className="mt-8 flex items-center justify-center gap-2 text-[10px] font-bold tracking-widest text-slate-600 uppercase">
-							<ShieldCheck size={14} className="text-blue-500/50" />
+						<div className="mt-8 flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-700">
+							<ShieldCheck size={14} className="text-[#081C3D]" />
 							Hardware Encrypted Session
 						</div>
 					</div>

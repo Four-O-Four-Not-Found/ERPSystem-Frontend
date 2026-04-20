@@ -66,10 +66,17 @@ export const LogoImage = styled.img`
 	height: 2.25rem;
 	width: 2.25rem;
 	border-radius: 0.75rem;
-	border: 1px solid ${(props: any) => props.theme.colors.glassBorder};
+	border: 1px solid ${(props: any) =>
+		props.theme.mode === "light"
+			? "rgba(15, 23, 42, 0.08)"
+			: props.theme.colors.glassBorder};
 	object-fit: contain;
-	padding: 0.25rem;
-	background-color: transparent;
+	padding: 0;
+	background-color: ${(props: any) => props.theme.colors.white};
+	box-shadow: ${(props: any) =>
+		props.theme.mode === "light"
+			? "0 10px 24px rgba(15, 23, 42, 0.08)"
+			: "0 8px 20px rgba(0, 0, 0, 0.24)"};
 `;
 
 export const NavContainer = styled.nav`

@@ -9,6 +9,8 @@ function getRoleLabel(role: string) {
   switch (role) {
     case "inventory_manager":
       return "Inventory Manager";
+    case "logistics":
+      return "Logistics Driver";
     case "cashier":
       return "Cashier";
     case "admin":

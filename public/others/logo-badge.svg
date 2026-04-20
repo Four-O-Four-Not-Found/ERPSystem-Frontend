@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="white"/>
+  <rect x="8.5" y="8.5" width="111" height="111" rx="27.5" stroke="#0F172A" stroke-opacity="0.08"/>
+  <image href="/others/favicon.svg" x="22" y="22" width="84" height="84" preserveAspectRatio="xMidYMid meet"/>
+</svg>

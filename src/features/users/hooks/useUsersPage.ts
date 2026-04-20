@@ -34,7 +34,14 @@ export function useUsersPage() {
             name: `${s.information?.firstname || ""} ${s.information?.lastname || ""}`.trim(),
             email: s.email,
             phone: s.information?.phone_number || "",
-            role: s.staff_type === "inventory_manager" ? "Inventory Manager" : s.staff_type === "admin" ? "Admin" : "Cashier",
+            role:
+                s.staff_type === "inventory_manager"
+                    ? "Inventory Manager"
+                    : s.staff_type === "admin"
+                        ? "Admin"
+                        : s.staff_type === "logistics"
+                            ? "Logistics Driver"
+                            : "Cashier",
             status: s.status ? s.status.charAt(0).toUpperCase() + s.status.slice(1) : "Unknown"
         }));
     }, [pagedStaff]);
@@ -106,6 +113,8 @@ export function useUsersPage() {
                             ? "Inventory Manager"
                             : formValues.role === "admin"
                                 ? "Admin"
+                                : formValues.role === "logistics"
+                                    ? "Logistics Driver"
                                 : "Cashier",
                     emailSent: false,
                 });

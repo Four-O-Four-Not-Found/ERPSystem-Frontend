@@ -26,6 +26,9 @@ const SupplierPage = lazy(
 	() => import("../features/suppliers/pages/SupplierPage"),
 );
 const FinancePage = lazy(() => import("../features/finance/pages/FinancePage"));
+const PendingDeliveriesPage = lazy(
+	() => import("../features/delivery/pages/PendingDeliveriesPage"),
+);
 const UserManagementPage = lazy(
 	() => import("../features/users/pages/UserManagementPage"),
 );
@@ -82,6 +85,10 @@ export const router = createBrowserRouter([
 								<DeliveriesResolver />
 							</DeviceGuard>
 						),
+					},
+					{
+						path: "pending-deliveries",
+						Component: PendingDeliveriesPage,
 					},
 					{
 						path: "admin",

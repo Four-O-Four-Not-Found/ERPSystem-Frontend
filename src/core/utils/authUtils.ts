@@ -8,6 +8,8 @@ export const getRoleDisplayName = (role: UserRole) => {
 			return "Cashier";
 		case "inventory_manager":
 			return "Inventory Manager";
+		case "logistics":
+			return "Logistics Driver";
 		default:
 			return role;
 	}
@@ -21,6 +23,8 @@ export const getRoleInitial = (role: UserRole) => {
 			return "C";
 		case "inventory_manager":
 			return "I";
+		case "logistics":
+			return "L";
 		default:
 			return "U";
 	}

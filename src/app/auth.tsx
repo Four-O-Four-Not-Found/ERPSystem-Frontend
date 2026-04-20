@@ -59,7 +59,10 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 function isUserRole(value: unknown): value is UserRole {
 	return (
-		value === "admin" || value === "cashier" || value === "inventory_manager"
+		value === "admin" ||
+		value === "cashier" ||
+		value === "inventory_manager" ||
+		value === "logistics"
 	);
 }
 
