@@ -57,6 +57,7 @@ interface WarehouseManagerProps {
 	handleRejectProduct: (id: number) => void;
 	handleApproveRestock: (id: string) => void;
 	handleRejectRestock: (id: string) => void;
+	handleDeliverRestock: (id: string) => void;
 	onSelectProduct: (p: any) => void;
 	onSelectAuditLog: (l: any) => void;
 }
@@ -94,6 +95,7 @@ export default function WarehouseManager({
 	handleRejectProduct,
 	handleApproveRestock,
 	handleRejectRestock,
+	handleDeliverRestock,
 	onSelectProduct,
 	onSelectAuditLog,
 	restockSort,
@@ -377,7 +379,17 @@ export default function WarehouseManager({
 												sortable: true,
 												cell: ({ row }: any) => (
 													<span className="font-mono text-[10px] font-black text-slate-400 tracking-tight">
-														#{row.request_id.slice(0, 8)}
+														#{row.request_id?.slice(0, 8) || "N/A"}
+													</span>
+												),
+											},
+											{
+												header: "Supplier",
+												accessorKey: "supplier.supplier_name",
+												sortable: true,
+												cell: ({ row }: any) => (
+													<span className="text-[10px] font-black text-slate-500 uppercase">
+														{row.supplier?.supplier_name || "N/A"}
 													</span>
 												),
 											},
@@ -436,13 +448,47 @@ export default function WarehouseManager({
 															"px-2.5 py-1 text-[9px] font-black uppercase tracking-widest rounded-md border",
 															row.status === "approved"
 																? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
-																: row.status === "rejected"
-																	? "bg-rose-500/10 text-rose-600 border-rose-500/20"
-																	: "bg-amber-500/10 text-amber-600 border-amber-500/20",
+																: row.status === "delivered"
+																	? "bg-blue-500/10 text-blue-600 border-blue-500/20"
+																	: row.status === "rejected"
+																		? "bg-rose-500/10 text-rose-600 border-rose-500/20"
+																		: "bg-amber-500/10 text-amber-600 border-amber-500/20",
 														)}
 													>
 														{row.status}
 													</span>
+												),
+											},
+											{
+												header: "Actions",
+												accessorKey: "actions",
+												cell: ({ row }: any) => (
+													<div className="flex items-center gap-2">
+														{isAdmin && row.status === "pending" && (
+															<>
+																<button
+																	onClick={() => handleApproveRestock(row.request_id)}
+																	className="p-1 px-2 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 border border-emerald-500/20 rounded text-[9px] font-black uppercase transition-all"
+																>
+																	Approve
+																</button>
+																<button
+																	onClick={() => handleRejectRestock(row.request_id)}
+																	className="p-1 px-2 bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 border border-rose-500/20 rounded text-[9px] font-black uppercase transition-all"
+																>
+																	Reject
+																</button>
+															</>
+														)}
+														{(isAdmin || isInventoryManager) && row.status === "approved" && (
+															<button
+																onClick={() => handleDeliverRestock(row.request_id)}
+																className="p-1 px-2 bg-blue-500 text-white hover:bg-blue-600 rounded text-[9px] font-black uppercase transition-all shadow-sm"
+															>
+																Mark Delivered
+															</button>
+														)}
+													</div>
 												),
 											},
 											{

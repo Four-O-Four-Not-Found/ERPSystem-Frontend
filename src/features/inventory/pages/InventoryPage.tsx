@@ -149,6 +149,18 @@ export default function GlobalInventoryHub() {
 		}
 	};
 
+	const handleDeliverRestock = async (id: string) => {
+		try {
+			await updateRestockStatus({
+				id,
+				status: "received",
+			}).unwrap();
+			toast.success("Shipment received and stock updated");
+		} catch (err) {
+			toast.error("Failed to confirm delivery");
+		}
+	};
+
 	const tabs = [
 		{
 			id: "overview",
@@ -214,6 +226,7 @@ export default function GlobalInventoryHub() {
 					handleRejectProduct={handleRejectProduct}
 					handleApproveRestock={handleApproveRestock}
 					handleRejectRestock={handleRejectRestock}
+					handleDeliverRestock={handleDeliverRestock}
 					onSelectProduct={setSelectedProduct}
 					onSelectAuditLog={setSelectedAuditLog}
 					restockSort={restockSort}
@@ -281,10 +294,4 @@ export default function GlobalInventoryHub() {
 			/>
 		</HubPageLayout>
 	);
-}
-function setRestockSort(arg0: {
-	sortBy: string;
-	sortDirection: "asc" | "desc";
-}): void {
-	throw new Error("Function not implemented.");
 }
