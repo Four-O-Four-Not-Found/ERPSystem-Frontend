@@ -40,18 +40,34 @@ export default function UserFormModal({
         </div>
 
         <form onSubmit={onSubmit} className="p-8 space-y-6">
-          <div className="space-y-2">
-            <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">Full Identity</div>
-            <div className="relative">
-                <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                <input
-                    value={formValues.name}
-                    onChange={(e) => onFieldChange("name", e.target.value)}
-                    placeholder="Enter full name..."
-                    className={`w-full rounded-2xl border py-4 pl-12 pr-4 text-sm font-bold outline-none transition-all focus:ring-8 focus:ring-blue-400/5 ${errors.name ? 'border-rose-200 bg-rose-50 focus:border-rose-400' : 'border-slate-100 bg-slate-50/50 focus:border-blue-400 focus:bg-white'}`}
-                />
+          <div className="grid grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">First Name</div>
+              <div className="relative">
+                  <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                  <input
+                      value={formValues.firstname || ""}
+                      onChange={(e) => onFieldChange("firstname", e.target.value)}
+                      placeholder="Enter first name..."
+                      className={`w-full rounded-2xl border py-4 pl-12 pr-4 text-sm font-bold outline-none transition-all focus:ring-8 focus:ring-blue-400/5 ${errors.firstname ? 'border-rose-200 bg-rose-50 focus:border-rose-400' : 'border-slate-100 bg-slate-50/50 focus:border-blue-400 focus:bg-white'}`}
+                  />
+              </div>
+              {errors.firstname && <p className="px-1 text-[11px] font-bold text-rose-500">{errors.firstname}</p>}
             </div>
-            {errors.name && <p className="px-1 text-[11px] font-bold text-rose-500">{errors.name}</p>}
+
+            <div className="space-y-2">
+              <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">Last Name</div>
+              <div className="relative">
+                  <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                  <input
+                      value={formValues.lastname || ""}
+                      onChange={(e) => onFieldChange("lastname", e.target.value)}
+                      placeholder="Enter last name..."
+                      className={`w-full rounded-2xl border py-4 pl-12 pr-4 text-sm font-bold outline-none transition-all focus:ring-8 focus:ring-blue-400/5 ${errors.lastname ? 'border-rose-200 bg-rose-50 focus:border-rose-400' : 'border-slate-100 bg-slate-50/50 focus:border-blue-400 focus:bg-white'}`}
+                  />
+              </div>
+              {errors.lastname && <p className="px-1 text-[11px] font-bold text-rose-500">{errors.lastname}</p>}
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-6">
@@ -78,8 +94,9 @@ export default function UserFormModal({
                         onChange={(e) => onFieldChange("role", e.target.value)}
                         className={`w-full appearance-none rounded-2xl border py-4 pl-12 pr-10 text-sm font-bold outline-none transition-all focus:ring-8 focus:ring-blue-400/5 ${errors.role ? 'border-rose-200 bg-rose-50 focus:border-rose-400' : 'border-slate-100 bg-slate-50/50 focus:border-blue-400 focus:bg-white'}`}
                     >
-                        <option value="Cashier">Cashier</option>
-                        <option value="Inventory Manager">Inventory Manager</option>
+                        <option value="cashier">Cashier</option>
+                        <option value="inventory_manager">Inventory Manager</option>
+                        <option value="admin">Admin</option>
                     </select>
                 </div>
                 {errors.role && <p className="px-1 text-[11px] font-bold text-rose-500">{errors.role}</p>}

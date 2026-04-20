@@ -45,6 +45,10 @@ export const router = createBrowserRouter([
 				Component: LoginScreen,
 			},
 			{
+				path: "loading",
+				element: <LoadingPage />,
+			},
+			{
 				path: "/",
 				Component: Layout,
 				errorElement: <ErrorScreen />,
@@ -57,10 +61,6 @@ export const router = createBrowserRouter([
 								<POSPage />
 							</DeviceGuard>
 						),
-					},
-					{
-						path: "loading",
-						element: <LoadingPage />,
 					},
 					{
 						path: "warehouse",

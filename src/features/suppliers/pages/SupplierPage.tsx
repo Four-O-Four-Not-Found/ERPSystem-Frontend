@@ -24,6 +24,7 @@ import { useSuppliersPage } from "../hooks/useSuppliersPage";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { formatPhoneNumber } from "../../../app/components/ui/utils";
+import { toast } from "sonner";
 
 export default function ProcurementPage() {
 	const [selectedPOId, setSelectedPOId] = useState<string | null>(null);
@@ -110,6 +111,26 @@ export default function ProcurementPage() {
 	const handleViewDetails = (supplier: Supplier) => {
 		setSelectedSupplierId(supplier.supplier_id);
 		setIsDetailDrawerOpen(true);
+	};
+
+	const handleReplyToMessage = (message: any) => {
+		const supplier = suppliers.find(
+			(item: Supplier) => item.supplier_id === message.supplier_id,
+		);
+
+		if (!supplier?.email) {
+			toast.error("No supplier email is available for this message.");
+			return;
+		}
+
+		const subject = encodeURIComponent(
+			`Re: Supplier Message ${String(message.message_id).slice(0, 8)}`,
+		);
+		const body = encodeURIComponent(
+			`\n\n--- Original message ---\n${message.message_body || ""}`,
+		);
+
+		window.location.href = `mailto:${supplier.email}?subject=${subject}&body=${body}`;
 	};
 
 	const tabs = [
@@ -252,6 +273,10 @@ export default function ProcurementPage() {
 								cell: ({ row }: any) => (
 									<div className="flex items-center gap-2">
 										<button
+											onClick={(e) => {
+												e.stopPropagation();
+												handleReplyToMessage(row);
+											}}
 											className="h-8 w-8 rounded-lg border border-slate-200 text-slate-400 hover:text-blue-500 hover:border-blue-200 flex items-center justify-center transition-colors"
 											title="Reply"
 										>

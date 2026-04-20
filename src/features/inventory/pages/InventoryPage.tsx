@@ -27,6 +27,7 @@ export default function GlobalInventoryHub() {
 	const [selectedProduct, setSelectedProduct] = useState<ProductView | null>(
 		null,
 	);
+	const [isRegistryFilterOpen, setIsRegistryFilterOpen] = useState(false);
 	const [isProductImportOpen, setIsProductImportOpen] = useState(false);
 	const [isWarehouseImportOpen, setIsWarehouseImportOpen] = useState(false);
 
@@ -38,6 +39,8 @@ export default function GlobalInventoryHub() {
 		filteredProducts,
 		searchQuery,
 		setSearchQuery,
+		statusFilter,
+		setStatusFilter,
 		handleExportPDF,
 		warehouses,
 		inventoryHealth,
@@ -221,11 +224,40 @@ export default function GlobalInventoryHub() {
 						<UniversalTableHeader
 							searchTerm={searchQuery}
 							onSearchChange={setSearchQuery}
+							onFilterClick={() =>
+								setIsRegistryFilterOpen((current) => !current)
+							}
 							onExportClick={handleExportPDF}
 							onImportClick={() => setIsProductImportOpen(true)}
 							onAddClick={openAddModal}
 							searchPlaceholder="Filter SKU or Item Name..."
 						/>
+						{isRegistryFilterOpen && (
+							<div className="mt-3 flex flex-wrap items-end gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
+								<div className="min-w-[200px]">
+									<label className="mb-2 block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+										Stock Status
+									</label>
+									<select
+										value={statusFilter}
+										onChange={(e) => setStatusFilter(e.target.value)}
+										className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-xs font-black uppercase tracking-widest text-slate-700 outline-none transition-colors focus:border-blue-400"
+									>
+										<option value="all">All Statuses</option>
+										<option value="in_stock">In Stock</option>
+										<option value="low">Low Stock</option>
+										<option value="out">Out of Stock</option>
+									</select>
+								</div>
+								<button
+									type="button"
+									onClick={() => setStatusFilter("all")}
+									className="h-11 rounded-xl border border-slate-200 bg-white px-4 text-[11px] font-black uppercase tracking-widest text-slate-500 transition-colors hover:border-slate-300 hover:text-slate-700"
+								>
+									Reset Filter
+								</button>
+							</div>
+						)}
 					</div>
 					<div className="flex-1 min-h-0">
 						<InventoryTable
@@ -460,16 +492,6 @@ export default function GlobalInventoryHub() {
 				onClose={() => setSelectedProduct(null)}
 				title="Inventory Item Detail"
 				description={`${selectedProduct?.product_name || "Item"} SKU: ${selectedProduct?.sku || "N/A"}`}
-				footer={
-					<div className="flex gap-3">
-						<B.Button variant="outline" size="md" className="flex-1">
-							Edit Metadata
-						</B.Button>
-						<B.Button variant="primary" size="md" className="flex-1">
-							Stock Adjustment
-						</B.Button>
-					</div>
-				}
 			>
 				{selectedProduct && (
 					<div className="space-y-8">

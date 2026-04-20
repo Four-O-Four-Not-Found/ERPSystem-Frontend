@@ -1,13 +1,10 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import {
 	ClipboardCheck,
 	History,
-	Search,
-	Filter,
 	CheckCircle2,
 	AlertCircle,
 	Package,
-	ArrowRight,
 } from "lucide-react";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import { DataTable } from "../../../app/components/ui/DataTable";
@@ -17,10 +14,13 @@ import { useGetAuditLogsQuery } from "../../audit/api/auditApi";
 import { cn } from "../../../app/components/ui/utils";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
+import { ProductStatus } from "../../../core/types/inventory";
 
 export default function AdminInventoryCheckPage() {
 	const [activeTab, setActiveTab] = useState("floor");
 	const [searchQuery, setSearchQuery] = useState("");
+	const [statusFilter, setStatusFilter] = useState<"all" | ProductStatus>("all");
+	const [isFloorFilterOpen, setIsFloorFilterOpen] = useState(false);
 	const [selectedDiscrepancy, setSelectedDiscrepancy] = useState<any>(null);
 
 	const { data: productsPaged, isLoading: productsLoading } =
@@ -65,11 +65,29 @@ export default function AdminInventoryCheckPage() {
 		},
 	];
 
-	const filteredProducts = products.filter(
-		(p) =>
-			p.product_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-			p.sku.toLowerCase().includes(searchQuery.toLowerCase()),
-	);
+	const floorProducts = products.map((product) => {
+		const totalStocks =
+			product.inventory_levels?.reduce((sum, level) => sum + level.quantity, 0) || 0;
+		const minimumStock = product.inventory_levels?.[0]?.stock_minimum || 5;
+		const status: ProductStatus =
+			totalStocks === 0 ? "out" : totalStocks <= minimumStock ? "low" : "in_stock";
+
+		return {
+			...product,
+			stocks: totalStocks,
+			status,
+		};
+	});
+
+	const filteredProducts = floorProducts.filter((product) => {
+		const matchesSearch =
+			product.product_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+			product.sku.toLowerCase().includes(searchQuery.toLowerCase());
+		const matchesStatus =
+			statusFilter === "all" || product.status === statusFilter;
+
+		return matchesSearch && matchesStatus;
+	});
 
 	const tabs = [
 		{
@@ -82,9 +100,40 @@ export default function AdminInventoryCheckPage() {
 						<UniversalTableHeader
 							searchTerm={searchQuery}
 							onSearchChange={setSearchQuery}
+							onFilterClick={() =>
+								setIsFloorFilterOpen((current) => !current)
+							}
 							showAdd={false}
 							searchPlaceholder="Search floor items..."
 						/>
+						{isFloorFilterOpen && (
+							<div className="mt-3 flex flex-wrap items-end gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
+								<div className="min-w-[200px]">
+									<label className="mb-2 block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+										Health Status
+									</label>
+									<select
+										value={statusFilter}
+										onChange={(e) =>
+											setStatusFilter(e.target.value as "all" | ProductStatus)
+										}
+										className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-xs font-black uppercase tracking-widest text-slate-700 outline-none transition-colors focus:border-blue-400"
+									>
+										<option value="all">All Statuses</option>
+										<option value="in_stock">In Stock</option>
+										<option value="low">Low Stock</option>
+										<option value="out">Out Of Stock</option>
+									</select>
+								</div>
+								<button
+									type="button"
+									onClick={() => setStatusFilter("all")}
+									className="h-11 rounded-xl border border-slate-200 bg-white px-4 text-[11px] font-black uppercase tracking-widest text-slate-500 transition-colors hover:border-slate-300 hover:text-slate-700"
+								>
+									Reset Filter
+								</button>
+							</div>
+						)}
 					</div>
 					<div className="flex-1 min-h-0">
 						<DataTable

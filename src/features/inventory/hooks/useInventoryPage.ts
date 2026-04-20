@@ -10,7 +10,7 @@ import {
   useGetInventoryHealthQuery,
   useGetWarehouseValuationsQuery
 } from "../api/inventoryApi";
-import { useRestockMutation } from "../../suppliers/api/supplierApi";
+import { useGetSuppliersQuery, useRestockMutation } from "../../suppliers/api/supplierApi";
 import { useAppSelector } from "../../../app/store";
 import { Product, ProductStatus, ProductView } from "../../../core/types/inventory";
 import { toast } from "sonner";
@@ -55,12 +55,15 @@ export function useInventoryPage() {
   const { data: warehousesData, isLoading: warehousesLoading } = useGetWarehousesQuery();
   const { data: healthData } = useGetInventoryHealthQuery();
   const { data: valuationsData } = useGetWarehouseValuationsQuery();
+  const { data: suppliersData, isLoading: suppliersLoading } = useGetSuppliersQuery({
+    pageNumber: 1,
+    pageSize: 100,
+  });
   
   const [createProduct] = useCreateProductMutation();
   const [updateProduct] = useUpdateProductMutation();
   const [restock] = useRestockMutation();
   
-  const { suppliers } = useAppSelector((state) => state.suppliers);
   const { users } = useAppSelector((state) => state.users);
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -225,7 +228,7 @@ export function useInventoryPage() {
         total_records: historyData?.total_records || 0
     },
     restockRequests: restockData?.data || [],
-    suppliers,
+    suppliers: suppliersData?.data || [],
     users,
     searchQuery,
     setSearchQuery,
@@ -249,7 +252,7 @@ export function useInventoryPage() {
     warehouses: warehousesData || [],
     inventoryHealth: healthData || [],
     warehouseValuations: valuationsData || [],
-    loading: productsLoading || historyLoading || warehousesLoading,
+    loading: productsLoading || historyLoading || warehousesLoading || suppliersLoading,
     error: null,
   };
 }

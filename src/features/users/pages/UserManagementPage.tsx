@@ -81,7 +81,12 @@ export default function UserManagementPage() {
 			lastname: lastnameParts.join(" "),
 			phone: user.phone,
 			email: user.email,
-			role: user.role,
+			role:
+				user.role === "Inventory Manager"
+					? "inventory_manager"
+					: user.role === "Admin"
+						? "admin"
+						: "cashier",
 		});
 		setIsModalOpen(true);
 	};

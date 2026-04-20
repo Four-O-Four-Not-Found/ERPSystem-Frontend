@@ -52,12 +52,17 @@ export function useUsersPage() {
         setErrors((prev: any) => ({ ...prev, [field]: undefined }));
     };
 
+    const generateTemporaryPassword = () =>
+        `Temp${Math.random().toString(36).slice(-6)}!${Date.now().toString().slice(-4)}`;
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
+            const temporaryPassword = editingUserId ? undefined : generateTemporaryPassword();
             const staffPayload: any = {
                 email: formValues.email,
                 staff_type: formValues.role,
+                ...(temporaryPassword ? { password: temporaryPassword } : {}),
                 information: {
                     firstname: formValues.firstname,
                     lastname: formValues.lastname,
@@ -68,7 +73,20 @@ export function useUsersPage() {
                 await updateStaff({ id: editingUserId, staff: staffPayload }).unwrap();
                 toast.success("User updated successfully");
             } else {
-                await createStaff(staffPayload).unwrap();
+                const createdStaff = await createStaff(staffPayload).unwrap();
+                setGeneratedCredentials({
+                    staffId: createdStaff.staff_id,
+                    name: `${formValues.firstname} ${formValues.lastname}`.trim(),
+                    email: formValues.email,
+                    password: temporaryPassword,
+                    role:
+                        formValues.role === "inventory_manager"
+                            ? "Inventory Manager"
+                            : formValues.role === "admin"
+                                ? "Admin"
+                                : "Cashier",
+                    emailSent: false,
+                });
                 toast.success("User created successfully");
             }
             setIsModalOpen(false);
