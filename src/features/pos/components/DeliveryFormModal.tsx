@@ -13,6 +13,7 @@ interface DeliveryFormModalProps {
     driver: string;
   };
   selectedDateTime: Date | null;
+  hotspots?: { lat: number; lng: number }[];
   onFormChange: (form: any) => void;
   onDateTimeChange: (date: Date | null) => void;
   onSubmit: (e: React.FormEvent) => void;
@@ -24,6 +25,7 @@ const DELIVERY_FEE_PER_KM = 1500;
 export default function DeliveryFormModal({
   form,
   selectedDateTime,
+  hotspots,
   onFormChange,
   onDateTimeChange,
   onSubmit,
@@ -128,11 +130,14 @@ export default function DeliveryFormModal({
 
                 <div className="relative min-h-[400px] overflow-hidden rounded-[2.5rem] border border-slate-200 bg-slate-50">
                     <DeliveryMapSelector 
-                        onLocationSelect={(address, distance) => onFormChange({
+                        hotspots={hotspots}
+                        onLocationSelect={(address, distance, coords) => onFormChange({
                             ...form,
                             location: address,
                             distance: distance.toFixed(2),
-                            delivery_fee: Math.round(distance * DELIVERY_FEE_PER_KM)
+                            delivery_fee: Math.round(distance * DELIVERY_FEE_PER_KM),
+                            latitude: coords.lat,
+                            longitude: coords.lng
                         })} 
                     />
                 </div>

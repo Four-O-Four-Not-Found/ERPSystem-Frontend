@@ -35,6 +35,10 @@ export const posApi = baseApi.injectEndpoints({
             }),
             invalidatesTags: ['POS', 'Inventory', 'Finance'],
         }),
+        getDeliveryHotspots: builder.query<{ lat: number, lng: number }[], void>({
+            query: () => '/pos/delivery-hotspots',
+            providesTags: ['POS'],
+        }),
     }),
 });
 
@@ -43,4 +47,5 @@ export const {
     useCreateTransactionMutation,
     useGetOrderByIdQuery,
     useVoidTransactionMutation,
+    useGetDeliveryHotspotsQuery,
 } = posApi;

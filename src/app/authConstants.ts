@@ -3,7 +3,7 @@ export type UserRole = "admin" | "cashier" | "inventory_manager";
 export const roleDefaultRoute: Record<UserRole, string> = {
   admin: "/",
   cashier: "/pos",
-  inventory_manager: "/",
+  inventory_manager: "/admin/inventory",
 };
 
 export const roleAllowedRoutes: Record<UserRole, string[]> = {

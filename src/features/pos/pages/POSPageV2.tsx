@@ -18,6 +18,7 @@ import DeliveryFormModal from "../components/DeliveryFormModal";
 import VoidReceiptModal from "../components/VoidReceiptModal";
 import { usePOSPage } from "../hooks/usePOSPage";
 import { useAuth } from "../../../app/auth";
+import { useGetDeliveryHotspotsQuery } from "../api/posApi";
 import * as S from "./POSPage.styles";
 import { cn } from "../../../app/components/ui/utils";
 import DeviceGuard from "../../../app/components/layout/DeviceGuard";
@@ -53,6 +54,11 @@ export default function POSTerminalV2() {
 	const [editReceiptData, setEditReceiptData] = useState<any | null>(null);
 	const [showInsertSearch, setShowInsertSearch] = useState(false);
 	const [insertQuery, setInsertQuery] = useState("");
+	const [showSuggestions, setShowSuggestions] = useState(false);
+
+	const { data: hotspotsData } = useGetDeliveryHotspotsQuery(undefined, {
+		skip: user?.staff_type !== "admin",
+	});
 
 	const {
 		products,
@@ -149,6 +155,17 @@ export default function POSTerminalV2() {
 			)
 			.slice(0, 10);
 	}, [products, insertQuery]);
+
+	const suggestions = useMemo(() => {
+		if (!searchQuery || searchQuery.length < 1) return [];
+		return products
+			.filter(
+				(p) =>
+					p.product_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+					p.sku.toLowerCase().includes(searchQuery.toLowerCase()),
+			)
+			.slice(0, 6);
+	}, [products, searchQuery]);
 
 	const handleInsertItem = (product: any) => {
 		if (!editReceiptData) return;
@@ -255,9 +272,55 @@ export default function POSTerminalV2() {
 									type="text"
 									placeholder="SCAN OR SEARCH MASTER CATALOG..."
 									value={searchQuery}
-									onChange={(e) => setSearchQuery(e.target.value)}
+									onChange={(e) => {
+										setSearchQuery(e.target.value);
+										setShowSuggestions(true);
+									}}
+									onFocus={() => setShowSuggestions(true)}
 									className="w-full h-14 pl-16 pr-8 bg-slate-50 border border-slate-200 rounded-xl text-xs font-black text-slate-900 uppercase tracking-widest focus:border-blue-500 transition-all outline-none"
 								/>
+								{showSuggestions && suggestions.length > 0 && (
+									<div 
+										className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-2xl border border-slate-100 z-50 overflow-hidden"
+										onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+									>
+										<div className="p-3 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+											<span className="text-[9px] font-black uppercase tracking-widest text-slate-400">Master Catalog Suggestions</span>
+											<button onClick={() => setShowSuggestions(false)} className="text-slate-400 hover:text-slate-900 transition-colors">
+												<RotateCcw size={10} />
+											</button>
+										</div>
+										{suggestions.map((p) => (
+											<button
+												key={p.product_id}
+												onClick={() => {
+													handleProductSelect(p);
+													setShowSuggestions(false);
+												}}
+												className="w-full p-4 hover:bg-blue-50 flex items-center justify-between transition-colors border-b border-slate-50 last:border-0 group"
+											>
+												<div className="flex items-center gap-4">
+													<div className="h-10 w-10 rounded-lg bg-slate-100 flex items-center justify-center text-slate-400 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+														<Search size={16} />
+													</div>
+													<div className="flex flex-col items-start">
+														<span className="text-xs font-black text-slate-900 uppercase tracking-tight">{p.product_name}</span>
+														<span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{p.sku}</span>
+													</div>
+												</div>
+												<div className="text-right">
+													<div className="text-xs font-black text-blue-600">₱{(p.price).toLocaleString()}</div>
+													<div className={cn(
+														"text-[9px] font-bold uppercase",
+														getAvailableStocks(p.product_id) > 10 ? "text-green-500" : "text-amber-500"
+													)}>
+														{getAvailableStocks(p.product_id)} in stock
+													</div>
+												</div>
+											</button>
+										))}
+									</div>
+								)}
 							</S.SearchBox>
 						</S.POSHeader>
 						<S.CategoryNav className="px-6 lg:px-10 py-4 bg-white border-b border-slate-50">
@@ -438,7 +501,7 @@ export default function POSTerminalV2() {
 						)}
 						error={paymentError}
 						onAmountChange={setAmountReceived}
-						onConfirm={() => handleFinalizeOrder(user?.staff_id || "")}
+						onConfirm={() => handleFinalizeOrder(user?.staff_id || "", pendingOrderType === "delivery" ? deliveryForm : undefined)}
 						onClose={() => setShowPaymentModal(false)}
 					/>
 				)}
@@ -446,6 +509,7 @@ export default function POSTerminalV2() {
 					<DeliveryFormModal
 						form={deliveryForm}
 						selectedDateTime={deliveryDateTime}
+						hotspots={hotspotsData}
 						onFormChange={setDeliveryForm}
 						onDateTimeChange={setDeliveryDateTime}
 						onSubmit={(e) => {

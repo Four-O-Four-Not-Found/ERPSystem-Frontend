@@ -110,19 +110,19 @@ export function usePOSPage() {
         }
     };
 
-    const handleFinalizeOrder = async (cashierId: string) => {
+    const handleFinalizeOrder = async (cashierId: string, deliveryData?: any) => {
         if (!pendingOrderType) return;
 
         try {
-            const orderData: Partial<Order> = {
+            const orderData: any = {
                 order_type: pendingOrderType,
                 payment_status: "paid",
                 fulfillment_warehouse_id: 1, // Defaulting to Main Storefront Warehouse
                 cashier_id: cashierId,
                 subtotal,
                 tax_amount: tax,
-                delivery_fee: 0, // Should be calculated if delivery
-                total_amount: subtotal + tax,
+                delivery_fee: deliveryData?.delivery_fee || 0,
+                total_amount: subtotal + tax + (deliveryData?.delivery_fee || 0),
                 is_void: false,
                 date_time: new Date().toISOString(),
                 order_items: cart.map(item => ({
@@ -131,6 +131,21 @@ export function usePOSPage() {
                     unit_price: item.price
                 }))
             };
+
+            if (pendingOrderType === "delivery" && deliveryData) {
+                orderData.delivery_information = {
+                    recipient: deliveryData.recipient,
+                    phone: deliveryData.phone,
+                    location: deliveryData.location,
+                    total_weight_kg: 10, // Hardcoded for now
+                    distance_km: Number(deliveryData.distance),
+                    gas_price_at_time: 62.5,
+                    driver: deliveryData.driver,
+                    delivery_status: "pending",
+                    latitude: deliveryData.latitude,
+                    longitude: deliveryData.longitude
+                };
+            }
 
             await createTransaction(orderData).unwrap();
             

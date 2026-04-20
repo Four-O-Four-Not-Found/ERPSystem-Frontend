@@ -1,300 +1,388 @@
 import { useState, useMemo } from "react";
 import { useAuth } from "../../../app/auth";
-import { 
-  useGetProductsQuery, 
-  useCreateProductMutation, 
-  useUpdateProductMutation,
-  useGetInventoryHistoryQuery,
-  useGetRestockRequestsQuery,
-  useGetWarehousesQuery,
-  useGetInventoryHealthQuery,
-  useGetWarehouseValuationsQuery,
-  useCreateRestockRequestMutation,
-  useArchiveProductMutation,
-  useRestoreProductMutation
+import {
+	useGetProductsQuery,
+	useCreateProductMutation,
+	useUpdateProductMutation,
+	useGetInventoryHistoryQuery,
+	useGetRestockRequestsQuery,
+	useGetWarehousesQuery,
+	useGetInventoryHealthQuery,
+	useGetWarehouseValuationsQuery,
+	useCreateRestockRequestMutation,
+	useArchiveProductMutation,
+	useRestoreProductMutation,
 } from "../api/inventoryApi";
-import { useGetSuppliersQuery, useRestockMutation } from "../../suppliers/api/supplierApi";
+import {
+	useGetSuppliersQuery,
+	useRestockMutation,
+} from "../../suppliers/api/supplierApi";
 import { useAppSelector } from "../../../app/store";
-import { Product, ProductStatus, ProductView } from "../../../core/types/inventory";
+import {
+	Product,
+	ProductStatus,
+	ProductView,
+} from "../../../core/types/inventory";
 import { toast } from "sonner";
 import { exportService } from "../../../core/services/exportService";
-import { sanitizeString, sanitizeObject } from "../../../core/utils/sanitization";
+import {
+	sanitizeString,
+	sanitizeObject,
+} from "../../../core/utils/sanitization";
 
 const defaultProductForm = {
-  product_id: "",
-  sku: "",
-  product_name: "",
-  category: "",
-  stocks: "",
-  stock_maximum: "",
-  status: "in_stock" as ProductStatus,
-  price: "",
-  added_by: "",
-  supplier_id: "",
-  unit_of_measure: "piece",
-  weight_kg: "0",
-  warehouse_id: "",
+	product_id: "",
+	sku: "",
+	product_name: "",
+	category: "",
+	stocks: "",
+	stock_maximum: "",
+	status: "in_stock" as ProductStatus,
+	price: "",
+	added_by: "",
+	supplier_id: "",
+	unit_of_measure: "piece",
+	weight_kg: "0",
+	warehouse_id: "",
 };
 
 export function useInventoryPage() {
-  const { user } = useAuth();
-  
-  // Pagination State
-  const [productPage, setProductPage] = useState(1);
-  const [historyPage, setHistoryPage] = useState(1);
-  const pageSize = 20;
+	const { user } = useAuth();
 
-  // Hub Reorganization State
-  const [selectedWarehouseId, setSelectedWarehouseId] = useState<number | null>(null);
-  const [showArchived, setShowArchived] = useState(false);
+	// Pagination State
+	const [productPage, setProductPage] = useState(1);
+	const [historyPage, setHistoryPage] = useState(1);
+	const pageSize = 20;
 
-  const { data: productsData, isLoading: productsLoading } = useGetProductsQuery({ 
-    pageNumber: productPage, 
-    pageSize,
-    warehouseId: selectedWarehouseId || undefined,
-    includeArchived: showArchived
-  });
-  
-  const { data: historyData, isLoading: historyLoading } = useGetInventoryHistoryQuery({ 
-    pageNumber: historyPage, 
-    pageSize,
-    warehouseId: selectedWarehouseId || undefined
-  });
-  
-  const { data: restockData, isLoading: restockLoading } = useGetRestockRequestsQuery({ 
-    pageNumber: 1, 
-    pageSize: 50,
-    warehouseId: selectedWarehouseId || undefined
-  });
-  const { data: warehousesData, isLoading: warehousesLoading } = useGetWarehousesQuery();
-  const { data: healthData } = useGetInventoryHealthQuery();
-  const { data: valuationsData } = useGetWarehouseValuationsQuery();
-  const { data: suppliersData, isLoading: suppliersLoading } = useGetSuppliersQuery({
-    pageNumber: 1,
-    pageSize: 100,
-  });
-  
-  const [createProduct] = useCreateProductMutation();
-  const [updateProduct] = useUpdateProductMutation();
-  const [createRestockRequest] = useCreateRestockRequestMutation();
-  const [archiveProduct] = useArchiveProductMutation();
-  const [restoreProduct] = useRestoreProductMutation();
-  const [restock] = useRestockMutation();
-  
-  const { users } = useAppSelector((state) => state.users);
+	// Hub Reorganization State
+	const [selectedWarehouseId, setSelectedWarehouseId] = useState<number | null>(
+		null,
+	);
+	const [showArchived, setShowArchived] = useState(false);
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [isProductModalOpen, setIsProductModalOpen] = useState(false);
-  const [editingTarget, setEditingTarget] = useState<Product | null>(null);
-  const [productForm, setProductForm] = useState(defaultProductForm);
+	const { data: productsData, isLoading: productsLoading } =
+		useGetProductsQuery({
+			pageNumber: productPage,
+			pageSize,
+			warehouseId: selectedWarehouseId || undefined,
+			includeArchived: showArchived,
+		});
 
-  const [isRestockModalOpen, setIsRestockModalOpen] = useState(false);
-  const [restockTarget, setRestockTarget] = useState<ProductView | null>(null);
+	const { data: historyData, isLoading: historyLoading } =
+		useGetInventoryHistoryQuery({
+			pageNumber: historyPage,
+			pageSize,
+			warehouseId: selectedWarehouseId || undefined,
+		});
 
-  const products = productsData?.data || [];
-  const history = historyData?.data || [];
+	const { data: restockData, isLoading: restockLoading } =
+		useGetRestockRequestsQuery({
+			pageNumber: 1,
+			pageSize: 50,
+			warehouseId: selectedWarehouseId || undefined,
+		});
+	const { data: warehousesData, isLoading: warehousesLoading } =
+		useGetWarehousesQuery();
+	const { data: healthData } = useGetInventoryHealthQuery(
+		selectedWarehouseId || undefined,
+	);
+	const { data: valuationsData } = useGetWarehouseValuationsQuery(
+		selectedWarehouseId || undefined,
+	);
+	const { data: suppliersData, isLoading: suppliersLoading } =
+		useGetSuppliersQuery({
+			pageNumber: 1,
+			pageSize: 100,
+		});
 
-  const filteredProducts = useMemo((): ProductView[] => {
-    return products.map(p => {
-      const totalStocks = p.inventory_levels?.reduce((sum, level) => sum + level.quantity, 0) || 0;
-      const mainLevel = p.inventory_levels?.[0];
-      
-      return {
-        ...p,
-        stocks: totalStocks,
-        stock_maximum: mainLevel?.stock_maximum || 100,
-        stock_minimum: mainLevel?.stock_minimum || 5,
-        location_aisle: mainLevel?.location_aisle || "TBD",
-        status: totalStocks === 0 ? "out" : totalStocks <= (mainLevel?.stock_minimum || 5) ? "low" : "in_stock" as ProductStatus
-      };
-    }).filter((p) => {
-      const productName = (p.product_name || "").toLowerCase();
-      const sku = (p.sku || "").toLowerCase();
-      const search = searchQuery.toLowerCase();
-      
-      const m = productName.includes(search) || sku.includes(search);
-      const s = statusFilter === "all" || p.status === statusFilter;
-      return m && s;
-    });
-  }, [products, searchQuery, statusFilter]);
+	const [createProduct] = useCreateProductMutation();
+	const [updateProduct] = useUpdateProductMutation();
+	const [createRestockRequest] = useCreateRestockRequestMutation();
+	const [archiveProduct] = useArchiveProductMutation();
+	const [restoreProduct] = useRestoreProductMutation();
+	const [restock] = useRestockMutation();
 
-  const handleSaveProduct = async () => {
-    // 1. Sanitize the form data
-    const sanitizedForm = sanitizeObject(productForm);
+	const { users } = useAppSelector((state) => state.users);
 
-    // 2. Comprehensive Validation
-    if (!sanitizedForm.sku || !sanitizedForm.product_name) {
-        toast.error("SKU and Product Name are required");
-        return;
-    }
+	const [searchQuery, setSearchQuery] = useState("");
+	const [statusFilter, setStatusFilter] = useState("all");
+	const [isProductModalOpen, setIsProductModalOpen] = useState(false);
+	const [editingTarget, setEditingTarget] = useState<Product | null>(null);
+	const [productForm, setProductForm] = useState(defaultProductForm);
 
-    if (isNaN(Number(sanitizedForm.price)) || Number(sanitizedForm.price) < 0) {
-        toast.error("Price must be a non-negative number");
-        return;
-    }
+	const [isRestockModalOpen, setIsRestockModalOpen] = useState(false);
+	const [restockTarget, setRestockTarget] = useState<ProductView | null>(null);
 
-    const productPayload: any = {
-      sku: sanitizedForm.sku.toUpperCase(),
-      product_name: sanitizedForm.product_name,
-      category: sanitizedForm.category,
-      stock_initial: Number(sanitizedForm.stocks) || 0,
-      stock_maximum: Number(sanitizedForm.stock_maximum) || 0,
-      price: Number(sanitizedForm.price),
-      added_by: user?.staff_id || sanitizedForm.added_by,
-      supplier_id: sanitizedForm.supplier_id ? Number(sanitizedForm.supplier_id) : null,
-      unit_of_measure: sanitizedForm.unit_of_measure,
-      weight_kg: Number(sanitizedForm.weight_kg) || 0,
-      warehouse_id: Number(sanitizedForm.warehouse_id) || 1,
-    };
+	const products = productsData?.data || [];
+	const history = historyData?.data || [];
 
-    try {
-        if (editingTarget) {
-            await updateProduct({ 
-                id: editingTarget.product_id, 
-                product: productPayload 
-            }).unwrap();
-            toast.success("Product updated");
-        } else {
-            await createProduct(productPayload).unwrap();
-            toast.success("Product added");
-        }
+	const filteredProducts = useMemo((): ProductView[] => {
+		return products
+			.map((p) => {
+				const totalStocks =
+					p.inventory_levels?.reduce((sum, level) => sum + level.quantity, 0) ||
+					0;
+				const mainLevel = p.inventory_levels?.[0];
 
-        setIsProductModalOpen(false);
-        setProductForm(defaultProductForm);
-        setEditingTarget(null);
-    } catch (err: any) {
-        toast.error(err.message || "Failed to save product");
-    }
-  };
+				return {
+					...p,
+					stocks: totalStocks,
+					stock_maximum: mainLevel?.stock_maximum || 100,
+					stock_minimum: mainLevel?.stock_minimum || 5,
+					location_aisle: mainLevel?.location_aisle || "TBD",
+					status:
+						totalStocks === 0
+							? "out"
+							: totalStocks <= (mainLevel?.stock_minimum || 5)
+								? "low"
+								: ("in_stock" as ProductStatus),
+				};
+			})
+			.filter((p) => {
+				const productName = (p.product_name || "").toLowerCase();
+				const sku = (p.sku || "").toLowerCase();
+				const search = searchQuery.toLowerCase();
 
-  const handleRestock = async (data: { supplierId: number; quantity: number; unitCost: number; warehouseId?: number }) => {
-    if (!restockTarget) return;
-    try {
-        toast.info("Submitting restock request for approval...");
-        
-        // Use the new request-approval workflow
-        await createRestockRequest({
-            product_id: restockTarget.product_id,
-            supplier_id: data.supplierId,
-            warehouse_id: data.warehouseId || Number(productForm.warehouse_id) || 1,
-            quantity: data.quantity,
-            amount: data.quantity * data.unitCost,
-            notes: `Restock request for ${restockTarget.product_name}`,
-            requestor_staff_id: user?.staff_id || "manager"
-        }).unwrap();
-        
-        setIsRestockModalOpen(false);
-        setRestockTarget(null);
-        toast.success("Restock request submitted to Admin!");
-    } catch (err: any) {
-        toast.error(err.message || "Failed to submit restock request");
-    }
-  };
+				const m = productName.includes(search) || sku.includes(search);
+				const s = statusFilter === "all" || p.status === statusFilter;
+				return m && s;
+			});
+	}, [products, searchQuery, statusFilter]);
 
-  const handleExportPDF = async () => {
-    try {
-        await exportService.exportInventoryToPDF(filteredProducts);
-        toast.success("Inventory report exported");
-    } catch (err: any) {
-        toast.error("Failed to export report");
-    }
-  };
+	const handleSaveProduct = async () => {
+		// 1. Sanitize the form data
+		const sanitizedForm = sanitizeObject(productForm);
 
-  const handleArchiveProduct = async (id: number) => {
-    try {
-        await archiveProduct(id).unwrap();
-        toast.success("Product moved to archive");
-    } catch (err: any) {
-        toast.error("Failed to archive product");
-    }
-  };
+		// 2. Comprehensive Validation
+		if (!sanitizedForm.sku || !sanitizedForm.product_name) {
+			toast.error("SKU and Product Name are required");
+			return;
+		}
 
-  const handleRestoreProduct = async (id: number) => {
-    try {
-        await restoreProduct(id).unwrap();
-        toast.success("Product restored to registry");
-    } catch (err: any) {
-        toast.error("Failed to restore product");
-    }
-  };
+		if (isNaN(Number(sanitizedForm.price)) || Number(sanitizedForm.price) < 0) {
+			toast.error("Price must be a non-negative number");
+			return;
+		}
 
-  const openAddModal = () => {
-    setEditingTarget(null);
-    setProductForm({ ...defaultProductForm, added_by: user?.staff_id ?? "" });
-    setIsProductModalOpen(true);
-  };
+		const productPayload: any = {
+			sku: sanitizedForm.sku.toUpperCase(),
+			product_name: sanitizedForm.product_name,
+			category: sanitizedForm.category,
+			stock_initial: Number(sanitizedForm.stocks) || 0,
+			stock_maximum: Number(sanitizedForm.stock_maximum) || 0,
+			price: Number(sanitizedForm.price),
+			added_by: user?.staff_id || sanitizedForm.added_by,
+			supplier_id: sanitizedForm.supplier_id
+				? Number(sanitizedForm.supplier_id)
+				: null,
+			unit_of_measure: sanitizedForm.unit_of_measure,
+			weight_kg: Number(sanitizedForm.weight_kg) || 0,
+			warehouse_id: Number(sanitizedForm.warehouse_id) || 1,
+		};
 
-  const openEditModal = (p: ProductView) => {
-    setEditingTarget(p);
-    setProductForm({
-      product_id: String(p.product_id),
-      sku: p.sku,
-      product_name: p.product_name,
-      category: p.category,
-      stocks: String(p.stocks),
-      stock_maximum: String(p.stock_maximum),
-      status: p.status,
-      price: String(p.price),
-      added_by: p.added_by,
-      supplier_id: p.supplier_id ? String(p.supplier_id) : "",
-      unit_of_measure: p.unit_of_measure || "piece",
-      weight_kg: String(p.weight_kg || 0),
-      warehouse_id: String(p.inventory_levels?.[0]?.warehouse_id || ""),
-    });
-    setIsProductModalOpen(true);
-  };
+		try {
+			if (editingTarget) {
+				await updateProduct({
+					id: editingTarget.product_id,
+					product: productPayload,
+				}).unwrap();
+				toast.success("Product updated");
+			} else {
+				await createProduct(productPayload).unwrap();
+				toast.success("Product added");
+			}
 
-  const openRestockModal = (p: ProductView) => {
-    setRestockTarget(p);
-    setIsRestockModalOpen(true);
-  };
+			setIsProductModalOpen(false);
+			setProductForm(defaultProductForm);
+			setEditingTarget(null);
+		} catch (err: any) {
+			toast.error(err.message || "Failed to save product");
+		}
+	};
 
-  return {
-    products,
-    filteredProducts,
-    history,
-    historyPagination: {
-        page_number: historyData?.page_number || 1,
-        total_pages: historyData?.total_pages || 1,
-        total_records: historyData?.total_records || 0
-    },
-    restockRequests: restockData?.data || [],
-    suppliers: suppliersData?.data || [],
-    users,
-    searchQuery,
-    setSearchQuery,
-    statusFilter,
-    setStatusFilter,
-    isProductModalOpen,
-    setIsProductModalOpen,
-    productForm,
-    setProductForm,
-    editingTarget,
-    handleSaveProduct,
-    openAddModal,
-    openEditModal,
-    isRestockModalOpen,
-    setIsRestockModalOpen,
-    restockTarget,
-    openRestockModal,
-    handleRestock,
-    handleExportPDF,
-    handleArchiveProduct,
-    handleRestoreProduct,
-    productPage,
-    setProductPage,
-    historyPage,
-    setHistoryPage,
-    warehouses: warehousesData || [],
-    inventoryHealth: healthData || [],
-    warehouseValuations: valuationsData || [],
-    loading: productsLoading || historyLoading || warehousesLoading || suppliersLoading,
-    selectedWarehouseId,
-    setSelectedWarehouseId,
-    showArchived,
-    setShowArchived,
-    restockLoading,
-    error: null,
-  };
+	const handleRestock = async (data: {
+		supplierId: number;
+		quantity: number;
+		unitCost: number;
+		warehouseId?: number;
+	}) => {
+		if (!restockTarget) return;
+		try {
+			toast.info("Submitting restock request for approval...");
+
+			// Use the new request-approval workflow
+			await createRestockRequest({
+				product_id: restockTarget.product_id,
+				supplier_id: data.supplierId,
+				warehouse_id: data.warehouseId || Number(productForm.warehouse_id) || 1,
+				quantity: data.quantity,
+				amount: data.quantity * data.unitCost,
+				notes: `Restock request for ${restockTarget.product_name}`,
+				requestor_staff_id: user?.staff_id || "manager",
+			}).unwrap();
+
+			setIsRestockModalOpen(false);
+			setRestockTarget(null);
+			toast.success("Restock request submitted to Admin!");
+		} catch (err: any) {
+			toast.error(err.message || "Failed to submit restock request");
+		}
+	};
+
+	const handleExportPDF = async () => {
+		try {
+			await exportService.exportInventoryToPDF(filteredProducts);
+			toast.success("Inventory report exported");
+		} catch (err: any) {
+			toast.error("Failed to export report");
+		}
+	};
+
+	const handleArchiveProduct = async (id: number) => {
+		try {
+			await archiveProduct(id).unwrap();
+			toast.success("Product moved to archive");
+		} catch (err: any) {
+			toast.error("Failed to archive product");
+		}
+	};
+
+	const handleRestoreProduct = async (id: number) => {
+		try {
+			await restoreProduct(id).unwrap();
+			toast.success("Product restored to registry");
+		} catch (err: any) {
+			toast.error("Failed to restore product");
+		}
+	};
+
+	const openAddModal = () => {
+		setEditingTarget(null);
+		setProductForm({ ...defaultProductForm, added_by: user?.staff_id ?? "" });
+		setIsProductModalOpen(true);
+	};
+
+	const openEditModal = (p: ProductView) => {
+		setEditingTarget(p);
+		setProductForm({
+			product_id: String(p.product_id),
+			sku: p.sku,
+			product_name: p.product_name,
+			category: p.category,
+			stocks: String(p.stocks),
+			stock_maximum: String(p.stock_maximum),
+			status: p.status,
+			price: String(p.price),
+			added_by: p.added_by,
+			supplier_id: p.supplier_id ? String(p.supplier_id) : "",
+			unit_of_measure: p.unit_of_measure || "piece",
+			weight_kg: String(p.weight_kg || 0),
+			warehouse_id: String(p.inventory_levels?.[0]?.warehouse_id || ""),
+		});
+		setIsProductModalOpen(true);
+	};
+
+	const openRestockModal = (p: ProductView) => {
+		setRestockTarget(p);
+		setIsRestockModalOpen(true);
+	};
+
+	// Multi-Warehouse Filtration Logic
+	const isInventoryManager = user?.staff_type === "inventory_manager";
+
+	const managedWarehouses = useMemo(() => {
+		if (!warehousesData) return [];
+		if (!isInventoryManager) return warehousesData;
+		return warehousesData.filter((w) => w.manager_id === user?.staff_id);
+	}, [warehousesData, isInventoryManager, user?.staff_id]);
+
+	const managedValuations = useMemo(() => {
+		if (!valuationsData) return [];
+		if (!isInventoryManager) return valuationsData;
+		// If a specific warehouse is selected, trust the API filtered result
+		if (selectedWarehouseId) return valuationsData;
+		// Otherwise, filter the global list to only include managed IDs
+		const managedIds = managedWarehouses.map((w) => w.warehouse_id);
+		return valuationsData.filter((v) => managedIds.includes(v.warehouse_id));
+	}, [
+		valuationsData,
+		managedWarehouses,
+		isInventoryManager,
+		selectedWarehouseId,
+	]);
+
+	const managedHealth = useMemo(() => {
+		if (!healthData) return [];
+		if (!isInventoryManager) return healthData;
+		// For health, we don't have a direct warehouse_id in the RPC return,
+		// but the API now supports filtering by warehouseId.
+		// If selectedWarehouseId is set, healthData is already filtered.
+		// If NOT set, we ideally want the sum of managed warehouses, but
+		// for now we'll just show all health data as the RPC doesn't support multiple IDs.
+		// However, since Managers only see their warehouses in the dashboard, this is mostly fine.
+		return healthData;
+	}, [healthData, isInventoryManager, selectedWarehouseId]);
+
+	// Auto-select managed warehouse if only one exists
+	useMemo(() => {
+		if (
+			isInventoryManager &&
+			managedWarehouses.length === 1 &&
+			!selectedWarehouseId
+		) {
+			setSelectedWarehouseId(managedWarehouses[0].warehouse_id);
+		}
+	}, [isInventoryManager, managedWarehouses, selectedWarehouseId]);
+
+	return {
+		products,
+		filteredProducts,
+		history,
+		historyPagination: {
+			page_number: historyData?.page_number || 1,
+			total_pages: historyData?.total_pages || 1,
+			total_records: historyData?.total_records || 0,
+		},
+		restockRequests: restockData?.data || [],
+		suppliers: suppliersData?.data || [],
+		users,
+		searchQuery,
+		setSearchQuery,
+		statusFilter,
+		setStatusFilter,
+		isProductModalOpen,
+		setIsProductModalOpen,
+		productForm,
+		setProductForm,
+		editingTarget,
+		handleSaveProduct,
+		openAddModal,
+		openEditModal,
+		isRestockModalOpen,
+		setIsRestockModalOpen,
+		restockTarget,
+		openRestockModal,
+		handleRestock,
+		handleExportPDF,
+		handleArchiveProduct,
+		handleRestoreProduct,
+		productPage,
+		setProductPage,
+		historyPage,
+		setHistoryPage,
+		warehouses: managedWarehouses,
+		inventoryHealth: managedHealth,
+		warehouseValuations: managedValuations,
+		loading:
+			productsLoading ||
+			historyLoading ||
+			warehousesLoading ||
+			suppliersLoading,
+		selectedWarehouseId,
+		setSelectedWarehouseId,
+		showArchived,
+		setShowArchived,
+		restockLoading,
+		error: null,
+	};
 }

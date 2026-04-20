@@ -1,158 +1,202 @@
 import { baseApi } from "../../../core/api/baseApi";
-import { Product, InventoryHistoryEntry, RestockRequest, Warehouse } from "../../../core/types/inventory";
+import {
+	Product,
+	InventoryHistoryEntry,
+	RestockRequest,
+	Warehouse,
+} from "../../../core/types/inventory";
 import { PaginatedResponse, PaginationParams } from "../../../core/api/types";
 
 export const inventoryApi = baseApi.injectEndpoints({
-  endpoints: (builder) => ({
-    getProducts: builder.query<PaginatedResponse<Product>, PaginationParams & { warehouseId?: number; includeArchived?: boolean }>({
-      query: ({ warehouseId, includeArchived, ...params }) => ({
-        url: '/inventory',
-        params: { ...params, warehouseId, includeArchived },
-      }),
-      providesTags: (result: PaginatedResponse<Product> | undefined) =>
-        result
-          ? [
-              ...result.data.map(({ product_id }: { product_id: number }) => ({ type: 'Inventory' as const, id: product_id })),
-              { type: 'Inventory', id: 'LIST' },
-            ]
-          : [{ type: 'Inventory', id: 'LIST' }],
-    }),
-    createProduct: builder.mutation<Product, Partial<Product>>({
-      query: (product: Partial<Product>) => ({
-        url: '/inventory',
-        method: 'POST',
-        body: product,
-      }),
-      invalidatesTags: [{ type: 'Inventory', id: 'LIST' }],
-    }),
-    updateProduct: builder.mutation<Product, { id: number; product: Partial<Product> }>({
-      query: ({ id, product }) => ({
-        url: `/inventory/${id}`,
-        method: 'PUT',
-        body: product,
-      }),
-      invalidatesTags: (result, error, { id }) => [{ type: 'Inventory', id }, { type: 'Inventory', id: 'LIST' }],
-    }),
-    archiveProduct: builder.mutation<void, number>({
-      query: (id) => ({
-        url: `/inventory/${id}`,
-        method: 'DELETE',
-      }),
-      invalidatesTags: [{ type: 'Inventory', id: 'LIST' }],
-    }),
-    restoreProduct: builder.mutation<void, number>({
-      query: (id) => ({
-        url: `/inventory/${id}/restore`,
-        method: 'POST',
-      }),
-      invalidatesTags: [{ type: 'Inventory', id: 'LIST' }],
-    }),
-    getInventoryHistory: builder.query<PaginatedResponse<InventoryHistoryEntry>, PaginationParams & { warehouseId?: number }>({
-      query: ({ warehouseId, ...params }) => ({
-        url: '/inventory/history',
-        params: { ...params, warehouseId },
-      }),
-      providesTags: ['Inventory'],
-    }),
-    getRestockRequests: builder.query<PaginatedResponse<RestockRequest>, PaginationParams & { warehouseId?: number }>({
-      query: ({ warehouseId, ...params }) => ({
-        url: '/inventory/restock-requests',
-        params: { ...params, warehouseId },
-      }),
-      providesTags: ['Inventory'],
-    }),
-    createRestockRequest: builder.mutation<RestockRequest, Partial<RestockRequest>>({
-      query: (request) => ({
-        url: '/inventory/restock-requests',
-        method: 'POST',
-        body: request,
-      }),
-      invalidatesTags: ['Inventory'],
-    }),
-    updateRestockRequestStatus: builder.mutation<void, { id: string; status: string; adminReason?: string; dateToDeliver?: string | null }>({ 
-      query: ({ id, status, adminReason, dateToDeliver }) => ({
-        url: `/inventory/restock-requests/${id}/status`,
-        method: 'PATCH',
-        body: { status, adminReason, dateToDeliver },
-      }),
-      invalidatesTags: ['Inventory'],
-    }),
-    getWarehouses: builder.query<Warehouse[], void>({
-      query: () => '/inventory/warehouses',
-      providesTags: ['Inventory'],
-    }),
-    createWarehouse: builder.mutation<Warehouse, Partial<Warehouse>>({
-      query: (warehouse) => ({
-        url: '/inventory/warehouses',
-        method: 'POST',
-        body: warehouse,
-      }),
-      invalidatesTags: ['Inventory'],
-    }),
-    updateWarehouse: builder.mutation<void, { id: number; warehouse: Partial<Warehouse> }>({
-      query: ({ id, warehouse }) => ({
-        url: `/inventory/warehouses/${id}`,
-        method: 'PUT',
-        body: warehouse,
-      }),
-      invalidatesTags: ['Inventory'],
-    }),
-    uploadProductsCsv: builder.mutation<any, File>({
-      query: (file: File) => {
-        const formData = new FormData();
-        formData.append('file', file);
-        return {
-          url: '/inventory/products/bulk-upload',
-          method: 'POST',
-          body: formData,
-        };
-      },
-      invalidatesTags: [{ type: 'Inventory', id: 'LIST' }],
-    }),
-    uploadWarehousesCsv: builder.mutation<any, File>({
-      query: (file: File) => {
-        const formData = new FormData();
-        formData.append('file', file);
-        return {
-          url: '/inventory/warehouses/bulk-upload',
-          method: 'POST',
-          body: formData,
-        };
-      },
-      invalidatesTags: ['Inventory'],
-    }),
-    getProductBySku: builder.query<Product, string>({
-      query: (sku) => `/inventory/sku/${sku}`,
-      providesTags: (result, error, sku) => [{ type: 'Inventory', id: `SKU-${sku}` }],
-    }),
-    getInventoryHealth: builder.query<any[], void>({
-      query: () => '/inventory/health',
-      providesTags: ['Inventory'],
-    }),
-    getWarehouseValuations: builder.query<any[], void>({
-      query: () => '/inventory/warehouses/valuations',
-      providesTags: ['Inventory'],
-    }),
-  }),
+	endpoints: (builder) => ({
+		getProducts: builder.query<
+			PaginatedResponse<Product>,
+			PaginationParams & { warehouseId?: number; includeArchived?: boolean }
+		>({
+			query: ({ warehouseId, includeArchived, ...params }) => ({
+				url: "/inventory",
+				params: { ...params, warehouseId, includeArchived },
+			}),
+			providesTags: (result: PaginatedResponse<Product> | undefined) =>
+				result
+					? [
+							...result.data.map(({ product_id }: { product_id: number }) => ({
+								type: "Inventory" as const,
+								id: product_id,
+							})),
+							{ type: "Inventory", id: "LIST" },
+						]
+					: [{ type: "Inventory", id: "LIST" }],
+		}),
+		createProduct: builder.mutation<Product, Partial<Product>>({
+			query: (product: Partial<Product>) => ({
+				url: "/inventory",
+				method: "POST",
+				body: product,
+			}),
+			invalidatesTags: [{ type: "Inventory", id: "LIST" }],
+		}),
+		updateProduct: builder.mutation<
+			Product,
+			{ id: number; product: Partial<Product> }
+		>({
+			query: ({ id, product }) => ({
+				url: `/inventory/${id}`,
+				method: "PUT",
+				body: product,
+			}),
+			invalidatesTags: (result, error, { id }) => [
+				{ type: "Inventory", id },
+				{ type: "Inventory", id: "LIST" },
+			],
+		}),
+		archiveProduct: builder.mutation<void, number>({
+			query: (id) => ({
+				url: `/inventory/${id}`,
+				method: "DELETE",
+			}),
+			invalidatesTags: [{ type: "Inventory", id: "LIST" }],
+		}),
+		restoreProduct: builder.mutation<void, number>({
+			query: (id) => ({
+				url: `/inventory/${id}/restore`,
+				method: "POST",
+			}),
+			invalidatesTags: [{ type: "Inventory", id: "LIST" }],
+		}),
+		getInventoryHistory: builder.query<
+			PaginatedResponse<InventoryHistoryEntry>,
+			PaginationParams & { warehouseId?: number }
+		>({
+			query: ({ warehouseId, ...params }) => ({
+				url: "/inventory/history",
+				params: { ...params, warehouseId },
+			}),
+			providesTags: ["Inventory"],
+		}),
+		getRestockRequests: builder.query<
+			PaginatedResponse<RestockRequest>,
+			PaginationParams & { warehouseId?: number }
+		>({
+			query: ({ warehouseId, ...params }) => ({
+				url: "/inventory/restock-requests",
+				params: { ...params, warehouseId },
+			}),
+			providesTags: ["Inventory"],
+		}),
+		createRestockRequest: builder.mutation<
+			RestockRequest,
+			Partial<RestockRequest>
+		>({
+			query: (request) => ({
+				url: "/inventory/restock-requests",
+				method: "POST",
+				body: request,
+			}),
+			invalidatesTags: ["Inventory"],
+		}),
+		updateRestockRequestStatus: builder.mutation<
+			void,
+			{
+				id: string;
+				status: string;
+				adminReason?: string;
+				dateToDeliver?: string | null;
+			}
+		>({
+			query: ({ id, status, adminReason, dateToDeliver }) => ({
+				url: `/inventory/restock-requests/${id}/status`,
+				method: "PATCH",
+				body: { status, adminReason, dateToDeliver },
+			}),
+			invalidatesTags: ["Inventory"],
+		}),
+		getWarehouses: builder.query<Warehouse[], void>({
+			query: () => "/inventory/warehouses",
+			providesTags: ["Inventory"],
+		}),
+		createWarehouse: builder.mutation<Warehouse, Partial<Warehouse>>({
+			query: (warehouse) => ({
+				url: "/inventory/warehouses",
+				method: "POST",
+				body: warehouse,
+			}),
+			invalidatesTags: ["Inventory"],
+		}),
+		updateWarehouse: builder.mutation<
+			void,
+			{ id: number; warehouse: Partial<Warehouse> }
+		>({
+			query: ({ id, warehouse }) => ({
+				url: `/inventory/warehouses/${id}`,
+				method: "PUT",
+				body: warehouse,
+			}),
+			invalidatesTags: ["Inventory"],
+		}),
+		uploadProductsCsv: builder.mutation<any, File>({
+			query: (file: File) => {
+				const formData = new FormData();
+				formData.append("file", file);
+				return {
+					url: "/inventory/products/bulk-upload",
+					method: "POST",
+					body: formData,
+				};
+			},
+			invalidatesTags: [{ type: "Inventory", id: "LIST" }],
+		}),
+		uploadWarehousesCsv: builder.mutation<any, File>({
+			query: (file: File) => {
+				const formData = new FormData();
+				formData.append("file", file);
+				return {
+					url: "/inventory/warehouses/bulk-upload",
+					method: "POST",
+					body: formData,
+				};
+			},
+			invalidatesTags: ["Inventory"],
+		}),
+		getProductBySku: builder.query<Product, string>({
+			query: (sku) => `/inventory/sku/${sku}`,
+			providesTags: (result, error, sku) => [
+				{ type: "Inventory", id: `SKU-${sku}` },
+			],
+		}),
+		getInventoryHealth: builder.query<any[], number | void>({
+			query: (warehouseId) => ({
+				url: "/inventory/health",
+				params: warehouseId ? { warehouseId } : undefined,
+			}),
+			providesTags: ["Inventory"],
+		}),
+		getWarehouseValuations: builder.query<any[], number | void>({
+			query: (warehouseId) => ({
+				url: "/inventory/warehouses/valuations",
+				params: warehouseId ? { warehouseId } : undefined,
+			}),
+			providesTags: ["Inventory"],
+		}),
+	}),
 });
 
 export const {
-  useGetProductsQuery,
-  useCreateProductMutation,
-  useUpdateProductMutation,
-  useGetInventoryHistoryQuery,
-  useGetRestockRequestsQuery,
-  useCreateRestockRequestMutation,
-  useUpdateRestockRequestStatusMutation,
-  useGetWarehousesQuery,
-  useCreateWarehouseMutation,
-  useUpdateWarehouseMutation,
-  useUploadProductsCsvMutation,
-  useUploadWarehousesCsvMutation,
-  useGetProductBySkuQuery,
-  useGetInventoryHealthQuery,
-  useGetWarehouseValuationsQuery,
-  useArchiveProductMutation,
-  useRestoreProductMutation,
+	useGetProductsQuery,
+	useCreateProductMutation,
+	useUpdateProductMutation,
+	useGetInventoryHistoryQuery,
+	useGetRestockRequestsQuery,
+	useCreateRestockRequestMutation,
+	useUpdateRestockRequestStatusMutation,
+	useGetWarehousesQuery,
+	useCreateWarehouseMutation,
+	useUpdateWarehouseMutation,
+	useUploadProductsCsvMutation,
+	useUploadWarehousesCsvMutation,
+	useGetProductBySkuQuery,
+	useGetInventoryHealthQuery,
+	useGetWarehouseValuationsQuery,
+	useArchiveProductMutation,
+	useRestoreProductMutation,
 } = inventoryApi;
-
