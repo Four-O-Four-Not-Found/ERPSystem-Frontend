@@ -180,14 +180,14 @@ export default function FinancePage() {
 						<DataTable
 							data={accountsReceivable}
 							columns={[
-								{ 
-									header: "INSTITUTIONAL COUNTERPARTY", 
+								{
+									header: "INSTITUTIONAL COUNTERPARTY",
 									accessorKey: "customer",
 									cell: ({ row }: any) => (
 										<span className="text-[10px] font-black text-foreground uppercase tracking-tight">
 											{row.customer}
 										</span>
-									)
+									),
 								},
 								{
 									header: "SETTLEMENT MATURITY",
@@ -196,7 +196,7 @@ export default function FinancePage() {
 										<span className="text-[10px] font-bold text-mutedForeground uppercase tracking-widest">
 											{row.due_date}
 										</span>
-									)
+									),
 								},
 								{
 									header: "PRINCIPAL OWED",
@@ -236,23 +236,23 @@ export default function FinancePage() {
 						<DataTable
 							data={accountsPayable}
 							columns={[
-								{ 
-									header: "VENDOR ENTITY", 
+								{
+									header: "VENDOR ENTITY",
 									accessorKey: "vendor",
 									cell: ({ row }: any) => (
 										<span className="text-[10px] font-black text-foreground uppercase tracking-tight">
 											{row.vendor}
 										</span>
-									)
+									),
 								},
-								{ 
-									header: "PAYMENT DEADLINE", 
+								{
+									header: "PAYMENT DEADLINE",
 									accessorKey: "due_date",
 									cell: ({ row }: any) => (
 										<span className="text-[10px] font-bold text-mutedForeground uppercase tracking-widest">
 											{row.due_date}
 										</span>
-									)
+									),
 								},
 								{
 									header: "LIABILITY AMOUNT",
@@ -284,7 +284,7 @@ export default function FinancePage() {
 		},
 		{
 			id: "sales",
-			label: "Sales Ledger",
+			label: "Transactions",
 			icon: TrendingUp,
 			content: <SalesPage />,
 		},

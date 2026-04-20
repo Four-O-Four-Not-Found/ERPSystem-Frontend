@@ -40,7 +40,7 @@ export default function SalesPage() {
 	const { user } = useAuth();
 	const dispatch = useAppDispatch();
 
-	// -- SALES LEDGER DATA --
+	// -- Transactions DATA --
 	const [salesPage, setSalesPage] = useState(1);
 	const [pageSize, setPageSize] = useState(20);
 	const { data: historyData, isLoading: salesLoading } =
@@ -72,31 +72,33 @@ export default function SalesPage() {
 	const [voidReason, setVoidReason] = useState("");
 
 	const transactions = useMemo(() => {
-		// Use inventory history (raw transactions) as the primary source for the Sales Ledger
-		return [...inventoryHistory].map((item) => {
-			const product = products.find((p) => p.product_id === item.product_id);
-			const unitPrice = product?.price || 0;
-			
-			return {
-				...item,
-				id: item.transaction_id.toString(),
-				display_id: `TXN-${item.transaction_id}`,
-				product_name: product?.product_name || "Unknown Product",
-				total: Math.abs(item.quantity_change) * unitPrice,
-				// Fallbacks for display
-				order_id: item.order_id || "N/A",
-				order_type: item.order_type || item.transaction_type || "manual",
-				quantity: item.quantity || Math.abs(item.quantity_change),
-				reference_id: item.reference_id || "NONE",
-				created_at: item.created_at || item.transaction_date,
-				cashier_id: "SYSTEM_INV",
-				is_deleted: item.is_deleted || false,
-			};
-		}).sort(
-			(a, b) =>
-				new Date(b.created_at || "").getTime() -
-				new Date(a.created_at || "").getTime(),
-		);
+		// Use inventory history (raw transactions) as the primary source for the Transactions
+		return [...inventoryHistory]
+			.map((item) => {
+				const product = products.find((p) => p.product_id === item.product_id);
+				const unitPrice = product?.price || 0;
+
+				return {
+					...item,
+					id: item.transaction_id.toString(),
+					display_id: `TXN-${item.transaction_id}`,
+					product_name: product?.product_name || "Unknown Product",
+					total: Math.abs(item.quantity_change) * unitPrice,
+					// Fallbacks for display
+					order_id: item.order_id || "N/A",
+					order_type: item.order_type || item.transaction_type || "manual",
+					quantity: item.quantity || Math.abs(item.quantity_change),
+					reference_id: item.reference_id || "NONE",
+					created_at: item.created_at || item.transaction_date,
+					cashier_id: "SYSTEM_INV",
+					is_deleted: item.is_deleted || false,
+				};
+			})
+			.sort(
+				(a, b) =>
+					new Date(b.created_at || "").getTime() -
+					new Date(a.created_at || "").getTime(),
+			);
 	}, [inventoryHistory, products]);
 
 	const selectedTransaction = useMemo(
@@ -181,9 +183,7 @@ export default function SalesPage() {
 							cell: ({ row }: any) => (
 								<Badge
 									variant={
-										row.order_type === "delivery"
-											? "secondary"
-											: "success"
+										row.order_type === "delivery" ? "secondary" : "success"
 									}
 									className="text-[9px]"
 								>
@@ -250,7 +250,7 @@ export default function SalesPage() {
 							onClick={async () => {
 								await exportService.exportTransactionsToPDF(
 									filteredTransactions,
-									"Sales Ledger",
+									"Transactions",
 									{
 										count: filteredTransactions.length,
 										total: filteredTransactions.reduce(
@@ -263,7 +263,7 @@ export default function SalesPage() {
 							}}
 						>
 							<Printer size={14} />
-							Export Ledger
+							Export
 						</Button>
 					}
 				/>
@@ -285,18 +285,19 @@ export default function SalesPage() {
 							<Printer size={16} />
 							Print Receipt
 						</Button>
-						{user?.staff_type === "admin" && !selectedTransaction?.is_deleted && (
-							<Button
-								variant="primary"
-								size="md"
-								className="flex-1"
-								onClick={() => setIsVoiding(true)}
-								disabled={isVoidingTxn}
-							>
-								<Ban size={16} />
-								{isVoidingTxn ? "Voiding..." : "Void"}
-							</Button>
-						)}
+						{user?.staff_type === "admin" &&
+							!selectedTransaction?.is_deleted && (
+								<Button
+									variant="primary"
+									size="md"
+									className="flex-1"
+									onClick={() => setIsVoiding(true)}
+									disabled={isVoidingTxn}
+								>
+									<Ban size={16} />
+									{isVoidingTxn ? "Voiding..." : "Void"}
+								</Button>
+							)}
 					</div>
 				}
 			>
