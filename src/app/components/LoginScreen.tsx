@@ -90,7 +90,6 @@ export default function LoginScreen() {
 	const sortedStaffList = useMemo(() => {
 		if (!staffData?.data) return [];
 		return [...staffData.data]
-			.filter((s) => s.status === "active")
 			.sort((a, b) => a.staff_id.localeCompare(b.staff_id));
 	}, [staffData]);
 
@@ -355,8 +354,14 @@ export default function LoginScreen() {
 																	: "SELECT PROFILE"
 															}
 														/>
+														
 													</SelectTrigger>
-													<SelectContent className="rounded-2xl border-slate-200 bg-white backdrop-blur-3xl">
+													<SelectContent position="popper" className="z-[9999] bg-white text-slate-950 rounded-2xl border border-slate-200">
+														{sortedStaffList.length === 0 && (
+															<SelectItem value="empty-list" disabled>
+																No profiles found
+															</SelectItem>
+														)}
 														{sortedStaffList.map((s) => (
 															<SelectItem key={s.staff_id} value={s.staff_id}>
 																{s.staff_id}
