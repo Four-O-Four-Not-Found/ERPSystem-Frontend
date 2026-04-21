@@ -7,7 +7,7 @@ export const setMemoryToken = (token: string | null) => {
 };
 
 const rawBaseQuery = fetchBaseQuery({
-	baseUrl: "https://waresense-fcfvgzhgfxf3evd3.eastasia-01.azurewebsites.net/api",
+	baseUrl: import.meta.env.VITE_API_URL || "http://localhost:5257/api",
 	credentials: 'include',
 	prepareHeaders: (headers, { endpoint }) => {
 		if (endpoint === "login") {
