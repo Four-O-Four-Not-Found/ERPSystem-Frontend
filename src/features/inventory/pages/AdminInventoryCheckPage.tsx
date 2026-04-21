@@ -290,54 +290,54 @@ export default function AdminInventoryCheckPage() {
 						columns={[
 							{
 								header: "Timestamp",
-								accessorKey: "CreatedAt",
+								accessorKey: "created_at",
 								cell: ({ row }: any) => (
 									<span className="text-[10px]">
-										{new Date(row.CreatedAt).toLocaleString()}
+										{new Date(row.created_at).toLocaleString()}
 									</span>
 								),
 							},
 							{
 								header: "Operation",
-								accessorKey: "Action",
+								accessorKey: "action",
 								cell: ({ row }: any) => (
 									<span
 										className={cn(
 											"px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-widest border",
-											row.Action === "UPDATE"
+											row.action === "UPDATE"
 												? "bg-primary/10 text-primary border-primary/20"
-												: row.Action === "LOGIN"
+												: row.action === "LOGIN"
 													? "bg-foreground/10 text-foreground border-foreground/20"
 													: "bg-orange-500/10 text-orange-500 border-orange-500/20",
 										)}
 									>
-										{row.Action}
+										{row.action}
 									</span>
 								),
 							},
 							{
 								header: "Operator ID",
-								accessorKey: "PerformedBy",
+								accessorKey: "performed_by",
 								cell: ({ row }: any) => (
 									<span className="font-bold text-foreground">
-										{row.PerformedBy}
+										{row.performed_by}
 									</span>
 								),
 							},
 							{
 								header: "Target Entity",
-								accessorKey: "TableName",
+								accessorKey: "table_name",
 								cell: ({ row }: any) => (
 									<span className="text-mutedForeground font-bold uppercase text-[10px]">
-										{row.TableName}
+										{row.table_name}
 									</span>
 								),
 							},
 							{
 								header: "Record Reference",
-								accessorKey: "RecordId",
+								accessorKey: "record_id",
 								cell: ({ row }: any) => (
-									<span className="font-mono text-[10px]">#{row.RecordId}</span>
+									<span className="font-mono text-[10px]">#{row.record_id}</span>
 								),
 							},
 						]}

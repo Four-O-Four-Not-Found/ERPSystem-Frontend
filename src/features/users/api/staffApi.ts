@@ -9,6 +9,8 @@ export const staffApi = baseApi.injectEndpoints({
 			query: ({ pageNumber, pageSize }) => ({
 				url: "/staff",
 				params: {
+					pageNumber,
+					pageSize,
 					page_number: pageNumber,
 					page_size: pageSize,
 				},

@@ -68,9 +68,12 @@ const TransactionTable = ({
       sortable: true,
       cell: ({ row }: { row: any }) => {
         const cashier = staffInformation.find((info) => info.staff_id === row.cashier_id);
+        const cashierName = cashier
+          ? `${cashier.firstname || cashier.information?.firstname || ""} ${cashier.lastname || cashier.information?.lastname || ""}`.trim()
+          : "";
         return (
           <span className="text-xs font-black text-slate-700">
-            {cashier ? `${cashier.information?.firstname} ${cashier.information?.lastname}` : row.cashier_id}
+            {cashierName || row.cashier_id}
           </span>
         );
       }

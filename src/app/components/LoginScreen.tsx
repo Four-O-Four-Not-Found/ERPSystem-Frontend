@@ -26,6 +26,8 @@ import {
 } from "./ui/select";
 import { LoadingIndicator } from "./LoadingIndicator";
 
+const STAFF_ID_CACHE_KEY = "waresense-login-staff-ids";
+
 const rotatingFeatureSets = [
 	[
 		{
@@ -82,10 +84,31 @@ export default function LoginScreen() {
 	const [typedDescription, setTypedDescription] = useState("");
 	const [featureSetIndex, setFeatureSetIndex] = useState(0);
 
-	const { data: staffData, isLoading: staffLoading } = useGetStaffQuery({
+	const {
+		data: staffData,
+		isLoading: staffLoading,
+		isError: staffLoadFailed,
+	} = useGetStaffQuery({
 		pageSize: 100,
 		pageNumber: 1,
 	});
+
+	const cachedStaffList = useMemo(() => {
+		try {
+			const rawCache = window.localStorage.getItem(STAFF_ID_CACHE_KEY);
+			if (!rawCache) return [];
+
+			const parsedCache = JSON.parse(rawCache);
+			if (!Array.isArray(parsedCache)) return [];
+
+			return parsedCache.filter(
+				(item): item is string =>
+					typeof item === "string" && item.trim().length > 0,
+			);
+		} catch {
+			return [];
+		}
+	}, []);
 
 	const sortedStaffList = useMemo(() => {
 		if (!staffData?.data) return [];
@@ -93,12 +116,26 @@ export default function LoginScreen() {
 			.sort((a, b) => a.staff_id.localeCompare(b.staff_id));
 	}, [staffData]);
 
+	const availableStaffIds = useMemo(() => {
+		const liveIds = sortedStaffList.map((staff) => staff.staff_id);
+		return liveIds.length > 0 ? liveIds : cachedStaffList;
+	}, [cachedStaffList, sortedStaffList]);
+
 	useEffect(() => {
 		const timeout = window.setTimeout(() => {
 			setPageLoading(false);
 		}, 550);
 		return () => window.clearTimeout(timeout);
 	}, []);
+
+	useEffect(() => {
+		if (sortedStaffList.length === 0) return;
+
+		window.localStorage.setItem(
+			STAFF_ID_CACHE_KEY,
+			JSON.stringify(sortedStaffList.map((staff) => staff.staff_id)),
+		);
+	}, [sortedStaffList]);
 
 	useEffect(() => {
 		if (pageLoading) return;
@@ -330,7 +367,7 @@ export default function LoginScreen() {
 									<div className="space-y-5">
 										<div className="space-y-2">
 											<label className="ml-1 text-[10px] font-black uppercase tracking-[0.25em] text-white/78">
-												Staff Identifier
+												Staff ID
 											</label>
 											<div className="group relative">
 												<User
@@ -344,14 +381,17 @@ export default function LoginScreen() {
 														setUsername(val);
 														setErrorMessage("");
 													}}
-													disabled={isSubmitting || staffLoading}
+													disabled={
+														isSubmitting ||
+														(staffLoading && availableStaffIds.length === 0)
+													}
 												>
 													<SelectTrigger className="h-14 w-full rounded-2xl border border-white/18 bg-white/10 pl-14 pr-6 text-white focus:border-white/40 focus:ring-white/10">
 														<SelectValue
 															placeholder={
-																staffLoading
+																staffLoading && availableStaffIds.length === 0
 																	? "SYNCHRONIZING..."
-																	: "SELECT PROFILE"
+																	: "SELECT STAFF ID"
 															}
 														/>
 														
@@ -370,6 +410,16 @@ export default function LoginScreen() {
 													</SelectContent>
 												</Select>
 											</div>
+											{staffLoadFailed && availableStaffIds.length > 0 && (
+												<p className="ml-1 text-[10px] font-bold uppercase tracking-[0.16em] text-amber-200">
+													Live sync unavailable. Showing saved staff ID list.
+												</p>
+											)}
+											{staffLoadFailed && availableStaffIds.length === 0 && (
+												<p className="ml-1 text-[10px] font-bold uppercase tracking-[0.16em] text-amber-200">
+													Staff IDs are still syncing. Reload once the server is back.
+												</p>
+											)}
 										</div>
 
 										<div className="space-y-2">

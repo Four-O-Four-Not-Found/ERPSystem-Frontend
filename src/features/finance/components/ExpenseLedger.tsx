@@ -47,14 +47,14 @@ export default function ExpenseLedger({
         columns={[
           { 
             header: "TIMEDATE", 
-            accessorKey: "created_at",
+            accessorKey: "date",
             cell: ({ row }: any) => (
                 <div className="flex flex-col">
                   <p className="text-[10px] font-black text-slate-900 uppercase tracking-tight">
-                    {row.created_at ? new Date(row.created_at).toLocaleDateString() : "N/A"}
+                    {row.date ? new Date(row.date).toLocaleDateString() : "N/A"}
                   </p>
                   <p className="text-[9px] font-medium text-slate-400 uppercase tracking-widest">
-                    {row.created_at ? new Date(row.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "--:--"}
+                    {row.date ? new Date(row.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "--:--"}
                   </p>
                 </div>
             )
@@ -65,16 +65,16 @@ export default function ExpenseLedger({
             cell: ({ row }: any) => (
                 <div className="flex flex-col">
                   <span className="text-[10px] font-black text-slate-900 uppercase tracking-tight">{row.description}</span>
-                  <span className="text-[9px] font-medium text-slate-400 uppercase tracking-widest">ID: {row.expense_id}</span>
+                  <span className="text-[9px] font-medium text-slate-400 uppercase tracking-widest">ID: {row.id}</span>
                 </div>
             )
           },
           { 
             header: "CATEGORY", 
-            accessorKey: "category",
+            accessorKey: "type",
             cell: ({ row }: any) => (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[9px] font-black uppercase tracking-wider">
-                  {row.category || "General"}
+                  {row.type === "expense" ? "Expense" : "Revenue"}
                 </span>
             )
           },
@@ -93,9 +93,9 @@ export default function ExpenseLedger({
             accessorKey: "status",
             cell: ({ row }: any) => (
                 <div className="flex items-center gap-2">
-                  <div className={`h-1.5 w-1.5 rounded-full ${row.status === 'completed' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+                  <div className={`h-1.5 w-1.5 rounded-full ${row.status === 'approved' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
                   <span className={`text-[9px] font-black uppercase tracking-widest ${
-                    row.status === 'completed' ? 'text-emerald-600' : 'text-amber-600'
+                    row.status === 'approved' ? 'text-emerald-600' : 'text-amber-600'
                   }`}>
                     {row.status}
                   </span>
@@ -110,13 +110,13 @@ export default function ExpenseLedger({
                   {isAdmin && row.status === 'pending' && (
                     <>
                       <button 
-                        onClick={(e) => { e.stopPropagation(); onUpdateStatus?.(row.expense_id, 'approved'); }}
+                        onClick={(e) => { e.stopPropagation(); onUpdateStatus?.(row.id, 'approved'); }}
                         className="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase tracking-widest hover:bg-emerald-100 transition-all"
                       >
                         Approve
                       </button>
                       <button 
-                        onClick={(e) => { e.stopPropagation(); onUpdateStatus?.(row.expense_id, 'rejected'); }}
+                        onClick={(e) => { e.stopPropagation(); onUpdateStatus?.(row.id, 'rejected'); }}
                         className="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-[10px] font-black uppercase tracking-widest hover:bg-rose-100 transition-all"
                       >
                         Reject
@@ -137,7 +137,7 @@ export default function ExpenseLedger({
         pageSize={pageSize}
         onPageChange={onPageChange}
         onPageSizeChange={onPageSizeChange}
-        totalPages={10} // Placeholder until backend returns total count
+        totalPages={Math.max(1, Math.ceil((totalItems || expenses.length || 0) / pageSize))}
         searchPlaceholder="Search ledger (Node IDs, Entities)..."
         onSearchChange={() => {}} // Integration pending
         rightActions={
