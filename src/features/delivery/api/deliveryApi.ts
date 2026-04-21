@@ -22,20 +22,23 @@ export interface DeliveryTicket {
 export const deliveryApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
         getActiveDeliveries: builder.query<DeliveryTicket[], void>({
-            query: () => '/deliveries/active',
+            query: () => ({
+                url: 'deliveries',
+                params: { status: 'pending' },
+            }),
             providesTags: ['POS', 'Delivery' as any],
         }),
         getAllDeliveries: builder.query<DeliveryTicket[], { driver?: string } | void>({
             query: (params) => ({
-                url: '/deliveries',
+                url: 'deliveries',
                 params: params || undefined
             }),
             providesTags: ['POS', 'Delivery' as any],
         }),
         updateDeliveryStatus: builder.mutation<void, { order_id: string; status: string }>({
             query: ({ order_id, status }) => ({
-                url: `/deliveries/${order_id}/status`,
-                method: 'PATCH',
+                url: `deliveries/${order_id}`,
+                method: 'PUT',
                 body: { status },
             }),
             async onQueryStarted({ order_id, status }, { dispatch, queryFulfilled }) {
@@ -47,7 +50,7 @@ export const deliveryApi = baseApi.injectEndpoints({
         }),
         assignDriver: builder.mutation<void, { order_id: string; driver_id: string }>({
             query: ({ order_id, driver_id }) => ({
-                url: `/deliveries/${order_id}/assign`,
+                url: `deliveries/${order_id}/assign`,
                 method: 'PATCH',
                 body: { driver_id },
             }),

@@ -6,13 +6,11 @@ import { Staff } from "../../../core/types/auth";
 export const staffApi = baseApi.injectEndpoints({
 	endpoints: (builder) => ({
 		getStaff: builder.query<PaginatedResponse<Staff>, PaginationParams>({
-			query: ({ pageNumber, pageSize }) => ({
-				url: "/staff",
+			query: ({ pageNumber, pageSize }: PaginationParams) => ({
+				url: "users",
 				params: {
 					pageNumber,
 					pageSize,
-					page_number: pageNumber,
-					page_size: pageSize,
 				},
 			}),
 			transformResponse: normalizePaginatedResponse<Staff>,
@@ -28,26 +26,26 @@ export const staffApi = baseApi.injectEndpoints({
 					: [{ type: "Staff", id: "LIST" }],
 		}),
 		createStaff: builder.mutation<Staff, Partial<Staff>>({
-			query: (body) => ({
-				url: "staff",
+			query: (body: Partial<Staff>) => ({
+				url: "auth/register",
 				method: "POST",
 				body,
 			}),
 			invalidatesTags: ["Staff"],
 		}),
 		updateStaff: builder.mutation<void, { id: string; staff: Staff }>({
-			query: ({ id, staff }) => ({
-				url: `staff/${id}`,
+			query: ({ id, staff }: { id: string; staff: Staff }) => ({
+				url: `users/${id}`,
 				method: "PUT",
-				body: { ...staff, staff_id: id },
+				body: { ...staff, staff_id: id, staffId: id },
 			}),
 			invalidatesTags: ["Staff"],
 		}),
 		toggleStaffStatus: builder.mutation<Staff, { id: string; status?: string }>({
-			query: ({ id, status }) => ({
-				url: `staff/${id}/status`,
+			query: ({ id, status }: { id: string; status?: string }) => ({
+				url: `users/${id}/status`,
 				method: "PATCH",
-				body: status ? { status } : undefined,
+				params: status ? { nextStatus: status } : undefined,
 			}),
 			invalidatesTags: ["Staff"],
 		}),
@@ -64,8 +62,8 @@ export const staffApi = baseApi.injectEndpoints({
 			invalidatesTags: ["Staff"],
 		}),
 		login: builder.mutation<any, any>({
-			query: (credentials) => ({
-				url: "staff/login",
+			query: (credentials: any) => ({
+				url: "auth/login",
 				method: "POST",
 				body: credentials,
 			}),
@@ -83,7 +81,7 @@ export const staffApi = baseApi.injectEndpoints({
 			}),
 		}),
 		updateProfile: builder.mutation<void, any>({
-			query: (body) => ({
+			query: (body: any) => ({
 				url: "staff/profile",
 				method: "PUT",
 				body,
@@ -91,7 +89,7 @@ export const staffApi = baseApi.injectEndpoints({
 			invalidatesTags: ["Staff"],
 		}),
 		changePassword: builder.mutation<void, any>({
-			query: (body) => ({
+			query: (body: any) => ({
 				url: "staff/password",
 				method: "POST",
 				body,

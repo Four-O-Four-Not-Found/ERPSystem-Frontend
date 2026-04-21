@@ -1,4 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import type { BaseQueryFn, FetchArgs, FetchBaseQueryError, BaseQueryApi } from "@reduxjs/toolkit/query";
 import { API_BASE_URL } from "./config";
 
 let memoryToken: string | null = null;
@@ -10,7 +11,7 @@ export const setMemoryToken = (token: string | null) => {
 const rawBaseQuery = fetchBaseQuery({
 	baseUrl: API_BASE_URL,
 	credentials: "include",
-	prepareHeaders: (headers, { endpoint }) => {
+	prepareHeaders: (headers: Headers, { endpoint }: { endpoint: string }) => {
 		if (endpoint === "login") {
 			return headers;
 		}
@@ -24,7 +25,7 @@ const rawBaseQuery = fetchBaseQuery({
 
 export const baseApi = createApi({
 	reducerPath: "baseApi",
-	baseQuery: async (args, api, extraOptions) => {
+	baseQuery: (async (args: string | FetchArgs, api: BaseQueryApi, extraOptions: any) => {
 		let result = await rawBaseQuery(args, api, extraOptions);
 
 		// Handle 400 Bad Request
@@ -35,7 +36,7 @@ export const baseApi = createApi({
 		// Handle 401 Unauthorized
 		if (result.error && result.error.status === 401) {
 			const isLoginPage = window.location.pathname === "/login";
-			const isLoginRequest = (args as any)?.url === "staff/login";
+			const isLoginRequest = (args as any)?.url === "auth/login";
 			const isRefreshRequest = (args as any)?.url === "staff/refresh";
 
 			if (!isLoginPage && !isLoginRequest && !isRefreshRequest) {
@@ -75,7 +76,7 @@ export const baseApi = createApi({
 		}
 
 		return result;
-	},
+	}) as BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError>,
 	tagTypes: [
 		"Dashboard",
 		"Finance",

@@ -21,6 +21,8 @@ export interface DeliveryInformation {
   gas_price_at_time: number;
   driver?: string;
   preferred_time?: string;
+  additional_notes?: string;
+  warehouse_id?: number;
   latitude?: number;
   longitude?: number;
   delivery_status?: string;

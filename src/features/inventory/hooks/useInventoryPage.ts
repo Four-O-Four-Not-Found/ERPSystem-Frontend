@@ -39,7 +39,7 @@ const defaultProductForm = {
 	stocks: "",
 	stock_maximum: "",
 	stock_status: "in_stock" as ProductStatus,
-	status: "pending_approval" as "pending_approval" | "approved" | "rejected",
+	status: "pending" as "pending" | "approved" | "rejected" | "archived",
 	price: "",
 	added_by: "",
 	supplier_id: "",
@@ -313,7 +313,7 @@ export function useInventoryPage() {
 			...defaultProductForm,
 			added_by: user?.staff_id ?? "",
 			stock_status: "in_stock" as ProductStatus,
-			status: "pending_approval",
+			status: "pending",
 		});
 		setIsProductModalOpen(true);
 	};

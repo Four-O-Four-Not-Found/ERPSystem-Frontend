@@ -8,56 +8,56 @@ export type { Supplier, PurchaseOrder, PurchaseOrderItem };
 export const supplierApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
         getSuppliers: builder.query<PaginatedResponse<Supplier>, PaginationParams>({
-      query: ({ pageNumber, pageSize }) => ({
-        url: '/suppliers',
-        params: {
-          page_number: pageNumber,
-          page_size: pageSize,
-        },
-      }),
-      transformResponse: normalizePaginatedResponse<Supplier>,
-      providesTags: (result: PaginatedResponse<Supplier> | undefined) =>
-        result
-          ? [
-              ...result.data.map(({ supplier_id }) => ({ type: 'Suppliers' as const, id: supplier_id })),
-              { type: 'Suppliers', id: 'LIST' },
-            ]
-          : [{ type: 'Suppliers', id: 'LIST' }],
-    }),
+            query: ({ pageNumber, pageSize }: PaginationParams) => ({
+                url: "suppliers",
+                params: {
+                    pageNumber,
+                    pageSize,
+                },
+            }),
+            transformResponse: normalizePaginatedResponse<Supplier>,
+            providesTags: (result: PaginatedResponse<Supplier> | undefined) =>
+                result
+                    ? [
+                        ...result.data.map(({ supplier_id }) => ({ type: 'Suppliers' as const, id: supplier_id })),
+                        { type: 'Suppliers', id: 'LIST' },
+                    ]
+                    : [{ type: 'Suppliers', id: 'LIST' }],
+        }),
         getSupplierById: builder.query<Supplier, number>({
-            query: (id) => `/suppliers/${id}`,
+            query: (id) => `suppliers/${id}`,
             providesTags: (result, error, id) => [{ type: 'Suppliers', id }],
         }),
         restock: builder.mutation<any, { id: number; request: any }>({
             query: ({ id, request }) => ({
-                url: `/suppliers/${id}/restock`,
+                url: `suppliers/${id}/restock`,
                 method: 'POST',
                 body: request,
             }),
             invalidatesTags: ['Suppliers', 'Inventory'],
         }),
         getAllSupplierMessages: builder.query<any[], void>({
-            query: () => '/suppliers/messages',
+            query: () => 'suppliers/messages',
             providesTags: ['Suppliers'],
         }),
         getSupplierMessages: builder.query<any[], number>({
-            query: (id) => `/suppliers/${id}/messages`,
+            query: (id) => `suppliers/${id}/messages`,
             providesTags: (result, error, id) => [{ type: 'Suppliers', id: `MESSAGES-${id}` }],
         }),
         getSupplierPerformance: builder.query<SupplierPerformance[], void>({
-            query: () => '/suppliers/performance',
+            query: () => 'suppliers/performance',
             providesTags: ['Suppliers'],
         }),
         updatePurchaseOrderStatus: builder.mutation<any, { id: string | number; status: string }>({
             query: ({ id, status }) => ({
-                url: `/purchase-orders/${id}/status`,
-                method: 'PATCH',
+                url: `purchaseorders/${id}/status`,
+                method: 'PUT',
                 body: { status },
             }),
             invalidatesTags: ['Suppliers', 'Inventory'],
         }),
         getPurchaseOrders: builder.query<PurchaseOrder[], void>({
-            query: () => '/purchase-orders',
+            query: () => 'purchaseorders',
             transformResponse: (response: any[]) =>
                 (response || []).map((po) => ({
                     po_id: po.po_id,
@@ -90,7 +90,7 @@ export const supplierApi = baseApi.injectEndpoints({
             providesTags: ['Suppliers'],
         }),
         getPurchaseOrderById: builder.query<PurchaseOrder, string | number>({
-            query: (id) => `/purchase-orders/${id}`,
+            query: (id) => `purchaseorders/${id}`,
             transformResponse: (po: any) => ({
                 po_id: po.po_id,
                 supplier_id: po.supplier_id,
@@ -142,18 +142,18 @@ export const supplierApi = baseApi.injectEndpoints({
             providesTags: (result, error, id) => [{ type: 'Suppliers', id: `PO-${id}` }],
         }),
         createSupplier: builder.mutation<Supplier, Partial<Supplier>>({
-            query: (body) => ({
-                url: '/suppliers',
-                method: 'POST',
-                body,
+            query: (supplier: Partial<Supplier>) => ({
+                url: "suppliers",
+                method: "POST",
+                body: supplier,
             }),
             invalidatesTags: [{ type: 'Suppliers', id: 'LIST' }],
         }),
         updateSupplier: builder.mutation<void, { id: number; supplier: Partial<Supplier> }>({
-            query: ({ id, supplier }) => ({
-                url: `/suppliers/${id}`,
-                method: 'PUT',
-                body: { ...supplier, supplier_id: id },
+            query: ({ id, supplier }: { id: number; supplier: Partial<Supplier> }) => ({
+                url: `suppliers/${id}`,
+                method: "PUT",
+                body: supplier,
             }),
             invalidatesTags: (result, error, { id }) => [{ type: 'Suppliers', id }, { type: 'Suppliers', id: 'LIST' }],
         }),

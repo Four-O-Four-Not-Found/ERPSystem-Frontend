@@ -49,23 +49,23 @@ export interface RecentActivity {
 export const dashboardApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getDashboardStats: builder.query<DashboardStats, void>({
-      query: () => '/dashboard/stats',
+      query: () => 'dashboard/summary',
       providesTags: ['Dashboard'],
     }),
     getSalesChart: builder.query<ChartData[], void>({
-      query: () => '/dashboard/sales-chart',
+      query: () => 'dashboard/sales-chart',
       providesTags: ['Dashboard'],
     }),
     getRecentActivity: builder.query<RecentActivity, void>({
-      query: () => '/dashboard/activity',
+      query: () => 'dashboard/activity',
       providesTags: ['Dashboard', 'Inventory', 'POS'],
     }),
     getFinancialReport: builder.query<any[], void>({
-      query: () => '/dashboard/financial-report',
+      query: () => 'dashboard/financial-report',
       providesTags: ['Dashboard', 'Finance'],
     }),
     getSupplierPerformance: builder.query<any[], void>({
-      query: () => '/suppliers/performance',
+      query: () => 'suppliers/performance',
       providesTags: ['Dashboard', 'Suppliers'],
     }),
   }),

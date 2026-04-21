@@ -48,16 +48,16 @@ export interface Transaction {
 export const financeApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getFinanceSummary: builder.query<FinanceSummary, void>({
-      query: () => '/finance/summary',
+      query: () => 'dashboard/summary',
       providesTags: ['Finance'],
     }),
     getRevenueExpenseReport: builder.query<FinanceChartEntry[], void>({
-      query: () => '/finance/reports/revenue-expenses',
+      query: () => 'finance/reports/revenue-expenses',
       providesTags: ['Finance'],
     }),
     getTransactions: builder.query<PaginatedResponse<Transaction>, PaginationParams>({
       query: ({ pageNumber, pageSize }) => ({
-        url: '/finance/transactions',
+        url: 'transactions',
         params: {
           page_number: pageNumber,
           page_size: pageSize,
@@ -68,7 +68,7 @@ export const financeApi = baseApi.injectEndpoints({
     }),
     createExpense: builder.mutation<Transaction, Partial<Transaction>>({
       query: (expense) => ({
-        url: '/finance/expense',
+        url: 'expenses',
         method: 'POST',
         body: expense,
       }),
@@ -76,18 +76,18 @@ export const financeApi = baseApi.injectEndpoints({
     }),
     updateExpenseStatus: builder.mutation<void, { id: string | number; status: string }>({
       query: ({ id, status }) => ({
-        url: `/finance/expense/${id}/status`,
-        method: 'PATCH',
+        url: `expenses/${id}/status`,
+        method: 'PUT',
         body: { status },
       }),
       invalidatesTags: ['Finance'],
     }),
     getAccountsReceivable: builder.query<Receivable[], void>({
-      query: () => '/finance/receivables',
+      query: () => 'finance/receivables',
       providesTags: ['Finance'],
     }),
     getAccountsPayable: builder.query<Payable[], void>({
-      query: () => '/finance/payables',
+      query: () => 'finance/payables',
       providesTags: ['Finance'],
     }),
   }),

@@ -91,24 +91,24 @@ export default function ProcurementPage() {
 
 		return [
 			{
-				metric: "Strategic Vendor Depth",
+				metric: "Total Suppliers",
 				value: suppliers.length.toString(),
-				status: "OPTIMAL",
+				status: "ACTIVE",
 			},
 			{
-				metric: "Network Reliability Index (Spend)",
+				metric: "Purchase Order Spend",
 				value: `₱${totalSpend.toLocaleString()}`,
-				status: "SYSTEM",
+				status: "TOTAL",
 			},
 			{
-				metric: "Pending Vouchers (Active)",
+				metric: "Open Purchase Orders",
 				value: activePOs.toString(),
-				status: "PENDING",
+				status: "OPEN",
 			},
 			{
-				metric: "Supply Chain Latency (Avg Days)",
+				metric: "Average Delivery Days",
 				value: `${avgDelivery.toFixed(1)}d`,
-				status: "SYSTEM",
+				status: "AVERAGE",
 			},
 		];
 	}, [suppliers, allPurchaseOrders, performanceList]);

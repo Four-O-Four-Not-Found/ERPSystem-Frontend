@@ -57,6 +57,27 @@ const AUTH_STORAGE_KEY = "waresense-auth";
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+function normalizeRole(value: unknown): UserRole | null {
+	if (typeof value !== "string") return null;
+	const normalized = value.trim().toLowerCase();
+	if (isUserRole(normalized)) return normalized;
+	if (normalized === "driver") return "logistics";
+	return null;
+}
+
+function decodeJwtPayload(token: string): Record<string, unknown> | null {
+	try {
+		const parts = token.split(".");
+		if (parts.length < 2) return null;
+		const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+		const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "=");
+		const decoded = window.atob(padded);
+		return JSON.parse(decoded) as Record<string, unknown>;
+	} catch {
+		return null;
+	}
+}
+
 function isUserRole(value: unknown): value is UserRole {
 	return (
 		value === "admin" ||
@@ -166,26 +187,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 				password: password,
 			}).unwrap();
 
-			const matchedUser = response;
-			if (!matchedUser || !isUserRole(matchedUser.staff_type)) {
-				console.error(
-					"Login mapping failure: No user or invalid role",
-					response,
-				);
-				return {
-					success: false,
-					message: "Incorrect staff ID/email or password.",
-				};
-			}
-
-			const nextUser: AuthUser = {
-				staff_id: matchedUser.staff_id,
-				staff_type: matchedUser.staff_type,
-				email: matchedUser.email,
-				firstname: matchedUser.firstname ?? "",
-				lastname: matchedUser.lastname ?? "",
-			};
-
 			// Casing safety: check for both token and Token
 			const bearerToken = response.token || response.Token;
 
@@ -199,6 +200,55 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 					message: "Session initialization failed. Contact IT.",
 				};
 			}
+
+			const matchedUser =
+				response && isUserRole(response.staff_type)
+					? response
+					: null;
+
+			const tokenPayload = decodeJwtPayload(bearerToken);
+			const decodedRole =
+				normalizeRole(tokenPayload?.role) ??
+				normalizeRole(tokenPayload?.staff_type);
+			const decodedId = String(
+				tokenPayload?.nameid ??
+					tokenPayload?.staff_id ??
+					tokenPayload?.sub ??
+					normalizedUsername,
+			);
+			const decodedEmail =
+				typeof tokenPayload?.email === "string" ? tokenPayload.email : "";
+			const decodedName =
+				typeof tokenPayload?.unique_name === "string"
+					? tokenPayload.unique_name
+					: typeof tokenPayload?.name === "string"
+						? tokenPayload.name
+						: normalizedUsername;
+
+			const resolvedRole =
+				(matchedUser ? normalizeRole(matchedUser.staff_type) : null) ??
+				decodedRole;
+
+			if (!resolvedRole) {
+				console.error(
+					"Login mapping failure: No user or invalid role",
+					response,
+				);
+				return {
+					success: false,
+					message: "Incorrect staff ID/email or password.",
+				};
+			}
+
+			const nextUser: AuthUser = {
+				staff_id: matchedUser?.staff_id ?? decodedId,
+				staff_type: resolvedRole,
+				email: matchedUser?.email ?? decodedEmail,
+				firstname:
+					matchedUser?.firstname ??
+					decodedName,
+				lastname: matchedUser?.lastname ?? "",
+			};
 
 			setMemoryToken(bearerToken);
 			setUser(nextUser);

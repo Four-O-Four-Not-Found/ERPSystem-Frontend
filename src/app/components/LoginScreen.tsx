@@ -116,6 +116,9 @@ export default function LoginScreen() {
 			.sort((a, b) => a.staff_id.localeCompare(b.staff_id));
 	}, [staffData]);
 
+	const getLoginIdentifier = (staff: (typeof sortedStaffList)[number]) =>
+		staff.login_identifier || staff.username || staff.staff_id;
+
 	const availableStaffIds = useMemo(() => {
 		const liveIds = sortedStaffList.map((staff) => staff.staff_id);
 		return liveIds.length > 0 ? liveIds : cachedStaffList;
@@ -133,7 +136,9 @@ export default function LoginScreen() {
 
 		window.localStorage.setItem(
 			STAFF_ID_CACHE_KEY,
-			JSON.stringify(sortedStaffList.map((staff) => staff.staff_id)),
+			JSON.stringify(
+				sortedStaffList.map((staff) => getLoginIdentifier(staff)),
+			),
 		);
 	}, [sortedStaffList]);
 
@@ -403,7 +408,10 @@ export default function LoginScreen() {
 															</SelectItem>
 														)}
 														{sortedStaffList.map((s) => (
-															<SelectItem key={s.staff_id} value={s.staff_id}>
+															<SelectItem
+																key={s.staff_id}
+																value={getLoginIdentifier(s)}
+															>
 																{s.staff_id}
 															</SelectItem>
 														))}

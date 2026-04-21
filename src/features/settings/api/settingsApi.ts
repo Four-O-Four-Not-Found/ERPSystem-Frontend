@@ -10,12 +10,12 @@ export interface SystemSetting {
 export const settingsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getSystemSettings: builder.query<SystemSetting[], void>({
-      query: () => '/settings',
+      query: () => 'settings',
       providesTags: ['Settings'],
     }),
     updateSystemSetting: builder.mutation<SystemSetting, { key: string; setting: Partial<SystemSetting> }>({
       query: ({ key, setting }) => ({
-        url: `/settings/${key}`,
+        url: `settings/${key}`,
         method: 'PUT',
         body: setting,
       }),

@@ -9,7 +9,7 @@ export const auditApi = baseApi.injectEndpoints({
 			{ tableName?: string; recordId?: string } | void
 		>({
 			query: (params) => ({
-				url: "/audit-logs",
+				url: "audit-logs",
 				params: params
 					? {
 							table_name: params.tableName,
@@ -20,12 +20,12 @@ export const auditApi = baseApi.injectEndpoints({
 			providesTags: ["Audit"],
 		}),
 		getAuditLogById: builder.query<AuditLog, string>({
-			query: (id) => `/audit-logs/${id}`,
+			query: (id) => `audit-logs/${id}`,
 			providesTags: (result, error, id) => [{ type: "Audit", id }],
 		}),
 		createAuditLog: builder.mutation<void, Partial<AuditLog>>({
 			query: (log) => ({
-				url: "/audit-logs/event",
+				url: "audit-logs/event",
 				method: "POST",
 				body: log,
 			}),

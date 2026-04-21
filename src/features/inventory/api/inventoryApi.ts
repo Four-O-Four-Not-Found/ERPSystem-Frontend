@@ -14,13 +14,13 @@ export const inventoryApi = baseApi.injectEndpoints({
 			PaginatedResponse<Product>,
 			PaginationParams & { warehouseId?: number; includeArchived?: boolean }
 		>({
-			query: ({ warehouseId, includeArchived, pageNumber, pageSize }) => ({
-				url: "/inventory",
+			query: ({ warehouseId, includeArchived, pageNumber, pageSize }: PaginationParams & { warehouseId?: number; includeArchived?: boolean }) => ({
+				url: "products",
 				params: { 
-					page_number: pageNumber, 
-					page_size: pageSize, 
-					warehouse_id: warehouseId, 
-					include_archived: includeArchived 
+					page_number: pageNumber,
+					page_size: pageSize,
+					warehouse_id: warehouseId,
+					include_archived: includeArchived,
 				},
 			}),
 			transformResponse: normalizePaginatedResponse<Product>,
@@ -37,7 +37,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 		}),
 		createProduct: builder.mutation<Product, Partial<Product>>({
 			query: (product: Partial<Product>) => ({
-				url: "/inventory",
+				url: "products",
 				method: "POST",
 				body: product,
 			}),
@@ -47,26 +47,26 @@ export const inventoryApi = baseApi.injectEndpoints({
 			Product,
 			{ id: number; product: Partial<Product> }
 		>({
-			query: ({ id, product }) => ({
-				url: `/inventory/${id}`,
+			query: ({ id, product }: { id: number; product: Partial<Product> }) => ({
+				url: `products/${id}`,
 				method: "PUT",
 				body: product,
 			}),
-			invalidatesTags: (result, error, { id }) => [
+			invalidatesTags: (result: any, error: any, { id }: { id: number }) => [
 				{ type: "Inventory", id },
 				{ type: "Inventory", id: "LIST" },
 			],
 		}),
 		archiveProduct: builder.mutation<void, number>({
-			query: (id) => ({
-				url: `/inventory/${id}`,
+			query: (id: number) => ({
+				url: `products/${id}`,
 				method: "DELETE",
 			}),
 			invalidatesTags: [{ type: "Inventory", id: "LIST" }],
 		}),
 		restoreProduct: builder.mutation<void, number>({
-			query: (id) => ({
-				url: `/inventory/${id}/restore`,
+			query: (id: number) => ({
+				url: `inventory/${id}/restore`,
 				method: "POST",
 			}),
 			invalidatesTags: [{ type: "Inventory", id: "LIST" }],
@@ -75,8 +75,8 @@ export const inventoryApi = baseApi.injectEndpoints({
 			Product,
 			{ id: number; status: "approved" | "rejected" }
 		>({
-			query: ({ id, status }) => ({
-				url: `/inventory/products/${id}/status`,
+			query: ({ id, status }: { id: number; status: "approved" | "rejected" }) => ({
+				url: `inventory/products/${id}/status`,
 				method: "PATCH",
 				body: { status },
 			}),
@@ -86,12 +86,12 @@ export const inventoryApi = baseApi.injectEndpoints({
 			PaginatedResponse<InventoryHistoryEntry>,
 			PaginationParams & { warehouseId?: number }
 		>({
-			query: ({ warehouseId, pageNumber, pageSize }) => ({
-				url: "/inventory/history",
+			query: ({ warehouseId, pageNumber, pageSize }: PaginationParams & { warehouseId?: number }) => ({
+				url: "inventory/history",
 				params: { 
-					page_number: pageNumber, 
-					page_size: pageSize, 
-					warehouse_id: warehouseId 
+					page_number: pageNumber,
+					page_size: pageSize,
+					warehouse_id: warehouseId,
 				},
 			}),
 			transformResponse: normalizePaginatedResponse<InventoryHistoryEntry>,
@@ -105,11 +105,11 @@ export const inventoryApi = baseApi.injectEndpoints({
 				sortDirection?: "asc" | "desc";
 			}
 		>({
-			query: ({ warehouseId, pageNumber, pageSize, sortBy, sortDirection }) => ({
-				url: "/inventory/restock-requests",
+			query: ({ warehouseId, pageNumber, pageSize, sortBy, sortDirection }: any) => ({
+				url: "restockrequests",
 				params: { 
-					page_number: pageNumber, 
-					page_size: pageSize, 
+					page_number: pageNumber,
+					page_size: pageSize,
 					warehouse_id: warehouseId,
 					sort_by: sortBy,
 					sort_direction: sortDirection,
@@ -122,8 +122,8 @@ export const inventoryApi = baseApi.injectEndpoints({
 			RestockRequest,
 			Partial<RestockRequest>
 		>({
-			query: (request) => ({
-				url: "/inventory/restock-requests",
+			query: (request: Partial<RestockRequest>) => ({
+				url: "restockrequests",
 				method: "POST",
 				body: request,
 			}),
@@ -138,24 +138,24 @@ export const inventoryApi = baseApi.injectEndpoints({
 				date_to_deliver?: string | null;
 			}
 		>({
-			query: ({ id, status, admin_reason, date_to_deliver }) => ({
-				url: `/inventory/restock-requests/${id}/status`,
-				method: "PATCH",
+			query: ({ id, status, admin_reason, date_to_deliver }: { id: string; status: string; admin_reason?: string; date_to_deliver?: string | null }) => ({
+				url: `restockrequests/${id}/status`,
+				method: "PUT",
 				body: { 
 					status, 
-					admin_reason, 
-					date_to_deliver 
+					adminReason: admin_reason,
+					dateToDeliver: date_to_deliver,
 				},
 			}),
 			invalidatesTags: ["Inventory"],
 		}),
 		getWarehouses: builder.query<Warehouse[], void>({
-			query: () => "/inventory/warehouses",
+			query: () => "warehouses",
 			providesTags: ["Inventory"],
 		}),
 		createWarehouse: builder.mutation<Warehouse, Partial<Warehouse>>({
-			query: (warehouse) => ({
-				url: "/inventory/warehouses",
+			query: (warehouse: Partial<Warehouse>) => ({
+				url: "warehouses",
 				method: "POST",
 				body: warehouse,
 			}),
@@ -165,8 +165,8 @@ export const inventoryApi = baseApi.injectEndpoints({
 			void,
 			{ id: number; warehouse: Partial<Warehouse> }
 		>({
-			query: ({ id, warehouse }) => ({
-				url: `/inventory/warehouses/${id}`,
+			query: ({ id, warehouse }: { id: number; warehouse: Partial<Warehouse> }) => ({
+				url: `warehouses/${id}`,
 				method: "PUT",
 				body: warehouse,
 			}),
@@ -177,7 +177,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 				const formData = new FormData();
 				formData.append("file", file);
 				return {
-					url: "/inventory/products/bulk-upload",
+					url: "inventory/products/bulk-upload",
 					method: "POST",
 					body: formData,
 				};
@@ -189,7 +189,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 				const formData = new FormData();
 				formData.append("file", file);
 				return {
-					url: "/inventory/warehouses/bulk-upload",
+					url: "inventory/warehouses/bulk-upload",
 					method: "POST",
 					body: formData,
 				};
@@ -197,21 +197,21 @@ export const inventoryApi = baseApi.injectEndpoints({
 			invalidatesTags: ["Inventory"],
 		}),
 		getProductBySku: builder.query<Product, string>({
-			query: (sku) => `/inventory/sku/${sku}`,
-			providesTags: (result, error, sku) => [
+			query: (sku) => `inventory/sku/${sku}`,
+			providesTags: (result: any, error: any, sku: string) => [
 				{ type: "Inventory", id: `SKU-${sku}` },
 			],
 		}),
 		getInventoryHealth: builder.query<any[], number | void>({
-			query: (warehouseId) => ({
-				url: "/inventory/health",
+			query: (warehouseId: number | void) => ({
+				url: "inventory/health",
 				params: warehouseId ? { warehouse_id: warehouseId } : undefined,
 			}),
 			providesTags: ["Inventory"],
 		}),
 		getWarehouseValuations: builder.query<any[], number | void>({
-			query: (warehouseId) => ({
-				url: "/inventory/valuations",
+			query: (warehouseId: number | void) => ({
+				url: "inventory/valuations",
 				params: warehouseId ? { warehouse_id: warehouseId } : undefined,
 			}),
 			providesTags: ["Inventory"],

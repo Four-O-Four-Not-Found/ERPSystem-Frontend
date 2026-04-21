@@ -153,9 +153,9 @@ export default function InventoryTable({
 						</Badge>
 					) : (
 						<Badge
-							variant={row.status === "pending_approval" ? "warning" : "danger"}
+							variant={row.status === "pending" ? "warning" : "danger"}
 						>
-							{row.status === "pending_approval" ? "Pending Admin" : "Rejected"}
+							{row.status === "pending" ? "Pending Admin" : "Rejected"}
 						</Badge>
 					)}
 				</div>
@@ -168,7 +168,7 @@ export default function InventoryTable({
 				<div className="flex justify-end items-center gap-3">
 					{!row.is_deleted ? (
 						<>
-							{isAdmin && row.status === "pending_approval" && (
+							{isAdmin && row.status === "pending" && (
 								<div className="flex items-center gap-1.5 pr-2 border-r border-border mr-1.5">
 									<IconButton
 										variant="success"
