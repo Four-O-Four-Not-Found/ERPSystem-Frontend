@@ -1,7 +1,7 @@
 import { Product } from "./inventory";
 
 export type SupplierStatus = "active" | "inactive";
-export type PurchaseOrderStatus = "draft" | "ordered" | "received" | "cancelled";
+export type PurchaseOrderStatus = "pending" | "received";
 
 export interface Supplier {
   supplier_id: number;
@@ -13,16 +13,6 @@ export interface Supplier {
   created_at?: string;
   updated_at?: string;
   is_deleted?: boolean;
-}
-
-export interface SupplierPerformance {
-  supplier_id: number;
-  supplier_name: string;
-  total_orders: number;
-  total_spend: number;
-  avg_delivery_days: number;
-  fulfillment_rate: number;
-  last_order_date?: string;
 }
 
 export interface PurchaseOrderItem {
@@ -47,6 +37,8 @@ export interface PurchaseOrder {
   destination_warehouse_id: number;
   status: PurchaseOrderStatus;
   total_amount: number; // Synced with purchase_orders.total_amount
+  requested_quantity?: number;
+  actual_quantity_received?: number | null;
   notes?: string;
   received_at?: string;
   created_at: string;
@@ -55,15 +47,4 @@ export interface PurchaseOrder {
   order_items: PurchaseOrderItem[];
   supplier?: Supplier;
   destination_warehouse?: import("./inventory").Warehouse;
-}
-
-export interface SupplierMessage {
-  message_id?: string;
-  supplier_id: number;
-  message_body: string;
-  status: "pending" | "sent" | "failed";
-  sent_at?: string;
-  created_at?: string;
-  updated_at?: string;
-  is_deleted?: boolean;
 }

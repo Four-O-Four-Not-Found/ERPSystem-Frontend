@@ -3,6 +3,7 @@ import {
   useGetFinanceSummaryQuery, 
   useGetRevenueExpenseReportQuery, 
   useGetTransactionsQuery,
+  useGetExpensesQuery,
   useCreateExpenseMutation,
   useUpdateExpenseStatusMutation,
   useGetAccountsReceivableQuery,
@@ -14,6 +15,7 @@ export function useFinancePage(page: number = 1, pageSize: number = 20) {
   const { data: summary, isLoading: summaryLoading } = useGetFinanceSummaryQuery();
   const { data: revenueExpense, isLoading: chartLoading } = useGetRevenueExpenseReportQuery();
   const { data: transactionsData, isLoading: transactionsLoading } = useGetTransactionsQuery({ pageNumber: page, pageSize: pageSize });
+  const { data: expensesData, isLoading: expensesLoading } = useGetExpensesQuery();
   const { data: accountsReceivableData, isLoading: arLoading } = useGetAccountsReceivableQuery();
   const { data: accountsPayableData, isLoading: apLoading } = useGetAccountsPayableQuery();
 
@@ -85,6 +87,7 @@ export function useFinancePage(page: number = 1, pageSize: number = 20) {
     summaryData,
     revenueExpenseData: revenueExpense || [],
     transactions: transactionsData?.data || [],
+    expenses: expensesData || [],
     accountsPayable,
     accountsReceivable,
     liquidityForecast: {
@@ -95,6 +98,6 @@ export function useFinancePage(page: number = 1, pageSize: number = 20) {
     },
     handleUpdateStatus,
     handleCreateExpense,
-    loading: summaryLoading || chartLoading || transactionsLoading || arLoading || apLoading
+    loading: summaryLoading || chartLoading || transactionsLoading || expensesLoading || arLoading || apLoading
   };
 }

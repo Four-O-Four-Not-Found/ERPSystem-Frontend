@@ -42,7 +42,7 @@ export default function ExpensesPage({
 
 	// -- DATA --
 	const { 
-        transactions: expenseTransactions, 
+        expenses: expenseTransactions, 
         loading: financeLoading 
     } = useFinancePage(ledgerPage, ledgerSize);
 

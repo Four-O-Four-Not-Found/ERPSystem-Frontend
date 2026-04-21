@@ -6,6 +6,7 @@ export interface Warehouse {
 	location_address: string;
 	manager_id: string | null;
 	is_active: boolean;
+	created_at?: string;
 }
 
 export interface InventoryLevel {
@@ -32,10 +33,12 @@ export interface Product {
 	price: number;
 	added_by: string;
 	supplier_id: number | null;
-	status: "pending" | "approved" | "rejected" | "archived";
+	status: "approved" | "archived";
 	created_at?: string;
 	is_deleted: boolean;
 	inventory_levels?: InventoryLevel[];
+	warehouse_name?: string;
+	supplier_name?: string;
 }
 
 export interface ProductView extends Product {
@@ -43,7 +46,7 @@ export interface ProductView extends Product {
 	stock_maximum: number;
 	stock_minimum: number;
 	location_aisle: string;
-	status: "pending" | "approved" | "rejected" | "archived";
+	status: "approved" | "archived";
 	stock_status: ProductStatus;
 	is_deleted: boolean;
 }
@@ -67,8 +70,21 @@ export interface InventoryHistoryEntry {
 	is_deleted?: boolean;
 }
 
+export interface InventoryRecord {
+	inventory_id: number;
+	warehouse_id: number;
+	warehouse_name: string;
+	product_id: number;
+	product_name: string;
+	product_sku: string;
+	quantity: number;
+	is_deleted: boolean;
+	created_at: string;
+}
+
 export interface RestockRequest {
 	request_id: string;
+	inventory_id?: number;
 	product_id: number;
 	warehouse_id: number;
 	supplier_id: number;
@@ -76,7 +92,7 @@ export interface RestockRequest {
 	amount: number;
 	notes: string;
 	requested_by: string;
-	status: "pending" | "approved" | "rejected" | "completed" | "received";
+	status: "pending" | "approved" | "rejected";
 	admin_reason: string | null;
 	date_to_deliver: string | null;
 	requestor_staff_id: string | null;
@@ -86,4 +102,5 @@ export interface RestockRequest {
 	deleted_at: string | null;
 	deleted_by: string | null;
 	product?: Product;
+	warehouse_name?: string;
 }

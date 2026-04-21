@@ -11,8 +11,6 @@ import {
 	useGetWarehouseValuationsQuery,
 	useCreateRestockRequestMutation,
 	useArchiveProductMutation,
-	useRestoreProductMutation,
-	useUpdateProductStatusMutation,
 } from "../api/inventoryApi";
 import {
 	useGetSuppliersQuery,
@@ -115,8 +113,6 @@ export function useInventoryPage() {
 	const [updateProduct] = useUpdateProductMutation();
 	const [createRestockRequest] = useCreateRestockRequestMutation();
 	const [archiveProduct] = useArchiveProductMutation();
-	const [restoreProduct] = useRestoreProductMutation();
-	const [updateProductStatus] = useUpdateProductStatusMutation();
 	const [restock] = useRestockMutation();
 
 	const { users } = useAppSelector((state) => state.users);
@@ -134,11 +130,17 @@ export function useInventoryPage() {
 	const history = historyData?.data || [];
 
 	const filteredProducts = useMemo((): ProductView[] => {
+		const inventoryByProductId = new Map(
+			(healthData || []).map((item: any) => [item.product_id, item]),
+		);
+
 		return products
 			.map((p) => {
+				const inventoryRecord = inventoryByProductId.get(p.product_id);
 				const totalStocks =
-					p.inventory_levels?.reduce((sum, level) => sum + level.quantity, 0) ||
-					0;
+					inventoryRecord?.quantity ??
+					(p.inventory_levels?.reduce((sum, level) => sum + level.quantity, 0) ||
+						0);
 				const mainLevel = p.inventory_levels?.[0];
 
 				return {
@@ -146,7 +148,7 @@ export function useInventoryPage() {
 					stocks: totalStocks,
 					stock_maximum: mainLevel?.stock_maximum || 100,
 					stock_minimum: mainLevel?.stock_minimum || 5,
-					location_aisle: mainLevel?.location_aisle || "TBD",
+					location_aisle: mainLevel?.location_aisle || "N/A",
 					stock_status: (totalStocks === 0
 						? "out"
 						: totalStocks <= (mainLevel?.stock_minimum || 5)
@@ -163,7 +165,7 @@ export function useInventoryPage() {
 				const s = statusFilter === "all" || p.stock_status === statusFilter;
 				return m && s;
 			});
-	}, [products, searchQuery, statusFilter]);
+	}, [products, healthData, searchQuery, statusFilter]);
 
 	const handleSaveProduct = async () => {
 		// 1. Sanitize the form data
@@ -281,30 +283,15 @@ export function useInventoryPage() {
 	};
 
 	const handleRestoreProduct = async (id: number) => {
-		try {
-			await restoreProduct(id).unwrap();
-			toast.success("Product restored to registry");
-		} catch (err: any) {
-			toast.error("Failed to restore product");
-		}
+		toast.info("Restore is not available in the current API.");
 	};
 
 	const handleApproveProduct = async (id: number) => {
-		try {
-			await updateProductStatus({ id, status: "approved" }).unwrap();
-			toast.success("Product approved and added to inventory");
-		} catch (err: any) {
-			toast.error("Failed to approve product");
-		}
+		toast.info("Product approval is not available in the current API.");
 	};
 
 	const handleRejectProduct = async (id: number) => {
-		try {
-			await updateProductStatus({ id, status: "rejected" }).unwrap();
-			toast.success("Product proposal rejected");
-		} catch (err: any) {
-			toast.error("Failed to reject product");
-		}
+		toast.info("Product rejection is not available in the current API.");
 	};
 
 	const openAddModal = () => {
@@ -313,7 +300,7 @@ export function useInventoryPage() {
 			...defaultProductForm,
 			added_by: user?.staff_id ?? "",
 			stock_status: "in_stock" as ProductStatus,
-			status: "pending",
+			status: "approved",
 		});
 		setIsProductModalOpen(true);
 	};

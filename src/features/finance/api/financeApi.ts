@@ -43,12 +43,22 @@ export interface Transaction {
   total: number;
   status: string;
   date: string;
+  orderId?: string;
+  handledBy?: string;
 }
 
 export const financeApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getFinanceSummary: builder.query<FinanceSummary, void>({
       query: () => 'dashboard/summary',
+      transformResponse: (response: any) => ({
+        total_revenue: Number(response.totalRevenue ?? 0),
+        total_expenses: Number(response.totalExpenses ?? 0),
+        net_profit: Number(response.totalProfitLoss ?? 0),
+        cash_balance: Number(response.totalRevenue ?? 0) - Number(response.totalExpenses ?? 0),
+        accounts_receivable: 0,
+        accounts_payable: 0,
+      }),
       providesTags: ['Finance'],
     }),
     getRevenueExpenseReport: builder.query<FinanceChartEntry[], void>({
@@ -63,7 +73,37 @@ export const financeApi = baseApi.injectEndpoints({
           page_size: pageSize,
         },
       }),
-      transformResponse: normalizePaginatedResponse<Transaction>,
+      transformResponse: (response: any) =>
+        normalizePaginatedResponse<Transaction>(
+          (Array.isArray(response) ? response : []).map((transaction: any) => ({
+            id: String(transaction.id),
+            type: String(transaction.type || '').toLowerCase() === 'sale' ? 'revenue' : 'expense',
+            description: `Order #${transaction.orderId}`,
+            amount: Number(transaction.amount ?? 0),
+            total: Number(transaction.amount ?? 0),
+            status: String(transaction.status || '').toLowerCase(),
+            date: transaction.createdAt,
+            orderId: String(transaction.orderId ?? ''),
+            handledBy: transaction.handledByUsername,
+          })),
+        ),
+      providesTags: ['Finance'],
+    }),
+    getExpenses: builder.query<Transaction[], { startDate?: string; endDate?: string } | void>({
+      query: (params) => ({
+        url: 'expenses',
+        params: params || undefined,
+      }),
+      transformResponse: (response: any) =>
+        (Array.isArray(response) ? response : []).map((expense: any) => ({
+          id: String(expense.id),
+          type: 'expense',
+          description: expense.description,
+          amount: Number(expense.amount ?? 0),
+          total: Number(expense.amount ?? 0),
+          status: 'approved',
+          date: expense.dateIncurred,
+        })),
       providesTags: ['Finance'],
     }),
     createExpense: builder.mutation<Transaction, Partial<Transaction>>({
@@ -97,6 +137,7 @@ export const {
   useGetFinanceSummaryQuery,
   useGetRevenueExpenseReportQuery,
   useGetTransactionsQuery,
+  useGetExpensesQuery,
   useCreateExpenseMutation,
   useUpdateExpenseStatusMutation,
   useGetAccountsReceivableQuery,

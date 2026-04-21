@@ -9,7 +9,6 @@ import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
 import { useGetAuditLogsQuery, AuditLog } from "../../audit/api/auditApi";
 import {
-	useUploadProductsCsvMutation,
 	useUpdateRestockRequestStatusMutation,
 	useCreateWarehouseMutation,
 	useUpdateWarehouseMutation,
@@ -81,8 +80,6 @@ export default function GlobalInventoryHub() {
 	});
 
 	// API Mutations
-	const [uploadProductsCsv, { isLoading: isUploadingProducts }] =
-		useUploadProductsCsvMutation();
 	const [createWarehouse] = useCreateWarehouseMutation();
 	const [updateWarehouse] = useUpdateWarehouseMutation();
 	const [updateRestockStatus] = useUpdateRestockRequestStatusMutation();
@@ -111,16 +108,8 @@ export default function GlobalInventoryHub() {
 	};
 
 	const handleProductCsvUpload = async (file: File) => {
-		try {
-			await uploadProductsCsv(file).unwrap();
-			toast.success("Product CSV imported");
-			setIsProductImportOpen(false);
-		} catch (err: any) {
-			toast.error(
-				err?.data?.message || err?.message || "Failed to import product CSV",
-			);
-			throw err;
-		}
+		toast.info("CSV import is not available in the current API.");
+		throw new Error("CSV import is not supported by the current API.");
 	};
 
 	const handleApproveRestock = async (id: string) => {
@@ -203,7 +192,9 @@ export default function GlobalInventoryHub() {
 						setIsWarehouseModalOpen(true);
 					}}
 					onExportReport={handleExportPDF}
-					onImportCsv={() => setIsProductImportOpen(true)}
+					onImportCsv={() =>
+						toast.info("CSV import is not available in the current API.")
+					}
 					filteredProducts={filteredProducts}
 					restockRequests={restockRequests}
 					transactions={transactions}
@@ -285,7 +276,7 @@ export default function GlobalInventoryHub() {
 				isProductImportOpen={isProductImportOpen}
 				setIsProductImportOpen={setIsProductImportOpen}
 				handleProductCsvUpload={handleProductCsvUpload}
-				isUploadingProducts={isUploadingProducts}
+				isUploadingProducts={false}
 			/>
 
 			<AuditLogDrawer

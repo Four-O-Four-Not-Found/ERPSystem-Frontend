@@ -1,19 +1,10 @@
-import {
-	Package,
-	RotateCcw,
-	Pencil,
-	Trash2,
-	Plus,
-	Check,
-	X,
-	ShoppingBag,
-} from "lucide-react";
+import { Package, Pencil, Trash2, ShoppingBag } from "lucide-react";
 import { ProductView, ProductStatus } from "../../../core/types/inventory";
 import { InventoryTableProps } from "./InventoryTable.types";
 import { DataTable, Column } from "../../../app/components/ui/DataTable";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { Badge } from "../../../core/styles/Surfaces.styles";
-import { Button, IconButton } from "../../../core/styles/Controls.styles";
+import { IconButton } from "../../../core/styles/Controls.styles";
 import { cn } from "../../../app/components/ui/utils";
 
 const getStatusColor = (s: ProductStatus) =>
@@ -147,17 +138,9 @@ export default function InventoryTable({
 				<div
 					className={cn("flex flex-col gap-1", row.is_deleted && "opacity-40")}
 				>
-					{row.status === "approved" ? (
-						<Badge variant={getStatusColor(row.stock_status) as any}>
-							{getStatusLabel(row.stock_status)}
-						</Badge>
-					) : (
-						<Badge
-							variant={row.status === "pending" ? "warning" : "danger"}
-						>
-							{row.status === "pending" ? "Pending Admin" : "Rejected"}
-						</Badge>
-					)}
+					<Badge variant={getStatusColor(row.stock_status) as any}>
+						{getStatusLabel(row.stock_status)}
+					</Badge>
 				</div>
 			),
 		},
@@ -168,33 +151,7 @@ export default function InventoryTable({
 				<div className="flex justify-end items-center gap-3">
 					{!row.is_deleted ? (
 						<>
-							{isAdmin && row.status === "pending" && (
-								<div className="flex items-center gap-1.5 pr-2 border-r border-border mr-1.5">
-									<IconButton
-										variant="success"
-										size="sm"
-										onClick={(e) => {
-											e.stopPropagation();
-											if (onApproveProduct) onApproveProduct(row.product_id);
-										}}
-										title="Approve Resource"
-									>
-										<Check size={14} />
-									</IconButton>
-									<IconButton
-										variant="danger"
-										size="sm"
-										onClick={(e) => {
-											e.stopPropagation();
-											if (onRejectProduct) onRejectProduct(row.product_id);
-										}}
-										title="Reject Proposal"
-									>
-										<X size={14} />
-									</IconButton>
-								</div>
-							)}
-							{(isAdmin || isInventoryManager) && row.status === "approved" && (
+							{(isAdmin || isInventoryManager) && (
 								<IconButton
 									variant="secondary"
 									size="sm"
@@ -232,20 +189,7 @@ export default function InventoryTable({
 								</IconButton>
 							)}
 						</>
-					) : (
-						<Button
-							variant="primary"
-							size="sm"
-							onClick={(e) => {
-								e.stopPropagation();
-								onRestoreProduct(row.product_id);
-							}}
-							title="Restore Registry"
-						>
-							<Plus size={14} />
-							Restore
-						</Button>
-					)}
+					) : null}
 				</div>
 			),
 		},

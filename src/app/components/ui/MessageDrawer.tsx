@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import SlidePanel from "./SlidePanel";
-import { useGetSupplierMessagesQuery } from "../../../features/suppliers/api/supplierApi";
 import { useGetNotificationsQuery, useMarkAsReadMutation } from "../../../core/api/notificationApi";
 
 interface MessageDrawerProps {
@@ -21,12 +20,7 @@ interface MessageDrawerProps {
 }
 
 const MessageDrawer: React.FC<MessageDrawerProps> = ({ isOpen, onClose }) => {
-  const [activeFilter, setActiveFilter] = React.useState<'all' | 'suppliers' | 'alerts'>('all');
-  
-  // Real API integration
-  const { data: supplierMessages = [], isLoading: isSuppliersLoading } = useGetSupplierMessagesQuery(1, { 
-    skip: !isOpen 
-  });
+  const [activeFilter, setActiveFilter] = React.useState<'all' | 'alerts'>('all');
 
   const { data: systemNotifications = [], isLoading: isNotificationsLoading } = useGetNotificationsQuery(undefined, {
     skip: !isOpen
@@ -34,14 +28,11 @@ const MessageDrawer: React.FC<MessageDrawerProps> = ({ isOpen, onClose }) => {
 
   const [markAsRead] = useMarkAsReadMutation();
 
-  const isLoading = isSuppliersLoading || isNotificationsLoading;
+  const isLoading = isNotificationsLoading;
 
   const filteredMessages = React.useMemo(() => {
-    if (activeFilter === 'suppliers') return supplierMessages;
     if (activeFilter === 'alerts') return systemNotifications;
-    // Combine for 'all'
     const combined = [
-        ...supplierMessages.map((m: any) => ({ ...m, source: 'supplier' })),
         ...systemNotifications.map((n: any) => ({ 
             id: n.notification_id,
             isRead: n.is_read,
@@ -54,8 +45,10 @@ const MessageDrawer: React.FC<MessageDrawerProps> = ({ isOpen, onClose }) => {
             linkTo: n.link_to
         }))
     ];
-    return combined.sort((a, b) => new Date(b.sentAt || b.created_at).getTime() - new Date(a.sentAt || a.created_at).getTime());
-  }, [activeFilter, supplierMessages, systemNotifications]);
+    return combined.sort(
+      (a, b) => new Date(b.sentAt).getTime() - new Date(a.sentAt).getTime(),
+    );
+  }, [activeFilter, systemNotifications]);
 
   return (
     <SlidePanel 
@@ -67,7 +60,7 @@ const MessageDrawer: React.FC<MessageDrawerProps> = ({ isOpen, onClose }) => {
       <div className="flex flex-col h-full bg-slate-50/30">
         {/* Filter Tabs */}
         <div className="flex bg-slate-100 p-1 rounded-xl gap-1 mb-6 border border-slate-200">
-            {['all', 'suppliers', 'alerts'].map((f) => (
+            {['all', 'alerts'].map((f) => (
                 <button 
                   key={f}
                   onClick={() => setActiveFilter(f as any)}

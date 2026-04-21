@@ -8,8 +8,6 @@ import {
 } from "react";
 import {
 	staffApi,
-	useRefreshMutation,
-	useLogoutMutation,
 } from "../features/users/api/staffApi";
 import { auditApi } from "../features/audit/api/auditApi";
 import { setMemoryToken } from "../core/api/baseApi";
@@ -119,35 +117,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	const [isInitialized, setIsInitialized] = useState(false);
 	const [createAuditLog] = auditApi.useCreateAuditLogMutation();
 	const [loginApi] = staffApi.useLoginMutation();
-	const [refreshApi] = useRefreshMutation();
-	const [logoutApi] = useLogoutMutation();
-
-	// Silent Refresh on Mount
 	useEffect(() => {
 		const initAuth = async () => {
-			const storedUser = window.localStorage.getItem(AUTH_STORAGE_KEY);
-			if (storedUser) {
-				try {
-					// We have a session in storage, try to re-validate it
-					await refreshApi().unwrap();
-					// Success: setMemoryToken is handled in the staffApi / baseApi logic 
-					// or explicitly here if needed. 
-					// Note: Our refreshApi returns { token }, which setMemoryToken uses.
-				} catch (err: any) {
-					// Only log out if it's a definitive authentication failure (401/403)
-					// If it's a network error (status 0 or 500), we might want to keep the user 
-					// and let the next request retry or show a connection error.
-					if (err?.status === 401 || err?.status === 403) {
-						setUser(null);
-						window.localStorage.removeItem(AUTH_STORAGE_KEY);
-					}
-				}
-			}
 			setIsInitialized(true);
 		};
 
 		initAuth();
-	}, [refreshApi]);
+	}, []);
 
 	useEffect(() => {
 		const syncCheck = () => {
@@ -297,10 +273,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 				table_name: "Staff",
 				record_id: user.staff_id,
 			});
-			// Inform the server to clear secure cookies
-			logoutApi().catch((err) =>
-				console.warn("Server-side logout failed:", err),
-			);
 		}
 		setUser(null);
 		setMemoryToken(null);

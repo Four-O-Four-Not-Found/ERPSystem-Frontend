@@ -12,7 +12,6 @@ import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
 import { DataTable } from "../../../app/components/ui/DataTable";
 import { useGetAuditLogsQuery, AuditLog } from "../../audit/api/auditApi";
 import {
-	useGetAllSupplierMessagesQuery,
 	useGetPurchaseOrderByIdQuery,
 } from "../api/supplierApi";
 import SupplierTable from "../components/SupplierTable";
@@ -25,7 +24,6 @@ import { toast } from "sonner";
 
 // Decoupled Components
 import SupplierOverview from "../components/SupplierOverview";
-import SupplierComms from "../components/SupplierComms";
 import POManifestDrawer from "../components/POManifestDrawer";
 import SupplierModals from "../components/SupplierModals";
 
@@ -58,10 +56,6 @@ export default function ProcurementPage() {
 		null,
 	);
 
-	// Real supplier messages from DB
-	const { data: messages = [], isLoading: messagesLoading } =
-		useGetAllSupplierMessagesQuery();
-
 	// Real PO items from DB
 	const { data: selectedPO, isLoading: poItemsLoading } =
 		useGetPurchaseOrderByIdQuery(selectedPOId as string, {
@@ -74,19 +68,13 @@ export default function ProcurementPage() {
 	});
 
 	const vendorSummary = useMemo(() => {
-		const totalSpend = performanceList.reduce(
-			(acc: any, p: any) => acc + (p.total_spend || 0),
+		const totalSpend = allPurchaseOrders.reduce(
+			(acc: any, po: any) => acc + Number(po.total_amount || 0),
 			0,
 		);
-		const avgDelivery =
-			performanceList.length > 0
-				? performanceList.reduce(
-						(acc: any, p: any) => acc + (p.avg_delivery_days || 0),
-						0,
-					) / performanceList.length
-				: 0;
+		const avgDelivery = 0;
 		const activePOs = allPurchaseOrders.filter(
-			(po: any) => po.status !== "received" && po.status !== "cancelled",
+			(po: any) => po.status !== "received",
 		).length;
 
 		return [
@@ -111,24 +99,7 @@ export default function ProcurementPage() {
 				status: "AVERAGE",
 			},
 		];
-	}, [suppliers, allPurchaseOrders, performanceList]);
-
-	const handleReplyToMessage = (message: any) => {
-		const supplier = suppliers.find(
-			(item: any) => item.supplier_id === message.supplier_id,
-		);
-		if (!supplier?.email) {
-			toast.error("No supplier email is available for this message.");
-			return;
-		}
-		const subject = encodeURIComponent(
-			`Re: Supplier Message ${String(message.message_id).slice(0, 8)}`,
-		);
-		const body = encodeURIComponent(
-			`\n\n--- Original message ---\n${message.message_body || ""}`,
-		);
-		window.location.href = `mailto:${supplier.email}?subject=${subject}&body=${body}`;
-	};
+	}, [suppliers, allPurchaseOrders]);
 
 	const tabs = [
 		{
@@ -175,18 +146,6 @@ export default function ProcurementPage() {
 						item_count: (o.order_items || []).length,
 					}))}
 					onOrderClick={(id) => setSelectedPOId(id)}
-				/>
-			),
-		},
-		{
-			id: "communications",
-			label: "Supplier Comms",
-			icon: MessageSquare,
-			content: (
-				<SupplierComms
-					messages={messages}
-					isLoading={messagesLoading}
-					onReply={handleReplyToMessage}
 				/>
 			),
 		},

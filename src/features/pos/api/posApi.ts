@@ -15,14 +15,61 @@ export const posApi = baseApi.injectEndpoints({
                     pageSize: params.pageSize
                 },
             }),
-            transformResponse: normalizePaginatedResponse<Order>,
+            transformResponse: (response: any) =>
+                normalizePaginatedResponse<Order>(
+                    (Array.isArray(response) ? response : []).map((order: any) => ({
+                        order_id: String(order.id),
+                        order_type:
+                            String(order.orderType || '').toLowerCase() === 'delivery'
+                                ? 'delivery'
+                                : 'instore',
+                        payment_status: (
+                            String(order.paymentStatus || '').toLowerCase() === 'pending'
+                                ? 'pending'
+                                : String(order.paymentStatus || '').toLowerCase() === 'refunded'
+                                    ? 'refunded'
+                                    : 'paid'
+                        ) as Order['payment_status'],
+                        fulfillment_warehouse_id: 0,
+                        cashier_id: String(order.cashierId),
+                        subtotal: Number(order.subtotal ?? 0),
+                        tax_amount: Number(order.tax ?? 0),
+                        delivery_fee: 0,
+                        total_amount: Number(order.totalAmount ?? 0),
+                        is_void: !!order.isArchived,
+                        created_at: order.createdAt,
+                        updated_at: order.createdAt,
+                        is_deleted: !!order.isArchived,
+                        order_items: (order.items || []).map((item: any, index: number) => ({
+                            item_id: index,
+                            order_id: String(order.id),
+                            product_id: item.productId,
+                            quantity: Number(item.quantity ?? 0),
+                            unit_price: Number(item.unitPrice ?? 0),
+                            line_total: Number(item.totalPrice ?? 0),
+                        })),
+                    })),
+                ),
             providesTags: ['POS'],
         }),
         createTransaction: builder.mutation<Order, Partial<Order>>({
             query: (order: Partial<Order>) => ({
                 url: 'orders',
                 method: 'POST',
-                body: order,
+                body: {
+                    orderType: order.order_type === 'delivery' ? 'Delivery' : 'InStore',
+                    cashierId: Number(order.cashier_id ?? 0),
+                    subtotal: order.subtotal ?? 0,
+                    tax: order.tax_amount ?? 0,
+                    totalAmount: order.total_amount ?? 0,
+                    paymentStatus: String(order.payment_status || 'paid'),
+                    items: (order.order_items || []).map((item) => ({
+                        productId: item.product_id,
+                        quantity: item.quantity,
+                        unitPrice: item.unit_price,
+                        totalPrice: item.line_total ?? item.unit_price * item.quantity,
+                    })),
+                },
             }),
             invalidatesTags: ['POS', 'Inventory'],
         }),

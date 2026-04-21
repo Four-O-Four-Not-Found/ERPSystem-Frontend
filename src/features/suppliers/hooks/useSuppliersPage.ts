@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { useAppSelector } from "../../../app/store";
 import { useGetProductsQuery } from "../../inventory/api/inventoryApi";
-import { useGetSuppliersQuery, Supplier, useGetPurchaseOrdersQuery, useGetSupplierPerformanceQuery, useCreateSupplierMutation, useUpdateSupplierMutation } from "../api/supplierApi";
+import { useGetSuppliersQuery, Supplier, useGetPurchaseOrdersQuery, useCreateSupplierMutation, useUpdateSupplierMutation } from "../api/supplierApi";
 import { toast } from "sonner";
 import { sanitizeObject } from "../../../core/utils/sanitization";
 
@@ -9,12 +9,11 @@ export function useSuppliersPage() {
     const { data: suppliersData, isLoading: suppliersLoading } = useGetSuppliersQuery({ pageNumber: 1, pageSize: 50 });
     const { data: productsData } = useGetProductsQuery({ pageNumber: 1, pageSize: 200 });
     const { data: allPOsData, isLoading: posLoading } = useGetPurchaseOrdersQuery();
-    const { data: performanceData } = useGetSupplierPerformanceQuery();
     
     const suppliers = suppliersData?.data || [];
     const products = productsData?.data || [];
     const purchaseOrdersData = allPOsData || [];
-    const performanceList = performanceData || [];
+    const performanceList: any[] = [];
 
     const [selectedSupplierId, setSelectedSupplierId] = useState<number | null>(null);
     const [searchQuery, setSearchQuery] = useState("");
@@ -81,7 +80,7 @@ export function useSuppliersPage() {
     , [selectedSupplierId, suppliers]);
 
     const selectedPerformance = useMemo(() => 
-        performanceList.find((p: any) => p.supplier_id === selectedSupplierId) ?? null
+        null
     , [selectedSupplierId, performanceList]);
 
     const linkedProductsCount = useMemo(() => 

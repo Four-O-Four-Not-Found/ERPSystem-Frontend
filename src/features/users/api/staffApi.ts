@@ -27,9 +27,21 @@ export const staffApi = baseApi.injectEndpoints({
 		}),
 		createStaff: builder.mutation<Staff, Partial<Staff>>({
 			query: (body: Partial<Staff>) => ({
-				url: "auth/register",
+				url: "users",
 				method: "POST",
-				body,
+				body: {
+					username: body.email?.split("@")[0] || "user",
+					email: body.email,
+					password: (body as any).password || "Waresense2026!",
+					role:
+						String(body.staff_type || "cashier").toLowerCase() === "admin"
+							? "Admin"
+							: String(body.staff_type || "cashier").toLowerCase() === "inventory_manager"
+								? "InventoryManager"
+								: String(body.staff_type || "cashier").toLowerCase() === "logistics"
+									? "Driver"
+									: "Cashier",
+				},
 			}),
 			invalidatesTags: ["Staff"],
 		}),
@@ -37,15 +49,25 @@ export const staffApi = baseApi.injectEndpoints({
 			query: ({ id, staff }: { id: string; staff: Staff }) => ({
 				url: `users/${id}`,
 				method: "PUT",
-				body: { ...staff, staff_id: id, staffId: id },
+				body: {
+					username: staff.email?.split("@")[0] || `user${id}`,
+					email: staff.email,
+					role:
+						String(staff.staff_type || "cashier").toLowerCase() === "admin"
+							? "Admin"
+							: String(staff.staff_type || "cashier").toLowerCase() === "inventory_manager"
+								? "InventoryManager"
+								: String(staff.staff_type || "cashier").toLowerCase() === "logistics"
+									? "Driver"
+									: "Cashier",
+				},
 			}),
 			invalidatesTags: ["Staff"],
 		}),
 		toggleStaffStatus: builder.mutation<Staff, { id: string; status?: string }>({
-			query: ({ id, status }: { id: string; status?: string }) => ({
-				url: `users/${id}/status`,
-				method: "PATCH",
-				params: status ? { nextStatus: status } : undefined,
+			query: ({ id }: { id: string; status?: string }) => ({
+				url: `users/${id}`,
+				method: "DELETE",
 			}),
 			invalidatesTags: ["Staff"],
 		}),
@@ -68,33 +90,6 @@ export const staffApi = baseApi.injectEndpoints({
 				body: credentials,
 			}),
 		}),
-		refresh: builder.mutation<{ token: string }, void>({
-			query: () => ({
-				url: "staff/refresh",
-				method: "POST",
-			}),
-		}),
-		logout: builder.mutation<{ message: string }, void>({
-			query: () => ({
-				url: "staff/logout",
-				method: "POST",
-			}),
-		}),
-		updateProfile: builder.mutation<void, any>({
-			query: (body: any) => ({
-				url: "staff/profile",
-				method: "PUT",
-				body,
-			}),
-			invalidatesTags: ["Staff"],
-		}),
-		changePassword: builder.mutation<void, any>({
-			query: (body: any) => ({
-				url: "staff/password",
-				method: "POST",
-				body,
-			}),
-		}),
 	}),
 });
 
@@ -105,8 +100,4 @@ export const {
 	useToggleStaffStatusMutation,
 	useUploadStaffCsvMutation,
 	useLoginMutation,
-	useRefreshMutation,
-	useLogoutMutation,
-	useUpdateProfileMutation,
-	useChangePasswordMutation,
 } = staffApi;

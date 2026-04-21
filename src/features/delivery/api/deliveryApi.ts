@@ -26,6 +26,25 @@ export const deliveryApi = baseApi.injectEndpoints({
                 url: 'deliveries',
                 params: { status: 'pending' },
             }),
+            transformResponse: (response: any) =>
+                (Array.isArray(response) ? response : []).map((delivery: any) => ({
+                    delivery_info_id: delivery.id,
+                    order_id: String(delivery.orderId),
+                    recipient: `Order #${delivery.orderId}`,
+                    location: delivery.address,
+                    phone: '',
+                    delivery_status:
+                        String(delivery.status || '').toLowerCase() === 'pending'
+                            ? 'pending'
+                            : String(delivery.status || '').toLowerCase() === 'delivered'
+                                ? 'delivered'
+                                : String(delivery.status || '').toLowerCase() === 'failed'
+                                    ? 'failed'
+                                    : 'in_transit',
+                    priority: 'normal',
+                    driver: String(delivery.driverId),
+                    created_at: delivery.createdAt,
+                })),
             providesTags: ['POS', 'Delivery' as any],
         }),
         getAllDeliveries: builder.query<DeliveryTicket[], { driver?: string } | void>({
@@ -33,6 +52,25 @@ export const deliveryApi = baseApi.injectEndpoints({
                 url: 'deliveries',
                 params: params || undefined
             }),
+            transformResponse: (response: any) =>
+                (Array.isArray(response) ? response : []).map((delivery: any) => ({
+                    delivery_info_id: delivery.id,
+                    order_id: String(delivery.orderId),
+                    recipient: `Order #${delivery.orderId}`,
+                    location: delivery.address,
+                    phone: '',
+                    delivery_status:
+                        String(delivery.status || '').toLowerCase() === 'pending'
+                            ? 'pending'
+                            : String(delivery.status || '').toLowerCase() === 'delivered'
+                                ? 'delivered'
+                                : String(delivery.status || '').toLowerCase() === 'failed'
+                                    ? 'failed'
+                                    : 'in_transit',
+                    priority: 'normal',
+                    driver: String(delivery.driverId),
+                    created_at: delivery.createdAt,
+                })),
             providesTags: ['POS', 'Delivery' as any],
         }),
         updateDeliveryStatus: builder.mutation<void, { order_id: string; status: string }>({
