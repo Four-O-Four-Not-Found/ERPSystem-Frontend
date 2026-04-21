@@ -1,6 +1,5 @@
 import React from 'react';
 import { 
-  FileText, 
   Truck, 
   PackageCheck, 
   Plus, 
@@ -14,7 +13,7 @@ interface PurchaseOrder {
   id: string;
   supplier_name: string;
   total_amount: number;
-  status: 'draft' | 'ordered' | 'received';
+  status: 'pending' | 'received';
   date: string;
   item_count: number;
 }
@@ -84,9 +83,7 @@ const POColumn: React.FC<POColumnProps> = ({ title, status, orders, icon, colorC
              {/* Progress indicator at bottom */}
              <div className="absolute bottom-0 left-4 right-4 h-1 rounded-full bg-slate-50 overflow-hidden transform translate-y-1/2">
                 <div className={`h-full opacity-50 ${
-                  status === 'received' ? 'bg-emerald-500 w-full' : 
-                  status === 'ordered' ? 'bg-blue-500 w-2/3' : 
-                  'bg-orange-500 w-1/3'
+                  status === 'received' ? 'bg-emerald-500 w-full' : 'bg-blue-500 w-1/2'
                 }`} />
              </div>
           </div>
@@ -109,13 +106,12 @@ interface POKanbanBoardProps {
 
 const POKanbanBoard: React.FC<POKanbanBoardProps> = ({ orders, onOrderClick }) => {
   const columns: { title: string; status: PurchaseOrder['status']; icon: any; color: string }[] = [
-    { title: 'Draft Vouchers', status: 'draft', icon: <FileText size={16} />, color: 'bg-orange-50 text-orange-600 border border-orange-100' },
-    { title: 'In Transit', status: 'ordered', icon: <Truck size={16} />, color: 'bg-blue-50 text-blue-600 border border-blue-100' },
+    { title: 'Pending', status: 'pending', icon: <Truck size={16} />, color: 'bg-blue-50 text-blue-600 border border-blue-100' },
     { title: 'Received', status: 'received', icon: <PackageCheck size={16} />, color: 'bg-emerald-50 text-emerald-600 border border-emerald-100' }
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 h-full pb-8">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 h-full pb-8">
       {columns.map((col) => (
         <POColumn 
           key={col.status}

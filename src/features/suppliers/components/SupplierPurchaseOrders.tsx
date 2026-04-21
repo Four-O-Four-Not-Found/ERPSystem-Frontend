@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Search, ArrowUpDown, ChevronDown, Plus } from "lucide-react";
+import { Search, ArrowUpDown } from "lucide-react";
 
 import { PurchaseOrder } from "../../../core/types/supplier";
 
@@ -58,13 +58,14 @@ export default function SupplierPurchaseOrders({
               className="pl-10 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-900 outline-none focus:border-blue-400 transition-all w-full sm:w-48"
             />
           </div>
-          <button 
-            onClick={onCreateVoucher}
-            className="flex items-center gap-2 px-6 py-2 rounded-xl bg-blue-600 text-white text-xs font-black uppercase tracking-widest shadow-lg shadow-blue-100 active:scale-95 transition-all h-9"
-          >
-            <Plus size={16} />
-            Create
-          </button>
+          {onCreateVoucher ? (
+            <button 
+              onClick={onCreateVoucher}
+              className="flex items-center gap-2 px-6 py-2 rounded-xl bg-blue-600 text-white text-xs font-black uppercase tracking-widest shadow-lg shadow-blue-100 active:scale-95 transition-all h-9"
+            >
+              Create
+            </button>
+          ) : null}
         </div>
       </div>
 
@@ -105,7 +106,7 @@ export default function SupplierPurchaseOrders({
                   </td>
                   <td className="px-8 py-5 font-black text-slate-900 text-sm">{po.order_items.length} <span className="text-[10px] text-slate-300">ROWS</span></td>
                   <td className="px-8 py-5 text-sm font-black text-slate-700">{new Date(po.created_at).toLocaleDateString()}</td>
-                  <td className="px-8 py-5 text-sm font-black text-slate-900">₱ {(po.total_amount / 100).toFixed(2)}</td>
+                  <td className="px-8 py-5 text-sm font-black text-slate-900">₱ {Number(po.total_amount || 0).toLocaleString()}</td>
                   <td className="px-8 py-5">
                     <span className={`inline-flex rounded-full px-3 py-1.5 text-[10px] font-black uppercase tracking-widest ${
                         isReceived ? "bg-emerald-50 text-emerald-600 border border-emerald-100" : "bg-blue-50 text-blue-600 border border-blue-100 animate-pulse"

@@ -51,10 +51,11 @@ export const supplierApi = baseApi.injectEndpoints({
             providesTags: (result, error, id) => [{ type: 'Suppliers', id }],
         }),
         restock: builder.mutation<any, { id: number; request: any }>({
-            query: ({ id, request }) => ({
-                url: `suppliers/${id}/restock`,
-                method: 'POST',
-                body: request,
+            queryFn: async () => ({
+                error: {
+                    status: 405,
+                    data: { message: 'Restock is handled through restock requests in the backup API.' },
+                } as any,
             }),
             invalidatesTags: ['Suppliers', 'Inventory'],
         }),

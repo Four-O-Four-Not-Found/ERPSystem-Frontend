@@ -49,38 +49,123 @@ export interface RecentActivity {
 export const dashboardApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getDashboardStats: builder.query<DashboardStats, void>({
-      query: () => 'dashboard/summary',
-      transformResponse: (response: any) => ({
-        revenue_today: Number(response.totalRevenue ?? 0),
-        orders_today: Number(response.totalSales ?? 0),
-        low_stock_items: Number(response.lowStockInventoryCount ?? 0),
-        net_profit_today: Number(response.totalProfitLoss ?? 0),
-        total_revenue: Number(response.totalRevenue ?? 0),
-        total_expenses: Number(response.totalExpenses ?? 0),
-        net_profit: Number(response.totalProfitLoss ?? 0),
-        cash_balance: Number(response.totalRevenue ?? 0) - Number(response.totalExpenses ?? 0),
-        accounts_receivable: 0,
-        accounts_payable: 0,
-        revenue_change: '0%',
-        orders_change: '0%',
-        stock_change: '0%',
-        profit_change: '0%',
-        pending_restock_requests: 0,
-        inbound_purchase_orders: Number(response.numberOfPurchaseOrders ?? 0),
-        warehouses_count: 0,
-        products_count: 0,
-        walk_in_revenue_today: 0,
-        delivery_revenue_today: 0,
-      }),
+      async queryFn(_arg, _api, _extraOptions, fetchWithBQ) {
+        const [summaryResult, restockResult, warehouseResult, productResult, orderResult] =
+          await Promise.all([
+            fetchWithBQ('dashboard/summary'),
+            fetchWithBQ('restockrequests'),
+            fetchWithBQ('warehouses'),
+            fetchWithBQ('products'),
+            fetchWithBQ('orders'),
+          ]);
+
+        if (summaryResult.error) {
+          return { error: summaryResult.error };
+        }
+
+        const summary = summaryResult.data as any;
+        const restockRequests = Array.isArray(restockResult.data)
+          ? (restockResult.data as any[])
+          : [];
+        const warehouses = Array.isArray(warehouseResult.data)
+          ? (warehouseResult.data as any[])
+          : [];
+        const products = Array.isArray(productResult.data)
+          ? (productResult.data as any[])
+          : [];
+        const orders = Array.isArray(orderResult.data)
+          ? (orderResult.data as any[])
+          : [];
+
+        const now = new Date();
+        const isToday = (value?: string) => {
+          if (!value) return false;
+          const date = new Date(value);
+          return (
+            date.getFullYear() === now.getFullYear() &&
+            date.getMonth() === now.getMonth() &&
+            date.getDate() === now.getDate()
+          );
+        };
+
+        const todayOrders = orders.filter((order) => isToday(order.createdAt));
+        const walkInRevenueToday = todayOrders
+          .filter((order) => String(order.orderType || '').toLowerCase() !== 'delivery')
+          .reduce((sum, order) => sum + Number(order.totalAmount ?? 0), 0);
+        const deliveryRevenueToday = todayOrders
+          .filter((order) => String(order.orderType || '').toLowerCase() === 'delivery')
+          .reduce((sum, order) => sum + Number(order.totalAmount ?? 0), 0);
+
+        return {
+          data: {
+            revenue_today: walkInRevenueToday + deliveryRevenueToday,
+            orders_today: Number(summary.totalSales ?? 0),
+            low_stock_items: Number(summary.lowStockInventoryCount ?? 0),
+            net_profit_today: walkInRevenueToday + deliveryRevenueToday,
+            total_revenue: Number(summary.totalRevenue ?? 0),
+            total_expenses: Number(summary.totalExpenses ?? 0),
+            net_profit: Number(summary.totalProfitLoss ?? 0),
+            cash_balance:
+              Number(summary.totalRevenue ?? 0) - Number(summary.totalExpenses ?? 0),
+            accounts_receivable: 0,
+            accounts_payable: 0,
+            revenue_change: '0%',
+            orders_change: '0%',
+            stock_change: '0%',
+            profit_change: '0%',
+            pending_restock_requests: restockRequests.filter(
+              (request) => String(request.status || '').toLowerCase() === 'pending',
+            ).length,
+            inbound_purchase_orders: Number(summary.numberOfPurchaseOrders ?? 0),
+            warehouses_count: warehouses.filter((warehouse) => !warehouse.isArchived).length,
+            products_count: products.filter((product) => !product.isArchived).length,
+            walk_in_revenue_today: walkInRevenueToday,
+            delivery_revenue_today: deliveryRevenueToday,
+          },
+        };
+      },
       providesTags: ['Dashboard'],
     }),
     getRecentActivity: builder.query<RecentActivity, void>({
-      queryFn: async () => ({
-        data: {
-          recent_transactions: [],
-          low_stock_items: [],
-        },
-      }),
+      async queryFn(_arg, _api, _extraOptions, fetchWithBQ) {
+        const [ordersResult, inventoriesResult] = await Promise.all([
+          fetchWithBQ('orders'),
+          fetchWithBQ('inventories'),
+        ]);
+
+        const orders = Array.isArray(ordersResult.data) ? (ordersResult.data as any[]) : [];
+        const inventories = Array.isArray(inventoriesResult.data)
+          ? (inventoriesResult.data as any[])
+          : [];
+
+        return {
+          data: {
+            recent_transactions: [...orders]
+              .sort(
+                (a, b) =>
+                  new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime(),
+              )
+              .slice(0, 5)
+              .map((order) => ({
+                id: String(order.id),
+                customer: order.cashierUsername ?? `Order #${order.id}`,
+                amount: Number(order.totalAmount ?? 0),
+                status: String(order.paymentStatus || '').toLowerCase(),
+                time: order.createdAt,
+              })),
+            low_stock_items: inventories
+              .filter((item) => Number(item.quantity ?? 0) <= 5)
+              .slice(0, 5)
+              .map((item) => ({
+                sku: item.productSku ?? 'N/A',
+                name: item.productName ?? 'Unknown Product',
+                stock: Number(item.quantity ?? 0),
+                min: 5,
+                warehouse: item.warehouseName ?? 'Unknown Warehouse',
+              })),
+          },
+        };
+      },
       providesTags: ['Dashboard', 'Inventory', 'POS'],
     }),
   }),

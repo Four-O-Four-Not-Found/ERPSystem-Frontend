@@ -62,7 +62,44 @@ export const financeApi = baseApi.injectEndpoints({
       providesTags: ['Finance'],
     }),
     getRevenueExpenseReport: builder.query<FinanceChartEntry[], void>({
-      query: () => 'finance/reports/revenue-expenses',
+      async queryFn(_arg, _api, _extraOptions, fetchWithBQ) {
+        const [transactionsResult, expensesResult] = await Promise.all([
+          fetchWithBQ('transactions'),
+          fetchWithBQ('expenses'),
+        ]);
+
+        const transactions = Array.isArray(transactionsResult.data)
+          ? (transactionsResult.data as any[])
+          : [];
+        const expenses = Array.isArray(expensesResult.data)
+          ? (expensesResult.data as any[])
+          : [];
+        const buckets = new Map<string, FinanceChartEntry>();
+
+        const getBucket = (dateValue?: string) => {
+          const date = new Date(dateValue ?? Date.now());
+          const month = date.toLocaleString('en-US', { month: 'short', year: '2-digit' });
+          const current = buckets.get(month) ?? { month, revenue: 0, expenses: 0, profit: 0 };
+          buckets.set(month, current);
+          return current;
+        };
+
+        transactions.forEach((transaction) => {
+          const bucket = getBucket(transaction.createdAt);
+          bucket.revenue += Number(transaction.amount ?? 0);
+          bucket.profit = bucket.revenue - bucket.expenses;
+        });
+
+        expenses.forEach((expense) => {
+          const bucket = getBucket(expense.dateIncurred ?? expense.createdAt);
+          bucket.expenses += Number(expense.amount ?? 0);
+          bucket.profit = bucket.revenue - bucket.expenses;
+        });
+
+        return {
+          data: Array.from(buckets.values()).sort((a, b) => a.month.localeCompare(b.month)),
+        };
+      },
       providesTags: ['Finance'],
     }),
     getTransactions: builder.query<PaginatedResponse<Transaction>, PaginationParams>({
@@ -107,27 +144,43 @@ export const financeApi = baseApi.injectEndpoints({
       providesTags: ['Finance'],
     }),
     createExpense: builder.mutation<Transaction, Partial<Transaction>>({
-      query: (expense) => ({
-        url: 'expenses',
-        method: 'POST',
-        body: expense,
+      queryFn: async () => ({
+        error: {
+          status: 405,
+          data: { message: 'The backup API exposes read-only expense data.' },
+        } as any,
       }),
       invalidatesTags: ['Finance'],
     }),
     updateExpenseStatus: builder.mutation<void, { id: string | number; status: string }>({
-      query: ({ id, status }) => ({
-        url: `expenses/${id}/status`,
-        method: 'PUT',
-        body: { status },
+      queryFn: async () => ({
+        error: {
+          status: 405,
+          data: { message: 'Expense approval endpoints are not available in the backup API.' },
+        } as any,
       }),
       invalidatesTags: ['Finance'],
     }),
     getAccountsReceivable: builder.query<Receivable[], void>({
-      query: () => 'finance/receivables',
+      queryFn: async () => ({ data: [] }),
       providesTags: ['Finance'],
     }),
     getAccountsPayable: builder.query<Payable[], void>({
-      query: () => 'finance/payables',
+      async queryFn(_arg, _api, _extraOptions, fetchWithBQ) {
+        const expensesResult = await fetchWithBQ('expenses');
+        const expenses = Array.isArray(expensesResult.data) ? (expensesResult.data as any[]) : [];
+
+        return {
+          data: expenses.map((expense) => ({
+            id: String(expense.id),
+            description: expense.description ?? 'Inventory Restock',
+            amount: Number(expense.amount ?? 0),
+            due_date: expense.dateIncurred ?? expense.createdAt,
+            source: expense.supplierName ?? expense.warehouseName ?? 'Operations',
+            status: 'recorded',
+          })),
+        };
+      },
       providesTags: ['Finance'],
     }),
   }),

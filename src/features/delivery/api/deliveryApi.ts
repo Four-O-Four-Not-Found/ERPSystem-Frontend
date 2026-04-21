@@ -74,11 +74,46 @@ export const deliveryApi = baseApi.injectEndpoints({
             providesTags: ['POS', 'Delivery' as any],
         }),
         updateDeliveryStatus: builder.mutation<void, { order_id: string; status: string }>({
-            query: ({ order_id, status }) => ({
-                url: `deliveries/${order_id}`,
-                method: 'PUT',
-                body: { status },
-            }),
+            async queryFn({ order_id, status }, _api, _extraOptions, fetchWithBQ) {
+                const deliveriesResult = await fetchWithBQ('deliveries');
+                const deliveries = Array.isArray(deliveriesResult.data)
+                    ? (deliveriesResult.data as any[])
+                    : [];
+                const delivery = deliveries.find(
+                    (item) => String(item.orderId) === String(order_id),
+                );
+
+                if (!delivery) {
+                    return {
+                        error: {
+                            status: 404,
+                            data: { message: `Delivery for order ${order_id} was not found.` },
+                        } as any,
+                    };
+                }
+
+                const updateResult = await fetchWithBQ({
+                    url: `deliveries/${delivery.id}`,
+                    method: 'PUT',
+                    body: {
+                        status:
+                            status === 'delivered'
+                                ? 'Delivered'
+                                : status === 'failed'
+                                    ? 'Failed'
+                                    : status === 'in_transit'
+                                        ? 'InTransit'
+                                        : 'Pending',
+                        address: delivery.address,
+                    },
+                });
+
+                if (updateResult.error) {
+                    return { error: updateResult.error };
+                }
+
+                return { data: undefined };
+            },
             async onQueryStarted({ order_id, status }, { dispatch, queryFulfilled }) {
                 try {
                     await queryFulfilled;
@@ -87,10 +122,11 @@ export const deliveryApi = baseApi.injectEndpoints({
             invalidatesTags: ['POS', 'Delivery' as any],
         }),
         assignDriver: builder.mutation<void, { order_id: string; driver_id: string }>({
-            query: ({ order_id, driver_id }) => ({
-                url: `deliveries/${order_id}/assign`,
-                method: 'PATCH',
-                body: { driver_id },
+            queryFn: async () => ({
+                error: {
+                    status: 405,
+                    data: { message: 'Driver assignment is not exposed by the backup API.' },
+                } as any,
             }),
             invalidatesTags: ['POS', 'Delivery' as any],
         }),
