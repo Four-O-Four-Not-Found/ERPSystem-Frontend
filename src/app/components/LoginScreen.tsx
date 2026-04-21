@@ -83,7 +83,7 @@ export default function LoginScreen() {
 	const [featureSetIndex, setFeatureSetIndex] = useState(0);
 
 	const { data: staffData, isLoading: staffLoading } = useGetStaffQuery({
-		pageSize: 100,
+		pageSize: 500,
 		pageNumber: 1,
 	});
 
@@ -331,7 +331,7 @@ export default function LoginScreen() {
 									<div className="space-y-5">
 										<div className="space-y-2">
 											<label className="ml-1 text-[10px] font-black uppercase tracking-[0.25em] text-white/78">
-												Staff Identifier
+												Staff ID
 											</label>
 											<div className="group relative">
 												<User
@@ -352,7 +352,7 @@ export default function LoginScreen() {
 															placeholder={
 																staffLoading
 																	? "SYNCHRONIZING..."
-																	: "SELECT PROFILE"
+																	: "SELECT STAFF ID"
 															}
 														/>
 													</SelectTrigger>

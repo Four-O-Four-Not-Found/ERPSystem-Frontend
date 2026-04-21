@@ -99,6 +99,7 @@ export default function ExpensesPage({
                         pageSize={ledgerSize}
                         onPageChange={setLedgerPage}
                         onPageSizeChange={setLedgerSize}
+                        totalItems={expenseTransactions.length}
 					/>
 				</Tabs.Content>
 				<Tabs.Content
@@ -145,7 +146,7 @@ export default function ExpensesPage({
 							<StandardDetailRow>
 								<span className="label">Timestamp</span>
 								<span className="value">
-									{new Date(selectedExpense.created_at).toLocaleString()}
+									{new Date(selectedExpense.date).toLocaleString()}
 								</span>
 							</StandardDetailRow>
 						</UnifiedCard>

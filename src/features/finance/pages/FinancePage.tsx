@@ -190,11 +190,11 @@ export default function FinancePage() {
 							data={accountsPayable}
 							columns={[
 								{
-									header: "VENDOR ENTITY",
-									accessorKey: "vendor",
+									header: "SOURCE",
+									accessorKey: "source",
 									cell: ({ row }: any) => (
 										<span className="text-[10px] font-black text-foreground uppercase tracking-tight">
-											{row.vendor}
+											{row.source}
 										</span>
 									),
 								},
@@ -204,6 +204,15 @@ export default function FinancePage() {
 									cell: ({ row }: any) => (
 										<span className="text-[10px] font-bold text-mutedForeground uppercase tracking-widest">
 											{row.due_date}
+										</span>
+									),
+								},
+								{
+									header: "DETAIL",
+									accessorKey: "description",
+									cell: ({ row }: any) => (
+										<span className="text-[10px] font-bold text-mutedForeground">
+											{row.description}
 										</span>
 									),
 								},
