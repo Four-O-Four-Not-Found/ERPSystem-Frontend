@@ -119,7 +119,45 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	const [loginApi] = staffApi.useLoginMutation();
 	useEffect(() => {
 		const initAuth = async () => {
-			setIsInitialized(true);
+			const refreshToken = window.localStorage.getItem("waresense-refresh-token");
+			const storedUser = window.localStorage.getItem(AUTH_STORAGE_KEY);
+
+			if (refreshToken && storedUser) {
+				try {
+					// Attempt bootstrap refresh to restore session
+					const baseUrl = import.meta.env.VITE_API_URL || "https://localhost:7259/api";
+					const result = await fetch(`${baseUrl}/staff/refresh`, {
+						method: "POST",
+						headers: { "Content-Type": "application/json" },
+						body: JSON.stringify({ refresh_token: refreshToken })
+					});
+
+					if (result.ok) {
+						const data = await result.json();
+						const newToken = data.token || data.Token;
+						
+						if (newToken) {
+							setMemoryToken(newToken);
+							if (data.refresh_token || data.RefreshToken) {
+								window.localStorage.setItem("waresense-refresh-token", data.refresh_token || data.RefreshToken);
+							}
+							console.log("[Auth] Bootstrap refresh success. Token synced.");
+						} else {
+							console.warn("[Auth] Bootstrap succeeded but no token returned.");
+						}
+					} else {
+						console.warn("[Auth] Bootstrap refresh failed. Status:", result.status);
+						window.localStorage.removeItem("waresense-refresh-token");
+					}
+				} catch (error) {
+					console.error("[Auth] Bootstrap refresh network error:", error);
+				}
+			} else {
+				console.log("[Auth] No session found to restore.");
+			}
+			
+			// Small delay to ensure memoryToken is flushed to baseApi state
+			setTimeout(() => setIsInitialized(true), 10);
 		};
 
 		initAuth();
@@ -227,6 +265,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 			};
 
 			setMemoryToken(bearerToken);
+			if (response.refresh_token || response.RefreshToken) {
+				window.localStorage.setItem("waresense-refresh-token", response.refresh_token || response.RefreshToken);
+			}
 			setUser(nextUser);
 			window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
 

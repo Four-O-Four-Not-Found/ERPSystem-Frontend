@@ -1,23 +1,42 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import type { BaseQueryFn, FetchArgs, FetchBaseQueryError, BaseQueryApi } from "@reduxjs/toolkit/query";
+import type {
+	BaseQueryFn,
+	FetchArgs,
+	FetchBaseQueryError,
+	BaseQueryApi,
+} from "@reduxjs/toolkit/query";
 import { API_BASE_URL } from "./config";
 
-let memoryToken: string | null = null;
+// Use a module-level variable for speed, but sync with window for cross-module reliability
+let memoryToken: string | null = (window as any)._waresense_token || null;
 
 export const setMemoryToken = (token: string | null) => {
+	console.log(`[API] Token sync: ${token ? "SET" : "CLEARED"}`);
 	memoryToken = token;
+	(window as any)._waresense_token = token;
+	if (token) {
+		localStorage.setItem("waresense-access-token", token);
+	} else {
+		localStorage.removeItem("waresense-access-token");
+	}
 };
 
 const rawBaseQuery = fetchBaseQuery({
 	baseUrl: API_BASE_URL,
-	credentials: "include",
 	prepareHeaders: (headers: Headers, { endpoint }: { endpoint: string }) => {
-		if (endpoint === "login") {
-			return headers;
-		}
+		if (endpoint === "login") return headers;
 
-		if (memoryToken) {
-			headers.set("authorization", `Bearer ${memoryToken}`);
+		// DIRECT STORAGE RETRIEVAL (The most robust way)
+		const token = 
+			localStorage.getItem("waresense-access-token") ||
+			(window as any)._waresense_token || 
+			memoryToken;
+
+		if (token) {
+			console.log(`[API] => ${endpoint}: Attaching Bearer token from storage`);
+			headers.set("Authorization", `Bearer ${token}`);
+		} else {
+			console.error(`[API] !! ${endpoint}: No Token Found in storage or memory`);
 		}
 		return headers;
 	},
@@ -25,7 +44,11 @@ const rawBaseQuery = fetchBaseQuery({
 
 export const baseApi = createApi({
 	reducerPath: "baseApi",
-	baseQuery: (async (args: string | FetchArgs, api: BaseQueryApi, extraOptions: any) => {
+	baseQuery: (async (
+		args: string | FetchArgs,
+		api: BaseQueryApi,
+		extraOptions: any,
+	) => {
 		let result = await rawBaseQuery(args, api, extraOptions);
 
 		// Handle 400 Bad Request
@@ -46,15 +69,21 @@ export const baseApi = createApi({
 				);
 
 				// Call the refresh endpoint
+				const refreshToken = localStorage.getItem("waresense-refresh-token");
 				const refreshResult = await rawBaseQuery(
-					{ url: "staff/refresh", method: "POST" },
+					{
+						url: "staff/refresh",
+						method: "POST",
+						body: { refresh_token: refreshToken },
+					},
 					api,
 					extraOptions,
 				);
 
 				if (refreshResult.data) {
 					// Success: store new token and retry original request
-					const newToken = (refreshResult.data as any).token;
+					const data = refreshResult.data as any;
+					const newToken = data.token || data.Token;
 					setMemoryToken(newToken);
 
 					// Retry original request with new token

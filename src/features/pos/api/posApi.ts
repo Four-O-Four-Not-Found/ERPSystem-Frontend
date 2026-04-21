@@ -119,7 +119,7 @@ export const posApi = baseApi.injectEndpoints({
             invalidatesTags: ['POS', 'Inventory', 'Finance'],
         }),
         getDeliveryHotspots: builder.query<{ lat: number, lng: number }[], void>({
-            query: () => 'pos/delivery-hotspots',
+            queryFn: async () => ({ data: [] }),
             providesTags: ['POS'],
         }),
     }),

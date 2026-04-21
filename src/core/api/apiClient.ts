@@ -1,12 +1,15 @@
 import { ApiError } from "./types";
 
-const BASE_URL = "https://waresense-fcfvgzhgfxf3evd3.eastasia-01.azurewebsites.net/api";
+const BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  "https://waresense-fcfvgzhgfxf3evd3.eastasia-01.azurewebsites.net/api";
 
 async function handleResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
     if (response.status === 401) {
       if (window.location.pathname !== "/login") {
         localStorage.removeItem("token");
+        localStorage.removeItem("waresense-access-token");
         localStorage.removeItem("waresense-auth");
         window.location.replace("/login");
       }
@@ -29,7 +32,9 @@ function getHeaders(): HeadersInit {
     "Content-Type": "application/json",
   };
 
-  const token = localStorage.getItem("token");
+  const token =
+    localStorage.getItem("waresense-access-token") ||
+    localStorage.getItem("token");
   if (token) {
     headers["Authorization"] = `Bearer ${token}`;
   }

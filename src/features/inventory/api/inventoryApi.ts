@@ -25,7 +25,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 			}),
 			transformResponse: (response: any) =>
 				normalizePaginatedResponse<Product>(
-					(Array.isArray(response) ? response : []).map((product: any) => ({
+					(response?.data ?? (Array.isArray(response) ? response : [])).map((product: any) => ({
 						product_id: product.id,
 						sku: product.sku,
 						product_name: product.name,
@@ -243,7 +243,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 			}),
 			transformResponse: (response: any) =>
 				normalizePaginatedResponse<RestockRequest>(
-					(Array.isArray(response) ? response : []).map((request: any) => ({
+					(response?.data ?? (Array.isArray(response) ? response : [])).map((request: any) => ({
 						request_id: String(request.id),
 						inventory_id: Number(request.inventoryId ?? 0),
 						product_id: Number(request.productId ?? 0),

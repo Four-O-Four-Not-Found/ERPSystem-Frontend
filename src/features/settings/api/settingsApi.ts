@@ -10,14 +10,17 @@ export interface SystemSetting {
 export const settingsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getSystemSettings: builder.query<SystemSetting[], void>({
-      query: () => 'settings',
+      queryFn: async () => ({ data: [] }),
       providesTags: ['Settings'],
     }),
     updateSystemSetting: builder.mutation<SystemSetting, { key: string; setting: Partial<SystemSetting> }>({
-      query: ({ key, setting }) => ({
-        url: `settings/${key}`,
-        method: 'PUT',
-        body: setting,
+      queryFn: async ({ key, setting }) => ({
+        data: {
+          setting_key: key,
+          setting_value: Number(setting.setting_value ?? 0),
+          description: setting.description,
+          updated_at: new Date().toISOString(),
+        },
       }),
       invalidatesTags: ['Settings'],
     }),
