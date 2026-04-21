@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useAppSelector, useAppDispatch } from "../../../app/store";
 import { 
     addToCart as addToCartAction, 
@@ -7,6 +7,7 @@ import {
     clearCart,
 } from "../redux/posSlice";
 import { useGetProductsQuery } from "../../inventory/api/inventoryApi";
+import { useGetWarehousesQuery } from "../../inventory/api/inventoryApi";
 import { 
     useGetTransactionHistoryQuery, 
     useCreateTransactionMutation,
@@ -20,6 +21,7 @@ import { sanitizeObject } from "../../../core/utils/sanitization";
 export function usePOSPage() {
     const dispatch = useAppDispatch();
     const { data: productsData, isLoading: inventoryLoading } = useGetProductsQuery({ pageNumber: 1, pageSize: 200 });
+    const { data: warehousesData } = useGetWarehousesQuery();
     const { data: historyData, isLoading: historyLoading } = useGetTransactionHistoryQuery({ pageNumber: 1, pageSize: 20 });
     const { cart, loading: posLoading } = useAppSelector((state) => state.pos);
     const { taxConfiguration } = useAppSelector((state) => state.finance);
@@ -33,8 +35,15 @@ export function usePOSPage() {
     const [amountReceived, setAmountReceived] = useState("");
     const [paymentError, setPaymentError] = useState("");
     const [showVoidModal, setShowVoidModal] = useState(false);
+    const [selectedWarehouseId, setSelectedWarehouseId] = useState<number | null>(null);
 
     const products = productsData?.data || [];
+
+    useEffect(() => {
+        if (!selectedWarehouseId && warehousesData?.length) {
+            setSelectedWarehouseId(warehousesData[0].warehouse_id);
+        }
+    }, [selectedWarehouseId, warehousesData]);
 
     // Derived values
     const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
@@ -117,11 +126,14 @@ export function usePOSPage() {
         try {
             // Sanitize delivery data if it exists
             const sanitizedDelivery = deliveryData ? sanitizeObject(deliveryData) : null;
+            const fulfillmentWarehouseId = Number(
+                sanitizedDelivery?.warehouse_id || selectedWarehouseId || 1,
+            );
 
             const orderData: any = {
                 order_type: pendingOrderType,
                 payment_status: "paid",
-                fulfillment_warehouse_id: 1, // Defaulting to Main Storefront Warehouse
+                fulfillment_warehouse_id: fulfillmentWarehouseId,
                 cashier_id: cashierId,
                 subtotal,
                 tax_amount: tax,
@@ -137,6 +149,16 @@ export function usePOSPage() {
             };
 
             if (pendingOrderType === "delivery" && sanitizedDelivery) {
+                if (
+                    !sanitizedDelivery.recipient ||
+                    !sanitizedDelivery.phone ||
+                    !sanitizedDelivery.location ||
+                    !sanitizedDelivery.driver
+                ) {
+                    toast.error("Complete delivery recipient, location, and driver assignment first");
+                    return;
+                }
+
                 orderData.delivery_information = {
                     recipient: sanitizedDelivery.recipient,
                     phone: sanitizedDelivery.phone,
@@ -146,6 +168,7 @@ export function usePOSPage() {
                     gas_price_at_time: 62.5,
                     driver: sanitizedDelivery.driver,
                     additional_notes: sanitizedDelivery.additional_notes,
+                    preferred_time: sanitizedDelivery.preferred_time,
                     delivery_status: "pending",
                     latitude: sanitizedDelivery.latitude,
                     longitude: sanitizedDelivery.longitude
@@ -191,6 +214,9 @@ export function usePOSPage() {
         setPaymentError,
         showVoidModal,
         setShowVoidModal,
+        warehouses: warehousesData || [],
+        selectedWarehouseId,
+        setSelectedWarehouseId,
         handleAddToCart,
         getAvailableStocks,
         handleCheckout,

@@ -11,10 +11,13 @@ interface DeliveryFormModalProps {
     distance: string;
     delivery_fee: number;
     driver: string;
+    warehouse_id?: number | string;
     additional_notes: string;
   };
   selectedDateTime: Date | null;
   hotspots?: { lat: number; lng: number }[];
+  drivers?: Array<{ staff_id: string; name: string }>;
+  warehouses?: Array<{ warehouse_id: number; warehouse_name: string }>;
   onFormChange: (form: any) => void;
   onDateTimeChange: (date: Date | null) => void;
   onSubmit: (e: React.FormEvent) => void;
@@ -27,6 +30,8 @@ export default function DeliveryFormModal({
   form,
   selectedDateTime,
   hotspots,
+  drivers = [],
+  warehouses = [],
   onFormChange,
   onDateTimeChange,
   onSubmit,
@@ -76,13 +81,35 @@ export default function DeliveryFormModal({
                             </div>
                             <div className="relative">
                                 <Truck className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                                <input 
-                                    required 
+                                <select
+                                    required
                                     value={form.driver}
                                     onChange={(e) => onFormChange({ ...form, driver: e.target.value })}
-                                    placeholder="Assigned Driver"
-                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50/50 py-3.5 pl-11 pr-4 text-sm font-medium outline-none transition-all focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-400/5 placeholder:text-slate-300"
-                                />
+                                    className="w-full appearance-none rounded-2xl border border-slate-200 bg-slate-50/50 py-3.5 pl-11 pr-4 text-sm font-medium outline-none transition-all focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-400/5"
+                                >
+                                    <option value="">Assign Driver</option>
+                                    {drivers.map((driver) => (
+                                        <option key={driver.staff_id} value={driver.staff_id}>
+                                            {driver.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="relative">
+                                <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                                <select
+                                    required
+                                    value={form.warehouse_id || ""}
+                                    onChange={(e) => onFormChange({ ...form, warehouse_id: Number(e.target.value) })}
+                                    className="w-full appearance-none rounded-2xl border border-slate-200 bg-slate-50/50 py-3.5 pl-11 pr-4 text-sm font-medium outline-none transition-all focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-400/5"
+                                >
+                                    <option value="">Select Fulfillment Warehouse</option>
+                                    {warehouses.map((warehouse) => (
+                                        <option key={warehouse.warehouse_id} value={warehouse.warehouse_id}>
+                                            {warehouse.warehouse_name}
+                                        </option>
+                                    ))}
+                                </select>
                             </div>
                         </div>
                     </div>

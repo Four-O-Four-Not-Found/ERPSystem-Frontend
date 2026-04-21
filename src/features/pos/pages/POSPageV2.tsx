@@ -19,6 +19,7 @@ import VoidReceiptModal from "../components/VoidReceiptModal";
 import { usePOSPage } from "../hooks/usePOSPage";
 import { useAuth } from "../../../app/auth";
 import { useGetDeliveryHotspotsQuery } from "../api/posApi";
+import { useGetStaffQuery } from "../../users/api/staffApi";
 import * as S from "./POSPage.styles";
 import { cn } from "../../../app/components/ui/utils";
 import DeviceGuard from "../../../app/components/layout/DeviceGuard";
@@ -94,7 +95,22 @@ export default function POSTerminalV2() {
 		onClearCart,
 		handleVoidReceipt,
 		recentHistory,
+		warehouses,
+		selectedWarehouseId,
+		setSelectedWarehouseId,
 	} = usePOSPage();
+	const { data: staffData } = useGetStaffQuery({ pageNumber: 1, pageSize: 100 });
+
+	const drivers = useMemo(
+		() =>
+			(staffData?.data || [])
+				.filter((s: any) => s.staff_type === "driver" || s.staff_type === "logistics")
+				.map((s: any) => ({
+					staff_id: s.staff_id,
+					name: `${s.firstname || s.information?.firstname || ""} ${s.lastname || s.information?.lastname || ""}`.trim() || s.staff_id,
+				})),
+		[staffData],
+	);
 
 	useEffect(() => {
 		const checkMobile = () => setIsMobile(window.innerWidth < 1024);
@@ -186,6 +202,14 @@ export default function POSTerminalV2() {
 		setEditReceiptData({ ...editReceiptData, items: newItems });
 		setShowInsertSearch(false);
 		setInsertQuery("");
+	};
+
+	const handlePrintReceipt = () => {
+		if (!editReceiptData) {
+			setReceiptError("Receipt not found");
+			return;
+		}
+		window.print();
 	};
 
 	return (
@@ -400,8 +424,8 @@ export default function POSTerminalV2() {
 						</div>
 						<S.CartFooter className="p-8 bg-slate-50 border-t border-slate-100 shadow-[0_-4px_20px_0_rgba(0,0,0,0.02)]">
 							<div className="flex items-center justify-between mb-6 px-1">
-								<div className="flex items-center gap-2">
-									<Truck size={12} className="text-slate-400" />
+							<div className="flex items-center gap-2">
+								<Truck size={12} className="text-slate-400" />
 									<span className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">
 										Order Protocol
 									</span>
@@ -413,6 +437,18 @@ export default function POSTerminalV2() {
 									{pendingOrderType || "Standard Pick-up"}
 								</button>
 							</div>
+							<select
+								value={selectedWarehouseId || ""}
+								onChange={(e) => setSelectedWarehouseId(Number(e.target.value))}
+								className="mt-4 w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-900 outline-none"
+							>
+								<option value="">Select Warehouse</option>
+								{warehouses.map((warehouse: any) => (
+									<option key={warehouse.warehouse_id} value={warehouse.warehouse_id}>
+										{warehouse.warehouse_name}
+									</option>
+								))}
+							</select>
 							<button
 								onClick={handleCheckout}
 								className="w-full py-5 rounded-xl bg-slate-900 text-white font-black text-[11px] uppercase tracking-[0.2em] shadow-xl hover:bg-black transition-all active:scale-[0.98] flex items-center justify-center gap-3"
@@ -511,10 +547,20 @@ export default function POSTerminalV2() {
 						form={deliveryForm}
 						selectedDateTime={deliveryDateTime}
 						hotspots={hotspotsData}
+						drivers={drivers}
+						warehouses={warehouses.map((warehouse: any) => ({
+							warehouse_id: warehouse.warehouse_id,
+							warehouse_name: warehouse.warehouse_name,
+						}))}
 						onFormChange={setDeliveryForm}
 						onDateTimeChange={setDeliveryDateTime}
 						onSubmit={(e) => {
 							e.preventDefault();
+							setDeliveryForm((prev) => ({
+								...prev,
+								preferred_time: deliveryDateTime?.toISOString(),
+								warehouse_id: prev.warehouse_id || selectedWarehouseId || 0,
+							}));
 							setShowDeliveryForm(false);
 							setShowPaymentModal(true);
 						}}
@@ -538,11 +584,10 @@ export default function POSTerminalV2() {
 						onInsertItem={handleInsertItem}
 						onVoid={() => handleVoidReceipt(receiptSearchId)}
 						onClose={() => setShowVoidModal(false)}
-						taxPercentage={taxPercentage} onSelectReceipt={function (receipt: any): void {
-							throw new Error("Function not implemented.");
-						} } onPrint={function (): void {
-							throw new Error("Function not implemented.");
-						} }					/>
+						taxPercentage={taxPercentage}
+						onSelectReceipt={(receipt: any) => handleReceiptSearch(receipt.id)}
+						onPrint={handlePrintReceipt}
+					/>
 				)}
 			</S.POSLayout>
 		</DeviceGuard>

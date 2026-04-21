@@ -1,4 +1,5 @@
 import { baseApi } from "../../../core/api/baseApi";
+import { normalizePaginatedResponse } from "../../../core/api/pagination";
 import { PaginatedResponse, PaginationParams } from "../../../core/api/types";
 import { Order } from "../../../core/types/pos";
 
@@ -14,6 +15,7 @@ export const posApi = baseApi.injectEndpoints({
                     page_size: params.pageSize
                 },
             }),
+            transformResponse: normalizePaginatedResponse<Order>,
             providesTags: ['POS'],
         }),
         createTransaction: builder.mutation<Order, Partial<Order>>({

@@ -12,6 +12,10 @@ import { useAuth } from "../../../app/auth";
 import DeviceGuard from "../../../app/components/layout/DeviceGuard";
 import { Product } from "../../../core/types/inventory";
 import { toast } from "sonner";
+import OrderTypeModal from "../components/OrderTypeModal";
+import DeliveryFormModal from "../components/DeliveryFormModal";
+import { useGetDeliveryHotspotsQuery } from "../api/posApi";
+import { useGetStaffQuery } from "../../users/api/staffApi";
 
 export default function POSTerminalV3() {
 	const { user, logout } = useAuth();
@@ -32,16 +36,46 @@ export default function POSTerminalV3() {
 		handleVoidReceipt,
 		recentHistory,
 		loading,
+		warehouses,
+		selectedWarehouseId,
+		setSelectedWarehouseId,
 	} = usePOSPageV3();
 
 	const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 	const [showPaymentModal, setShowPaymentModal] = useState(false);
+	const [showOrderTypeModal, setShowOrderTypeModal] = useState(false);
+	const [showDeliveryForm, setShowDeliveryForm] = useState(false);
 	const [showHistoryModal, setShowHistoryModal] = useState(false);
+	const [pendingOrderType, setPendingOrderType] = useState<"instore" | "delivery">("instore");
+	const [deliveryDateTime, setDeliveryDateTime] = useState<Date | null>(new Date());
+	const [deliveryForm, setDeliveryForm] = useState({
+		recipient: "",
+		phone: "",
+		location: "",
+		distance: "",
+		delivery_fee: 0,
+		driver: "",
+		warehouse_id: selectedWarehouseId || 0,
+		additional_notes: "",
+	});
 	const [receiptSearchId, setReceiptSearchId] = useState("");
 	const [receiptError, setReceiptError] = useState("");
 	const [editReceiptData, setEditReceiptData] = useState<any | null>(null);
 	const [showInsertSearch, setShowInsertSearch] = useState(false);
 	const [insertQuery, setInsertQuery] = useState("");
+	const { data: hotspotsData } = useGetDeliveryHotspotsQuery();
+	const { data: staffData } = useGetStaffQuery({ pageNumber: 1, pageSize: 100 });
+
+	const drivers = useMemo(
+		() =>
+			(staffData?.data || [])
+				.filter((s: any) => s.staff_type === "driver" || s.staff_type === "logistics")
+				.map((s: any) => ({
+					staff_id: s.staff_id,
+					name: `${s.firstname || s.information?.firstname || ""} ${s.lastname || s.information?.lastname || ""}`.trim() || s.staff_id,
+				})),
+		[staffData],
+	);
 
 	const handleProductSelect = (product: Product) => {
 		setSelectedProduct(product);
@@ -54,13 +88,32 @@ export default function POSTerminalV3() {
 
 	const handleCheckout = () => {
 		if (cart.length > 0) {
-			setShowPaymentModal(true);
+			setShowOrderTypeModal(true);
 		}
 	};
 
 	const handlePaymentFinalize = () => {
-		handleFinalizeOrder(user?.staff_id || "SYSTEM");
+		handleFinalizeOrder(
+			user?.staff_id || "SYSTEM",
+			pendingOrderType === "delivery"
+				? {
+						...deliveryForm,
+						order_type: "delivery",
+						preferred_time: deliveryDateTime?.toISOString(),
+				  }
+				: { order_type: "instore", warehouse_id: selectedWarehouseId },
+		);
 		setShowPaymentModal(false);
+	};
+
+	const handleOrderTypeSelect = (type: "instore" | "delivery") => {
+		setPendingOrderType(type);
+		setShowOrderTypeModal(false);
+		if (type === "delivery") {
+			setShowDeliveryForm(true);
+			return;
+		}
+		setShowPaymentModal(true);
 	};
 
 	const handleReceiptSearch = (explicitId?: string) => {
@@ -223,6 +276,24 @@ export default function POSTerminalV3() {
 					onLogout={() => logout()}
 				/>
 
+				<div className="border-b border-slate-200 bg-white px-8 py-3">
+					<label className="mb-2 block text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">
+						Fulfillment Warehouse
+					</label>
+					<select
+						value={selectedWarehouseId || ""}
+						onChange={(e) => setSelectedWarehouseId(Number(e.target.value))}
+						className="w-full max-w-sm rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-bold text-slate-900 outline-none focus:border-[#1a4677]"
+					>
+						<option value="">Select warehouse</option>
+						{warehouses.map((warehouse: any) => (
+							<option key={warehouse.warehouse_id} value={warehouse.warehouse_id}>
+								{warehouse.warehouse_name}
+							</option>
+						))}
+					</select>
+				</div>
+
 				<S.MainContent>
 					<ProductCatalogV3
 						products={products}
@@ -258,9 +329,37 @@ export default function POSTerminalV3() {
 				<PaymentModalV3
 					isOpen={showPaymentModal}
 					onClose={() => setShowPaymentModal(false)}
-					total={total}
+					total={total + (pendingOrderType === "delivery" ? deliveryForm.delivery_fee || 0 : 0)}
 					onFinalize={handlePaymentFinalize}
 				/>
+
+				{showOrderTypeModal && (
+					<OrderTypeModal
+						onSelect={handleOrderTypeSelect}
+						onClose={() => setShowOrderTypeModal(false)}
+					/>
+				)}
+
+				{showDeliveryForm && (
+					<DeliveryFormModal
+						form={deliveryForm}
+						selectedDateTime={deliveryDateTime}
+						hotspots={hotspotsData}
+						drivers={drivers}
+						warehouses={warehouses.map((warehouse: any) => ({
+							warehouse_id: warehouse.warehouse_id,
+							warehouse_name: warehouse.warehouse_name,
+						}))}
+						onFormChange={setDeliveryForm}
+						onDateTimeChange={setDeliveryDateTime}
+						onSubmit={(e) => {
+							e.preventDefault();
+							setShowDeliveryForm(false);
+							setShowPaymentModal(true);
+						}}
+						onClose={() => setShowDeliveryForm(false)}
+					/>
+				)}
 
 				{showHistoryModal && (
 					<VoidReceiptModal

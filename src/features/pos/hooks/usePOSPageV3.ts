@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useAppSelector, useAppDispatch } from "../../../app/store";
 import { 
     addToCart as addToCartAction, 
@@ -11,6 +11,7 @@ import {
     setLastTransaction
 } from "../redux/posSlice";
 import { useGetProductsQuery } from "../../inventory/api/inventoryApi";
+import { useGetWarehousesQuery } from "../../inventory/api/inventoryApi";
 import { 
     useGetTransactionHistoryQuery, 
     useCreateTransactionMutation,
@@ -23,14 +24,22 @@ import { toast } from "sonner";
 export function usePOSPageV3() {
     const dispatch = useAppDispatch();
     const { data: productsData, isLoading: inventoryLoading } = useGetProductsQuery({ pageNumber: 1, pageSize: 200 });
+    const { data: warehousesData } = useGetWarehousesQuery();
     const { data: historyData, isLoading: historyLoading } = useGetTransactionHistoryQuery({ pageNumber: 1, pageSize: 100 });
     const { cart, suspendedOrders, lastTransaction } = useAppSelector((state) => state.pos);
     const { taxConfiguration } = useAppSelector((state) => state.finance);
 
     const [amountReceived, setAmountReceived] = useState("");
     const [paymentMethod, setPaymentMethod] = useState<'cash' | 'card' | null>(null);
+    const [selectedWarehouseId, setSelectedWarehouseId] = useState<number | null>(null);
 
     const products = productsData?.data || [];
+
+    useEffect(() => {
+        if (!selectedWarehouseId && warehousesData?.length) {
+            setSelectedWarehouseId(warehousesData[0].warehouse_id);
+        }
+    }, [selectedWarehouseId, warehousesData]);
 
     // Derived values
     const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
@@ -57,18 +66,23 @@ export function usePOSPageV3() {
     const [createTransaction, { isLoading: isCreating }] = useCreateTransactionMutation();
     const [voidTransaction, { isLoading: isVoiding }] = useVoidTransactionMutation();
 
-    const handleFinalizeOrder = async (cashierId: string) => {
+    const handleFinalizeOrder = async (cashierId: string, deliveryData?: any) => {
         if (cart.length === 0) return;
 
         try {
+            const isDelivery = deliveryData?.order_type === "delivery";
+            const fulfillmentWarehouseId = Number(
+                deliveryData?.warehouse_id || selectedWarehouseId || 1,
+            );
             const orderData: Partial<Order> = {
-                order_type: "instore",
+                order_type: isDelivery ? "delivery" : "instore",
                 payment_status: "paid",
-                fulfillment_warehouse_id: 1,
+                fulfillment_warehouse_id: fulfillmentWarehouseId,
                 cashier_id: cashierId,
                 subtotal,
                 tax_amount: tax,
-                total_amount: total,
+                delivery_fee: deliveryData?.delivery_fee || 0,
+                total_amount: total + (deliveryData?.delivery_fee || 0),
                 is_void: false,
                 created_at: new Date().toISOString(),
                 order_items: cart.map(item => ({
@@ -77,6 +91,23 @@ export function usePOSPageV3() {
                     unit_price: item.price
                 }))
             };
+
+            if (isDelivery) {
+                orderData.delivery_information = {
+                    recipient: deliveryData.recipient,
+                    phone: deliveryData.phone,
+                    location: deliveryData.location,
+                    total_weight_kg: 10,
+                    distance_km: Number(deliveryData.distance || 0),
+                    gas_price_at_time: 62.5,
+                    driver: deliveryData.driver,
+                    additional_notes: deliveryData.additional_notes,
+                    preferred_time: deliveryData.preferred_time,
+                    latitude: deliveryData.latitude,
+                    longitude: deliveryData.longitude,
+                    delivery_status: "pending",
+                };
+            }
 
             const result = await createTransaction(orderData).unwrap();
             dispatch(setLastTransaction(result));
@@ -113,6 +144,9 @@ export function usePOSPageV3() {
         setAmountReceived,
         paymentMethod,
         setPaymentMethod,
+        warehouses: warehousesData || [],
+        selectedWarehouseId,
+        setSelectedWarehouseId,
         handleAddToCart,
         onUpdateQuantity: (id: number, delta: number) => dispatch(updateCartQuantity({ product_id: id, delta })),
         onRemoveItem: (id: number) => dispatch(removeFromCart(id)),
