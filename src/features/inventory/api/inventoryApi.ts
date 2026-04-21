@@ -207,7 +207,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 		}),
 		getWarehouseValuations: builder.query<any[], number | void>({
 			query: (warehouseId) => ({
-				url: "/inventory/warehouses/valuations",
+				url: "/inventory/valuations",
 				params: warehouseId ? { warehouse_id: warehouseId } : undefined,
 			}),
 			providesTags: ["Inventory"],

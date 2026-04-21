@@ -32,7 +32,7 @@ export interface Product {
 	price: number;
 	added_by: string;
 	supplier_id: number | null;
-	status: "pending_approval" | "approved" | "rejected";
+	status: "pending" | "approved" | "archived";
 	created_at?: string;
 	is_deleted: boolean;
 	inventory_levels?: InventoryLevel[];
@@ -43,7 +43,7 @@ export interface ProductView extends Product {
 	stock_maximum: number;
 	stock_minimum: number;
 	location_aisle: string;
-	status: "pending_approval" | "approved" | "rejected";
+	status: "pending" | "approved" | "archived";
 	stock_status: ProductStatus;
 	is_deleted: boolean;
 }
@@ -76,7 +76,7 @@ export interface RestockRequest {
 	amount: number;
 	notes: string;
 	requested_by: string;
-	status: "pending" | "approved" | "rejected";
+	status: "pending" | "approved" | "rejected" | "completed" | "received";
 	admin_reason: string | null;
 	date_to_deliver: string | null;
 	requestor_staff_id: string | null;

@@ -8,10 +8,10 @@ export const posApi = baseApi.injectEndpoints({
             query: (params) => ({
                 url: '/pos/history',
                 params: {
-                    searchQuery: params.searchQuery,
-                    filterType: params.filterType,
-                    pageNumber: params.pageNumber,
-                    pageSize: params.pageSize
+                    search_query: params.searchQuery,
+                    filter_type: params.filterType,
+                    page_number: params.pageNumber,
+                    page_size: params.pageSize
                 },
             }),
             providesTags: ['POS'],

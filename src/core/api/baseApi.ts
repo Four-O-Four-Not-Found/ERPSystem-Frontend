@@ -1,4 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { API_BASE_URL } from "./config";
 
 let memoryToken: string | null = null;
 
@@ -7,8 +8,8 @@ export const setMemoryToken = (token: string | null) => {
 };
 
 const rawBaseQuery = fetchBaseQuery({
-	baseUrl: import.meta.env.VITE_API_URL || "http://localhost:5257/api",
-	credentials: 'include',
+	baseUrl: API_BASE_URL,
+	credentials: "include",
 	prepareHeaders: (headers, { endpoint }) => {
 		if (endpoint === "login") {
 			return headers;
@@ -39,7 +40,9 @@ export const baseApi = createApi({
 
 			if (!isLoginPage && !isLoginRequest && !isRefreshRequest) {
 				// Prevent infinite loop if refresh itself fails with 401
-				console.warn("Unauthorized request detected. Attempting silent refresh...");
+				console.warn(
+					"Unauthorized request detected. Attempting silent refresh...",
+				);
 
 				// Call the refresh endpoint
 				const refreshResult = await rawBaseQuery(
@@ -52,7 +55,7 @@ export const baseApi = createApi({
 					// Success: store new token and retry original request
 					const newToken = (refreshResult.data as any).token;
 					setMemoryToken(newToken);
-					
+
 					// Retry original request with new token
 					result = await rawBaseQuery(args, api, extraOptions);
 				} else {
@@ -60,10 +63,10 @@ export const baseApi = createApi({
 					console.error("Refresh failed. Redirecting to login...");
 					setMemoryToken(null);
 					localStorage.removeItem("waresense-auth");
-					
+
 					// Trigger a custom event for the UI to show a "Session Expired" message if desired
 					window.dispatchEvent(new CustomEvent("auth:session-expired"));
-					
+
 					if (window.location.pathname !== "/login") {
 						window.location.href = "/login";
 					}
@@ -73,6 +76,16 @@ export const baseApi = createApi({
 
 		return result;
 	},
-	tagTypes: ["Dashboard", "Finance", "Inventory", "POS", "Suppliers", "Staff", "Settings", "Audit", "Notifications"],
+	tagTypes: [
+		"Dashboard",
+		"Finance",
+		"Inventory",
+		"POS",
+		"Suppliers",
+		"Staff",
+		"Settings",
+		"Audit",
+		"Notifications",
+	],
 	endpoints: () => ({}),
 });

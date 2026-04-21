@@ -1,11 +1,11 @@
+import { API_BASE_URL } from "../core/api/config";
+
 /**
- * Utility to make requests to the live API using the configured VITE_API_URL or a fallback.
+ * Utility to make requests to the live API using the centralized API_BASE_URL.
  * Handles authentication via a hardcoded test token or Supabase session if available.
  */
 export async function liveRequest(endpoint: string, options: RequestInit = {}) {
-  // Use VITE_API_URL from .env if available, otherwise use a fallback
-  const envUrl = (import.meta as any).env?.VITE_API_URL;
-  const baseUrl = envUrl || 'https://opticore-b5bfd7cke0a9aebm.eastasia-01.azurewebsites.net/api';
+  const baseUrl = API_BASE_URL;
   
   // Ensure we don't end up with double slashes or missing slashes between baseUrl and endpoint
   const cleanBaseUrl = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;

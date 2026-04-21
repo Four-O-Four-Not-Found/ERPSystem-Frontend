@@ -4,6 +4,7 @@ import { http, HttpResponse } from "msw";
 import { staffApi } from "../features/users/api/staffApi";
 import { supplierApi } from "../features/suppliers/api/supplierApi";
 import { baseApi } from "../core/api/baseApi";
+import { API_BASE_URL } from "../core/api/config";
 import { configureStore } from "@reduxjs/toolkit";
 
 /**
@@ -12,7 +13,7 @@ import { configureStore } from "@reduxjs/toolkit";
  */
 
 // Use the same URL as the baseApi configuration
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5257/api";
+const API_URL = API_BASE_URL;
 
 const handlers = [
   // Staff Handlers
