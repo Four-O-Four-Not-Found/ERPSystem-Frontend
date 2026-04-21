@@ -98,10 +98,11 @@ export const dashboardApi = baseApi.injectEndpoints({
 
         return {
           data: {
-            revenue_today: walkInRevenueToday + deliveryRevenueToday,
+            revenue_today: Number(summary.walkInRevenueToday ?? 0) + Number(summary.deliveryRevenueToday ?? 0),
             orders_today: Number(summary.totalSales ?? 0),
             low_stock_items: Number(summary.lowStockInventoryCount ?? 0),
-            net_profit_today: walkInRevenueToday + deliveryRevenueToday,
+            net_profit_today:
+              Number(summary.walkInRevenueToday ?? 0) + Number(summary.deliveryRevenueToday ?? 0),
             total_revenue: Number(summary.totalRevenue ?? 0),
             total_expenses: Number(summary.totalExpenses ?? 0),
             net_profit: Number(summary.totalProfitLoss ?? 0),
@@ -113,14 +114,14 @@ export const dashboardApi = baseApi.injectEndpoints({
             orders_change: '0%',
             stock_change: '0%',
             profit_change: '0%',
-            pending_restock_requests: restockRequests.filter(
+            pending_restock_requests: Number(summary.pendingRestockRequests ?? restockRequests.filter(
               (request) => String(request.status || '').toLowerCase() === 'pending',
-            ).length,
+            ).length),
             inbound_purchase_orders: Number(summary.numberOfPurchaseOrders ?? 0),
-            warehouses_count: warehouses.filter((warehouse) => !warehouse.isArchived).length,
-            products_count: products.filter((product) => !product.isArchived).length,
-            walk_in_revenue_today: walkInRevenueToday,
-            delivery_revenue_today: deliveryRevenueToday,
+            warehouses_count: Number(summary.warehousesCount ?? warehouses.filter((warehouse) => !warehouse.isArchived).length),
+            products_count: Number(summary.productsCount ?? products.filter((product) => !product.isArchived).length),
+            walk_in_revenue_today: Number(summary.walkInRevenueToday ?? walkInRevenueToday),
+            delivery_revenue_today: Number(summary.deliveryRevenueToday ?? deliveryRevenueToday),
           },
         };
       },

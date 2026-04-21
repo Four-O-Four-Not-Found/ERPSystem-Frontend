@@ -75,9 +75,9 @@ export const supplierApi = baseApi.injectEndpoints({
             transformResponse: (response: any[]) =>
                 (response || []).map((po) => ({
                     po_id: String(po.id),
-                    supplier_id: 0,
+                    supplier_id: Number(po.supplierId ?? 0),
                     ordered_by: "",
-                    destination_warehouse_id: 0,
+                    destination_warehouse_id: Number(po.warehouseId ?? 0),
                     status: String(po.status || "").toLowerCase() as PurchaseOrderStatus,
                     total_amount: Number(po.actualQuantityReceived ?? po.requestedQuantity ?? 0),
                     requested_quantity: Number(po.requestedQuantity ?? 0),
@@ -90,12 +90,12 @@ export const supplierApi = baseApi.injectEndpoints({
                         ? [{
                             item_id: 0,
                             po_id: String(po.id),
-                            product_id: 0,
+                            product_id: Number(po.productId ?? 0),
                             quantity: Number(po.requestedQuantity),
                             unit_cost: Number(po.actualQuantityReceived ?? po.requestedQuantity ?? 0),
                             total_cost: Number(po.actualQuantityReceived ?? po.requestedQuantity ?? 0),
                             product: po.productName ? {
-                                product_id: 0,
+                                product_id: Number(po.productId ?? 0),
                                 sku: "",
                                 product_name: po.productName,
                                 category: "",
@@ -110,15 +110,15 @@ export const supplierApi = baseApi.injectEndpoints({
                         }]
                         : [],
                     supplier: {
-                        supplier_id: 0,
-                        supplier_name: "Unknown Supplier",
+                        supplier_id: Number(po.supplierId ?? 0),
+                        supplier_name: po.supplierName ?? "Unknown Supplier",
                         contact_person: "",
                         phone_number: "",
                         email: "",
                         status: "active",
                     },
                     destination_warehouse: {
-                        warehouse_id: 0,
+                        warehouse_id: Number(po.warehouseId ?? 0),
                         warehouse_name: po.warehouseName ?? "Unknown Warehouse",
                         location_address: po.warehouseName ?? "Unknown Warehouse",
                         manager_id: null,
@@ -131,9 +131,9 @@ export const supplierApi = baseApi.injectEndpoints({
             query: (id) => `purchaseorders/${id}`,
             transformResponse: (po: any) => ({
                 po_id: String(po.id),
-                supplier_id: 0,
+                supplier_id: Number(po.supplierId ?? 0),
                 ordered_by: "",
-                destination_warehouse_id: 0,
+                destination_warehouse_id: Number(po.warehouseId ?? 0),
                 status: String(po.status || "").toLowerCase() as PurchaseOrderStatus,
                 total_amount: Number(po.actualQuantityReceived ?? po.requestedQuantity ?? 0),
                 requested_quantity: Number(po.requestedQuantity ?? 0),
@@ -146,12 +146,12 @@ export const supplierApi = baseApi.injectEndpoints({
                     ? [{
                         item_id: 0,
                         po_id: String(po.id),
-                        product_id: 0,
+                        product_id: Number(po.productId ?? 0),
                         quantity: Number(po.requestedQuantity),
                         unit_cost: Number(po.actualQuantityReceived ?? po.requestedQuantity ?? 0),
                         total_cost: Number(po.actualQuantityReceived ?? po.requestedQuantity ?? 0),
                         product: po.productName ? {
-                            product_id: 0,
+                            product_id: Number(po.productId ?? 0),
                             sku: "",
                             product_name: po.productName,
                             category: "",
@@ -166,15 +166,15 @@ export const supplierApi = baseApi.injectEndpoints({
                     }]
                     : [],
                 supplier: {
-                    supplier_id: 0,
-                    supplier_name: "Unknown Supplier",
+                    supplier_id: Number(po.supplierId ?? 0),
+                    supplier_name: po.supplierName ?? "Unknown Supplier",
                     contact_person: "",
                     phone_number: "",
                     email: "",
                     status: "active",
                 },
                 destination_warehouse: {
-                    warehouse_id: 0,
+                    warehouse_id: Number(po.warehouseId ?? 0),
                     warehouse_name: po.warehouseName ?? "Unknown Warehouse",
                     location_address: po.warehouseName ?? "Unknown Warehouse",
                     manager_id: null,
