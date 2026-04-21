@@ -1,14 +1,19 @@
 import { baseApi } from "../../../core/api/baseApi";
+import { normalizePaginatedResponse } from "../../../core/api/pagination";
 import { PaginatedResponse, PaginationParams } from "../../../core/api/types";
 import { Staff } from "../../../core/types/auth";
 
 export const staffApi = baseApi.injectEndpoints({
 	endpoints: (builder) => ({
 		getStaff: builder.query<PaginatedResponse<Staff>, PaginationParams>({
-			query: (params) => ({
+			query: ({ pageNumber, pageSize }) => ({
 				url: "/staff",
-				params,
+				params: {
+					page_number: pageNumber,
+					page_size: pageSize,
+				},
 			}),
+			transformResponse: normalizePaginatedResponse<Staff>,
 			providesTags: (result: PaginatedResponse<Staff> | undefined) =>
 				result
 					? [
@@ -32,15 +37,15 @@ export const staffApi = baseApi.injectEndpoints({
 			query: ({ id, staff }) => ({
 				url: `staff/${id}`,
 				method: "PUT",
-				body: staff,
+				body: { ...staff, staff_id: id },
 			}),
 			invalidatesTags: ["Staff"],
 		}),
-		toggleStaffStatus: builder.mutation<Staff, { id: string; nextStatus?: string }>({
-			query: ({ id, nextStatus }) => ({
+		toggleStaffStatus: builder.mutation<Staff, { id: string; status?: string }>({
+			query: ({ id, status }) => ({
 				url: `staff/${id}/status`,
 				method: "PATCH",
-				params: nextStatus ? { nextStatus } : undefined,
+				body: status ? { status } : undefined,
 			}),
 			invalidatesTags: ["Staff"],
 		}),

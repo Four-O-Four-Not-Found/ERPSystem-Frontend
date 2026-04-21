@@ -31,9 +31,10 @@ export function useUsersPage() {
         if (!pagedStaff?.data) return [];
         return pagedStaff.data.map((s: any) => ({
             id: s.staff_id,
-            name: `${s.information?.firstname || ""} ${s.information?.lastname || ""}`.trim(),
+            name: `${s.firstname || s.information?.firstname || ""} ${s.lastname || s.information?.lastname || ""}`.trim(),
+            fullname: `${s.firstname || s.information?.firstname || ""} ${s.lastname || s.information?.lastname || ""}`.trim(),
             email: s.email,
-            phone: s.information?.phone_number || "",
+            phone: s.phone_number || s.information?.phone_number || "",
             role:
                 s.staff_type === "inventory_manager"
                     ? "Inventory Manager"
@@ -60,8 +61,7 @@ export function useUsersPage() {
         setErrors((prev: any) => ({ ...prev, [field]: undefined }));
     };
 
-    const generateTemporaryPassword = () =>
-        `Temp${Math.random().toString(36).slice(-6)}!${Date.now().toString().slice(-4)}`;
+    const generateTemporaryPassword = () => "Waresense2026!";
 
     const normalizePhoneNumber = (value: string) => {
         const digits = (value || "").replace(/\D/g, "");
@@ -102,9 +102,9 @@ export function useUsersPage() {
                 await updateStaff({ id: editingUserId, staff: staffPayload }).unwrap();
                 toast.success("User updated successfully");
             } else {
-                const createdStaff = await createStaff(staffPayload).unwrap();
+                await createStaff(staffPayload).unwrap();
                 setGeneratedCredentials({
-                    staffId: createdStaff.staff_id,
+                    staffId: "Assigned by API",
                     name: `${formValues.firstname} ${formValues.lastname}`.trim(),
                     email: formValues.email,
                     password: temporaryPassword,
@@ -138,7 +138,7 @@ export function useUsersPage() {
 
     const onArchiveUser = async (userId: string) => {
         try {
-            await toggleStatus({ id: userId, nextStatus: "archived" }).unwrap();
+            await toggleStatus({ id: userId, status: "inactive" }).unwrap();
             toast.success("User archived successfully");
         } catch (err) {
             toast.error("Failed to archive user");

@@ -1,4 +1,5 @@
 import { baseApi } from "../../../core/api/baseApi";
+import { normalizePaginatedResponse } from "../../../core/api/pagination";
 import { PaginatedResponse, PaginationParams } from "../../../core/api/types";
 
 export interface FinanceSummary {
@@ -55,10 +56,14 @@ export const financeApi = baseApi.injectEndpoints({
       providesTags: ['Finance'],
     }),
     getTransactions: builder.query<PaginatedResponse<Transaction>, PaginationParams>({
-      query: (params) => ({
+      query: ({ pageNumber, pageSize }) => ({
         url: '/finance/transactions',
-        params,
+        params: {
+          page_number: pageNumber,
+          page_size: pageSize,
+        },
       }),
+      transformResponse: normalizePaginatedResponse<Transaction>,
       providesTags: ['Finance'],
     }),
     createExpense: builder.mutation<Transaction, Partial<Transaction>>({

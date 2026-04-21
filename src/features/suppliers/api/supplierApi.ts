@@ -1,4 +1,5 @@
 import { baseApi } from "../../../core/api/baseApi";
+import { normalizePaginatedResponse } from "../../../core/api/pagination";
 import { PaginatedResponse, PaginationParams } from "../../../core/api/types";
 import { Supplier, PurchaseOrder, PurchaseOrderItem, SupplierPerformance } from "../../../core/types/supplier";
 
@@ -7,10 +8,14 @@ export type { Supplier, PurchaseOrder, PurchaseOrderItem };
 export const supplierApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
         getSuppliers: builder.query<PaginatedResponse<Supplier>, PaginationParams>({
-      query: (params) => ({
+      query: ({ pageNumber, pageSize }) => ({
         url: '/suppliers',
-        params,
+        params: {
+          page_number: pageNumber,
+          page_size: pageSize,
+        },
       }),
+      transformResponse: normalizePaginatedResponse<Supplier>,
       providesTags: (result: PaginatedResponse<Supplier> | undefined) =>
         result
           ? [
@@ -53,10 +58,87 @@ export const supplierApi = baseApi.injectEndpoints({
         }),
         getPurchaseOrders: builder.query<PurchaseOrder[], void>({
             query: () => '/purchase-orders',
+            transformResponse: (response: any[]) =>
+                (response || []).map((po) => ({
+                    po_id: po.po_id,
+                    supplier_id: po.supplier_id,
+                    ordered_by: po.ordered_by,
+                    destination_warehouse_id: po.warehouse_id,
+                    status: po.status,
+                    total_amount: po.total_amount ?? po.total_cost ?? 0,
+                    created_at: po.created_at,
+                    updated_at: po.updated_at,
+                    received_at: po.received_at,
+                    is_deleted: false,
+                    order_items: po.order_items ?? [],
+                    supplier: po.supplier ?? {
+                        supplier_id: po.supplier_id,
+                        supplier_name: po.supplier_name,
+                        contact_person: "",
+                        phone_number: "",
+                        email: "",
+                        status: "active",
+                    },
+                    destination_warehouse: po.destination_warehouse ?? {
+                        warehouse_id: po.warehouse_id,
+                        warehouse_name: po.warehouse_name,
+                        location_address: po.warehouse_name ?? "",
+                        manager_id: null,
+                        is_active: true,
+                    },
+                })),
             providesTags: ['Suppliers'],
         }),
         getPurchaseOrderById: builder.query<PurchaseOrder, string | number>({
             query: (id) => `/purchase-orders/${id}`,
+            transformResponse: (po: any) => ({
+                po_id: po.po_id,
+                supplier_id: po.supplier_id,
+                ordered_by: po.ordered_by,
+                destination_warehouse_id: po.warehouse_id,
+                status: po.status,
+                total_amount: po.total_amount ?? po.total_cost ?? 0,
+                created_at: po.created_at,
+                updated_at: po.updated_at,
+                received_at: po.received_at,
+                is_deleted: false,
+                order_items: (po.items ?? po.order_items ?? []).map((item: any, index: number) => ({
+                    item_id: item.item_id ?? index,
+                    po_id: item.po_id ?? po.po_id,
+                    product_id: item.product_id,
+                    quantity: item.quantity ?? item.quantity_ordered ?? 0,
+                    unit_cost: item.unit_cost ?? 0,
+                    total_cost: item.total_cost ?? item.line_cost ?? 0,
+                    product: item.product ?? (item.product_name ? {
+                        product_id: item.product_id,
+                        sku: item.product_sku ?? "",
+                        product_name: item.product_name,
+                        category: "",
+                        unit_of_measure: "piece",
+                        weight_kg: 0,
+                        price: 0,
+                        added_by: "",
+                        supplier_id: po.supplier_id,
+                        status: "approved",
+                        is_deleted: false,
+                    } : undefined),
+                })),
+                supplier: po.supplier ?? {
+                    supplier_id: po.supplier_id,
+                    supplier_name: po.supplier_name,
+                    contact_person: "",
+                    phone_number: "",
+                    email: "",
+                    status: "active",
+                },
+                destination_warehouse: po.destination_warehouse ?? {
+                    warehouse_id: po.warehouse_id,
+                    warehouse_name: po.warehouse_name,
+                    location_address: po.warehouse_name ?? "",
+                    manager_id: null,
+                    is_active: true,
+                },
+            }),
             providesTags: (result, error, id) => [{ type: 'Suppliers', id: `PO-${id}` }],
         }),
         createSupplier: builder.mutation<Supplier, Partial<Supplier>>({
@@ -71,7 +153,7 @@ export const supplierApi = baseApi.injectEndpoints({
             query: ({ id, supplier }) => ({
                 url: `/suppliers/${id}`,
                 method: 'PUT',
-                body: supplier,
+                body: { ...supplier, supplier_id: id },
             }),
             invalidatesTags: (result, error, { id }) => [{ type: 'Suppliers', id }, { type: 'Suppliers', id: 'LIST' }],
         }),

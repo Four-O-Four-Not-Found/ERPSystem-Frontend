@@ -1,0 +1,22 @@
+import { PaginatedResponse } from "./types";
+
+type BackendPaginatedResponse<T> = {
+  items?: T[];
+  data?: T[];
+  page_number?: number;
+  page_size?: number;
+  total_records?: number;
+  total_pages?: number;
+};
+
+export function normalizePaginatedResponse<T>(
+  response: BackendPaginatedResponse<T>,
+): PaginatedResponse<T> {
+  return {
+    data: response.data ?? response.items ?? [],
+    page_number: response.page_number ?? 1,
+    page_size: response.page_size ?? (response.data ?? response.items ?? []).length,
+    total_records: response.total_records ?? (response.data ?? response.items ?? []).length,
+    total_pages: response.total_pages ?? 1,
+  };
+}

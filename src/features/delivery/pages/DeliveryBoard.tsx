@@ -38,6 +38,7 @@ import { useGetStaffQuery } from "../../users/api/staffApi";
 
 interface DeliveryItem {
 	id: string;
+	orderId?: string;
 	customer: string;
 	address: string;
 	status: "pending" | "in_transit" | "delivered" | "failed";
@@ -82,7 +83,8 @@ export default function DeliveryBoard() {
 
 	const salesItems: DeliveryItem[] = useMemo(() => {
 		return (deliveriesRaw || []).map((d) => ({
-			id: `DLV-${d.delivery_info_id}`,
+			id: d.order_id,
+			orderId: d.order_id,
 			customer: d.recipient,
 			address: d.location,
 			status: d.delivery_status as any,
@@ -104,9 +106,12 @@ export default function DeliveryBoard() {
 
 	const poItems: DeliveryItem[] = useMemo(() => {
 		return (poRaw || []).map((p) => ({
-			id: `PO-${p.po_id?.toString().substring(0, 8) || "NEW"}`,
+			id: p.po_id || "NEW",
 			customer: p.supplier?.supplier_name || "Unknown Supplier",
-			address: p.destination_warehouse?.location_address || "Warehouse Node",
+			address:
+				p.destination_warehouse?.location_address ||
+				p.destination_warehouse?.warehouse_name ||
+				"Warehouse Node",
 			status:
 				p.status === "ordered"
 					? "in_transit"
@@ -133,15 +138,15 @@ export default function DeliveryBoard() {
 	});
 
 	const drivers = useMemo(() => {
-		return (staffData?.data || []).filter((s) => s.staff_type === "driver");
+		return (staffData?.data || []).filter(
+			(s) => s.staff_type === "driver" || s.staff_type === "logistics",
+		);
 	}, [staffData]);
 
 	const handleUpdateStatus = async (id: string, newStatus: any) => {
 		try {
-			const orderId = id.split("-")[1];
-			// If it's a PO, we might handle it differently, but for sales fulfillment:
-			if (id.startsWith("DLV")) {
-				await updateStatus({ order_id: orderId, status: newStatus }).unwrap();
+			if (activeView === "sales") {
+				await updateStatus({ order_id: id, status: newStatus }).unwrap();
 			}
 		} catch (err) {
 			console.error("Failed to update status", err);
@@ -150,9 +155,8 @@ export default function DeliveryBoard() {
 
 	const handleAssignDriver = async (orderId: string, driverId: string) => {
 		try {
-			const cleanOrderId = orderId.split("-")[1];
 			await assignDriver({
-				order_id: cleanOrderId,
+				order_id: orderId,
 				driver_id: driverId,
 			}).unwrap();
 			setSelectedItem(null);
@@ -315,7 +319,10 @@ export default function DeliveryBoard() {
 									className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2 text-[10px] font-black uppercase"
 									onChange={(e) => {
 										if (e.target.value && selectedItem) {
-											handleAssignDriver(selectedItem.id, e.target.value);
+											handleAssignDriver(
+												selectedItem.orderId || selectedItem.id,
+												e.target.value,
+											);
 										}
 									}}
 									value=""

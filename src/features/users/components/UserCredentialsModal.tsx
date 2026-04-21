@@ -2,7 +2,7 @@ import { X, Mail, Shield, Key, IdCard } from "lucide-react";
 
 interface UserCredentialsModalProps {
   credentials: {
-    staffId: string;
+    staffId?: string;
     name: string;
     email: string;
     password: string;
@@ -45,7 +45,7 @@ export default function UserCredentialsModal({ credentials, onClose }: UserCrede
                 <IdCard size={12} />
                 Staff ID
               </div>
-              <div className="text-sm font-black text-slate-900">{credentials.staffId}</div>
+              <div className="text-sm font-black text-slate-900">{credentials.staffId || "Assigned by API"}</div>
             </div>
             <div className="rounded-[1.5rem] border border-slate-100 bg-slate-50/50 p-5 space-y-1">
               <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">

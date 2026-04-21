@@ -198,9 +198,22 @@ export function useInventoryPage() {
 
 		try {
 			if (editingTarget) {
+				const updatedProductPayload: Partial<Product> = {
+					...editingTarget,
+					product_id: editingTarget.product_id,
+					sku: productPayload.sku,
+					product_name: productPayload.product_name,
+					category: productPayload.category,
+					price: productPayload.price,
+					added_by: productPayload.added_by,
+					supplier_id: productPayload.supplier_id,
+					unit_of_measure: productPayload.unit_of_measure,
+					weight_kg: productPayload.weight_kg,
+				};
+
 				await updateProduct({
 					id: editingTarget.product_id,
-					product: productPayload,
+					product: updatedProductPayload,
 				}).unwrap();
 				toast.success("Product updated");
 			} else {

@@ -1,4 +1,5 @@
 import { baseApi } from "../../../core/api/baseApi";
+import { normalizePaginatedResponse } from "../../../core/api/pagination";
 import {
 	Product,
 	InventoryHistoryEntry,
@@ -22,6 +23,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 					include_archived: includeArchived 
 				},
 			}),
+			transformResponse: normalizePaginatedResponse<Product>,
 			providesTags: (result: PaginatedResponse<Product> | undefined) =>
 				result
 					? [
@@ -74,7 +76,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 			{ id: number; status: "approved" | "rejected" }
 		>({
 			query: ({ id, status }) => ({
-				url: `/inventory/${id}/status`,
+				url: `/inventory/products/${id}/status`,
 				method: "PATCH",
 				body: { status },
 			}),
@@ -92,6 +94,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 					warehouse_id: warehouseId 
 				},
 			}),
+			transformResponse: normalizePaginatedResponse<InventoryHistoryEntry>,
 			providesTags: ["Inventory"],
 		}),
 		getRestockRequests: builder.query<
@@ -112,6 +115,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 					sort_direction: sortDirection,
 				},
 			}),
+			transformResponse: normalizePaginatedResponse<RestockRequest>,
 			providesTags: ["Inventory"],
 		}),
 		createRestockRequest: builder.mutation<
