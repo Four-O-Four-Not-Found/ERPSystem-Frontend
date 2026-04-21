@@ -24,7 +24,13 @@ interface ThemeModeProviderProps {
 export const ThemeModeProvider = ({ children }: ThemeModeProviderProps) => {
 	const [mode, setMode] = useState<ThemeMode>(() => {
 		const saved = localStorage.getItem("theme-mode");
-		return (saved as ThemeMode) || "dark";
+		if (saved === "light" || saved === "dark") {
+			return saved;
+		}
+
+		return window.matchMedia("(prefers-color-scheme: dark)").matches
+			? "dark"
+			: "light";
 	});
 
 	const toggleTheme = () => {
@@ -32,6 +38,14 @@ export const ThemeModeProvider = ({ children }: ThemeModeProviderProps) => {
 		setMode(next);
 		localStorage.setItem("theme-mode", next);
 	};
+
+	useEffect(() => {
+		const root = document.documentElement;
+		root.classList.toggle("dark", mode === "dark");
+		root.dataset.theme = mode;
+		root.style.colorScheme = mode;
+		localStorage.setItem("theme-mode", mode);
+	}, [mode]);
 
 	const theme = mode === "light" ? lightTheme : darkTheme;
 
