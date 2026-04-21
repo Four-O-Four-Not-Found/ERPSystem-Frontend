@@ -45,6 +45,7 @@ interface DeliveryItem {
 	weight: string;
 	driver?: string;
 	phone?: string;
+	additional_notes?: string;
 	distance_km?: number;
 	gas_price?: number;
 	preferred_window?: string;
@@ -89,6 +90,7 @@ export default function DeliveryBoard() {
 			weight: d.total_weight_kg ? `${d.total_weight_kg} kg` : "N/A",
 			driver: d.driver,
 			phone: d.phone,
+			additional_notes: d.additional_notes,
 			distance_km: d.distance_km,
 			gas_price: d.gas_price_at_time,
 			preferred_window: d.preferred_time
@@ -338,15 +340,37 @@ export default function DeliveryBoard() {
 					{selectedItem && (
 						<div className="space-y-6">
 							<div className="p-6 bg-slate-50 rounded-xl border border-slate-100 flex items-center gap-4">
-								<Truck size={20} className="text-slate-400" />
 								<div>
 									<h3 className="text-xs font-black text-slate-900 uppercase tracking-tight truncate max-w-[200px]">
 										{selectedItem.customer}
 									</h3>
-									<p className="text-[9px] font-bold text-slate-400 mt-1">
+									<a 
+										href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(selectedItem.address)}`}
+										target="_blank"
+										rel="noopener noreferrer"
+										className="text-[9px] font-bold text-blue-600 mt-1 hover:underline block"
+										title="Open in Maps"
+									>
 										{selectedItem.address}
-									</p>
+									</a>
+									{selectedItem.additional_notes && (
+										<p className="text-[9px] font-medium text-amber-600 mt-1 italic">
+											Note: {selectedItem.additional_notes}
+										</p>
+									)}
 								</div>
+							</div>
+
+							<div className="flex gap-4">
+								<a 
+									href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(selectedItem.address)}`}
+									target="_blank"
+									rel="noopener noreferrer"
+									className="flex-1 flex items-center justify-center gap-2 py-3 bg-blue-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-blue-500/20 hover:bg-blue-700 transition-all"
+								>
+									<Navigation size={14} />
+									Get Directions
+								</a>
 							</div>
 
 							<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

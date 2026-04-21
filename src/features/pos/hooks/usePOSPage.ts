@@ -145,6 +145,7 @@ export function usePOSPage() {
                     distance_km: Number(sanitizedDelivery.distance),
                     gas_price_at_time: 62.5,
                     driver: sanitizedDelivery.driver,
+                    additional_notes: sanitizedDelivery.additional_notes,
                     delivery_status: "pending",
                     latitude: sanitizedDelivery.latitude,
                     longitude: sanitizedDelivery.longitude

@@ -75,7 +75,7 @@ export default function InventoryOverview({
 					<StatCard
 						key={idx}
 						title={stat.category}
-						value={stat.count.toLocaleString()}
+						value={stat.count?.toLocaleString() ?? "0"}
 						icon={Box}
 						trend={{
 							value: 0,
@@ -134,13 +134,13 @@ export default function InventoryOverview({
 								<StandardDetailRow>
 									<span className="label">Total Valuation</span>
 									<span className="value">
-										₱{w.monetary_value.toLocaleString()}
+										₱{w.monetary_value?.toLocaleString() ?? "0"}
 									</span>
 								</StandardDetailRow>
 								<StandardDetailRow>
 									<span className="label">Resource Count</span>
 									<span className="value">
-										{w.total_items} SKU
+										{w.total_items ?? 0} SKU
 									</span>
 								</StandardDetailRow>
 							</div>

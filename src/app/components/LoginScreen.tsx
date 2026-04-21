@@ -66,7 +66,7 @@ const rotatingFeatureSets = [
 ];
 
 export default function LoginScreen() {
-	const { isAuthenticated, login, user } = useAuth();
+	const { isAuthenticated, login, user, isInitialized } = useAuth();
 	const navigate = useNavigate();
 	const [pageLoading, setPageLoading] = useState(true);
 	const [isSubmitting, setIsSubmitting] = useState(false);
@@ -153,7 +153,7 @@ export default function LoginScreen() {
 		);
 	}
 
-	if (pageLoading) {
+	if (!isInitialized || pageLoading) {
 		return (
 			<div className="flex min-h-screen items-center justify-center bg-white">
 				<LoadingIndicator />

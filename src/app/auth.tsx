@@ -107,17 +107,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 			const storedUser = window.localStorage.getItem(AUTH_STORAGE_KEY);
 			if (storedUser) {
 				try {
-					console.log("AuthProvider: Performing silent refresh handshake...");
-					const result = await refreshApi().unwrap();
-					setMemoryToken(result.token);
-					console.log("AuthProvider: Handshake successful.");
-				} catch (err) {
-					console.warn(
-						"AuthProvider: Silent refresh failed. User must re-login.",
-						err,
-					);
-					setUser(null);
-					window.localStorage.removeItem(AUTH_STORAGE_KEY);
+					// We have a session in storage, try to re-validate it
+					await refreshApi().unwrap();
+					// Success: setMemoryToken is handled in the staffApi / baseApi logic 
+					// or explicitly here if needed. 
+					// Note: Our refreshApi returns { token }, which setMemoryToken uses.
+				} catch (err: any) {
+					// Only log out if it's a definitive authentication failure (401/403)
+					// If it's a network error (status 0 or 500), we might want to keep the user 
+					// and let the next request retry or show a connection error.
+					if (err?.status === 401 || err?.status === 403) {
+						setUser(null);
+						window.localStorage.removeItem(AUTH_STORAGE_KEY);
+					}
 				}
 			}
 			setIsInitialized(true);
