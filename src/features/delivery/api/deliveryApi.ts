@@ -14,6 +14,7 @@ export interface DeliveryTicket {
     distance_km?: number;
     gas_price_at_time?: number;
     preferred_time?: string | null;
+    additional_notes?: string;
     created_at: string;
     order?: Order;
 }

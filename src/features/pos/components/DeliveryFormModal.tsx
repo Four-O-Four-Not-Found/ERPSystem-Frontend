@@ -11,6 +11,7 @@ interface DeliveryFormModalProps {
     distance: string;
     delivery_fee: number;
     driver: string;
+    additional_notes: string;
   };
   selectedDateTime: Date | null;
   hotspots?: { lat: number; lng: number }[];
@@ -103,6 +104,16 @@ export default function DeliveryFormModal({
                                 autoComplete="off"
                             />
                         </div>
+                    </div>
+
+                    <div className="space-y-4">
+                        <div className="text-xs font-black uppercase tracking-[0.2em] text-slate-400 px-1">Delivery Notes</div>
+                        <textarea 
+                            value={form.additional_notes}
+                            onChange={(e) => onFormChange({ ...form, additional_notes: e.target.value })}
+                            placeholder="Additional house details, landmarks, or special instructions..."
+                            className="w-full rounded-2xl border border-slate-200 bg-slate-50/50 py-3.5 px-4 text-sm font-medium outline-none transition-all focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-400/5 placeholder:text-slate-300 min-h-[80px] resize-none"
+                        />
                     </div>
 
                     {form.location && (

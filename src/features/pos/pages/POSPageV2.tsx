@@ -47,6 +47,7 @@ export default function POSTerminalV2() {
 		distance: "",
 		delivery_fee: 0,
 		driver: "",
+		additional_notes: "",
 	});
 
 	const [receiptSearchId, setReceiptSearchId] = useState("");
@@ -537,8 +538,11 @@ export default function POSTerminalV2() {
 						onInsertItem={handleInsertItem}
 						onVoid={() => handleVoidReceipt(receiptSearchId)}
 						onClose={() => setShowVoidModal(false)}
-						taxPercentage={taxPercentage}
-					/>
+						taxPercentage={taxPercentage} onSelectReceipt={function (receipt: any): void {
+							throw new Error("Function not implemented.");
+						} } onPrint={function (): void {
+							throw new Error("Function not implemented.");
+						} }					/>
 				)}
 			</S.POSLayout>
 		</DeviceGuard>
