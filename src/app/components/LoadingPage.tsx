@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router";
 import { useAuth } from "../auth";
-import { LoadingIndicator } from "./LoadingIndicator";
+import ErrorScreen from "./ErrorScreen";
+import { HammerNailLoading } from "./HammerNailLoading";
 
 export function LoadingPage() {
     const [searchParams] = useSearchParams();
@@ -29,8 +30,8 @@ export function LoadingPage() {
     }, [mode, logout, navigate]);
 
     return (
-        <div className="flex h-screen w-screen flex-col items-center justify-center bg-slate-50">
-            <LoadingIndicator />
+        <div className="flex h-screen w-screen flex-col items-center justify-center bg-background">
+            <HammerNailLoading />
             <p className="mt-4 text-[10px] font-bold text-slate-400 uppercase tracking-[0.3em]">
                 {mode === "logout" ? "Securing Session" : "Preparing Workspace"}
             </p>

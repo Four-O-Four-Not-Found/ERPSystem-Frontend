@@ -4,6 +4,9 @@ import RestockModal from "../components/RestockModal";
 import { formatCurrencyValue } from "../../../app/components/ui/utils";
 import CSVImporter from "../../../app/components/ui/CSVImporter";
 import { ProductView, Warehouse } from "../../../core/types/inventory";
+import WarehouseLocationSearch from "./WarehouseLocationSearch";
+import WarehouseMap from "./WarehouseMap";
+import { Staff } from "../../../core/types/auth";
 
 interface InventoryModalsProps {
 	// Product Modal
@@ -14,21 +17,22 @@ interface InventoryModalsProps {
 	editingTarget: boolean;
 	handleSaveProduct: () => void;
 	warehouses: Warehouse[];
-	
+
 	// Warehouse Modal
 	isWarehouseModalOpen: boolean;
 	setIsWarehouseModalOpen: (b: boolean) => void;
 	warehouseForm: Partial<Warehouse>;
 	setWarehouseForm: (f: any) => void;
 	handleSaveWarehouse: () => void;
-	
+	staffMembers: Staff[];
+
 	// Restock Modal
 	isRestockModalOpen: boolean;
 	setIsRestockModalOpen: (b: boolean) => void;
 	restockTarget: ProductView | null;
 	suppliers: any[];
 	handleRestock: (r: any) => void;
-	
+
 	// CSV Modal
 	isProductImportOpen: boolean;
 	setIsProductImportOpen: (b: boolean) => void;
@@ -49,6 +53,7 @@ export default function InventoryModals({
 	warehouseForm,
 	setWarehouseForm,
 	handleSaveWarehouse,
+	staffMembers,
 	isRestockModalOpen,
 	setIsRestockModalOpen,
 	restockTarget,
@@ -115,7 +120,11 @@ export default function InventoryModals({
 								onChange={(e: any) =>
 									setProductForm({ ...productForm, sku: e.target.value })
 								}
-								className={!editingTarget ? "bg-slate-100/50 cursor-not-allowed opacity-60" : ""}
+								className={
+									!editingTarget
+										? "bg-slate-100/50 cursor-not-allowed opacity-60"
+										: ""
+								}
 							/>
 						</div>
 						<div className="space-y-2">
@@ -222,21 +231,62 @@ export default function InventoryModals({
 							}
 						/>
 					</div>
+
 					<div className="space-y-2">
 						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-							Physical Location
+							Search & Map Location
 						</label>
-						<B.Input
-							placeholder="Complete address/coordinates"
-							value={warehouseForm.location_address}
+						<WarehouseLocationSearch
+							value={warehouseForm.location_address || ""}
+							onSelect={(address, lat, lon) => {
+								setWarehouseForm({
+									...warehouseForm,
+									location_address: address,
+									latitude: lat,
+									longitude: lon,
+								});
+							}}
+							placeholder="Type to search operations node location..."
+						/>
+					</div>
+
+					<WarehouseMap
+						lat={(warehouseForm as any).latitude || 14.5995}
+						lon={(warehouseForm as any).longitude || 120.9842}
+						onLocationSelect={(lat, lon) => {
+							setWarehouseForm({
+								...warehouseForm,
+								latitude: lat.toString(),
+								longitude: lon.toString(),
+							});
+						}}
+					/>
+
+					<div className="space-y-2">
+						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+							Assigned Inventory Manager
+						</label>
+						<select
+							className="w-full h-12 px-4 border border-slate-100 rounded-2xl bg-slate-50 text-[11px] font-black uppercase outline-none focus:border-blue-400 transition-colors"
+							value={warehouseForm.manager_id || ""}
 							onChange={(e: any) =>
 								setWarehouseForm({
 									...warehouseForm,
-									location_address: e.target.value,
+									manager_id: e.target.value,
 								})
 							}
-						/>
+						>
+							<option value="">No Manager Assigned</option>
+							{staffMembers
+								.filter((s) => s.staff_type === "inventory_manager")
+								.map((staff) => (
+									<option key={staff.staff_id} value={staff.staff_id}>
+										{staff.username || staff.staff_id}
+									</option>
+								))}
+						</select>
 					</div>
+
 					<div className="p-5 bg-slate-50 border border-slate-100 rounded-2xl flex items-center justify-between">
 						<div>
 							<p className="text-[10px] font-black uppercase tracking-widest text-slate-900">

@@ -47,7 +47,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 										quantity: 0,
 										location_aisle: "",
 										stock_minimum: 5,
-										stock_maximum: 100,
+										capacity: product.capacity ?? 100,
 										created_at: product.createdAt,
 										updated_at: product.createdAt,
 										is_deleted: !!product.isArchived,
@@ -378,6 +378,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 					warehouse_id: item.warehouseId,
 					warehouse_name: item.warehouseName,
 					quantity: Number(item.quantity ?? 0),
+					capacity: Number(item.capacity ?? 0),
 					health_status:
 						Number(item.quantity ?? 0) <= 0
 							? "out_of_stock"

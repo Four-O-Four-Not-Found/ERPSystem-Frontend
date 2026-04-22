@@ -35,7 +35,7 @@ const defaultProductForm = {
 	product_name: "",
 	category: "",
 	stocks: "",
-	stock_maximum: "",
+	capacity: "",
 	stock_status: "in_stock" as ProductStatus,
 	status: "pending" as "pending" | "approved" | "rejected" | "archived",
 	price: "",
@@ -146,7 +146,7 @@ export function useInventoryPage() {
 				return {
 					...p,
 					stocks: totalStocks,
-					stock_maximum: mainLevel?.stock_maximum || 100,
+					capacity: inventoryRecord?.capacity ?? (mainLevel?.capacity || 100),
 					stock_minimum: mainLevel?.stock_minimum || 5,
 					location_aisle: mainLevel?.location_aisle || "N/A",
 					stock_status: (totalStocks === 0
@@ -187,7 +187,7 @@ export function useInventoryPage() {
 			product_name: sanitizedForm.product_name,
 			category: sanitizedForm.category,
 			stock_initial: Number(sanitizedForm.stocks) || 0,
-			stock_maximum: Number(sanitizedForm.stock_maximum) || 0,
+			capacity: Number(sanitizedForm.capacity) || 0,
 			price: Number(sanitizedForm.price),
 			added_by: user?.staff_id || sanitizedForm.added_by,
 			supplier_id: sanitizedForm.supplier_id
@@ -313,7 +313,7 @@ export function useInventoryPage() {
 			product_name: p.product_name,
 			category: p.category,
 			stocks: String(p.stocks),
-			stock_maximum: String(p.stock_maximum),
+			capacity: String(p.capacity),
 			status: p.status,
 			price: String(p.price),
 			added_by: p.added_by,

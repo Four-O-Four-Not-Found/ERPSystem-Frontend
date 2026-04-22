@@ -17,6 +17,7 @@ import {
 import { useAuth } from "../auth";
 import { roleDefaultRoute } from "../authConstants";
 import { LoadingIndicator } from "./LoadingIndicator";
+import { HammerNailLoading } from "./HammerNailLoading";
 
 const rotatingFeatureSets = [
 	[
@@ -133,10 +134,12 @@ export default function LoginScreen() {
 		);
 	}
 
-	if (!isInitialized || pageLoading) {
+	if (!isInitialized || pageLoading || (isSubmitting && !errorMessage)) {
 		return (
 			<div className="flex min-h-screen items-center justify-center bg-background">
-				<LoadingIndicator />
+				<HammerNailLoading 
+					isComplete={isInitialized && !pageLoading && !isSubmitting} 
+				/>
 			</div>
 		);
 	}
@@ -150,14 +153,16 @@ export default function LoginScreen() {
 		}
 		setIsSubmitting(true);
 		const result = await login({ username: normalizedIdentifier, password });
-		setIsSubmitting(false);
-
+		
 		if (!result.success) {
+			setIsSubmitting(false);
 			setErrorMessage(result.message ?? "Unable to sign in.");
 			return;
 		}
 
+		// Keep isSubmitting true during navigation for the loading experience
 		navigate(roleDefaultRoute[result.role ?? "admin"]);
+
 	};
 
 	return (

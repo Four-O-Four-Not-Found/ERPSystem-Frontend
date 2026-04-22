@@ -3,6 +3,7 @@ import { Outlet } from "react-router";
 import { AuthProvider, useAuth } from "../auth";
 import { useDeviceType } from "../../core/hooks/useDeviceType";
 import LoadingBar from "./LoadingBar";
+import { HammerNailLoading } from "./HammerNailLoading";
 import { lazy } from "react";
 
 // Lazy loaded feature pages needed by resolvers
@@ -51,7 +52,11 @@ function AuthWaitResolver() {
   const { isInitialized } = useAuth();
   
   if (!isInitialized) {
-    return <LoadingBar />; // Or a full-page spinner
+    return (
+      <div className="flex h-screen w-screen items-center justify-center bg-background">
+        <HammerNailLoading />
+      </div>
+    );
   }
   
   return <SuspenseLayout />;

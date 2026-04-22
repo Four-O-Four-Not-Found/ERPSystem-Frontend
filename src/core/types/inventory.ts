@@ -5,6 +5,8 @@ export interface Warehouse {
 	warehouse_name: string;
 	location_address: string;
 	manager_id: string | null;
+	latitude?: string;
+	longitude?: string;
 	is_active: boolean;
 	created_at?: string;
 }
@@ -16,7 +18,7 @@ export interface InventoryLevel {
 	quantity: number;
 	location_aisle: string;
 	stock_minimum: number;
-	stock_maximum: number;
+	capacity: number;
 	created_at: string;
 	updated_at: string;
 	is_deleted: boolean;
@@ -43,7 +45,7 @@ export interface Product {
 
 export interface ProductView extends Product {
 	stocks: number;
-	stock_maximum: number;
+	capacity: number;
 	stock_minimum: number;
 	location_aisle: string;
 	status: "approved" | "archived";
@@ -78,6 +80,7 @@ export interface InventoryRecord {
 	product_name: string;
 	product_sku: string;
 	quantity: number;
+	capacity: number;
 	is_deleted: boolean;
 	created_at: string;
 }

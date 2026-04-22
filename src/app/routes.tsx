@@ -4,7 +4,6 @@ import Layout from "./components/Layout";
 import Dashboard from "./components/Dashboard";
 import { AuthProvider } from "./auth";
 import LoadingBar from "./components/LoadingBar";
-import { LoadingIndicator } from "./components/LoadingIndicator";
 import ErrorScreen from "./components/ErrorScreen";
 
 import DeviceGuard from "./components/layout/DeviceGuard";

@@ -49,9 +49,7 @@ export default function InventoryTable({
 						<Package
 							size={22}
 							className={cn(
-								row.is_deleted
-									? "text-mutedForeground"
-									: "text-primary",
+								row.is_deleted ? "text-mutedForeground" : "text-primary",
 							)}
 						/>
 					</div>
@@ -60,9 +58,7 @@ export default function InventoryTable({
 							<span className="block text-sm font-black text-foreground uppercase tracking-tight leading-none">
 								{row.product_name}
 							</span>
-							{row.is_deleted && (
-								<Badge variant="secondary">Archived</Badge>
-							)}
+							{row.is_deleted && <Badge variant="secondary">Archived</Badge>}
 						</div>
 						<span className="text-[10px] text-mutedForeground font-bold uppercase tracking-widest mt-1.5 block">
 							{row.sku}
@@ -80,7 +76,9 @@ export default function InventoryTable({
 				<span
 					className={cn(
 						"text-[10px] font-black uppercase tracking-widest",
-						row.is_deleted ? "text-mutedForeground opacity-50" : "text-mutedForeground",
+						row.is_deleted
+							? "text-mutedForeground opacity-50"
+							: "text-mutedForeground",
 					)}
 				>
 					{row.category}
@@ -104,12 +102,12 @@ export default function InventoryTable({
 							<div
 								className="h-full bg-primary"
 								style={{
-									width: `${Math.min(100, (row.stocks / (row.stock_maximum || 100)) * 100)}%`,
+									width: `${Math.min(100, (row.stocks / (row.capacity || 100)) * 100)}%`,
 								}}
 							/>
 						</div>
 						<span className="text-[9px] font-bold text-mutedForeground uppercase tracking-widest">
-							Cap: {row.stock_maximum}
+							Cap: {row.capacity}
 						</span>
 					</div>
 				</div>

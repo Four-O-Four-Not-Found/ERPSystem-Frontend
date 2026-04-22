@@ -11,7 +11,7 @@ interface ProductModalProps {
     product_name: string;
     category: string;
     stocks: string;
-    stock_maximum: string;
+    capacity: string;
     status: ProductStatus;
     price: string;
     added_by: string;
@@ -23,7 +23,7 @@ interface ProductModalProps {
   users: Staff[];
   onSetProductForm: (form: any) => void;
   onStocksChange: (stocks: string) => void;
-  onStockMaximumChange: (maximum: string) => void;
+  onCapacityChange: (capacity: string) => void;
   onSave: () => void;
   onClose: () => void;
 }
@@ -38,7 +38,7 @@ export default function ProductModal({
   users,
   onSetProductForm,
   onStocksChange,
-  onStockMaximumChange,
+  onCapacityChange,
   onSave,
   onClose,
 }: ProductModalProps) {
@@ -103,10 +103,10 @@ export default function ProductModal({
                   </div>
                   <div className="rounded-lg bg-white/10 p-3">
                     <div className="text-xs uppercase tracking-[0.16em] text-emerald-100">
-                      Reorder Target
+                      Capacity
                     </div>
                     <div className="mt-1 text-lg font-semibold">
-                      {productForm.stock_maximum || "0"}
+                      {productForm.capacity || "0"}
                     </div>
                   </div>
                 </div>
@@ -300,12 +300,12 @@ export default function ProductModal({
                     </label>
                     <label className="space-y-2">
                       <span className="text-sm font-medium text-slate-700">
-                        Stock Maximum
+                        Capacity
                       </span>
                       <input
                         type="number"
-                        value={productForm.stock_maximum}
-                        onChange={(e) => onStockMaximumChange(e.target.value)}
+                        value={productForm.capacity}
+                        onChange={(e) => onCapacityChange(e.target.value)}
                         placeholder="50"
                         className="w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-300 focus:ring-4 focus:ring-emerald-100"
                       />
@@ -370,10 +370,10 @@ export default function ProductModal({
                       <option value="">No supplier</option>
                       {suppliers.map((supplier) => (
                         <option
-                          key={supplier.supplier_id}
-                          value={supplier.supplier_id}
+                           key={supplier.supplier_id}
+                           value={supplier.supplier_id}
                         >
-                          {supplier.supplier_id} - {supplier.supplier_name}
+                           {supplier.supplier_id} - {supplier.supplier_name}
                         </option>
                       ))}
                     </select>

@@ -13,6 +13,7 @@ import {
 	useCreateWarehouseMutation,
 	useUpdateWarehouseMutation,
 } from "../api/inventoryApi";
+import { useGetStaffQuery } from "../../users/api/staffApi";
 import { toast } from "sonner";
 
 // Decoupled Components
@@ -76,8 +77,12 @@ export default function GlobalInventoryHub() {
 	const [warehouseForm, setWarehouseForm] = useState<Partial<Warehouse>>({
 		warehouse_name: "",
 		location_address: "",
+		manager_id: null,
 		is_active: true,
 	});
+
+	const { data: staffData } = useGetStaffQuery({ pageNumber: 1, pageSize: 1000 });
+	const staffMembers = staffData?.data || [];
 
 	// API Mutations
 	const [createWarehouse] = useCreateWarehouseMutation();
@@ -163,7 +168,12 @@ export default function GlobalInventoryHub() {
 					setSelectedWarehouseId={setSelectedWarehouseId}
 					setActiveTab={setActiveTab}
 					onOpenAddWarehouse={() => {
-						setWarehouseForm({ is_active: true });
+						setWarehouseForm({ 
+							warehouse_name: "",
+							location_address: "",
+							manager_id: null,
+							is_active: true 
+						});
 						setIsWarehouseModalOpen(true);
 					}}
 					isAdmin={isAdmin}
@@ -184,7 +194,12 @@ export default function GlobalInventoryHub() {
 					isInventoryManager={isInventoryManager}
 					user={user}
 					onOpenAddNode={() => {
-						setWarehouseForm({ is_active: true });
+						setWarehouseForm({ 
+							warehouse_name: "",
+							location_address: "",
+							manager_id: null,
+							is_active: true 
+						});
 						setIsWarehouseModalOpen(true);
 					}}
 					onOpenEditNode={(w) => {
@@ -268,6 +283,7 @@ export default function GlobalInventoryHub() {
 				warehouseForm={warehouseForm}
 				setWarehouseForm={setWarehouseForm}
 				handleSaveWarehouse={handleSaveWarehouse}
+				staffMembers={staffMembers}
 				isRestockModalOpen={isRestockModalOpen}
 				setIsRestockModalOpen={setIsRestockModalOpen}
 				restockTarget={restockTarget}
