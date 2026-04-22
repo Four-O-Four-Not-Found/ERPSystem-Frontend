@@ -348,7 +348,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 				body: {
 					name: warehouse.warehouse_name,
 					location: warehouse.location_address,
-					managerId:
+					manager_id:
 						warehouse.manager_id !== null && warehouse.manager_id !== undefined
 							? Number(warehouse.manager_id)
 							: 0,
@@ -366,7 +366,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 				body: {
 					name: warehouse.warehouse_name,
 					location: warehouse.location_address,
-					managerId:
+					manager_id:
 						warehouse.manager_id !== null && warehouse.manager_id !== undefined
 							? Number(warehouse.manager_id)
 							: 0,

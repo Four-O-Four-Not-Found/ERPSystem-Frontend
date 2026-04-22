@@ -22,9 +22,9 @@ interface InventoryModalsProps {
 	isWarehouseModalOpen: boolean;
 	setIsWarehouseModalOpen: (b: boolean) => void;
 	warehouseForm: Partial<Warehouse>;
-	setWarehouseForm: (f: any) => void;
-	handleSaveWarehouse: () => void;
-	staffMembers: Staff[];
+	setWarehouseForm: (form: Partial<Warehouse>) => void;
+	handleSaveWarehouse: () => Promise<void>;
+	managerOptions: Array<{ id: string | number; name: string }>;
 
 	// Restock Modal
 	isRestockModalOpen: boolean;
@@ -53,6 +53,7 @@ export default function InventoryModals({
 	warehouseForm,
 	setWarehouseForm,
 	handleSaveWarehouse,
+	managerOptions,
 	isRestockModalOpen,
 	setIsRestockModalOpen,
 	restockTarget,
@@ -271,10 +272,21 @@ export default function InventoryModals({
 							onChange={(e: any) =>
 								setWarehouseForm({
 									...warehouseForm,
-									manager_id: e.target.value,
+									manager_id: e.target.value || null,
 								})
 							}
-						/>
+						>
+							<option value="">Select a Manager</option>
+							{managerOptions.length === 0 ? (
+								<option disabled>No Inventory Managers found</option>
+							) : (
+								managerOptions.map((manager) => (
+									<option key={manager.id} value={manager.id}>
+										{manager.name}
+									</option>
+								))
+							)}
+						</select>
 					</div>
 
 					<div className="p-5 bg-slate-50 border border-slate-100 rounded-2xl flex items-center justify-between">

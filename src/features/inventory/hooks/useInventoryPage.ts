@@ -177,24 +177,29 @@ export function useInventoryPage() {
 			return;
 		}
 
-		if (isNaN(Number(sanitizedForm.price)) || Number(sanitizedForm.price) < 0) {
-			toast.error("Price must be a non-negative number");
+		const priceValue = parseNumericInput(sanitizedForm.price);
+		if (isNaN(priceValue) || priceValue < 0) {
+			toast.error(`Price must be a non-negative number. Received: ${sanitizedForm.price || "empty"}`);
 			return;
 		}
+
+		const stocksValue = parseNumericInput(sanitizedForm.stocks) || 0;
+		const capacityValue = parseNumericInput(sanitizedForm.capacity) || 0;
+		const weightValue = parseNumericInput(sanitizedForm.weight_kg) || 0;
 
 		const productPayload: any = {
 			sku: sanitizedForm.sku?.toUpperCase() || "",
 			product_name: sanitizedForm.product_name,
 			category: sanitizedForm.category,
-			stock_initial: Number(sanitizedForm.stocks) || 0,
-			capacity: Number(sanitizedForm.capacity) || 0,
-			price: Number(sanitizedForm.price),
+			stock_initial: stocksValue,
+			capacity: capacityValue,
+			price: priceValue,
 			added_by: user?.staff_id || sanitizedForm.added_by,
 			supplier_id: sanitizedForm.supplier_id
 				? Number(sanitizedForm.supplier_id)
 				: null,
 			unit_of_measure: sanitizedForm.unit_of_measure,
-			weight_kg: Number(sanitizedForm.weight_kg) || 0,
+			weight_kg: weightValue,
 			warehouse_id: Number(sanitizedForm.warehouse_id) || 1,
 		};
 
@@ -337,9 +342,7 @@ export function useInventoryPage() {
 	const managedWarehouses = useMemo(() => {
 		if (!warehousesData) return [];
 		if (!isInventoryManager) return warehousesData;
-		const currentManagerId = Number(user?.staff_id);
-		if (Number.isNaN(currentManagerId)) return [];
-		return warehousesData.filter((w) => w.manager_id === currentManagerId);
+		return warehousesData.filter((w) => String(w.manager_id) === String(user?.staff_id));
 	}, [warehousesData, isInventoryManager, user?.staff_id]);
 
 	const managedValuations = useMemo(() => {

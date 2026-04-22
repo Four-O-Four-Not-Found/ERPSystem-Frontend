@@ -81,33 +81,36 @@ export default function GlobalInventoryHub() {
 		is_active: true,
 	});
 
-	const { data: staffData } = useGetStaffQuery({ pageNumber: 1, pageSize: 1000 });
+	const { data: staffData } = useGetStaffQuery({
+		pageNumber: 1,
+		pageSize: 1000,
+	});
 	const staffMembers = staffData?.data || [];
 
 	// API Mutations
 	const [createWarehouse] = useCreateWarehouseMutation();
 	const [updateWarehouse] = useUpdateWarehouseMutation();
 	const [updateRestockStatus] = useUpdateRestockRequestStatusMutation();
-	const { data: staffData } = useGetStaffQuery({ pageNumber: 1, pageSize: 100 });
 
 	const { data: auditLogs, isLoading: auditLoading } = useGetAuditLogsQuery({
 		tableName: "products",
 	});
 
 	const managerOptions = (staffData?.data || [])
-		.filter(
-			(staff: any) => staff.staff_type === "inventory_manager",
-		)
+		.filter((staff: any) => {
+			const type = (staff.staff_type || staff.role || "").toLowerCase();
+			return type === "inventory_manager" || type === "inventorymanager";
+		})
 		.map((staff: any) => {
 			const firstName = staff.firstname || staff.information?.firstname || "";
 			const lastName = staff.lastname || staff.information?.lastname || "";
 			const fullName = `${firstName} ${lastName}`.trim();
+			const staffId = staff.staff_id || staff.id;
 			return {
-				id: Number(staff.staff_id),
-				name: fullName ? `${fullName} (${staff.staff_id})` : String(staff.staff_id),
+				id: staffId,
+				name: fullName ? `${fullName} (ID: ${staffId})` : `Manager ${staffId}`,
 			};
-		})
-		.filter((staff: { id: number }) => !Number.isNaN(staff.id));
+		});
 
 	// Handlers
 	const handleSaveWarehouse = async () => {
@@ -125,16 +128,13 @@ export default function GlobalInventoryHub() {
 				return;
 			}
 
-			const warehousePayload = {
+			// Keep manager_id as string/null as the Warehouse type expects
+			// The API mutation handler in inventoryApi.ts handles the conversion to Number.
+			const warehousePayload: Partial<Warehouse> = {
 				...warehouseForm,
 				warehouse_name: warehouseName,
 				location_address: locationAddress,
-				manager_id:
-					warehouseForm.manager_id === null ||
-					warehouseForm.manager_id === undefined ||
-					warehouseForm.manager_id === ""
-						? null
-						: Number(warehouseForm.manager_id),
+				manager_id: warehouseForm.manager_id || null,
 			};
 
 			if (warehouseForm.warehouse_id) {
@@ -225,11 +225,11 @@ export default function GlobalInventoryHub() {
 					setSelectedWarehouseId={setSelectedWarehouseId}
 					setActiveTab={setActiveTab}
 					onOpenAddWarehouse={() => {
-						setWarehouseForm({ 
+						setWarehouseForm({
 							warehouse_name: "",
 							location_address: "",
 							manager_id: null,
-							is_active: true 
+							is_active: true,
 						});
 						setIsWarehouseModalOpen(true);
 					}}
@@ -251,11 +251,11 @@ export default function GlobalInventoryHub() {
 					isInventoryManager={isInventoryManager}
 					user={user}
 					onOpenAddNode={() => {
-						setWarehouseForm({ 
+						setWarehouseForm({
 							warehouse_name: "",
 							location_address: "",
 							manager_id: null,
-							is_active: true 
+							is_active: true,
 						});
 						setIsWarehouseModalOpen(true);
 					}}
@@ -340,7 +340,7 @@ export default function GlobalInventoryHub() {
 				warehouseForm={warehouseForm}
 				setWarehouseForm={setWarehouseForm}
 				handleSaveWarehouse={handleSaveWarehouse}
-				staffMembers={staffMembers}
+				managerOptions={managerOptions}
 				isRestockModalOpen={isRestockModalOpen}
 				setIsRestockModalOpen={setIsRestockModalOpen}
 				restockTarget={restockTarget}

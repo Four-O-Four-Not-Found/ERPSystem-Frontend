@@ -130,7 +130,7 @@ export default function ProductModal({
                     <span>Price</span>
                     <span className="font-semibold">
                       {productForm.price
-                        ? `₱ ${(Number(productForm.price) / 100).toFixed(2)}`
+                        ? `₱ ${Number(productForm.price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
                         : "₱ 0.00"}
                     </span>
                   </div>
