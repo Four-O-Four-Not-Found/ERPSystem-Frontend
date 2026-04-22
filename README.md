@@ -2,7 +2,7 @@
 
 WareSense is a React and TypeScript frontend for warehouse, inventory, delivery, finance, POS, supplier, audit, settings, and staff administration workflows. It consumes a .NET REST API configured through `VITE_API_URL`, uses Redux Toolkit plus RTK Query for data access, and renders a responsive admin experience across desktop, tablet, and phone.
 
-This repository is the client application. In the current local setup it is aligned to `WareSense.API` at `https://localhost:7259/api`.
+This repository is the client application. In the current local setup it is aligned to `WareSense.API` at `http://localhost:5257/api`.
 
 ## What This App Uses
 
@@ -31,14 +31,14 @@ This repository is the client application. In the current local setup it is alig
 - npm 10+
 - A running backend API
 - A PostgreSQL or Supabase-backed database behind the backend
-- Local HTTPS support for the backend if using `https://localhost:7259`
+- A backend running locally at `http://localhost:5257`
 
 ## Environment
 
 Create `.env` in the repo root:
 
 ```env
-VITE_API_URL=https://localhost:7259/api
+VITE_API_URL=http://localhost:5257/api
 ```
 
 Important:
