@@ -422,6 +422,18 @@ export const inventoryApi = baseApi.injectEndpoints({
 			},
 			providesTags: ["Inventory"],
 		}),
+		bulkUploadProducts: builder.mutation<any, File>({
+			query: (file) => {
+				const formData = new FormData();
+				formData.append("file", file);
+				return {
+					url: "products/bulk-upload",
+					method: "POST",
+					body: formData,
+				};
+			},
+			invalidatesTags: ["Inventory"],
+		}),
 	}),
 });
 
@@ -439,4 +451,5 @@ export const {
 	useGetInventoryHealthQuery,
 	useGetWarehouseValuationsQuery,
 	useArchiveProductMutation,
+	useBulkUploadProductsMutation,
 } = inventoryApi;

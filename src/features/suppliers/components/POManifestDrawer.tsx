@@ -33,47 +33,51 @@ export default function POManifestDrawer({
     }, [selectedPOId, totalRequested]);
 
     const isPending = status.toLowerCase() === 'pending';
+
 	return (
-		<><RightDrawer
+		<RightDrawer
 			isOpen={!!selectedPOId}
 			onClose={onClose}
 			title={`Voucher Manifest: ${selectedPOId}`}
-			description="Detailed itemization of the procurement order." children={undefined} /><div className="flex flex-col gap-3">
-				{isPending && (
-					<div className="flex flex-col gap-2 p-4 bg-emerald-50 rounded-xl border border-emerald-100 mb-2">
-						<label className="text-[10px] font-black uppercase tracking-widest text-emerald-600">
-							Actual Quantity Received
-						</label>
-						<div className="flex gap-2">
-							<input
-								type="number"
-								value={actualQuantity}
-								onChange={(e) => setActualQuantity(Number(e.target.value))}
-								className="flex-1 px-4 py-2 rounded-lg border border-emerald-200 bg-white text-sm font-bold outline-none focus:border-emerald-400" />
-							<B.Button
-								variant="primary"
-								disabled={isUpdating || actualQuantity <= 0}
-								onClick={() => onMarkAsReceived?.(selectedPOId!, actualQuantity)}
-								className="!bg-emerald-600 !hover:bg-emerald-700 !border-emerald-600"
-							>
-								{isUpdating ? "Processing..." : "Mark Received"}
-							</B.Button>
-						</div>
-					</div>
-				)}
-				<div className="flex gap-3">
-					<B.Button
-						variant="outline"
-						onClick={onClose}
-						className="flex-1"
-					>
-						Close Manifest
-					</B.Button>
-					<B.Button variant="primary" className="flex-1">
-						Print PO
-					</B.Button>
-				</div>
-			</div></>
+			description="Detailed itemization of the procurement order."
+            footer={
+                <div className="flex flex-col gap-3">
+                    {isPending && (
+                        <div className="flex flex-col gap-2 p-4 bg-emerald-50 rounded-xl border border-emerald-100 mb-2">
+                            <label className="text-[10px] font-black uppercase tracking-widest text-emerald-600">
+                                Actual Quantity Received
+                            </label>
+                            <div className="flex gap-2">
+                                <input
+                                    type="number"
+                                    value={actualQuantity}
+                                    onChange={(e) => setActualQuantity(Number(e.target.value))}
+                                    className="flex-1 px-4 py-2 rounded-lg border border-emerald-200 bg-white text-sm font-bold outline-none focus:border-emerald-400" />
+                                <B.Button
+                                    variant="primary"
+                                    disabled={isUpdating || actualQuantity <= 0}
+                                    onClick={() => onMarkAsReceived?.(selectedPOId!, actualQuantity)}
+                                    className="!bg-emerald-600 !hover:bg-emerald-700 !border-emerald-600"
+                                >
+                                    {isUpdating ? "Processing..." : "Mark Received"}
+                                </B.Button>
+                            </div>
+                        </div>
+                    )}
+                    <div className="flex gap-3">
+                        <B.Button
+                            variant="outline"
+                            onClick={onClose}
+                            className="flex-1"
+                        >
+                            Close Manifest
+                        </B.Button>
+                        <B.Button variant="primary" className="flex-1">
+                            Print PO
+                        </B.Button>
+                    </div>
+                </div>
+            }
 		>
 			<div className="space-y-6">
 				<h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400">

@@ -12,6 +12,8 @@ import {
 	useUpdateRestockRequestStatusMutation,
 	useCreateWarehouseMutation,
 	useUpdateWarehouseMutation,
+    useUpdateProductMutation,
+    useBulkUploadProductsMutation,
 } from "../api/inventoryApi";
 import { useGetStaffQuery } from "../../users/api/staffApi";
 import { toast } from "sonner";
@@ -169,9 +171,20 @@ export default function GlobalInventoryHub() {
 		}
 	};
 
+	const [bulkUpload, { isLoading: isUploadingProducts }] = useBulkUploadProductsMutation();
+
 	const handleProductCsvUpload = async (file: File) => {
-		toast.info("CSV import is not available in the current API.");
-		throw new Error("CSV import is not supported by the current API.");
+		try {
+            const result = await bulkUpload(file).unwrap();
+            toast.success(`Success! Processed ${result.processed_count} products across warehouses.`);
+            if (result.error_count > 0) {
+                toast.warning(`${result.error_count} rows had errors. Check the console for details.`);
+                console.warn("Bulk Upload Errors:", result.errors);
+            }
+            setIsProductImportOpen(false);
+        } catch (err: any) {
+            toast.error(err?.data?.message || "Failed to upload CSV");
+        }
 	};
 
 	const handleApproveRestock = async (id: string) => {
@@ -265,7 +278,7 @@ export default function GlobalInventoryHub() {
 					}}
 					onExportReport={handleExportPDF}
 					onImportCsv={() =>
-						toast.info("CSV import is not available in the current API.")
+						setIsProductImportOpen(true)
 					}
 					filteredProducts={filteredProducts}
 					restockRequests={restockRequests}
@@ -349,7 +362,7 @@ export default function GlobalInventoryHub() {
 				isProductImportOpen={isProductImportOpen}
 				setIsProductImportOpen={setIsProductImportOpen}
 				handleProductCsvUpload={handleProductCsvUpload}
-				isUploadingProducts={false}
+				isUploadingProducts={isUploadingProducts}
 			/>
 
 			<AuditLogDrawer
