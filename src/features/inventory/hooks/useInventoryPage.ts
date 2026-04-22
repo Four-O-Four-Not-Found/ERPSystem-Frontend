@@ -11,6 +11,8 @@ import {
 	useGetWarehouseValuationsQuery,
 	useCreateRestockRequestMutation,
 	useArchiveProductMutation,
+	useCreateInventoryMutation,
+	useUpdateInventoryMutation,
 } from "../api/inventoryApi";
 import {
 	useGetSuppliersQuery,
@@ -110,6 +112,8 @@ export function useInventoryPage() {
 		});
 
 	const [createProduct] = useCreateProductMutation();
+	const [createInventory] = useCreateInventoryMutation();
+	const [updateInventory] = useUpdateInventoryMutation();
 	const [updateProduct] = useUpdateProductMutation();
 	const [createRestockRequest] = useCreateRestockRequestMutation();
 	const [archiveProduct] = useArchiveProductMutation();
@@ -222,10 +226,30 @@ export function useInventoryPage() {
 					id: editingTarget.product_id,
 					product: updatedProductPayload,
 				}).unwrap();
+
+				// Refinement: Update inventory record if it exists
+				const inventoryId = editingTarget.inventory_levels?.[0]?.inventory_level_id;
+				if (inventoryId) {
+					await updateInventory({
+						id: inventoryId,
+						quantity: stocksValue,
+						capacity: capacityValue
+					}).unwrap();
+				}
+
 				toast.success("Product updated");
 			} else {
-				await createProduct(productPayload).unwrap();
-				toast.success("Product added");
+				const productResult = await createProduct(productPayload).unwrap();
+				
+				// Step 2: Create inventory record
+				await createInventory({
+					warehouseId: productPayload.warehouse_id,
+					productId: productResult.product_id,
+					quantity: stocksValue,
+					capacity: capacityValue
+				}).unwrap();
+				
+				toast.success("Product and Inventory initialized");
 			}
 
 			setIsProductModalOpen(false);
@@ -299,12 +323,13 @@ export function useInventoryPage() {
 		toast.info("Product rejection is not available in the current API.");
 	};
 
-	const openAddModal = () => {
+	const openAddModal = (warehouseId?: number) => {
+		const resolvedWarehouseId = warehouseId || selectedWarehouseId || 1;
 		setEditingTarget(null);
 		setProductForm({
 			...defaultProductForm,
 			added_by: user?.staff_id ?? "",
-			warehouse_id: selectedWarehouseId ? String(selectedWarehouseId) : "",
+			warehouse_id: String(resolvedWarehouseId),
 			stock_status: "in_stock" as ProductStatus,
 			status: "approved",
 		});

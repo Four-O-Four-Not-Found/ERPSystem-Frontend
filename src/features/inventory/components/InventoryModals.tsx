@@ -6,7 +6,6 @@ import CSVImporter from "../../../app/components/ui/CSVImporter";
 import { ProductView, Warehouse } from "../../../core/types/inventory";
 import WarehouseLocationSearch from "./WarehouseLocationSearch";
 import WarehouseMap from "./WarehouseMap";
-import { Staff } from "../../../core/types/auth";
 
 interface InventoryModalsProps {
 	// Product Modal
@@ -14,7 +13,7 @@ interface InventoryModalsProps {
 	setIsProductModalOpen: (b: boolean) => void;
 	productForm: any;
 	setProductForm: (f: any) => void;
-	editingTarget: boolean;
+	editingTarget: boolean | any;
 	handleSaveProduct: () => void;
 	warehouses: Warehouse[];
 
@@ -98,7 +97,7 @@ export default function InventoryModals({
 				<div className="space-y-6">
 					<div className="space-y-2">
 						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-							Resource Label
+							Resource Label (Product Name)
 						</label>
 						<B.Input
 							placeholder="e.g. Industrial Polymer A-12"
@@ -108,6 +107,30 @@ export default function InventoryModals({
 							}
 						/>
 					</div>
+
+					<div className="space-y-2">
+						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+							Select Supplier
+						</label>
+						<select
+							className="w-full h-12 px-4 border border-slate-100 rounded-2xl bg-slate-50 text-[11px] font-black uppercase outline-none focus:border-blue-400 transition-colors"
+							value={productForm.supplier_id}
+							onChange={(e: any) =>
+								setProductForm({
+									...productForm,
+									supplier_id: e.target.value,
+								})
+							}
+						>
+							<option value="">Select Supplier</option>
+							{suppliers.map((supplier) => (
+								<option key={supplier.supplier_id} value={supplier.supplier_id}>
+									{supplier.supplier_name} (ID: {supplier.supplier_id})
+								</option>
+							))}
+						</select>
+					</div>
+
 					<div className="grid grid-cols-2 gap-4">
 						<div className="space-y-2">
 							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
@@ -129,46 +152,7 @@ export default function InventoryModals({
 						</div>
 						<div className="space-y-2">
 							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-								Init Quantity
-							</label>
-							<B.Input
-								type="number"
-								placeholder="0"
-								value={productForm.stocks}
-								onChange={(e: any) =>
-									setProductForm({ ...productForm, stocks: e.target.value })
-								}
-							/>
-						</div>
-					</div>
-					<div className="grid grid-cols-2 gap-4">
-						<div className="space-y-2">
-							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-								Node Affinity
-							</label>
-							<select
-								className="w-full h-12 px-4 border border-slate-100 rounded-2xl bg-slate-50 text-[11px] font-black uppercase outline-none focus:border-blue-400 transition-colors"
-								value={productForm.warehouse_id}
-								onChange={(e: any) =>
-									setProductForm({
-										...productForm,
-										warehouse_id: e.target.value,
-									})
-								}
-							>
-								<option value="" disabled>
-									Select Hub
-								</option>
-								{warehouses.map((w) => (
-									<option key={w.warehouse_id} value={w.warehouse_id}>
-										{w.warehouse_name}
-									</option>
-								))}
-							</select>
-						</div>
-						<div className="space-y-2">
-							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-								Unit Appraisal
+								Unit Appraisal (Price)
 							</label>
 							<B.Input
 								type="text"
@@ -181,6 +165,49 @@ export default function InventoryModals({
 									})
 								}
 							/>
+						</div>
+					</div>
+
+					<div className="grid grid-cols-2 gap-4">
+						<div className="space-y-2">
+							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+								Init Quantity
+							</label>
+							<B.Input
+								type="number"
+								placeholder="0"
+								value={productForm.stocks}
+								onChange={(e: any) =>
+									setProductForm({ ...productForm, stocks: e.target.value })
+								}
+							/>
+						</div>
+						<div className="space-y-2">
+							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+								Storage Capacity
+							</label>
+							<B.Input
+								type="number"
+								placeholder="100"
+								value={productForm.capacity}
+								onChange={(e: any) =>
+									setProductForm({ ...productForm, capacity: e.target.value })
+								}
+							/>
+						</div>
+					</div>
+
+					<div className="space-y-2">
+						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+							Assigned Warehouse
+						</label>
+						<div className="p-4 bg-slate-100/80 rounded-2xl border border-slate-200">
+							<p className="text-[11px] font-black uppercase text-slate-600">
+								Warehouse ID: {productForm.warehouse_id || "NOT_SET"}
+							</p>
+							<p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">
+								Context locked to the warehouse node you clicked.
+							</p>
 						</div>
 					</div>
 				</div>
