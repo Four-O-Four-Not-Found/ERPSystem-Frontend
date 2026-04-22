@@ -411,9 +411,9 @@ export default function UserManagementPage() {
 								<span className="text-[9px] font-black uppercase tracking-widest text-mutedForeground block mb-2">
 									Account Status
 								</span>
-								<div className="flex items-center gap-2 text-primary font-bold uppercase text-xs">
-									<div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
-									Active
+								<div className={`flex items-center gap-2 font-bold uppercase text-xs ${selectedUser.status === "Active" ? "text-primary" : "text-slate-400"}`}>
+									<div className={`h-2 w-2 rounded-full ${selectedUser.status === "Active" ? "bg-primary animate-pulse" : "bg-slate-300"}`} />
+									{selectedUser.status}
 								</div>
 							</div>
 						</div>
@@ -444,24 +444,36 @@ export default function UserManagementPage() {
 							</div>
 						</div>
 
-						<div className="pt-4 flex gap-4">
+						<div className="pt-4 flex flex-col gap-3">
 							<B.Button
-								variant="outline"
-								onClick={() => toast.info("Auth reset signal sent")}
-								className="flex-1 py-3 text-[10px] font-black uppercase"
-							>
-								Reset Auth
-							</B.Button>
-							<B.Button
-								variant="danger"
+								variant="primary"
 								onClick={() => {
+									handleOpenEditModal(selectedUser);
 									setSelectedUser(null);
-									setDeleteTarget(selectedUser);
 								}}
-								className="flex-1 py-3 text-[10px] font-black uppercase"
+								className="w-full py-4 text-[10px] font-black uppercase tracking-widest shadow-lg shadow-blue-100"
 							>
-								Archive
+								Edit Personnel
 							</B.Button>
+							<div className="flex gap-3">
+								<B.Button
+									variant="outline"
+									onClick={() => toast.info("Auth reset signal sent")}
+									className="flex-1 py-3 text-[10px] font-black uppercase"
+								>
+									Reset Auth
+								</B.Button>
+								<B.Button
+									variant="danger"
+									onClick={() => {
+										setSelectedUser(null);
+										setDeleteTarget(selectedUser);
+									}}
+									className="flex-1 py-3 text-[10px] font-black uppercase"
+								>
+									{selectedUser.status === "Active" ? "Deactivate" : "Archive"}
+								</B.Button>
+							</div>
 						</div>
 					</div>
 				)}

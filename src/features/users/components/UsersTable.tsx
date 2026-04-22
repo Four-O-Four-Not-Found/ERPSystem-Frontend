@@ -40,7 +40,10 @@ export default function UsersTable({
     );
 
     if (roleFilter !== "all") {
-      filtered = filtered.filter(u => u.role.toLowerCase() === roleFilter.toLowerCase());
+      filtered = filtered.filter(u => 
+        u.roleKey === roleFilter || 
+        (roleFilter === "logistics" && u.roleKey === "driver")
+      );
     }
 
     if (sortConfig) {
