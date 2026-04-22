@@ -2,7 +2,7 @@ import * as React from "react";
 import { DataTable, Column } from "../../../app/components/ui/DataTable";
 import { Supplier } from "../../../core/types/supplier";
 import { Badge } from "../../../app/components/ui/badge";
-import { Eye, Plus } from "lucide-react";
+import { Eye, Plus, MoreVertical } from "lucide-react";
 import * as B from "../../../core/styles/BaseComponents.styles";
 
 interface SupplierTableProps {
@@ -61,16 +61,17 @@ export default function SupplierTable({
     {
       header: "Operations",
       accessorKey: "actions",
+      stickyRight: true,
       cell: ({ row }: { row: Supplier }) => (
         <button 
           onClick={(e) => {
             e.stopPropagation();
             onViewDetails(row);
           }}
-          className="flex items-center gap-1.5 px-3 py-1 rounded-lg border border-white/10 bg-white/[0.05] text-[9px] font-black uppercase tracking-widest text-slate-200 hover:bg-white hover:text-black hover:border-white transition-all shadow-sm"
+          className="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 dark:hover:bg-[#0F1E36] transition-colors"
+          title="View Profile"
         >
-          <Eye size={12} />
-          View Profile
+          <Eye size={14} />
         </button>
       )
     }

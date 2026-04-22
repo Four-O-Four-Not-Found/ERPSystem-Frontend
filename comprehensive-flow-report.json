@@ -1,0 +1,8 @@
+{
+  "apiBase": "https://localhost:7149/api",
+  "generatedAt": "2026-04-22T01:14:52.704Z",
+  "failed": true,
+  "message": "fetch failed",
+  "status": null,
+  "data": null
+}

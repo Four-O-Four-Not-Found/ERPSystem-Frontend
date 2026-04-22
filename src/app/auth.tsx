@@ -11,6 +11,7 @@ import {
 } from "../features/users/api/staffApi";
 import { auditApi } from "../features/audit/api/auditApi";
 import { setMemoryToken } from "../core/api/baseApi";
+import { API_BASE_URL } from "../core/api/config";
 
 import { UserRole, roleDefaultRoute, roleAllowedRoutes } from "./authConstants";
 export type { UserRole };
@@ -125,8 +126,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 			if (refreshToken && storedUser) {
 				try {
 					// Attempt bootstrap refresh to restore session
-					const baseUrl = import.meta.env.VITE_API_URL || "https://localhost:7259/api";
-					const result = await fetch(`${baseUrl}/staff/refresh`, {
+					const result = await fetch(`${API_BASE_URL}/staff/refresh`, {
 						method: "POST",
 						headers: { "Content-Type": "application/json" },
 						body: JSON.stringify({ refresh_token: refreshToken })

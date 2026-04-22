@@ -26,7 +26,7 @@ function TabsList({
     <TabsPrimitive.List
       data-slot="tabs-list"
       className={cn(
-        "bg-card backdrop-blur-md text-muted-foreground inline-flex h-12 w-fit items-center justify-center rounded-full p-1.5 gap-1 border border-border shadow-sm",
+        "inline-flex w-max min-w-full items-center gap-6 border-b border-slate-200 dark:border-[#1A2B4C] overflow-x-auto bg-transparent",
         className,
       )}
       {...props}
@@ -42,7 +42,7 @@ function TabsTrigger({
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "data-[state=active]:bg-primary data-[state=active]:text-white data-[state=active]:shadow-md focus-visible:outline-none text-muted-foreground/40 hover:text-muted-foreground/80 inline-flex h-full flex-1 items-center justify-center gap-2 rounded-full px-8 py-2 text-[10px] font-black uppercase tracking-[0.15em] whitespace-nowrap transition-all duration-300 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
+        "inline-flex items-center gap-2 whitespace-nowrap border-b-2 border-transparent px-1 pb-3 text-sm font-medium text-slate-500 transition-colors hover:text-slate-900 data-[state=active]:border-blue-600 data-[state=active]:text-blue-600 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
         className,
       )}
       {...props}

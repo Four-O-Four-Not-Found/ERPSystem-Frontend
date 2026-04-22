@@ -13,6 +13,7 @@ import { AlertCircle } from "lucide-react";
 import EmptyState from "./EmptyState";
 import * as S from "./DataTable.styles";
 import { useDataTable } from "./hooks/useDataTable";
+import { Checkbox } from "./checkbox";
 
 const MotionTableRow = motion(S.TableRow);
 
@@ -22,6 +23,7 @@ export interface Column<T> {
 	cell?: (info: { row: T }) => React.ReactNode;
 	sortable?: boolean;
 	responsiveHidden?: boolean;
+	stickyRight?: boolean;
 }
 
 export interface DataTableProps<T> {
@@ -50,6 +52,11 @@ export interface DataTableProps<T> {
 	renderExpandableRow?: (row: T) => React.ReactNode;
 	externalSortConfig?: { key: string; direction: "asc" | "desc" } | null;
 	onSort?: (key: string, direction: "asc" | "desc") => void;
+	enableRowSelection?: boolean;
+	selectedRowIds?: Array<string | number>;
+	onRowSelectionChange?: (rowId: string | number, selected: boolean) => void;
+	onSelectAllRows?: (selected: boolean) => void;
+	bulkToolbar?: React.ReactNode;
 }
 
 export function DataTable<T>({
@@ -77,6 +84,11 @@ export function DataTable<T>({
 	renderExpandableRow,
 	externalSortConfig,
 	onSort,
+	enableRowSelection,
+	selectedRowIds,
+	onRowSelectionChange,
+	onSelectAllRows,
+	bulkToolbar,
 }: DataTableProps<T>) {
 	const [expandedRows, setExpandedRows] = React.useState<Set<string | number>>(new Set());
 
@@ -112,12 +124,27 @@ export function DataTable<T>({
 	};
 
 	const showFooter = (currentPage !== undefined) || data.length > 10;
+	const visibleRowIds = paginatedData.map((row, rowIdx) =>
+		onRowIdCallback ? onRowIdCallback(row) : (row as any)[rowIdAccessor as string] || rowIdx,
+	);
+	const allVisibleSelected =
+		enableRowSelection &&
+		visibleRowIds.length > 0 &&
+		visibleRowIds.every((id) => selectedRowIds?.includes(id));
+	const someVisibleSelected =
+		enableRowSelection &&
+		visibleRowIds.some((id) => selectedRowIds?.includes(id));
 
 	return (
 		<S.TableRoot className={className}>
 			{/* Glass Toolbar */}
-			{(onSearchChange || leftActions || rightActions || filterActions) && (
+			{(bulkToolbar || onSearchChange || leftActions || rightActions || filterActions) && (
 				<S.Toolbar>
+					{bulkToolbar && (
+						<div className="mb-4 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 dark:border-[#1A2B4C] dark:bg-[#0A1526]">
+							{bulkToolbar}
+						</div>
+					)}
 					<div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-center">
 						{onSearchChange && (
 							<div className="relative flex-1 sm:max-w-md group">
@@ -146,13 +173,23 @@ export function DataTable<T>({
 				<table className="w-full min-w-[800px] border-collapse">
 					<S.StickyHeader>
 						<tr>
+							{enableRowSelection && (
+								<th className="px-4 py-5 text-left w-12">
+									<Checkbox
+										checked={allVisibleSelected ? true : someVisibleSelected ? "indeterminate" : false}
+										onCheckedChange={(checked) => onSelectAllRows?.(checked === true)}
+										aria-label="Select all rows"
+									/>
+								</th>
+							)}
 							{columns.map((column, idx) => (
 								<th
 									key={idx}
 									className={cn(
 										"text-left px-6 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground select-none transition-colors",
 										column.sortable && "cursor-pointer hover:bg-primary/5 hover:text-primary",
-										column.responsiveHidden && "hidden lg:table-cell"
+										column.responsiveHidden && "hidden lg:table-cell",
+										column.stickyRight && "sticky right-0 z-20 bg-inherit dark:bg-inherit"
 									)}
 									onClick={() =>
 										column.sortable && handleSort(column.accessorKey.toString())
@@ -215,6 +252,7 @@ export function DataTable<T>({
 									? onRowIdCallback(row)
 									: (row as any)[rowIdAccessor as string] || rowIdx;
 								const isSelected = selectedId === rowId;
+								const isChecked = selectedRowIds?.includes(rowId) ?? false;
 
 								return (
 									<React.Fragment key={rowId}>
@@ -242,6 +280,16 @@ export function DataTable<T>({
 												onRowClick?.(row);
 											}}
 										>
+										{enableRowSelection && (
+											<td className="px-4">
+												<Checkbox
+													checked={isChecked}
+													onCheckedChange={(checked) => onRowSelectionChange?.(rowId, checked === true)}
+													onClick={(e) => e.stopPropagation()}
+													aria-label="Select row"
+												/>
+											</td>
+										)}
 										{columns.map((column, colIdx) => {
 											const value = (row as any)[column.accessorKey as string];
 											const isNumericOrId =
@@ -255,14 +303,17 @@ export function DataTable<T>({
 													key={colIdx}
 													className={cn(
 														isNumericOrId && "font-mono tabular-nums text-primary/80 font-bold",
-														column.responsiveHidden && "hidden lg:table-cell"
+														column.responsiveHidden && "hidden lg:table-cell",
+														column.stickyRight && "sticky right-0 z-10 bg-white dark:bg-[#0A1526]"
 													)}
 												>
-													{column.cell ? column.cell({ row }) : (
-														<S.TableCellContent>
-															{value}
-														</S.TableCellContent>
-													)}
+													<div className={cn("flex items-center justify-end gap-2")}>
+														{column.cell ? column.cell({ row }) : (
+															<S.TableCellContent>
+																{value}
+															</S.TableCellContent>
+														)}
+													</div>
 												</td>
 											);
 										})}

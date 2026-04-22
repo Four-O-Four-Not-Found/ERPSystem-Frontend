@@ -38,9 +38,9 @@ export default function HubPageLayout({
 				onValueChange={onTabChange}
 				className="flex-1 flex flex-col min-h-0 bg-transparent overflow-hidden"
 			>
-				<div className="px-4 py-3 sm:px-6 lg:px-8 border-b border-transparent flex flex-col items-stretch justify-between shrink-0 gap-3 bg-transparent lg:flex-row lg:items-center lg:gap-6">
+				<div className="px-4 py-3 sm:px-6 lg:px-8 shrink-0 bg-transparent">
 					<div className="min-w-0 overflow-x-auto no-scrollbar">
-						<TabsList className="w-max min-w-full sm:min-w-0">
+						<TabsList>
 							{tabs.map((tab) => (
 								<TabsTrigger key={tab.id} value={tab.id}>
 									{tab.icon && <tab.icon size={12} strokeWidth={1.5} />}
@@ -50,7 +50,7 @@ export default function HubPageLayout({
 						</TabsList>
 					</div>
 					{rightActions && (
-						<div className="flex flex-wrap items-center gap-3">
+						<div className="mt-3 flex flex-wrap items-center gap-3 lg:mt-4">
 							{rightActions}
 						</div>
 					)}
