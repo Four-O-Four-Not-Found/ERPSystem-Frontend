@@ -14,15 +14,15 @@ interface RecentActivityProps {
 const RecentActivity = ({ transactions, lowStockItems, loading }: RecentActivityProps) => {
   if (loading) {
     return (
-      <B.Grid columns={{ default: 1, lg: 2 }} gap="1.5rem">
+      <B.Grid columns={{ default: 1, lg: 2 }} gap="1rem">
         {[1, 2].map((card) => (
           <B.Card key={card} padding="0">
              <S.ReportHeader>
                <SkeletonBase width="40%" height="20px" />
              </S.ReportHeader>
-             <div className="p-5">
+             <div className="p-4">
                {[1, 2, 3, 4, 5].map((row) => (
-                 <div key={row} className="flex gap-4 mb-4">
+                 <div key={row} className="flex gap-3 mb-3">
                    <SkeletonBase width="20%" height="16px" />
                    <SkeletonBase width="40%" height="16px" />
                    <SkeletonBase width="20%" height="16px" />
@@ -37,7 +37,7 @@ const RecentActivity = ({ transactions, lowStockItems, loading }: RecentActivity
   }
 
   return (
-    <B.Grid columns={{ default: 1, lg: 2 }} gap="1.5rem">
+    <B.Grid columns={{ default: 1, lg: 2 }} gap="1rem">
       <B.Card padding="0">
         <S.ReportHeader>
           <h3 className="font-medium text-gray-900">Recent Transactions</h3>

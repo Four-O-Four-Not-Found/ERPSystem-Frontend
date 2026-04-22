@@ -28,35 +28,35 @@ const UnifiedActivityFeed: React.FC<UnifiedActivityFeedProps> = ({ activities })
   };
 
   return (
-    <div className="bg-card/70 rounded-2xl border border-border shadow-sm h-full flex flex-col overflow-hidden border-t-4 border-t-primary backdrop-blur-md">
-      <div className="px-6 py-4 border-b border-border bg-muted/40 flex items-center justify-between">
-        <h3 className="text-sm font-black uppercase tracking-widest text-foreground flex items-center gap-2">
+    <div className="bg-card/70 rounded-xl border border-border shadow-sm h-full flex flex-col overflow-hidden border-t-4 border-t-primary backdrop-blur-md">
+      <div className="px-4 py-3 border-b border-border bg-muted/40 flex items-center justify-between">
+        <h3 className="text-xs font-black uppercase tracking-widest text-foreground flex items-center gap-2">
           <Clock size={16} className="text-muted-foreground" />
           Live Activity Feed
         </h3>
         <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Real-time Stream</span>
       </div>
 
-      <div className="flex-1 overflow-auto p-6 relative custom-scrollbar">
+      <div className="flex-1 overflow-auto p-4 relative custom-scrollbar">
         {/* Timeline connector line */}
-        <div className="absolute left-[31px] top-6 bottom-6 w-0.5 bg-border" />
+        <div className="absolute left-[27px] top-4 bottom-4 w-0.5 bg-border" />
 
-        <div className="space-y-8">
+        <div className="space-y-5">
           {activities.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 text-center opacity-50">
+            <div className="flex flex-col items-center justify-center py-8 text-center opacity-50">
               <p className="text-xs font-black uppercase tracking-widest text-slate-400">No recent pulses detected</p>
             </div>
           ) : (
             activities.map((activity) => (
-              <div key={activity.id} className="relative flex items-start gap-4 group">
+              <div key={activity.id} className="relative flex items-start gap-3 group">
                 {/* Icon Bubble */}
-                <div className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full bg-card border border-border shadow-sm transition-transform group-hover:scale-110">
+                <div className="relative z-10 flex h-7 w-7 items-center justify-center rounded-full bg-card border border-border shadow-sm transition-transform group-hover:scale-110">
                   {getIcon(activity.type)}
                 </div>
 
-                <div className="flex-1 min-w-0 pt-1">
+                <div className="flex-1 min-w-0 pt-0.5">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-black text-foreground mb-0.5">
+                    <p className="text-[11px] font-black text-foreground mb-0.5">
                       {activity.title}
                     </p>
                     <span className="text-[10px] font-bold text-muted-foreground whitespace-nowrap">
@@ -72,7 +72,7 @@ const UnifiedActivityFeed: React.FC<UnifiedActivityFeedProps> = ({ activities })
                       Executed By: {activity.user}
                     </span>
                     {activity.amount && (
-                      <span className="ml-auto text-xs font-black text-foreground bg-muted/20 px-2 py-0.5 rounded-md border border-border">
+                    <span className="ml-auto text-[10px] font-black text-foreground bg-muted/20 px-2 py-0.5 rounded-md border border-border">
                         {activity.amount}
                       </span>
                     )}
@@ -84,8 +84,8 @@ const UnifiedActivityFeed: React.FC<UnifiedActivityFeedProps> = ({ activities })
         </div>
       </div>
 
-      <div className="p-4 border-t border-border bg-muted/10">
-        <button className="w-full py-2 rounded-xl border border-border bg-card text-[10px] font-black uppercase tracking-widest text-muted-foreground hover:bg-muted/40 hover:text-foreground transition-colors shadow-sm">
+      <div className="p-3 border-t border-border bg-muted/10">
+        <button className="w-full py-2 rounded-lg border border-border bg-card text-[10px] font-black uppercase tracking-widest text-muted-foreground hover:bg-muted/40 hover:text-foreground transition-colors shadow-sm">
           View Full Audit Trail
         </button>
       </div>

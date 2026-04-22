@@ -12,7 +12,7 @@ interface KPISectionProps {
 const KPISection = ({ data, loading }: KPISectionProps) => {
   if (loading) {
     return (
-      <B.Grid columns={{ default: 1, md: 3 }} gap="2rem">
+      <B.Grid columns={{ default: 1, md: 3 }} gap="1rem">
         {[1, 2, 3].map((i) => (
           <S.KPICard key={i}>
             <div className="flex-1">
@@ -30,16 +30,16 @@ const KPISection = ({ data, loading }: KPISectionProps) => {
   }
 
   return (
-    <B.Grid columns={{ default: 1, md: 3 }} gap="2rem">
+    <B.Grid columns={{ default: 1, md: 3 }} gap="1rem">
       {data.map((kpi) => {
         const Icon = kpi.icon;
         return (
           <S.KPICard key={kpi.id}>
             <div className="flex-1">
-              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2">{kpi.label}</p>
-              <p className="text-3xl font-black text-slate-900 tracking-tighter">{kpi.value}</p>
-              <div className="flex items-center gap-2 mt-4">
-                 <div className={`flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-tight ${
+              <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">{kpi.label}</p>
+              <p className="text-2xl font-black text-slate-900 tracking-tighter">{kpi.value}</p>
+              <div className="flex items-center gap-2 mt-2">
+                 <div className={`flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-tight ${
                     kpi.trend === "up" ? "bg-emerald-50 text-emerald-600" : "bg-rose-50 text-rose-600"
                  }`}>
                     {kpi.change}

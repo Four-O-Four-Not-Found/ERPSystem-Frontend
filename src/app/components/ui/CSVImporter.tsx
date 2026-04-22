@@ -48,20 +48,20 @@ const CSVImporter: React.FC<CSVImporterProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden">
-        <div className="p-6 border-b border-slate-50 flex items-center justify-between">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden">
+        <div className="p-4 border-b border-slate-50 flex items-center justify-between">
           <div>
-            <h3 className="text-lg font-black text-slate-900 uppercase tracking-tight">{title}</h3>
+            <h3 className="text-sm font-black text-slate-900 uppercase tracking-[0.2em]">{title}</h3>
             <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-1">Bulk Data Synchronization</p>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-slate-50 rounded-xl transition-colors">
+          <button onClick={onClose} className="p-1.5 hover:bg-slate-50 rounded-lg transition-colors">
             <X size={20} className="text-slate-400" />
           </button>
         </div>
 
         {templateUrl && (
-          <div className="px-6 py-3 bg-blue-50/50 border-b border-blue-100 flex items-center justify-between">
+          <div className="px-4 py-2.5 bg-blue-50/50 border-b border-blue-100 flex items-center justify-between">
             <span className="text-[10px] font-black uppercase tracking-widest text-blue-600">Structure Reference Required</span>
             <a 
               href={templateUrl} 
@@ -74,13 +74,13 @@ const CSVImporter: React.FC<CSVImporterProps> = ({
           </div>
         )}
 
-        <div className="p-8 space-y-6">
+        <div className="p-5 space-y-4">
           {!selectedFile ? (
             <div 
               onClick={() => fileInputRef.current?.click()}
-              className="border-2 border-dashed border-slate-200 rounded-2xl p-10 flex flex-col items-center justify-center gap-4 hover:border-blue-400 hover:bg-blue-50/50 transition-all cursor-pointer group"
+              className="border-2 border-dashed border-slate-200 rounded-xl p-6 flex flex-col items-center justify-center gap-3 hover:border-blue-400 hover:bg-blue-50/50 transition-all cursor-pointer group"
             >
-              <div className="h-14 w-14 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:bg-blue-100 group-hover:text-blue-600 transition-colors">
+              <div className="h-12 w-12 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:bg-blue-100 group-hover:text-blue-600 transition-colors">
                 <Upload size={28} />
               </div>
               <div className="text-center">
@@ -96,8 +96,8 @@ const CSVImporter: React.FC<CSVImporterProps> = ({
               />
             </div>
           ) : (
-            <div className="bg-slate-50 rounded-2xl p-6 flex items-center gap-4 border border-slate-100">
-              <div className="h-12 w-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-blue-500 shadow-sm">
+            <div className="bg-slate-50 rounded-xl p-4 flex items-center gap-3 border border-slate-100">
+              <div className="h-10 w-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-blue-500 shadow-sm">
                 <FileText size={24} />
               </div>
               <div className="flex-1 min-w-0">
@@ -123,7 +123,7 @@ const CSVImporter: React.FC<CSVImporterProps> = ({
           )}
         </div>
 
-        <div className="p-6 bg-slate-50 border-t border-slate-100 flex gap-3">
+        <div className="p-4 bg-slate-50 border-t border-slate-100 flex gap-3">
           <B.Button 
             variant="secondary" 
             className="flex-1" 

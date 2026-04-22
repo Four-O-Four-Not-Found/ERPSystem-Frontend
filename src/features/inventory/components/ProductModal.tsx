@@ -50,20 +50,20 @@ export default function ProductModal({
     "Not assigned";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3">
       <div className="absolute inset-0 bg-black/45" onClick={onClose} />
-      <div className="relative w-full max-w-4xl overflow-hidden rounded-xl border border-white/60 bg-white shadow-[0_30px_80px_rgba(15,23,42,0.24)]">
+      <div className="relative w-full max-w-4xl overflow-hidden rounded-lg border border-white/60 bg-white shadow-[0_30px_80px_rgba(15,23,42,0.24)]">
         <div className="grid lg:grid-cols-[0.95fr_1.35fr]">
-          <div className="border-b border-slate-200 bg-gradient-to-br from-emerald-600 via-emerald-500 to-teal-500 p-5 text-white lg:border-b-0 lg:border-r">
+          <div className="border-b border-slate-200 bg-gradient-to-br from-emerald-600 via-emerald-500 to-teal-500 p-4 text-white lg:border-b-0 lg:border-r">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <div className="text-xs font-semibold uppercase tracking-[0.24em] text-emerald-100">
                   Inventory Workspace
                 </div>
-                <h2 className="mt-2 text-xl font-semibold">
+                <h2 className="mt-2 text-lg font-semibold">
                   {editingTarget ? "Edit Product" : "Add Product"}
                 </h2>
-                <p className="mt-2 max-w-sm text-sm text-emerald-50/90">
+                <p className="mt-2 max-w-sm text-xs text-emerald-50/90">
                   {editingTarget
                     ? "Refine product details, stock thresholds, and ownership before saving changes."
                     : "Create a new inventory item with clear stock targets, ownership, and supplier mapping."}
@@ -71,13 +71,13 @@ export default function ProductModal({
               </div>
               <button
                 onClick={onClose}
-                className="rounded-2xl border border-white/20 bg-white/10 p-2 text-white transition hover:bg-white/20"
+                className="rounded-lg border border-white/20 bg-white/10 p-2 text-white transition hover:bg-white/20"
               >
                 <X size={20} />
               </button>
             </div>
             <div className="mt-6 space-y-3">
-              <div className="rounded-xl border border-white/15 bg-white/10 p-4">
+              <div className="rounded-lg border border-white/15 bg-white/10 p-3">
                 <div className="text-xs uppercase tracking-[0.18em] text-emerald-100">
                   Status Preview
                 </div>
@@ -92,8 +92,8 @@ export default function ProductModal({
                 >
                   {getStatusLabel(productForm.status)}
                 </div>
-                <div className="mt-4 grid grid-cols-2 gap-3 text-sm text-emerald-50/95">
-                  <div className="rounded-xl bg-white/10 p-3">
+                <div className="mt-3 grid grid-cols-2 gap-2 text-sm text-emerald-50/95">
+                  <div className="rounded-lg bg-white/10 p-3">
                     <div className="text-xs uppercase tracking-[0.16em] text-emerald-100">
                       Current Stocks
                     </div>
@@ -101,7 +101,7 @@ export default function ProductModal({
                       {productForm.stocks || "0"}
                     </div>
                   </div>
-                  <div className="rounded-xl bg-white/10 p-3">
+                  <div className="rounded-lg bg-white/10 p-3">
                     <div className="text-xs uppercase tracking-[0.16em] text-emerald-100">
                       Reorder Target
                     </div>
@@ -111,7 +111,7 @@ export default function ProductModal({
                   </div>
                 </div>
               </div>
-              <div className="rounded-xl border border-white/15 bg-white/10 p-4">
+              <div className="rounded-lg border border-white/15 bg-white/10 p-3">
                 <div className="text-xs uppercase tracking-[0.18em] text-emerald-100">
                   Assignment
                 </div>
@@ -139,7 +139,7 @@ export default function ProductModal({
             </div>
           </div>
           <div className="bg-white">
-            <div className="border-b border-slate-200 px-5 py-4">
+            <div className="border-b border-slate-200 px-4 py-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <div className="text-base font-semibold text-slate-900">
@@ -157,8 +157,8 @@ export default function ProductModal({
                 </div>
               </div>
             </div>
-            <div className="max-h-[68vh] overflow-y-auto px-5 py-5">
-              <div className="space-y-5">
+            <div className="max-h-[68vh] overflow-y-auto px-4 py-4">
+              <div className="space-y-4">
                 <div className="grid gap-4 md:grid-cols-2">
                   <label className="space-y-2">
                     <span className="text-sm font-medium text-slate-700">
@@ -169,7 +169,7 @@ export default function ProductModal({
                         productForm.product_id || "Auto-generated on save"
                       }
                       disabled
-                      className="w-full rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-500"
+                      className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500"
                     />
                   </label>
                   <label className="space-y-2">
@@ -182,7 +182,7 @@ export default function ProductModal({
                         onSetProductForm({ ...productForm, sku: e.target.value })
                       }
                       placeholder="HW-1020"
-                      className="w-full rounded-lg border border-slate-200 px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-300 focus:ring-4 focus:ring-emerald-100"
+                      className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-300 focus:ring-2 focus:ring-emerald-100"
                     />
                   </label>
                 </div>
@@ -200,7 +200,7 @@ export default function ProductModal({
                         })
                       }
                       placeholder="Industrial Drill Press"
-                      className="w-full rounded-lg border border-slate-200 px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-300 focus:ring-4 focus:ring-emerald-100"
+                      className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-300 focus:ring-2 focus:ring-emerald-100"
                     />
                   </label>
                   <label className="space-y-2">
@@ -216,7 +216,7 @@ export default function ProductModal({
                         })
                       }
                       placeholder="Power Tools"
-                      className="w-full rounded-lg border border-slate-200 px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-300 focus:ring-4 focus:ring-emerald-100"
+                      className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-300 focus:ring-2 focus:ring-emerald-100"
                     />
                   </label>
                   <label className="space-y-2">
@@ -224,7 +224,7 @@ export default function ProductModal({
                       Price
                     </span>
                     <div className="relative">
-                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">₱</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">₱</span>
                       <input
                         type="number"
                         value={productForm.price}
@@ -235,7 +235,7 @@ export default function ProductModal({
                           })
                         }
                         placeholder="8999"
-                        className="w-full rounded-lg border border-slate-200 pl-10 pr-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-300 focus:ring-4 focus:ring-emerald-100"
+                        className="w-full rounded-lg border border-slate-200 pl-9 pr-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-300 focus:ring-2 focus:ring-emerald-100"
                       />
                     </div>
                   </label>
@@ -253,7 +253,7 @@ export default function ProductModal({
                           unit_of_measure: e.target.value,
                         })
                       }
-                      className="w-full rounded-lg border border-slate-200 px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-300 focus:ring-4 focus:ring-emerald-100"
+                      className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-300 focus:ring-2 focus:ring-emerald-100"
                     >
                       <option value="piece">Piece</option>
                       <option value="kg">Kilogram (kg)</option>
