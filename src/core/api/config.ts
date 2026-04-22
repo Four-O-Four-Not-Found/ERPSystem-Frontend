@@ -1,3 +1,3 @@
 export const API_BASE_URL =
 	import.meta.env.VITE_API_URL ||
-	"http://localhost:5257/api";
+	"https://waresensev2-fea9bxc7f5cuaqaz.eastasia-01.azurewebsites.net/api";
