@@ -140,11 +140,6 @@ export function DataTable<T>({
 			{/* Glass Toolbar */}
 			{(bulkToolbar || onSearchChange || leftActions || rightActions || filterActions) && (
 				<S.Toolbar>
-					{bulkToolbar && (
-						<div className="mb-4 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 dark:border-[#1A2B4C] dark:bg-[#0A1526]">
-							{bulkToolbar}
-						</div>
-					)}
 					<div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-center">
 						{onSearchChange && (
 							<div className="relative flex-1 sm:max-w-md group">
@@ -170,6 +165,11 @@ export function DataTable<T>({
 
 			{/* MacOS Glass Table Body */}
 			<div className="flex-1 overflow-auto custom-scrollbar relative">
+				{enableRowSelection && bulkToolbar && (selectedRowIds?.length ?? 0) > 0 && (
+					<div className="sticky top-0 z-30 border-b border-blue-200 bg-blue-50 px-4 py-3 dark:border-[#1A2B4C] dark:bg-[#0A1526]">
+						{bulkToolbar}
+					</div>
+				)}
 				<table className="w-full min-w-[800px] border-collapse">
 					<S.StickyHeader>
 						<tr>
@@ -307,7 +307,7 @@ export function DataTable<T>({
 														column.stickyRight && "sticky right-0 z-10 bg-white dark:bg-[#0A1526]"
 													)}
 												>
-													<div className={cn("flex items-center justify-end gap-2")}>
+													<div className={cn("flex items-center justify-end gap-2", column.stickyRight && "pr-2")}>
 														{column.cell ? column.cell({ row }) : (
 															<S.TableCellContent>
 																{value}

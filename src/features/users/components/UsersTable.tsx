@@ -1,5 +1,11 @@
 import { useState, useMemo } from "react";
 import { Pencil, Trash2, UserX, UserCog, Search, ArrowUpDown, Plus, MoreVertical } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/app/components/ui/dropdown-menu";
 
 import { UsersTableProps } from "./UsersTable.types";
 
@@ -174,25 +180,49 @@ export default function UsersTable({
                       </span>
                     </td>
                     <td className="sticky right-0 z-10 bg-white dark:bg-[#0A1526] px-8 py-5">
-                      <div className="flex justify-end gap-2">
-                        <button
-                          onClick={() => onEdit(user)}
-                          className="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 dark:hover:bg-[#0F1E36] transition-colors"
-                        >
-                          <Pencil size={16} />
-                        </button>
-                        <button
-                          onClick={() => onStatusToggle(user)}
-                          className={`p-1.5 rounded-md transition-colors ${isActive ? "text-slate-400 hover:text-amber-600 hover:bg-slate-100 dark:hover:bg-[#0F1E36]" : "text-emerald-600 hover:text-emerald-700 hover:bg-slate-100 dark:hover:bg-[#0F1E36]"}`}
-                        >
-                          {isActive ? <UserX size={16} /> : <UserCog size={16} />}
-                        </button>
-                        <button
-                          onClick={() => onDelete(user)}
-                          className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-[#0F1E36] transition-colors"
-                        >
-                          <Trash2 size={16} />
-                        </button>
+                      <div className="flex justify-end">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <button
+                              type="button"
+                              onClick={(e) => e.stopPropagation()}
+                              className="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 dark:hover:bg-[#0F1E36] transition-colors"
+                              aria-label="Row actions"
+                            >
+                              <MoreVertical size={16} />
+                            </button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="min-w-40">
+                            <DropdownMenuItem
+                              onSelect={(e) => {
+                                e.preventDefault();
+                                onEdit(user);
+                              }}
+                            >
+                              <Pencil className="size-4" />
+                              Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onSelect={(e) => {
+                                e.preventDefault();
+                                onStatusToggle(user);
+                              }}
+                            >
+                              {isActive ? <UserX className="size-4" /> : <UserCog className="size-4" />}
+                              {isActive ? "Deactivate" : "Activate"}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              variant="destructive"
+                              onSelect={(e) => {
+                                e.preventDefault();
+                                onDelete(user);
+                              }}
+                            >
+                              <Trash2 className="size-4" />
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </div>
                     </td>
                   </tr>
