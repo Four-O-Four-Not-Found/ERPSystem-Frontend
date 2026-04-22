@@ -72,21 +72,21 @@ export default function FinancePage() {
 		() => [
 			{
 				metric: "Institutional Liquidity",
-				value: `₱${liquidityForecast.net_forecast.toLocaleString()}`,
+				value: `PHP ${liquidityForecast.net_forecast.toLocaleString()}`,
 				status: "OPTIMAL",
 				description:
 					"Comprehensive financial health: (Cash Balance + Outstanding Receivables) minus Pending Liabilities.",
 			},
 			{
 				metric: "Accounts Receivable (Total)",
-				value: `₱${accountsReceivable.reduce((acc: number, currValue: any) => acc + currValue.amount, 0).toLocaleString()}`,
+				value: `PHP ${accountsReceivable.reduce((acc: number, currValue: any) => acc + currValue.amount, 0).toLocaleString()}`,
 				status: "INFLOW",
 				description:
 					"Outstanding capital owed to the enterprise from pending or unfulfilled delivery settlements.",
 			},
 			{
 				metric: "Accounts Payable (Total)",
-				value: `₱${accountsPayable.reduce((acc: number, currValue: any) => acc + currValue.amount, 0).toLocaleString()}`,
+				value: `PHP ${accountsPayable.reduce((acc: number, currValue: any) => acc + currValue.amount, 0).toLocaleString()}`,
 				status: "LIABILITY",
 				description:
 					"Cumulative fiscal liabilities including open supplier POs and unapproved expense claims.",
@@ -156,7 +156,7 @@ export default function FinancePage() {
 									accessorKey: "amount",
 									cell: ({ row }: any) => (
 										<span className="text-[10px] font-black text-foreground tracking-tighter">
-											₱{row.amount.toLocaleString()}
+											PHP {row.amount.toLocaleString()}
 										</span>
 									),
 								},
@@ -220,8 +220,8 @@ export default function FinancePage() {
 									header: "LIABILITY AMOUNT",
 									accessorKey: "amount",
 									cell: ({ row }: any) => (
-										<span className="text-[10px] font-black text-rose-500 tracking-tighter">
-											₱{row.amount.toLocaleString()}
+										<span className="text-[10px] font-black text-foreground tracking-tighter">
+											PHP {row.amount.toLocaleString()}
 										</span>
 									),
 								},
@@ -276,7 +276,7 @@ export default function FinancePage() {
 								header: "TIMEDATE",
 								accessorKey: "created_at",
 								cell: ({ row }: any) => (
-									<span className="text-[10px] font-bold text-slate-500 uppercase">
+									<span className="text-[10px] font-bold uppercase text-mutedForeground">
 										{new Date(row.created_at).toLocaleString()}
 									</span>
 								),
@@ -285,7 +285,7 @@ export default function FinancePage() {
 								header: "RECORD ID",
 								accessorKey: "record_id",
 								cell: ({ row }: any) => (
-									<span className="font-mono text-[10px] font-black text-blue-500 uppercase tracking-tight">
+									<span className="font-mono text-[10px] font-black uppercase tracking-tight text-primary">
 										#{row.record_id}
 									</span>
 								),
@@ -294,7 +294,7 @@ export default function FinancePage() {
 								header: "ACTION",
 								accessorKey: "action",
 								cell: ({ row }: any) => (
-									<span className="px-2 py-0.5 rounded bg-blue-50 text-blue-600 text-[9px] font-black uppercase tracking-widest border border-blue-100">
+									<span className="rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-primary">
 										{row.action}
 									</span>
 								),
@@ -303,7 +303,7 @@ export default function FinancePage() {
 								header: "PERFORMED BY",
 								accessorKey: "performed_by",
 								cell: ({ row }: any) => (
-									<span className="text-[11px] font-black text-slate-900 uppercase">
+									<span className="text-[11px] font-black uppercase text-foreground">
 										{row.performed_by}
 									</span>
 								),

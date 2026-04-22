@@ -1,4 +1,5 @@
 import { baseApi } from "../../../core/api/baseApi";
+import { normalizePaginatedResponse } from "../../../core/api/pagination";
 import { Order } from "../../../core/types/pos";
 
 export interface DeliveryTicket {
@@ -24,10 +25,10 @@ export const deliveryApi = baseApi.injectEndpoints({
         getActiveDeliveries: builder.query<DeliveryTicket[], void>({
             query: () => ({
                 url: 'deliveries',
-                params: { status: 'pending' },
+                params: { page_number: 1, page_size: 100, status: 'pending' },
             }),
             transformResponse: (response: any) =>
-                (Array.isArray(response) ? response : []).map((delivery: any) => ({
+                normalizePaginatedResponse(response).data.map((delivery: any) => ({
                     delivery_info_id: delivery.id,
                     order_id: String(delivery.orderId),
                     recipient: `Order #${delivery.orderId}`,
@@ -50,10 +51,10 @@ export const deliveryApi = baseApi.injectEndpoints({
         getAllDeliveries: builder.query<DeliveryTicket[], { driver?: string } | void>({
             query: (params) => ({
                 url: 'deliveries',
-                params: params || undefined
+                params: { page_number: 1, page_size: 100, ...(params || {}) }
             }),
             transformResponse: (response: any) =>
-                (Array.isArray(response) ? response : []).map((delivery: any) => ({
+                normalizePaginatedResponse(response).data.map((delivery: any) => ({
                     delivery_info_id: delivery.id,
                     order_id: String(delivery.orderId),
                     recipient: `Order #${delivery.orderId}`,
@@ -76,9 +77,7 @@ export const deliveryApi = baseApi.injectEndpoints({
         updateDeliveryStatus: builder.mutation<void, { order_id: string; status: string }>({
             async queryFn({ order_id, status }, _api, _extraOptions, fetchWithBQ) {
                 const deliveriesResult = await fetchWithBQ('deliveries');
-                const deliveries = Array.isArray(deliveriesResult.data)
-                    ? (deliveriesResult.data as any[])
-                    : [];
+                const deliveries = normalizePaginatedResponse(deliveriesResult.data as any).data;
                 const delivery = deliveries.find(
                     (item) => String(item.orderId) === String(order_id),
                 );
@@ -124,9 +123,7 @@ export const deliveryApi = baseApi.injectEndpoints({
         assignDriver: builder.mutation<void, { order_id: string; driver_id: string }>({
             async queryFn({ order_id, driver_id }, _api, _extraOptions, fetchWithBQ) {
                 const deliveriesResult = await fetchWithBQ('deliveries');
-                const deliveries = Array.isArray(deliveriesResult.data)
-                    ? (deliveriesResult.data as any[])
-                    : [];
+                const deliveries = normalizePaginatedResponse(deliveriesResult.data as any).data;
                 const delivery = deliveries.find(
                     (item) => String(item.orderId) === String(order_id),
                 );

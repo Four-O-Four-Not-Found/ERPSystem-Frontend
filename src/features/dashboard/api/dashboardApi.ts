@@ -1,4 +1,5 @@
 import { baseApi } from "../../../core/api/baseApi";
+import { normalizePaginatedResponse } from "../../../core/api/pagination";
 
 export interface DashboardStats {
   revenue_today: number;
@@ -64,18 +65,10 @@ export const dashboardApi = baseApi.injectEndpoints({
         }
 
         const summary = summaryResult.data as any;
-        const restockRequests = Array.isArray(restockResult.data)
-          ? (restockResult.data as any[])
-          : [];
-        const warehouses = Array.isArray(warehouseResult.data)
-          ? (warehouseResult.data as any[])
-          : [];
-        const products = Array.isArray(productResult.data)
-          ? (productResult.data as any[])
-          : [];
-        const orders = Array.isArray(orderResult.data)
-          ? (orderResult.data as any[])
-          : [];
+        const restockRequests = normalizePaginatedResponse(restockResult.data as any).data;
+        const warehouses = normalizePaginatedResponse(warehouseResult.data as any).data;
+        const products = normalizePaginatedResponse(productResult.data as any).data;
+        const orders = normalizePaginatedResponse(orderResult.data as any).data;
 
         const now = new Date();
         const isToday = (value?: string) => {
@@ -134,10 +127,8 @@ export const dashboardApi = baseApi.injectEndpoints({
           fetchWithBQ('inventories'),
         ]);
 
-        const orders = Array.isArray(ordersResult.data) ? (ordersResult.data as any[]) : [];
-        const inventories = Array.isArray(inventoriesResult.data)
-          ? (inventoriesResult.data as any[])
-          : [];
+        const orders = normalizePaginatedResponse(ordersResult.data as any).data;
+        const inventories = normalizePaginatedResponse(inventoriesResult.data as any).data;
 
         return {
           data: {

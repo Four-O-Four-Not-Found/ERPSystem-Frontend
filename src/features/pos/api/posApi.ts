@@ -17,7 +17,7 @@ export const posApi = baseApi.injectEndpoints({
             }),
             transformResponse: (response: any) =>
                 normalizePaginatedResponse<Order>(
-                    (Array.isArray(response) ? response : []).map((order: any) => ({
+                    normalizePaginatedResponse(response).data.map((order: any) => ({
                         order_id: String(order.id),
                         order_type:
                             String(order.orderType || '').toLowerCase() === 'delivery'

@@ -17,7 +17,7 @@ export const supplierApi = baseApi.injectEndpoints({
             }),
             transformResponse: (response: any) =>
                 normalizePaginatedResponse<Supplier>(
-                    (Array.isArray(response) ? response : []).map((supplier: any) => ({
+                    normalizePaginatedResponse(response).data.map((supplier: any) => ({
                         supplier_id: supplier.id,
                         supplier_name: supplier.name,
                         contact_person: supplier.name,

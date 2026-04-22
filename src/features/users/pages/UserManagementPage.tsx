@@ -216,7 +216,7 @@ export default function UserManagementPage() {
 										header: "Status",
 										accessorKey: "status",
 										cell: ({ row }: any) => (
-											<span className="text-[10px] font-black text-emerald-500 uppercase">
+											<span className="text-[10px] font-black uppercase text-primary">
 												{row.status}
 											</span>
 										),
@@ -289,7 +289,7 @@ export default function UserManagementPage() {
 								header: "TIMEDATE",
 								accessorKey: "created_at",
 								cell: ({ row }: any) => (
-									<span className="text-[10px] font-bold text-slate-500 uppercase">
+									<span className="text-[10px] font-bold uppercase text-mutedForeground">
 										{new Date(row.created_at).toLocaleString()}
 									</span>
 								),
@@ -298,7 +298,7 @@ export default function UserManagementPage() {
 								header: "RECORD ID",
 								accessorKey: "record_id",
 								cell: ({ row }: any) => (
-									<span className="font-mono text-[10px] font-black text-blue-500 uppercase tracking-tight">
+									<span className="font-mono text-[10px] font-black uppercase tracking-tight text-primary">
 										#{row.record_id}
 									</span>
 								),
@@ -307,7 +307,7 @@ export default function UserManagementPage() {
 								header: "ACTION",
 								accessorKey: "action",
 								cell: ({ row }: any) => (
-									<span className="px-2 py-0.5 rounded bg-rose-50 text-rose-600 text-[9px] font-black uppercase tracking-widest border border-rose-100">
+									<span className="rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-primary">
 										{row.action}
 									</span>
 								),
@@ -316,7 +316,7 @@ export default function UserManagementPage() {
 								header: "PERFORMED_BY",
 								accessorKey: "performed_by",
 								cell: ({ row }: any) => (
-									<span className="text-[11px] font-black text-slate-900 uppercase">
+									<span className="text-[11px] font-black uppercase text-foreground">
 										{row.performed_by}
 									</span>
 								),
@@ -395,8 +395,8 @@ export default function UserManagementPage() {
 								<span className="text-[9px] font-black uppercase tracking-widest text-mutedForeground block mb-2">
 									Account Status
 								</span>
-								<div className="flex items-center gap-2 text-emerald-500 font-bold uppercase text-xs">
-									<div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+								<div className="flex items-center gap-2 text-primary font-bold uppercase text-xs">
+									<div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
 									Active
 								</div>
 							</div>

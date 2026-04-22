@@ -134,12 +134,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 					if (result.ok) {
 						const data = await result.json();
-						const newToken = data.token || data.Token;
+						const newToken = data.token;
 						
 						if (newToken) {
 							setMemoryToken(newToken);
-							if (data.refresh_token || data.RefreshToken) {
-								window.localStorage.setItem("waresense-refresh-token", data.refresh_token || data.RefreshToken);
+							if (data.refresh_token) {
+								window.localStorage.setItem("waresense-refresh-token", data.refresh_token);
 							}
 							console.log("[Auth] Bootstrap refresh success. Token synced.");
 						} else {
@@ -201,8 +201,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 				password: password,
 			}).unwrap();
 
-			// Casing safety: check for both token and Token
-			const bearerToken = response.token || response.Token;
+			const bearerToken = response.token;
 
 			if (!bearerToken) {
 				console.error(
@@ -265,8 +264,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 			};
 
 			setMemoryToken(bearerToken);
-			if (response.refresh_token || response.RefreshToken) {
-				window.localStorage.setItem("waresense-refresh-token", response.refresh_token || response.RefreshToken);
+			if (response.refresh_token) {
+				window.localStorage.setItem("waresense-refresh-token", response.refresh_token);
 			}
 			setUser(nextUser);
 			window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
@@ -297,11 +296,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 			}
 
 			return { success: true, role: nextUser.staff_type };
-		} catch (error) {
+		} catch (error: any) {
 			console.error("Login connection error:", error);
 			return {
 				success: false,
-				message: "Unable to connect to the login database.",
+				message:
+					error?.data?.message ||
+					error?.message ||
+					"Unable to connect to the login database.",
 			};
 		}
 	};
