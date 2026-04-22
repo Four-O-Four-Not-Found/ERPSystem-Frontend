@@ -24,6 +24,7 @@ export interface DashboardStats {
   products_count: number;
   walk_in_revenue_today: number;
   delivery_revenue_today: number;
+  number_of_online_users: number;
 }
 
 export interface ChartData {
@@ -85,6 +86,7 @@ export const dashboardApi = baseApi.injectEndpoints({
               products_count: 0,
               walk_in_revenue_today: 0,
               delivery_revenue_today: 0,
+              number_of_online_users: 0,
             },
           };
         }
@@ -140,6 +142,7 @@ export const dashboardApi = baseApi.injectEndpoints({
             products_count: Number(summary.productsCount ?? products.filter((product: any) => !product.isArchived).length),
             walk_in_revenue_today: Number(summary.walkInRevenueToday ?? walkInRevenueToday),
             delivery_revenue_today: Number(summary.deliveryRevenueToday ?? deliveryRevenueToday),
+            number_of_online_users: Number(summary.numberOfOnlineUsers ?? 0),
           },
         };
       },

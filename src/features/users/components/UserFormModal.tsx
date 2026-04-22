@@ -1,4 +1,4 @@
-import { X, LoaderCircle, User, Phone, Mail, Shield } from "lucide-react";
+import { X, LoaderCircle, User, Phone, Mail, Shield, Lock, Fingerprint } from "lucide-react";
 import { formatPhoneNumber } from "../../../app/components/ui/utils";
 
 interface UserFormModalProps {
@@ -96,6 +96,7 @@ export default function UserFormModal({
                     >
                         <option value="cashier">Cashier</option>
                         <option value="inventory_manager">Inventory Manager</option>
+                        <option value="logistics">Logistics Driver</option>
                         <option value="admin">Admin</option>
                     </select>
                 </div>
@@ -117,6 +118,39 @@ export default function UserFormModal({
             </div>
             {errors.email && <p className="px-1 text-[11px] font-bold text-rose-500">{errors.email}</p>}
           </div>
+
+          {!isEditing && (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6">
+              <div className="space-y-2">
+                <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">Security Username</div>
+                <div className="relative">
+                    <Fingerprint className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                    <input
+                        value={formValues.username || ""}
+                        onChange={(e) => onFieldChange("username", e.target.value)}
+                        placeholder="Choose a username..."
+                        className={`w-full rounded-2xl border py-4 pl-12 pr-4 text-sm font-bold outline-none transition-all focus:ring-8 focus:ring-blue-400/5 ${errors.username ? 'border-rose-200 bg-rose-50 focus:border-rose-400' : 'border-slate-100 bg-slate-50/50 focus:border-blue-400 focus:bg-white'}`}
+                    />
+                </div>
+                {errors.username && <p className="px-1 text-[11px] font-bold text-rose-500">{errors.username}</p>}
+              </div>
+
+              <div className="space-y-2">
+                <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">Access Password</div>
+                <div className="relative">
+                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                    <input
+                        type="password"
+                        value={formValues.password || ""}
+                        onChange={(e) => onFieldChange("password", e.target.value)}
+                        placeholder="Min. 6 characters"
+                        className={`w-full rounded-2xl border py-4 pl-12 pr-4 text-sm font-bold outline-none transition-all focus:ring-8 focus:ring-blue-400/5 ${errors.password ? 'border-rose-200 bg-rose-50 focus:border-rose-400' : 'border-slate-100 bg-slate-50/50 focus:border-blue-400 focus:bg-white'}`}
+                    />
+                </div>
+                {errors.password && <p className="px-1 text-[11px] font-bold text-rose-500">{errors.password}</p>}
+              </div>
+            </div>
+          )}
 
           <div className="flex flex-col-reverse gap-3 pt-4 sm:flex-row sm:items-center sm:justify-end sm:gap-4 sm:pt-6">
             <button 

@@ -326,14 +326,16 @@ export const inventoryApi = baseApi.injectEndpoints({
 		}),
 		getWarehouses: builder.query<Warehouse[], void>({
 			query: () => "warehouses",
-			transformResponse: (response: any) =>
-				(Array.isArray(response) ? response : []).map((warehouse: any) => ({
+			transformResponse: (response: any) => {
+				const rawData = response?.data ?? (Array.isArray(response) ? response : []);
+				return rawData.map((warehouse: any) => ({
 					warehouse_id: warehouse.id,
 					warehouse_name: warehouse.name,
 					location_address: warehouse.location,
 					manager_id: warehouse.managerId?.toString() ?? null,
 					is_active: !warehouse.isArchived,
-				})),
+				}));
+			},
 			providesTags: ["Inventory"],
 		}),
 		createWarehouse: builder.mutation<Warehouse, Partial<Warehouse>>({

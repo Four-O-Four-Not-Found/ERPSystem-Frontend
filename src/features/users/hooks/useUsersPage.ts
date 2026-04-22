@@ -6,10 +6,12 @@ import {
     useUpdateStaffMutation, 
     useToggleStaffStatusMutation 
 } from "../api/staffApi";
+import { useGetDashboardStatsQuery } from "../../dashboard/api/dashboardApi";
 import { sanitizeObject } from "../../../core/utils/sanitization";
 
 export function useUsersPage() {
     const { data: pagedStaff, isLoading } = useGetStaffQuery({ pageNumber: 1, pageSize: 50 });
+    const { data: dashboardStats } = useGetDashboardStatsQuery();
     const [createStaff, { isLoading: isCreating }] = useCreateStaffMutation();
     const [updateStaff, { isLoading: isUpdating }] = useUpdateStaffMutation();
     const [toggleStatus] = useToggleStaffStatusMutation();
@@ -22,6 +24,8 @@ export function useUsersPage() {
         lastname: "",
         phone: "",
         email: "",
+        username: "",
+        password: "",
         role: "cashier" as any
     });
     const [errors, setErrors] = useState<any>({});
@@ -34,6 +38,7 @@ export function useUsersPage() {
             name: `${s.firstname || s.information?.firstname || ""} ${s.lastname || s.information?.lastname || ""}`.trim(),
             fullname: `${s.firstname || s.information?.firstname || ""} ${s.lastname || s.information?.lastname || ""}`.trim(),
             email: s.email,
+            username: s.username || s.login_identifier || "",
             phone: s.phone_number || s.information?.phone_number || "",
             role:
                 s.staff_type === "inventory_manager"
@@ -83,14 +88,14 @@ export function useUsersPage() {
             // 1. Sanitize the form data using DOMPurify-powered utility
             const sanitizedForm = sanitizeObject(formValues);
 
-            const temporaryPassword = editingUserId ? undefined : generateTemporaryPassword();
             const normalizedPhone = normalizePhoneNumber(sanitizedForm.phone);
             
             // 2. Build flat payload matching backend Staff model
             const staffPayload: any = {
+                username: sanitizedForm.username,
                 email: sanitizedForm.email,
+                password: sanitizedForm.password,
                 staff_type: sanitizedForm.role,
-                ...(temporaryPassword ? { password: temporaryPassword } : {}),
                 information: {
                     firstname: sanitizedForm.firstname,
                     lastname: sanitizedForm.lastname,
@@ -107,7 +112,8 @@ export function useUsersPage() {
                     staffId: "Assigned by API",
                     name: `${formValues.firstname} ${formValues.lastname}`.trim(),
                     email: formValues.email,
-                    password: temporaryPassword,
+                    username: sanitizedForm.username,
+                    password: sanitizedForm.password,
                     role:
                         formValues.role === "inventory_manager"
                             ? "Inventory Manager"
@@ -148,6 +154,7 @@ export function useUsersPage() {
     return {
         users,
         stats,
+        onlineUsersCount: dashboardStats?.number_of_online_users ?? 0,
         isLoading,
         isSaving: isCreating || isUpdating,
         isModalOpen,

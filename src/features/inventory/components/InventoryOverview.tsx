@@ -2,11 +2,8 @@ import { useMemo } from "react";
 import {
 	Box,
 	TrendingUp,
-	ArrowUpRight,
-	ArrowRight,
 	Warehouse as WarehouseIcon,
 } from "lucide-react";
-import * as B from "../../../core/styles/BaseComponents.styles";
 import { Button } from "../../../core/styles/Controls.styles";
 import { 
 	StatCard, 
@@ -15,7 +12,6 @@ import {
 } from "../../../core/styles/Surfaces.styles";
 import { Skeleton } from "../../../app/components/ui/skeleton";
 import ResponsiveHeader from "../../../app/components/ui/ResponsiveHeader";
-import { useTheme } from "@emotion/react";
 
 interface InventoryOverviewProps {
 	inventoryHealth: any[];
@@ -38,7 +34,6 @@ export default function InventoryOverview({
 	isAdmin,
 	loading,
 }: InventoryOverviewProps) {
-	const theme = useTheme();
 	const stockSummaryData = useMemo(
 		() => [
 			{
@@ -106,46 +101,49 @@ export default function InventoryOverview({
 						<Skeleton key={i} className="h-40 w-full rounded-2xl" />
 					))
 				) : (
-					warehouseValuations.map((w: any) => (
-						<InteractiveCard
-							key={w.warehouse_id}
-							onClick={() => {
-								setSelectedWarehouseId(w.warehouse_id);
-								setActiveTab("warehouses");
-							}}
-							className="p-4"
-						>
-							<div className="flex items-start gap-3 mb-4">
-								<div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300">
-									<WarehouseIcon size={20} />
+					warehouses.map((w: any) => {
+						const valuation = warehouseValuations.find(
+							(v: any) => v.warehouse_id === w.warehouse_id,
+						);
+						return (
+							<InteractiveCard
+								key={w.warehouse_id}
+								onClick={() => {
+									setSelectedWarehouseId(w.warehouse_id);
+									setActiveTab("warehouses");
+								}}
+								className="p-4"
+							>
+								<div className="flex items-start gap-3 mb-4">
+									<div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300">
+										<WarehouseIcon size={20} />
+									</div>
+									<div>
+										<h5 className="font-black text-foreground group-hover:text-primary transition-colors leading-tight">
+											{w.warehouse_name}
+										</h5>
+										<p className="text-[10px] font-bold text-mutedForeground truncate max-w-[150px] mt-1 uppercase tracking-widest">
+											{w.location_address || "Physical Node"}
+										</p>
+									</div>
 								</div>
-								<div>
-									<h5 className="font-black text-foreground group-hover:text-primary transition-colors leading-tight">
-										{w.warehouse_name}
-									</h5>
-									<p className="text-[10px] font-bold text-mutedForeground truncate max-w-[150px] mt-1 uppercase tracking-widest">
-										{warehouses.find(
-											(wh) => wh.warehouse_id === w.warehouse_id,
-										)?.location_address || "Physical Node"}
-									</p>
+								<div className="space-y-0">
+									<StandardDetailRow>
+										<span className="label">Total Valuation</span>
+										<span className="value">
+											PHP {valuation?.monetary_value?.toLocaleString() ?? "0"}
+										</span>
+									</StandardDetailRow>
+									<StandardDetailRow>
+										<span className="label">Resource Count</span>
+										<span className="value">
+											{valuation?.total_items ?? 0} SKU
+										</span>
+									</StandardDetailRow>
 								</div>
-							</div>
-							<div className="space-y-0">
-								<StandardDetailRow>
-									<span className="label">Total Valuation</span>
-									<span className="value">
-										PHP {w.monetary_value?.toLocaleString() ?? "0"}
-									</span>
-								</StandardDetailRow>
-								<StandardDetailRow>
-									<span className="label">Resource Count</span>
-									<span className="value">
-										{w.total_items ?? 0} SKU
-									</span>
-								</StandardDetailRow>
-							</div>
-						</InteractiveCard>
-					))
+							</InteractiveCard>
+						);
+					})
 				)}
 			</div>
 		</div>

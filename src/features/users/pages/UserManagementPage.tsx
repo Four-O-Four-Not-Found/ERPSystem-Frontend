@@ -28,6 +28,7 @@ export default function UserManagementPage() {
 	const {
 		users,
 		stats,
+		onlineUsersCount,
 		isLoading,
 		isSaving,
 		isModalOpen,
@@ -68,6 +69,8 @@ export default function UserManagementPage() {
 			lastname: "",
 			phone: "",
 			email: "",
+			username: "",
+			password: "",
 			role: "cashier",
 		});
 		setIsModalOpen(true);
@@ -81,19 +84,28 @@ export default function UserManagementPage() {
 			lastname: lastnameParts.join(" "),
 			phone: user.phone,
 			email: user.email,
+			username: user.username || "",
+			password: "",
 			role:
 				user.role === "Inventory Manager"
 					? "inventory_manager"
-					: user.role === "Admin"
-						? "admin"
-						: "cashier",
+					: user.role === "Logistics Driver"
+						? "logistics"
+						: user.role === "Admin"
+							? "admin"
+							: "cashier",
 		});
 		setIsModalOpen(true);
 	};
 
 	const overviewRows = [
 		{ metric: "Total Users", value: stats.total, status: "Current" },
-		{ metric: "Active Users", value: stats.active, status: "Available" },
+		{ metric: "Active Personnel", value: stats.active, status: "Available" },
+		{
+			metric: "Real-time Online",
+			value: onlineUsersCount,
+			status: "Live Sessions",
+		},
 		{ metric: "Inactive Users", value: stats.inactive, status: "Disabled" },
 		{
 			metric: "Admin Accounts",
@@ -107,7 +119,8 @@ export default function UserManagementPage() {
 		},
 		{
 			metric: "Inventory Managers",
-			value: users.filter((user: any) => user.role === "Inventory Manager").length,
+			value: users.filter((user: any) => user.role === "Inventory Manager")
+				.length,
 			status: "Warehouse",
 		},
 	];
@@ -138,7 +151,9 @@ export default function UserManagementPage() {
 									header: "Context",
 									accessorKey: "status",
 									cell: ({ row }: any) => (
-										<span className="text-[10px] font-black uppercase text-primary">
+										<span
+											className={`text-[10px] font-black uppercase ${row.status === "Live Sessions" ? "text-emerald-500 animate-pulse" : "text-primary"}`}
+										>
 											{row.status}
 										</span>
 									),
@@ -268,7 +283,8 @@ export default function UserManagementPage() {
 							/>
 							<div className="mt-8 p-6 bg-muted/30 border border-border rounded-xl flex items-center gap-4 text-mutedForeground italic text-xs">
 								<LayoutGrid size={16} />
-								Role allocation reflects the current user data returned by the API.
+								Role allocation reflects the current user data returned by the
+								API.
 							</div>
 						</div>
 					</div>

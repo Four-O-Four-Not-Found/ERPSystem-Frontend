@@ -30,7 +30,7 @@ export const staffApi = baseApi.injectEndpoints({
 				url: "users",
 				method: "POST",
 				body: {
-					username: body.email?.split("@")[0] || "user",
+					username: body.username || body.email?.split("@")[0] || "user",
 					email: body.email,
 					password: (body as any).password || "Waresense2026!",
 					role:
@@ -50,7 +50,7 @@ export const staffApi = baseApi.injectEndpoints({
 				url: `users/${id}`,
 				method: "PUT",
 				body: {
-					username: staff.email?.split("@")[0] || `user${id}`,
+					username: staff.username || staff.email?.split("@")[0] || `user${id}`,
 					email: staff.email,
 					role:
 						String(staff.staff_type || "cashier").toLowerCase() === "admin"

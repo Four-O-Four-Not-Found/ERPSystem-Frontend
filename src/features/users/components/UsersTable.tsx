@@ -79,6 +79,7 @@ export default function UsersTable({
               <option value="all">Every Role</option>
               <option value="admin">Admins</option>
               <option value="inventory_manager">Managers</option>
+              <option value="logistics">Drivers</option>
               <option value="cashier">Cashiers</option>
             </select>
 
