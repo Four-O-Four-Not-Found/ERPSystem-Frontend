@@ -17,6 +17,7 @@ import {
     useCreateTransactionMutation,
     useVoidTransactionMutation,
 } from "../api/posApi";
+import { useGetInventoryHealthQuery } from "../../inventory/api/inventoryApi";
 import { Product } from "../../../core/types/inventory";
 import { Order } from "../../../core/types/pos";
 import { toast } from "sonner";
@@ -25,6 +26,7 @@ export function usePOSPageV3() {
     const dispatch = useAppDispatch();
     const { data: productsData, isLoading: inventoryLoading } = useGetProductsQuery({ pageNumber: 1, pageSize: 200 });
     const { data: warehousesData } = useGetWarehousesQuery();
+    const { data: inventoryHealth } = useGetInventoryHealthQuery();
     const { data: historyData, isLoading: historyLoading } = useGetTransactionHistoryQuery({ pageNumber: 1, pageSize: 100 });
     const { cart, suspendedOrders, lastTransaction } = useAppSelector((state) => state.pos);
     const { taxConfiguration } = useAppSelector((state) => state.finance);
@@ -50,6 +52,14 @@ export function usePOSPageV3() {
         const cats = products.map((p: Product) => p.category).filter(Boolean);
         return Array.from(new Set(cats)) as string[];
     }, [products]);
+
+    const productStocks = useMemo(() => {
+        const stockMap: Record<number, number> = {};
+        (inventoryHealth || []).forEach((item: any) => {
+            stockMap[item.product_id] = (stockMap[item.product_id] || 0) + item.quantity;
+        });
+        return stockMap;
+    }, [inventoryHealth]);
 
     // Handlers
     const handleAddToCart = (product: Product, quantity: number = 1, warehouseId?: number, warehouseName?: string) => {
@@ -168,6 +178,7 @@ export function usePOSPageV3() {
         onRemoveSuspended: (id: string) => dispatch(removeSuspendedOrder(id)),
         handleFinalizeOrder,
         handleVoidReceipt,
+        productStocks,
         loading: inventoryLoading || historyLoading || isCreating || isVoiding,
         recentHistory: historyData?.data.map((o: any) => ({ ...o, id: o.order_id })) || []
     };

@@ -59,13 +59,13 @@ export const supplierApi = baseApi.injectEndpoints({
             }),
             invalidatesTags: ['Suppliers', 'Inventory'],
         }),
-        updatePurchaseOrderStatus: builder.mutation<any, { id: string | number; status: string }>({
-            query: ({ id, status }) => ({
+        updatePurchaseOrderStatus: builder.mutation<any, { id: string | number; status: string; actualQuantityReceived?: number }>({
+            query: ({ id, status, actualQuantityReceived }) => ({
                 url: `purchaseorders/${id}/status`,
                 method: 'PUT',
                 body: {
                     status: status === 'received' ? 'Received' : 'Pending',
-                    actualQuantityReceived: status === 'received' ? 1 : null,
+                    actualQuantityReceived: actualQuantityReceived ?? null,
                 },
             }),
             invalidatesTags: ['Suppliers', 'Inventory'],

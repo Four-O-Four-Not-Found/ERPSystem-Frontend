@@ -4,15 +4,14 @@ import {
 	History,
 	Users,
 	ClipboardList,
-	MessageSquare,
 } from "lucide-react";
-import { cn } from "../../../app/components/ui/utils";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
 import { DataTable } from "../../../app/components/ui/DataTable";
 import { useGetAuditLogsQuery, AuditLog } from "../../audit/api/auditApi";
 import {
 	useGetPurchaseOrderByIdQuery,
+    useUpdatePurchaseOrderStatusMutation,
 } from "../api/supplierApi";
 import SupplierTable from "../components/SupplierTable";
 import POKanbanBoard from "../components/POKanbanBoard";
@@ -55,6 +54,18 @@ export default function ProcurementPage() {
 	const [selectedAuditLog, setSelectedAuditLog] = useState<AuditLog | null>(
 		null,
 	);
+
+    const [updatePOStatus, { isLoading: isUpdatingPO }] = useUpdatePurchaseOrderStatusMutation();
+
+    const handleMarkAsReceived = async (id: string, quantity: number) => {
+        try {
+            await updatePOStatus({ id, status: 'received', actualQuantityReceived: quantity }).unwrap();
+            toast.success(`Purchase Order ${id} marked as received. Inventory replenished.`);
+            setSelectedPOId(null);
+        } catch (err: any) {
+            toast.error(err?.data?.message || "Failed to update purchase order status");
+        }
+    };
 
 	// Real PO items from DB
 	const { data: selectedPO, isLoading: poItemsLoading } =
@@ -242,9 +253,12 @@ export default function ProcurementPage() {
 
 			<POManifestDrawer
 				selectedPOId={selectedPOId}
+                status={selectedPO?.status || ""}
 				onClose={() => setSelectedPOId(null)}
 				poItems={poItems}
 				isLoading={poItemsLoading}
+                onMarkAsReceived={handleMarkAsReceived}
+                isUpdating={isUpdatingPO}
 			/>
 		</HubPageLayout>
 	);

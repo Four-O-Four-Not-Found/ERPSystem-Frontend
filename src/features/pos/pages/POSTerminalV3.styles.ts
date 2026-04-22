@@ -143,23 +143,29 @@ export const ProductGrid = styled.div`
 export const ProductTile = styled.button`
   display: flex;
   flex-direction: column;
+  position: relative;
+  display: flex;
+  flex-direction: column;
   aspect-ratio: 1;
   padding: 0.8rem;
+  position: relative;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.99) 0%, rgba(238, 244, 251, 0.98) 100%);
   border: 1px solid ${posColors.mutedBorder};
   border-radius: ${theme.borderRadius.lg};
   text-align: left;
   transition: all 0.2s;
-  cursor: pointer;
+  cursor: ${props => props.disabled ? 'not-allowed' : 'pointer'};
+  opacity: ${props => props.disabled ? 0.6 : 1};
+  filter: ${props => props.disabled ? 'grayscale(0.4)' : 'none'};
 
   &:hover {
-      transform: translateY(-2px);
-      border-color: ${posColors.navy700};
-      box-shadow: 0 18px 36px rgba(4, 14, 28, 0.22);
+      transform: ${props => props.disabled ? 'none' : 'translateY(-2px)'};
+      border-color: ${props => props.disabled ? posColors.mutedBorder : posColors.navy700};
+      box-shadow: ${props => props.disabled ? 'none' : '0 18px 36px rgba(4, 14, 28, 0.22)'};
   }
 
   &:active {
-      transform: scale(0.98);
+      transform: ${props => props.disabled ? 'none' : 'scale(0.98)'};
   }
 `;
 
@@ -178,6 +184,22 @@ export const TilePrice = styled.span`
   font-size: 0.75rem;
   font-weight: 700;
   color: ${posColors.ink};
+`;
+
+export const SoldOutBadge = styled.div`
+  position: absolute;
+  top: 0.8rem;
+  right: 0.8rem;
+  background: #ef4444;
+  color: white;
+  font-size: 8px;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3);
+  z-index: 1;
 `;
 
 export const ActionFooter = styled.footer`

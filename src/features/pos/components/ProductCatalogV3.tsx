@@ -7,12 +7,14 @@ interface ProductCatalogV3Props {
     products: Product[];
     categories: string[];
     onSelectProduct: (product: Product) => void;
+    productStocks?: Record<number, number>;
 }
 
 export const ProductCatalogV3: React.FC<ProductCatalogV3Props> = ({
     products,
     categories,
-    onSelectProduct
+    onSelectProduct,
+    productStocks = {}
 }) => {
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('all');
@@ -59,13 +61,23 @@ export const ProductCatalogV3: React.FC<ProductCatalogV3Props> = ({
                 </S.CategoryTabs>
 
                 <S.ProductGrid className="custom-scrollbar">
-                    {filteredProducts.map((product) => (
-                        <S.ProductTile key={product.product_id} onClick={() => onSelectProduct(product)}>
-                            <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">{product.category}</div>
-                            <S.TileName>{product.product_name}</S.TileName>
-                            <S.TilePrice>PHP {(product.price / 100).toFixed(2)}</S.TilePrice>
-                        </S.ProductTile>
-                    ))}
+                    {filteredProducts.map((product) => {
+                        const stock = productStocks[product.product_id] ?? 0;
+                        const isOutOfStock = stock <= 0;
+                        
+                        return (
+                            <S.ProductTile 
+                                key={product.product_id} 
+                                onClick={() => !isOutOfStock && onSelectProduct(product)}
+                                disabled={isOutOfStock}
+                            >
+                                {isOutOfStock && <S.SoldOutBadge>Out of Stock</S.SoldOutBadge>}
+                                <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">{product.category}</div>
+                                <S.TileName>{product.product_name}</S.TileName>
+                                <S.TilePrice>PHP {(product.price / 100).toFixed(2)}</S.TilePrice>
+                            </S.ProductTile>
+                        );
+                    })}
                 </S.ProductGrid>
             </S.CatalogArea>
         </S.RightPanel>

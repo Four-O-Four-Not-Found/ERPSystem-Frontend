@@ -36,6 +36,7 @@ export default function POSTerminalV3() {
 		handleVoidReceipt,
 		recentHistory,
 		loading,
+		productStocks,
 		warehouses,
 		selectedWarehouseId,
 		setSelectedWarehouseId,
@@ -299,6 +300,7 @@ export default function POSTerminalV3() {
 						products={products}
 						categories={categories}
 						onSelectProduct={handleProductSelect}
+						productStocks={productStocks}
 					/>
 
 					<OrderTicketV3
