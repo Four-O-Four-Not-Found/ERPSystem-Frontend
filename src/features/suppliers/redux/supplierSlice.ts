@@ -1,7 +1,6 @@
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import {
 	Supplier,
-	SupplierPerformance,
 	PurchaseOrder,
 } from "../../../core/types/supplier";
 import {

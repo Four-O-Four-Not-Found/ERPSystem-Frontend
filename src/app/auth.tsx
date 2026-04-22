@@ -8,8 +8,6 @@ import {
 } from "react";
 import {
 	staffApi,
-	useRefreshMutation,
-	useLogoutMutation,
 } from "../features/users/api/staffApi";
 import { auditApi } from "../features/audit/api/auditApi";
 import { setMemoryToken } from "../core/api/baseApi";
@@ -57,6 +55,27 @@ const AUTH_STORAGE_KEY = "waresense-auth";
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+function normalizeRole(value: unknown): UserRole | null {
+	if (typeof value !== "string") return null;
+	const normalized = value.trim().toLowerCase();
+	if (isUserRole(normalized)) return normalized;
+	if (normalized === "driver") return "logistics";
+	return null;
+}
+
+function decodeJwtPayload(token: string): Record<string, unknown> | null {
+	try {
+		const parts = token.split(".");
+		if (parts.length < 2) return null;
+		const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+		const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "=");
+		const decoded = window.atob(padded);
+		return JSON.parse(decoded) as Record<string, unknown>;
+	} catch {
+		return null;
+	}
+}
+
 function isUserRole(value: unknown): value is UserRole {
 	return (
 		value === "admin" ||
@@ -98,35 +117,51 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	const [isInitialized, setIsInitialized] = useState(false);
 	const [createAuditLog] = auditApi.useCreateAuditLogMutation();
 	const [loginApi] = staffApi.useLoginMutation();
-	const [refreshApi] = useRefreshMutation();
-	const [logoutApi] = useLogoutMutation();
-
-	// Silent Refresh on Mount
 	useEffect(() => {
 		const initAuth = async () => {
+			const refreshToken = window.localStorage.getItem("waresense-refresh-token");
 			const storedUser = window.localStorage.getItem(AUTH_STORAGE_KEY);
-			if (storedUser) {
+
+			if (refreshToken && storedUser) {
 				try {
-					// We have a session in storage, try to re-validate it
-					await refreshApi().unwrap();
-					// Success: setMemoryToken is handled in the staffApi / baseApi logic 
-					// or explicitly here if needed. 
-					// Note: Our refreshApi returns { token }, which setMemoryToken uses.
-				} catch (err: any) {
-					// Only log out if it's a definitive authentication failure (401/403)
-					// If it's a network error (status 0 or 500), we might want to keep the user 
-					// and let the next request retry or show a connection error.
-					if (err?.status === 401 || err?.status === 403) {
-						setUser(null);
-						window.localStorage.removeItem(AUTH_STORAGE_KEY);
+					// Attempt bootstrap refresh to restore session
+					const baseUrl = import.meta.env.VITE_API_URL || "https://localhost:7259/api";
+					const result = await fetch(`${baseUrl}/staff/refresh`, {
+						method: "POST",
+						headers: { "Content-Type": "application/json" },
+						body: JSON.stringify({ refresh_token: refreshToken })
+					});
+
+					if (result.ok) {
+						const data = await result.json();
+						const newToken = data.token;
+						
+						if (newToken) {
+							setMemoryToken(newToken);
+							if (data.refresh_token) {
+								window.localStorage.setItem("waresense-refresh-token", data.refresh_token);
+							}
+							console.log("[Auth] Bootstrap refresh success. Token synced.");
+						} else {
+							console.warn("[Auth] Bootstrap succeeded but no token returned.");
+						}
+					} else {
+						console.warn("[Auth] Bootstrap refresh failed. Status:", result.status);
+						window.localStorage.removeItem("waresense-refresh-token");
 					}
+				} catch (error) {
+					console.error("[Auth] Bootstrap refresh network error:", error);
 				}
+			} else {
+				console.log("[Auth] No session found to restore.");
 			}
-			setIsInitialized(true);
+			
+			// Small delay to ensure memoryToken is flushed to baseApi state
+			setTimeout(() => setIsInitialized(true), 10);
 		};
 
 		initAuth();
-	}, [refreshApi]);
+	}, []);
 
 	useEffect(() => {
 		const syncCheck = () => {
@@ -166,28 +201,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 				password: password,
 			}).unwrap();
 
-			const matchedUser = response;
-			if (!matchedUser || !isUserRole(matchedUser.staff_type)) {
-				console.error(
-					"Login mapping failure: No user or invalid role",
-					response,
-				);
-				return {
-					success: false,
-					message: "Incorrect staff ID/email or password.",
-				};
-			}
-
-			const nextUser: AuthUser = {
-				staff_id: matchedUser.staff_id,
-				staff_type: matchedUser.staff_type,
-				email: matchedUser.email,
-				firstname: matchedUser.firstname ?? "",
-				lastname: matchedUser.lastname ?? "",
-			};
-
-			// Casing safety: check for both token and Token
-			const bearerToken = response.token || response.Token;
+			const bearerToken = response.token;
 
 			if (!bearerToken) {
 				console.error(
@@ -200,7 +214,59 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 				};
 			}
 
+			const matchedUser =
+				response && isUserRole(response.staff_type)
+					? response
+					: null;
+
+			const tokenPayload = decodeJwtPayload(bearerToken);
+			const decodedRole =
+				normalizeRole(tokenPayload?.role) ??
+				normalizeRole(tokenPayload?.staff_type);
+			const decodedId = String(
+				tokenPayload?.nameid ??
+					tokenPayload?.staff_id ??
+					tokenPayload?.sub ??
+					normalizedUsername,
+			);
+			const decodedEmail =
+				typeof tokenPayload?.email === "string" ? tokenPayload.email : "";
+			const decodedName =
+				typeof tokenPayload?.unique_name === "string"
+					? tokenPayload.unique_name
+					: typeof tokenPayload?.name === "string"
+						? tokenPayload.name
+						: normalizedUsername;
+
+			const resolvedRole =
+				(matchedUser ? normalizeRole(matchedUser.staff_type) : null) ??
+				decodedRole;
+
+			if (!resolvedRole) {
+				console.error(
+					"Login mapping failure: No user or invalid role",
+					response,
+				);
+				return {
+					success: false,
+					message: "Incorrect staff ID/email or password.",
+				};
+			}
+
+			const nextUser: AuthUser = {
+				staff_id: matchedUser?.staff_id ?? decodedId,
+				staff_type: resolvedRole,
+				email: matchedUser?.email ?? decodedEmail,
+				firstname:
+					matchedUser?.firstname ??
+					decodedName,
+				lastname: matchedUser?.lastname ?? "",
+			};
+
 			setMemoryToken(bearerToken);
+			if (response.refresh_token) {
+				window.localStorage.setItem("waresense-refresh-token", response.refresh_token);
+			}
 			setUser(nextUser);
 			window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
 
@@ -230,11 +296,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 			}
 
 			return { success: true, role: nextUser.staff_type };
-		} catch (error) {
+		} catch (error: any) {
 			console.error("Login connection error:", error);
 			return {
 				success: false,
-				message: "Unable to connect to the login database.",
+				message:
+					error?.data?.message ||
+					error?.message ||
+					"Unable to connect to the login database.",
 			};
 		}
 	};
@@ -247,10 +316,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 				table_name: "Staff",
 				record_id: user.staff_id,
 			});
-			// Inform the server to clear secure cookies
-			logoutApi().catch((err) =>
-				console.warn("Server-side logout failed:", err),
-			);
 		}
 		setUser(null);
 		setMemoryToken(null);

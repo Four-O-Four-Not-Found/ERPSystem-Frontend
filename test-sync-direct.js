@@ -5,7 +5,7 @@
  * Instructions: Run with `node test-sync-direct.js`
  */
 
-const API_BASE = "https://localhost:7149/api";
+const API_BASE = "http://localhost:5257/api";
 
 async function runSyncTest() {
 	console.log("--- 🚀 Starting ERP System Sync Check (Direct) ---");
@@ -17,8 +17,8 @@ async function runSyncTest() {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({
-				username: "admin@waresense.erp",
-				password: "Waresense2026!",
+				username: "admin",
+				password: "Password123!",
 			}),
 		});
 
@@ -38,14 +38,13 @@ async function runSyncTest() {
 			method: "POST",
 			headers,
 			body: JSON.stringify({
-				StaffId: "sync-test-bot",
-				StaffType: "inventory_manager",
-				Email: uniqueEmail,
-				Status: "active",
-				Information: {
-					Firstname: "Sync",
-					Lastname: "Tester",
-					PhoneNumber: "0000-000-0000",
+				staffId: `BOT-${Date.now()}`,
+				staffType: "inventory_manager",
+				email: uniqueEmail,
+				information: {
+					firstname: "Sync",
+					lastname: "Bot",
+					phoneNumber: "09123456789",
 				},
 			}),
 		});
@@ -55,7 +54,7 @@ async function runSyncTest() {
 			throw new Error(`Create failed: ${createRes.status} - ${errorText}`);
 		}
 		const newStaff = await createRes.json();
-		const staffId = newStaff.staffId || newStaff.staff_id;
+		const staffId = newStaff.id || newStaff.staffId || newStaff.staff_id;
 		console.log(`✅ Record Created. DB Assigned ID: ${staffId}`);
 
 		// 3. FETCH
@@ -65,8 +64,9 @@ async function runSyncTest() {
 			{ headers },
 		);
 		const listData = await fetchRes.json();
-		const found = listData.items.find(
-			(s) => (s.staffId || s.staff_id) === staffId,
+		const items = Array.isArray(listData) ? listData : listData.data || listData.items || [];
+		const found = items.find(
+			(s) => s.id === staffId || s.staff_id === staffId,
 		);
 
 		if (!found) throw new Error("Record not found in database after creation!");
@@ -80,7 +80,14 @@ async function runSyncTest() {
 			method: "PUT",
 			headers,
 			body: JSON.stringify({
+				staffId,
+				staffType: found.staff_type || "inventory_manager",
 				email: `updated-${uniqueEmail}`,
+				information: {
+					firstname: "Updated",
+					lastname: "Bot",
+					phoneNumber: "09123456789",
+				},
 			}),
 		});
 
@@ -88,8 +95,8 @@ async function runSyncTest() {
 		console.log("✅ Modification success.");
 
 		// 5. DELETE
-		console.log("\n[5/5] 🧹 Cleaning up Test Data (Soft Delete)...");
-		const deleteRes = await fetch(`${API_BASE}/staff/${staffId}/status`, {
+		console.log("\n[5/5] 🧹 Cleaning up Test Data (Archive)...");
+		const deleteRes = await fetch(`${API_BASE}/staff/${staffId}/status?nextStatus=inactive`, {
 			method: "PATCH",
 			headers,
 		});

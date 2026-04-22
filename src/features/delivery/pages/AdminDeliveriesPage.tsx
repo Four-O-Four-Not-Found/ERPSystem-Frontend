@@ -168,7 +168,7 @@ export default function AdminDeliveriesPage() {
 			label: "Fulfillment Desk",
 			icon: Truck,
 			content: (
-				<div className="h-full bg-slate-50/10">
+				<div className="h-full bg-background/5">
 					<DataTable
 						data={activeDeliveries}
 						isLoading={deliveriesLoading}
@@ -181,7 +181,7 @@ export default function AdminDeliveriesPage() {
 								accessorKey: "delivery_info_id",
 								sortable: true,
 								cell: ({ row }: any) => (
-									<span className="font-black text-slate-400">
+									<span className="font-black text-mutedForeground">
 										#{row.delivery_info_id}
 									</span>
 								),
@@ -191,7 +191,7 @@ export default function AdminDeliveriesPage() {
 								accessorKey: "recipient",
 								sortable: true,
 								cell: ({ row }: any) => (
-									<span className="font-bold text-slate-900">
+									<span className="font-bold text-foreground">
 										{row.recipient}
 									</span>
 								),
@@ -201,7 +201,7 @@ export default function AdminDeliveriesPage() {
 								accessorKey: "location",
 								sortable: true,
 								cell: ({ row }: any) => (
-									<span className="text-[10px] font-bold text-slate-500 uppercase">
+									<span className="text-[10px] font-bold uppercase text-mutedForeground">
 										{row.location}
 									</span>
 								),
@@ -218,14 +218,14 @@ export default function AdminDeliveriesPage() {
 								cell: ({ row }: any) => (
 									<span
 										className={cn(
-											"px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-widest border",
+											"rounded border px-2 py-0.5 text-[9px] font-black uppercase tracking-widest",
 											row.delivery_status === "in_transit"
-												? "bg-blue-50 text-blue-600 border-blue-100"
+												? "border-primary/20 bg-primary/10 text-primary"
 												: row.delivery_status === "pending"
-													? "bg-amber-50 text-amber-600 border-amber-100"
+													? "border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-300"
 													: row.delivery_status === "delivered"
-														? "bg-emerald-50 text-emerald-600 border-emerald-100"
-														: "bg-slate-100 text-slate-400 border-slate-200",
+														? "border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300"
+														: "border-border bg-muted text-mutedForeground",
 										)}
 									>
 										{row.delivery_status}
@@ -239,10 +239,10 @@ export default function AdminDeliveriesPage() {
 								cell: ({ row }: any) => (
 									<span
 										className={cn(
-											"font-black text-[9px] uppercase",
+											"text-[9px] font-black uppercase",
 											row.priority === "express"
-												? "text-rose-500"
-												: "text-slate-400",
+												? "text-rose-500 dark:text-rose-300"
+												: "text-mutedForeground",
 										)}
 									>
 										{row.priority}
@@ -260,52 +260,52 @@ export default function AdminDeliveriesPage() {
 			label: "Logistics Hotspots",
 			icon: MapIcon,
 			content: (
-				<div className="h-full flex flex-col p-8 space-y-8 bg-slate-50/30">
-					<div className="flex items-center justify-between">
+				<div className="flex h-full flex-col space-y-8 bg-background/5 p-4 sm:p-8">
+					<div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
 						<div>
-							<h3 className="text-xs font-black text-slate-900 uppercase tracking-tight">
+							<h3 className="text-xs font-black uppercase tracking-tight text-foreground">
 								Geo-Spatial Delivery Density
 							</h3>
-							<p className="text-[10px] font-bold text-slate-400 uppercase mt-1">
+							<p className="mt-1 text-[10px] font-bold uppercase text-mutedForeground">
 								Real-time heat visualization of fulfillment concentration
 							</p>
 						</div>
-						<div className="flex items-center gap-4">
+						<div className="flex flex-wrap items-center gap-4">
 							<div className="flex items-center gap-2">
 								<div className="h-2 w-2 rounded-full bg-rose-500" />
-								<span className="text-[9px] font-black text-slate-400 uppercase">
+								<span className="text-[9px] font-black uppercase text-mutedForeground">
 									Critical Mass
 								</span>
 							</div>
 							<div className="flex items-center gap-2">
 								<div className="h-2 w-2 rounded-full bg-amber-500" />
-								<span className="text-[9px] font-black text-slate-400 uppercase">
+								<span className="text-[9px] font-black uppercase text-mutedForeground">
 									Active Flow
 								</span>
 							</div>
 						</div>
 					</div>
 
-					<div className="flex-1 bg-white rounded-3xl border border-slate-100 shadow-sm relative overflow-hidden flex items-center justify-center">
+					<div className="relative flex flex-1 items-center justify-center overflow-hidden rounded-3xl border border-border bg-card shadow-[0_18px_45px_rgba(15,23,42,0.12)] dark:shadow-[0_22px_50px_rgba(0,0,0,0.45)]">
 						<div
 							ref={mapContainerRef}
-							className="absolute inset-0 z-0 bg-slate-50"
+							className="absolute inset-0 z-0 bg-muted/30"
 						/>
 
 						{/* Overlay Info Card */}
-						<div className="absolute bottom-10 left-10 p-6 bg-slate-900/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl space-y-3 max-w-[200px] z-[1000] animate-in slide-in-from-bottom-5 duration-700">
+						<div className="absolute bottom-4 left-4 z-[1000] max-w-[220px] space-y-3 rounded-2xl border border-border bg-background/90 p-5 shadow-2xl backdrop-blur-xl animate-in slide-in-from-bottom-5 duration-700 sm:bottom-10 sm:left-10 sm:p-6">
 							<div className="flex items-center gap-2 text-rose-400">
 								<Activity size={14} />
-								<span className="text-[10px] font-black uppercase tracking-widest">
+								<span className="text-[10px] font-black uppercase tracking-widest text-foreground">
 									Hotspot Intelligence
 								</span>
 							</div>
 							{hotspots.length > 0 ? (
 								<>
-									<p className="text-[11px] font-black text-white uppercase leading-tight">
+									<p className="text-[11px] font-black uppercase leading-tight text-foreground">
 										{hotspots[0].name} Hub at Peak Volume
 									</p>
-									<div className="h-1 w-full bg-white/10 rounded-full overflow-hidden">
+									<div className="h-1 w-full overflow-hidden rounded-full bg-muted">
 										<div
 											className="h-full bg-rose-500"
 											style={{
@@ -315,7 +315,7 @@ export default function AdminDeliveriesPage() {
 									</div>
 								</>
 							) : (
-								<p className="text-[11px] font-black text-white uppercase leading-tight">
+								<p className="text-[11px] font-black uppercase leading-tight text-foreground">
 									No Active Hotspots Detected
 								</p>
 							)}
@@ -329,36 +329,36 @@ export default function AdminDeliveriesPage() {
 			label: "Fleet Oversight",
 			icon: Navigation,
 			content: (
-				<div className="h-full p-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-max overflow-auto custom-scrollbar">
+				<div className="grid h-full auto-rows-max grid-cols-1 gap-4 overflow-auto p-4 custom-scrollbar md:grid-cols-2 md:gap-6 md:p-8 lg:grid-cols-3">
 					{/* Driver Oversight Cards */}
 					{drivers.map((driver: any, idx: number) => (
 						<div
 							key={idx}
-							className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:translate-y-[-4px] transition-all duration-300"
+							className="rounded-2xl border border-border bg-card p-6 shadow-[0_18px_45px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-1 dark:shadow-[0_18px_40px_rgba(0,0,0,0.35)]"
 						>
 							<div className="flex items-center justify-between mb-4">
-								<div className="h-10 w-10 bg-slate-100 rounded-xl flex items-center justify-center text-slate-400">
+								<div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
 									<MapPin size={20} />
 								</div>
-								<span className="text-[9px] font-black uppercase px-2 py-0.5 bg-emerald-50 text-emerald-600 rounded-full">
+								<span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[9px] font-black uppercase text-emerald-600 dark:text-emerald-300">
 									Deployment Active
 								</span>
 							</div>
-							<h4 className="text-xs font-black text-slate-900 uppercase truncate">
+							<h4 className="truncate text-xs font-black uppercase text-foreground">
 								{driver.name || "Assigned Driver"}
 							</h4>
 							<div className="mt-4 space-y-2">
 								<div className="flex items-center justify-between text-[10px]">
-									<span className="font-bold text-slate-400 uppercase">
+									<span className="font-bold uppercase text-mutedForeground">
 										Load Allocation
 									</span>
-									<span className="font-black text-slate-900 tracking-widest">
+									<span className="font-black tracking-widest text-foreground">
 										{driver.load} ACTIVE UNITS
 									</span>
 								</div>
-								<div className="h-1 w-full bg-slate-50 rounded-full overflow-hidden">
+								<div className="h-1 w-full overflow-hidden rounded-full bg-muted">
 									<div
-										className="h-full bg-blue-500"
+										className="h-full bg-primary"
 										style={{ width: `${Math.min(driver.load * 20, 100)}%` }}
 									/>
 								</div>
@@ -367,7 +367,7 @@ export default function AdminDeliveriesPage() {
 					))}
 					{drivers.length === 0 && (
 						<div className="col-span-full py-12 text-center">
-							<p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">
+							<p className="text-[10px] font-black uppercase tracking-widest text-mutedForeground">
 								No Active Personnel Found in Logistics Pipeline
 							</p>
 						</div>

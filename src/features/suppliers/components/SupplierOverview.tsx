@@ -11,9 +11,9 @@ export default function SupplierOverview({ vendorSummary }: SupplierOverviewProp
 			<DataTable
 				data={vendorSummary}
 				columns={[
-					{ header: "Governance Metric", accessorKey: "metric" },
+					{ header: "Overview Metric", accessorKey: "metric" },
 					{
-						header: "Operational Value",
+						header: "Current Value",
 						accessorKey: "value",
 						cell: ({ row }: any) => (
 							<span className="font-black text-slate-900 uppercase tracking-widest">
@@ -28,16 +28,16 @@ export default function SupplierOverview({ vendorSummary }: SupplierOverviewProp
 							<span
 								className={cn(
 									"text-[10px] font-black uppercase tracking-widest",
-									row.status === "OPTIMAL"
+									row.status === "ACTIVE"
 										? "text-emerald-500"
-										: row.status === "STABLE"
+										: row.status === "AVERAGE"
 											? "text-blue-500"
-											: row.status === "PENDING"
+											: row.status === "OPEN"
 												? "text-amber-500"
 												: "text-slate-400",
 								)}
 							>
-								({row.status})
+								{row.status}
 							</span>
 						),
 					},

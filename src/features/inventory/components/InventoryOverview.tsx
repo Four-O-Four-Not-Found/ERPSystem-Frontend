@@ -42,30 +42,30 @@ export default function InventoryOverview({
 	const stockSummaryData = useMemo(
 		() => [
 			{
-				category: "In Stock Assets",
+				category: "Products In Stock",
 				count: inventoryHealth.filter((p: any) => p.health_status === "in_stock")
 					.length,
-				status: "OPTIMAL",
+				status: "Healthy",
 			},
 			{
-				category: "Low Stock Criticality",
+				category: "Low Stock Products",
 				count: inventoryHealth.filter((p: any) => p.health_status === "low_stock")
 					.length,
-				status: "WARNING",
+				status: "Needs Restock",
 			},
 			{
-				category: "Stock Outage",
+				category: "Out of Stock Products",
 				count: inventoryHealth.filter((p: any) => p.health_status === "out_of_stock")
 					.length,
-				status: "CRITICAL",
+				status: "Critical",
 			},
 			{
-				category: "Total Active SKUs",
-				count: inventoryHealth.length,
-				status: "SYSTEM",
+				category: "Active Warehouses",
+				count: warehouses.filter((warehouse: any) => warehouse.is_active).length,
+				status: "Network",
 			},
 		],
-		[inventoryHealth],
+		[inventoryHealth, warehouses],
 	);
 
 	return (
@@ -87,8 +87,8 @@ export default function InventoryOverview({
 			</div>
 
 			<ResponsiveHeader 
-				title="Active Inventory Nodes"
-				subtitle="Cross-Warehouse Valuation & Health"
+				title="Warehouse Overview"
+				subtitle="Stock value and item counts by warehouse"
 				actions={isAdmin && (
 					<Button
 						variant="primary"
@@ -134,7 +134,7 @@ export default function InventoryOverview({
 								<StandardDetailRow>
 									<span className="label">Total Valuation</span>
 									<span className="value">
-										₱{w.monetary_value?.toLocaleString() ?? "0"}
+										PHP {w.monetary_value?.toLocaleString() ?? "0"}
 									</span>
 								</StandardDetailRow>
 								<StandardDetailRow>

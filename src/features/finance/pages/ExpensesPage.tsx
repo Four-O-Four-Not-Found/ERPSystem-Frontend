@@ -42,7 +42,7 @@ export default function ExpensesPage({
 
 	// -- DATA --
 	const { 
-        transactions: expenseTransactions, 
+        expenses: expenseTransactions, 
         loading: financeLoading 
     } = useFinancePage(ledgerPage, ledgerSize);
 
@@ -140,7 +140,7 @@ export default function ExpensesPage({
 							<StandardDetailRow>
 								<span className="label">Outcome Value</span>
 								<span className="value text-lg text-rose-500">
-									₱{parseFloat(selectedExpense.amount).toLocaleString()}
+									₱{selectedExpense.amount.toLocaleString()}
 								</span>
 							</StandardDetailRow>
 							<StandardDetailRow>

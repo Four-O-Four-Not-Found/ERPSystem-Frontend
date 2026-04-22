@@ -28,12 +28,8 @@ import {
 import { exportService } from "../../../core/services/exportService";
 
 // Hooks & API
-import { useGetTransactionHistoryQuery } from "../../pos/api/posApi";
-import {
-	useGetProductsQuery,
-	useGetInventoryHistoryQuery,
-} from "../../inventory/api/inventoryApi";
 import { useVoidTransactionMutation } from "../../pos/api/posApi";
+import { useGetTransactionsQuery } from "../api/financeApi";
 import { setTaxConfiguration, setTaxHistory } from "../redux/financeSlice";
 
 export default function SalesPage() {
@@ -44,19 +40,10 @@ export default function SalesPage() {
 	const [salesPage, setSalesPage] = useState(1);
 	const [pageSize, setPageSize] = useState(20);
 	const { data: historyData, isLoading: salesLoading } =
-		useGetTransactionHistoryQuery({
+		useGetTransactionsQuery({
 			pageNumber: salesPage,
 			pageSize: pageSize,
 		});
-	const orders = historyData?.data || [];
-	const { data: productsData } = useGetProductsQuery({
-		pageNumber: 1,
-		pageSize: 200,
-	});
-	const products = productsData?.data || [];
-	const { data: inventoryHistoryPaged, isLoading: inventoryLoading } =
-		useGetInventoryHistoryQuery({ pageNumber: 1, pageSize: 100 });
-	const inventoryHistory = inventoryHistoryPaged?.data || [];
 	const { users: staffInformation } = useAppSelector((state) => state.users);
 	const { taxConfiguration, taxHistory } = useAppSelector(
 		(state) => state.finance,
@@ -72,34 +59,25 @@ export default function SalesPage() {
 	const [voidReason, setVoidReason] = useState("");
 
 	const transactions = useMemo(() => {
-		// Use inventory history (raw transactions) as the primary source for the Transactions
-		return [...inventoryHistory]
-			.map((item) => {
-				const product = products.find((p) => p.product_id === item.product_id);
-				const unitPrice = product?.price || 0;
-
-				return {
-					...item,
-					id: item.transaction_id.toString(),
-					display_id: `TXN-${item.transaction_id}`,
-					product_name: product?.product_name || "Unknown Product",
-					total: Math.abs(item.quantity_change) * unitPrice,
-					// Fallbacks for display
-					order_id: item.order_id || "N/A",
-					order_type: item.order_type || item.transaction_type || "manual",
-					quantity: item.quantity || Math.abs(item.quantity_change),
-					reference_id: item.reference_id || "NONE",
-					created_at: item.created_at || item.transaction_date,
-					cashier_id: "SYSTEM_INV",
-					is_deleted: item.is_deleted || false,
-				};
-			})
+		return [...(historyData?.data || [])]
+			.map((item) => ({
+				...item,
+				display_id: `TXN-${item.id}`,
+				product_name: item.description,
+				order_id: item.orderId || "N/A",
+				order_type: item.type,
+				quantity: 1,
+				reference_id: item.handledBy || "SYSTEM",
+				created_at: item.date,
+				cashier_id: item.handledBy || "SYSTEM",
+				is_deleted: item.status === "voided",
+			}))
 			.sort(
 				(a, b) =>
 					new Date(b.created_at || "").getTime() -
 					new Date(a.created_at || "").getTime(),
 			);
-	}, [inventoryHistory, products]);
+	}, [historyData]);
 
 	const selectedTransaction = useMemo(
 		() =>
@@ -240,7 +218,7 @@ export default function SalesPage() {
 					pageSize={pageSize}
 					onPageChange={setSalesPage}
 					onPageSizeChange={setPageSize}
-					isLoading={salesLoading || inventoryLoading}
+					isLoading={salesLoading}
 					className="border-none shadow-none rounded-none"
 					rightActions={
 						<Button
@@ -303,7 +281,7 @@ export default function SalesPage() {
 			>
 				<TransactionDetailView
 					transaction={selectedTransaction}
-					products={products}
+					products={[]}
 				/>
 			</RightDrawer>
 

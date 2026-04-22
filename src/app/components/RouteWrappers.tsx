@@ -40,10 +40,19 @@ export function SuspenseLayout() {
 }
 
 export function AuthProviderLayout() {
-  console.log("AuthProviderLayout: Rendering root wrapper");
   return (
     <AuthProvider>
-       <SuspenseLayout />
+       <AuthWaitResolver />
     </AuthProvider>
   );
+}
+
+function AuthWaitResolver() {
+  const { isInitialized } = useAuth();
+  
+  if (!isInitialized) {
+    return <LoadingBar />; // Or a full-page spinner
+  }
+  
+  return <SuspenseLayout />;
 }

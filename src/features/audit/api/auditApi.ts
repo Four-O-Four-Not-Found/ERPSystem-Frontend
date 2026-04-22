@@ -1,4 +1,5 @@
 import { baseApi } from "../../../core/api/baseApi";
+import { normalizePaginatedResponse } from "../../../core/api/pagination";
 
 import { AuditLog } from "../../../core/types/audit";
 
@@ -9,26 +10,57 @@ export const auditApi = baseApi.injectEndpoints({
 			{ tableName?: string; recordId?: string } | void
 		>({
 			query: (params) => ({
-				url: "/audit-logs",
-				params: params
-					? {
-							table_name: params.tableName,
-							record_id: params.recordId,
-						}
-					: undefined,
+				url: "auditlogs",
+				params: {
+					page_number: 1,
+					page_size: 100,
+					table_name: params?.tableName,
+				},
 			}),
+			transformResponse: (response: any) =>
+				normalizePaginatedResponse<AuditLog>(
+					(response?.data ?? []).map(
+						(log: any): AuditLog => ({
+							log_id: String(log.id),
+							table_name: String(log.tableName ?? ""),
+							record_id: "",
+							action: String(log.action ?? ""),
+							performed_by:
+								log.userId != null
+									? String(log.userId)
+									: log.username != null
+										? String(log.username)
+										: "SYSTEM",
+							old_values: null,
+							new_values: log.modifiedData ?? null,
+							created_at: log.timestamp,
+						}),
+					),
+					response,
+				).data,
 			providesTags: ["Audit"],
 		}),
 		getAuditLogById: builder.query<AuditLog, string>({
-			query: (id) => `/audit-logs/${id}`,
+			query: (id) => `auditlogs/${id}`,
+			transformResponse: (match: any): AuditLog => ({
+				log_id: String(match.id),
+				table_name: String(match.tableName ?? ""),
+				record_id: "",
+				action: String(match.action ?? ""),
+				performed_by:
+					match.userId != null
+						? String(match.userId)
+						: match.username != null
+							? String(match.username)
+							: "SYSTEM",
+				old_values: null,
+				new_values: match.modifiedData ?? null,
+				created_at: match.timestamp,
+			}),
 			providesTags: (result, error, id) => [{ type: "Audit", id }],
 		}),
 		createAuditLog: builder.mutation<void, Partial<AuditLog>>({
-			query: (log) => ({
-				url: "/audit-logs/event",
-				method: "POST",
-				body: log,
-			}),
+			queryFn: async () => ({ data: undefined }),
 			invalidatesTags: ["Audit"],
 		}),
 	}),

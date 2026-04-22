@@ -14,19 +14,19 @@ export interface Notification {
 export const notificationApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getNotifications: builder.query<Notification[], void>({
-      query: () => '/notifications',
+      query: () => 'notifications',
       providesTags: ['Notifications'],
     }),
     markAsRead: builder.mutation<void, string>({
       query: (id) => ({
-        url: `/notifications/${id}/read`,
+        url: `notifications/${id}/read`,
         method: 'PATCH',
       }),
       invalidatesTags: ['Notifications'],
     }),
     markAllAsRead: builder.mutation<void, void>({
       query: () => ({
-        url: '/notifications/read-all',
+        url: 'notifications/read-all',
         method: 'PATCH',
       }),
       invalidatesTags: ['Notifications'],

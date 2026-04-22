@@ -310,7 +310,7 @@ export default function WarehouseManager({
 														<Check size={10} className="text-background" />
 													)}
 												</div>
-												<span className="text-[10px] font-black uppercase tracking-widest text-slate-400 group-hover:text-slate-600">
+												<span className="text-[10px] font-black uppercase tracking-widest text-mutedForeground group-hover:text-foreground">
 													Show Archived
 												</span>
 											</label>
@@ -320,13 +320,13 @@ export default function WarehouseManager({
 										<div className="px-6 sm:px-9 py-4 border-b border-border bg-muted/20 shrink-0">
 											<div className="flex flex-wrap items-end gap-4">
 												<div className="min-w-[220px]">
-													<label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-slate-400">
+													<label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-mutedForeground">
 														Stock Status
 													</label>
 													<select
 														value={statusFilter}
 														onChange={(e) => setStatusFilter(e.target.value)}
-														className="w-full h-11 rounded-2xl border border-slate-200 bg-white px-4 text-[11px] font-black uppercase outline-none transition-colors focus:border-blue-400"
+														className="h-11 w-full rounded-2xl border border-border bg-card px-4 text-[11px] font-black uppercase text-foreground outline-none transition-colors focus:border-primary"
 													>
 														<option value="all">All Status</option>
 														<option value="in_stock">In Stock</option>

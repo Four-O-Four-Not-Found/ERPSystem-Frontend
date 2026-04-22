@@ -122,7 +122,7 @@ export function DataTable<T>({
 						{onSearchChange && (
 							<div className="relative flex-1 sm:max-w-md group">
 								<Search
-									className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-blue-500 transition-colors"
+									className="absolute left-4 top-1/2 -translate-y-1/2 text-mutedForeground transition-colors group-focus-within:text-primary"
 									size={18}
 								/>
 								<B.Input

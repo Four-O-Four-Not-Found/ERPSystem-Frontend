@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router";
 import {
 	AlertTriangle,
@@ -16,17 +16,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../auth";
 import { roleDefaultRoute } from "../authConstants";
-import { useGetStaffQuery } from "../../features/users/api/staffApi";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "./ui/select";
 import { LoadingIndicator } from "./LoadingIndicator";
-
-const STAFF_ID_CACHE_KEY = "waresense-login-staff-ids";
 
 const rotatingFeatureSets = [
 	[
@@ -84,58 +74,12 @@ export default function LoginScreen() {
 	const [typedDescription, setTypedDescription] = useState("");
 	const [featureSetIndex, setFeatureSetIndex] = useState(0);
 
-	const {
-		data: staffData,
-		isLoading: staffLoading,
-		isError: staffLoadFailed,
-	} = useGetStaffQuery({
-		pageSize: 100,
-		pageNumber: 1,
-	});
-
-	const cachedStaffList = useMemo(() => {
-		try {
-			const rawCache = window.localStorage.getItem(STAFF_ID_CACHE_KEY);
-			if (!rawCache) return [];
-
-			const parsedCache = JSON.parse(rawCache);
-			if (!Array.isArray(parsedCache)) return [];
-
-			return parsedCache.filter(
-				(item): item is string =>
-					typeof item === "string" && item.trim().length > 0,
-			);
-		} catch {
-			return [];
-		}
-	}, []);
-
-	const sortedStaffList = useMemo(() => {
-		if (!staffData?.data) return [];
-		return [...staffData.data]
-			.sort((a, b) => a.staff_id.localeCompare(b.staff_id));
-	}, [staffData]);
-
-	const availableStaffIds = useMemo(() => {
-		const liveIds = sortedStaffList.map((staff) => staff.staff_id);
-		return liveIds.length > 0 ? liveIds : cachedStaffList;
-	}, [cachedStaffList, sortedStaffList]);
-
 	useEffect(() => {
 		const timeout = window.setTimeout(() => {
 			setPageLoading(false);
 		}, 550);
 		return () => window.clearTimeout(timeout);
 	}, []);
-
-	useEffect(() => {
-		if (sortedStaffList.length === 0) return;
-
-		window.localStorage.setItem(
-			STAFF_ID_CACHE_KEY,
-			JSON.stringify(sortedStaffList.map((staff) => staff.staff_id)),
-		);
-	}, [sortedStaffList]);
 
 	useEffect(() => {
 		if (pageLoading) return;
@@ -199,12 +143,13 @@ export default function LoginScreen() {
 
 	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
-		if (!username) {
-			setErrorMessage("Please select your Staff ID.");
+		const normalizedIdentifier = username.trim();
+		if (!normalizedIdentifier) {
+			setErrorMessage("Please enter your email or Staff ID.");
 			return;
 		}
 		setIsSubmitting(true);
-		const result = await login({ username, password });
+		const result = await login({ username: normalizedIdentifier, password });
 		setIsSubmitting(false);
 
 		if (!result.success) {
@@ -367,59 +312,27 @@ export default function LoginScreen() {
 									<div className="space-y-5">
 										<div className="space-y-2">
 											<label className="ml-1 text-[10px] font-black uppercase tracking-[0.25em] text-white/78">
-												Staff ID
+												Email or Staff ID
 											</label>
 											<div className="group relative">
 												<User
 													className="absolute left-5 top-1/2 z-20 -translate-y-1/2 text-white/45 transition-colors group-focus-within:text-white"
 													size={18}
 												/>
-
-												<Select
+												<input
+													type="text"
 													value={username}
-													onValueChange={(val) => {
-														setUsername(val);
+													disabled={isSubmitting}
+													onChange={(e) => {
+														setUsername(e.target.value);
 														setErrorMessage("");
 													}}
-													disabled={
-														isSubmitting ||
-														(staffLoading && availableStaffIds.length === 0)
-													}
-												>
-													<SelectTrigger className="h-14 w-full rounded-2xl border border-white/18 bg-white/10 pl-14 pr-6 text-white focus:border-white/40 focus:ring-white/10">
-														<SelectValue
-															placeholder={
-																staffLoading && availableStaffIds.length === 0
-																	? "SYNCHRONIZING..."
-																	: "SELECT STAFF ID"
-															}
-														/>
-														
-													</SelectTrigger>
-													<SelectContent position="popper" className="z-[9999] bg-white text-slate-950 rounded-2xl border border-slate-200">
-														{sortedStaffList.length === 0 && (
-															<SelectItem value="empty-list" disabled>
-																No profiles found
-															</SelectItem>
-														)}
-														{sortedStaffList.map((s) => (
-															<SelectItem key={s.staff_id} value={s.staff_id}>
-																{s.staff_id}
-															</SelectItem>
-														))}
-													</SelectContent>
-												</Select>
+													className="h-14 w-full rounded-2xl border border-white/18 bg-white/10 pl-14 pr-6 text-white outline-none transition-all placeholder:text-white/35 focus:border-white/40 focus:bg-white/12 focus:ring-4 focus:ring-white/10"
+													placeholder="Enter email or staff ID"
+													autoComplete="username"
+													spellCheck={false}
+												/>
 											</div>
-											{staffLoadFailed && availableStaffIds.length > 0 && (
-												<p className="ml-1 text-[10px] font-bold uppercase tracking-[0.16em] text-amber-200">
-													Live sync unavailable. Showing saved staff ID list.
-												</p>
-											)}
-											{staffLoadFailed && availableStaffIds.length === 0 && (
-												<p className="ml-1 text-[10px] font-bold uppercase tracking-[0.16em] text-amber-200">
-													Staff IDs are still syncing. Reload once the server is back.
-												</p>
-											)}
 										</div>
 
 										<div className="space-y-2">

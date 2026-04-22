@@ -1,4 +1,5 @@
 import { baseApi } from "../../../core/api/baseApi";
+import { normalizePaginatedResponse } from "../../../core/api/pagination";
 
 export interface DashboardStats {
   revenue_today: number;
@@ -49,32 +50,120 @@ export interface RecentActivity {
 export const dashboardApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getDashboardStats: builder.query<DashboardStats, void>({
-      query: () => '/dashboard/stats',
-      providesTags: ['Dashboard'],
-    }),
-    getSalesChart: builder.query<ChartData[], void>({
-      query: () => '/dashboard/sales-chart',
+      async queryFn(_arg, _api, _extraOptions, fetchWithBQ) {
+        const [summaryResult, restockResult, warehouseResult, productResult, orderResult] =
+          await Promise.all([
+            fetchWithBQ('dashboard/summary'),
+            fetchWithBQ('restockrequests'),
+            fetchWithBQ('warehouses'),
+            fetchWithBQ('products'),
+            fetchWithBQ('orders'),
+          ]);
+
+        if (summaryResult.error) {
+          return { error: summaryResult.error };
+        }
+
+        const summary = summaryResult.data as any;
+        const restockRequests = normalizePaginatedResponse(restockResult.data as any).data;
+        const warehouses = normalizePaginatedResponse(warehouseResult.data as any).data;
+        const products = normalizePaginatedResponse(productResult.data as any).data;
+        const orders = normalizePaginatedResponse(orderResult.data as any).data;
+
+        const now = new Date();
+        const isToday = (value?: string) => {
+          if (!value) return false;
+          const date = new Date(value);
+          return (
+            date.getFullYear() === now.getFullYear() &&
+            date.getMonth() === now.getMonth() &&
+            date.getDate() === now.getDate()
+          );
+        };
+
+        const todayOrders = orders.filter((order) => isToday(order.createdAt));
+        const walkInRevenueToday = todayOrders
+          .filter((order) => String(order.orderType || '').toLowerCase() !== 'delivery')
+          .reduce((sum, order) => sum + Number(order.totalAmount ?? 0), 0);
+        const deliveryRevenueToday = todayOrders
+          .filter((order) => String(order.orderType || '').toLowerCase() === 'delivery')
+          .reduce((sum, order) => sum + Number(order.totalAmount ?? 0), 0);
+
+        return {
+          data: {
+            revenue_today: Number(summary.walkInRevenueToday ?? 0) + Number(summary.deliveryRevenueToday ?? 0),
+            orders_today: Number(summary.totalSales ?? 0),
+            low_stock_items: Number(summary.lowStockInventoryCount ?? 0),
+            net_profit_today:
+              Number(summary.walkInRevenueToday ?? 0) + Number(summary.deliveryRevenueToday ?? 0),
+            total_revenue: Number(summary.totalRevenue ?? 0),
+            total_expenses: Number(summary.totalExpenses ?? 0),
+            net_profit: Number(summary.totalProfitLoss ?? 0),
+            cash_balance:
+              Number(summary.totalRevenue ?? 0) - Number(summary.totalExpenses ?? 0),
+            accounts_receivable: 0,
+            accounts_payable: 0,
+            revenue_change: '0%',
+            orders_change: '0%',
+            stock_change: '0%',
+            profit_change: '0%',
+            pending_restock_requests: Number(summary.pendingRestockRequests ?? restockRequests.filter(
+              (request) => String(request.status || '').toLowerCase() === 'pending',
+            ).length),
+            inbound_purchase_orders: Number(summary.numberOfPurchaseOrders ?? 0),
+            warehouses_count: Number(summary.warehousesCount ?? warehouses.filter((warehouse) => !warehouse.isArchived).length),
+            products_count: Number(summary.productsCount ?? products.filter((product) => !product.isArchived).length),
+            walk_in_revenue_today: Number(summary.walkInRevenueToday ?? walkInRevenueToday),
+            delivery_revenue_today: Number(summary.deliveryRevenueToday ?? deliveryRevenueToday),
+          },
+        };
+      },
       providesTags: ['Dashboard'],
     }),
     getRecentActivity: builder.query<RecentActivity, void>({
-      query: () => '/dashboard/activity',
+      async queryFn(_arg, _api, _extraOptions, fetchWithBQ) {
+        const [ordersResult, inventoriesResult] = await Promise.all([
+          fetchWithBQ('orders'),
+          fetchWithBQ('inventories'),
+        ]);
+
+        const orders = normalizePaginatedResponse(ordersResult.data as any).data;
+        const inventories = normalizePaginatedResponse(inventoriesResult.data as any).data;
+
+        return {
+          data: {
+            recent_transactions: [...orders]
+              .sort(
+                (a, b) =>
+                  new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime(),
+              )
+              .slice(0, 5)
+              .map((order) => ({
+                id: String(order.id),
+                customer: order.cashierUsername ?? `Order #${order.id}`,
+                amount: Number(order.totalAmount ?? 0),
+                status: String(order.paymentStatus || '').toLowerCase(),
+                time: order.createdAt,
+              })),
+            low_stock_items: inventories
+              .filter((item) => Number(item.quantity ?? 0) <= 5)
+              .slice(0, 5)
+              .map((item) => ({
+                sku: item.productSku ?? 'N/A',
+                name: item.productName ?? 'Unknown Product',
+                stock: Number(item.quantity ?? 0),
+                min: 5,
+                warehouse: item.warehouseName ?? 'Unknown Warehouse',
+              })),
+          },
+        };
+      },
       providesTags: ['Dashboard', 'Inventory', 'POS'],
-    }),
-    getFinancialReport: builder.query<any[], void>({
-      query: () => '/dashboard/financial-report',
-      providesTags: ['Dashboard', 'Finance'],
-    }),
-    getSupplierPerformance: builder.query<any[], void>({
-      query: () => '/suppliers/performance',
-      providesTags: ['Dashboard', 'Suppliers'],
     }),
   }),
 });
 
 export const { 
   useGetDashboardStatsQuery, 
-  useGetSalesChartQuery, 
   useGetRecentActivityQuery,
-  useGetFinancialReportQuery,
-  useGetSupplierPerformanceQuery
 } = dashboardApi;

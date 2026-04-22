@@ -1,5 +1,6 @@
 import { apiClient } from "../api/apiClient";
 import { PaginatedResponse, PaginationParams } from "../api/types";
+import { normalizePaginatedResponse } from "../api/pagination";
 import { Supplier } from "../types/supplier";
 
 export interface RestockRequest {
@@ -14,7 +15,8 @@ export interface RestockRequest {
 
 export const supplierService = {
   async getSuppliers(params: PaginationParams): Promise<PaginatedResponse<Supplier>> {
-    return apiClient.get<PaginatedResponse<Supplier>>("/api/suppliers", params);
+    const response = await apiClient.get<Supplier[]>("/api/suppliers", params);
+    return normalizePaginatedResponse(response);
   },
 
   async getSupplier(id: number): Promise<Supplier> {
@@ -30,6 +32,6 @@ export const supplierService = {
   },
 
   async restock(supplierId: number, request: RestockRequest): Promise<{ poId: string; smsStatus: string }> {
-    return apiClient.post<{ poId: string; smsStatus: string }>(`/api/suppliers/${supplierId}/restock`, request);
+    throw new Error("Restock is handled through restock requests in the active backend.");
   },
 };

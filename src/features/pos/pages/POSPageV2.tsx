@@ -49,6 +49,7 @@ export default function POSTerminalV2() {
 		delivery_fee: 0,
 		driver: "",
 		additional_notes: "",
+		warehouse_id: 0,
 	});
 
 	const [receiptSearchId, setReceiptSearchId] = useState("");
@@ -154,8 +155,9 @@ export default function POSTerminalV2() {
 	const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
 	// Handlers for VoidReceiptModal
-	const handleReceiptSearch = () => {
-		const receipt = recentHistory.find((r: any) => r.id === receiptSearchId);
+	const handleReceiptSearch = (searchId?: string) => {
+		const targetId = searchId || receiptSearchId;
+		const receipt = recentHistory.find((r: any) => r.id === targetId);
 		if (receipt) {
 			setEditReceiptData({ ...receipt, original_total: receipt.total_amount });
 			setReceiptError("");
@@ -585,7 +587,14 @@ export default function POSTerminalV2() {
 						onVoid={() => handleVoidReceipt(receiptSearchId)}
 						onClose={() => setShowVoidModal(false)}
 						taxPercentage={taxPercentage}
-						onSelectReceipt={(receipt: any) => handleReceiptSearch(receipt.id)}
+						onSelectReceipt={(receipt: any) => {
+							setReceiptSearchId(receipt.id);
+							setEditReceiptData({
+								...receipt,
+								original_total: receipt.total_amount,
+							});
+							setReceiptError("");
+						}}
 						onPrint={handlePrintReceipt}
 					/>
 				)}

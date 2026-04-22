@@ -43,51 +43,144 @@ export interface Transaction {
   total: number;
   status: string;
   date: string;
+  orderId?: string;
+  handledBy?: string;
 }
 
 export const financeApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getFinanceSummary: builder.query<FinanceSummary, void>({
-      query: () => '/finance/summary',
+      query: () => 'dashboard/summary',
+      transformResponse: (response: any) => ({
+        total_revenue: Number(response.totalRevenue ?? 0),
+        total_expenses: Number(response.totalExpenses ?? 0),
+        net_profit: Number(response.totalProfitLoss ?? 0),
+        cash_balance: Number(response.totalRevenue ?? 0) - Number(response.totalExpenses ?? 0),
+        accounts_receivable: 0,
+        accounts_payable: 0,
+      }),
       providesTags: ['Finance'],
     }),
     getRevenueExpenseReport: builder.query<FinanceChartEntry[], void>({
-      query: () => '/finance/reports/revenue-expenses',
+      async queryFn(_arg, _api, _extraOptions, fetchWithBQ) {
+        const [transactionsResult, expensesResult] = await Promise.all([
+          fetchWithBQ('transactions'),
+          fetchWithBQ('expenses'),
+        ]);
+
+        const transactions = Array.isArray(transactionsResult.data)
+          ? (transactionsResult.data as any[])
+          : [];
+        const expenses = Array.isArray(expensesResult.data)
+          ? (expensesResult.data as any[])
+          : [];
+        const buckets = new Map<string, FinanceChartEntry>();
+
+        const getBucket = (dateValue?: string) => {
+          const date = new Date(dateValue ?? Date.now());
+          const month = date.toLocaleString('en-US', { month: 'short', year: '2-digit' });
+          const current = buckets.get(month) ?? { month, revenue: 0, expenses: 0, profit: 0 };
+          buckets.set(month, current);
+          return current;
+        };
+
+        transactions.forEach((transaction) => {
+          const bucket = getBucket(transaction.createdAt);
+          bucket.revenue += Number(transaction.amount ?? 0);
+          bucket.profit = bucket.revenue - bucket.expenses;
+        });
+
+        expenses.forEach((expense) => {
+          const bucket = getBucket(expense.dateIncurred ?? expense.createdAt);
+          bucket.expenses += Number(expense.amount ?? 0);
+          bucket.profit = bucket.revenue - bucket.expenses;
+        });
+
+        return {
+          data: Array.from(buckets.values()).sort((a, b) => a.month.localeCompare(b.month)),
+        };
+      },
       providesTags: ['Finance'],
     }),
     getTransactions: builder.query<PaginatedResponse<Transaction>, PaginationParams>({
       query: ({ pageNumber, pageSize }) => ({
-        url: '/finance/transactions',
+        url: 'transactions',
         params: {
           page_number: pageNumber,
           page_size: pageSize,
         },
       }),
-      transformResponse: normalizePaginatedResponse<Transaction>,
+      transformResponse: (response: any) =>
+        normalizePaginatedResponse<Transaction>(
+          (Array.isArray(response) ? response : []).map((transaction: any) => ({
+            id: String(transaction.id),
+            type: String(transaction.type || '').toLowerCase() === 'sale' ? 'revenue' : 'expense',
+            description: `Order #${transaction.orderId}`,
+            amount: Number(transaction.amount ?? 0),
+            total: Number(transaction.amount ?? 0),
+            status: String(transaction.status || '').toLowerCase(),
+            date: transaction.createdAt,
+            orderId: String(transaction.orderId ?? ''),
+            handledBy: transaction.handledByUsername,
+          })),
+        ),
+      providesTags: ['Finance'],
+    }),
+    getExpenses: builder.query<Transaction[], { startDate?: string; endDate?: string } | void>({
+      query: (params) => ({
+        url: 'expenses',
+        params: params || undefined,
+      }),
+      transformResponse: (response: any) =>
+        (Array.isArray(response) ? response : []).map((expense: any) => ({
+          id: String(expense.id),
+          type: 'expense',
+          description: expense.description,
+          amount: Number(expense.amount ?? 0),
+          total: Number(expense.amount ?? 0),
+          status: 'approved',
+          date: expense.dateIncurred,
+        })),
       providesTags: ['Finance'],
     }),
     createExpense: builder.mutation<Transaction, Partial<Transaction>>({
-      query: (expense) => ({
-        url: '/finance/expense',
-        method: 'POST',
-        body: expense,
+      queryFn: async () => ({
+        error: {
+          status: 405,
+          data: { message: 'The backup API exposes read-only expense data.' },
+        } as any,
       }),
       invalidatesTags: ['Finance'],
     }),
     updateExpenseStatus: builder.mutation<void, { id: string | number; status: string }>({
-      query: ({ id, status }) => ({
-        url: `/finance/expense/${id}/status`,
-        method: 'PATCH',
-        body: { status },
+      queryFn: async () => ({
+        error: {
+          status: 405,
+          data: { message: 'Expense approval endpoints are not available in the backup API.' },
+        } as any,
       }),
       invalidatesTags: ['Finance'],
     }),
     getAccountsReceivable: builder.query<Receivable[], void>({
-      query: () => '/finance/receivables',
+      queryFn: async () => ({ data: [] }),
       providesTags: ['Finance'],
     }),
     getAccountsPayable: builder.query<Payable[], void>({
-      query: () => '/finance/payables',
+      async queryFn(_arg, _api, _extraOptions, fetchWithBQ) {
+        const expensesResult = await fetchWithBQ('expenses');
+        const expenses = Array.isArray(expensesResult.data) ? (expensesResult.data as any[]) : [];
+
+        return {
+          data: expenses.map((expense) => ({
+            id: String(expense.id),
+            description: expense.description ?? 'Inventory Restock',
+            amount: Number(expense.amount ?? 0),
+            due_date: expense.dateIncurred ?? expense.createdAt,
+            source: expense.supplierName ?? expense.warehouseName ?? 'Operations',
+            status: 'recorded',
+          })),
+        };
+      },
       providesTags: ['Finance'],
     }),
   }),
@@ -97,6 +190,7 @@ export const {
   useGetFinanceSummaryQuery,
   useGetRevenueExpenseReportQuery,
   useGetTransactionsQuery,
+  useGetExpensesQuery,
   useCreateExpenseMutation,
   useUpdateExpenseStatusMutation,
   useGetAccountsReceivableQuery,

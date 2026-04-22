@@ -1,4 +1,5 @@
 import { baseApi } from "../../../core/api/baseApi";
+import { normalizePaginatedResponse } from "../../../core/api/pagination";
 import { Order } from "../../../core/types/pos";
 
 export interface DeliveryTicket {
@@ -22,22 +23,96 @@ export interface DeliveryTicket {
 export const deliveryApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
         getActiveDeliveries: builder.query<DeliveryTicket[], void>({
-            query: () => '/deliveries/active',
+            query: () => ({
+                url: 'deliveries',
+                params: { page_number: 1, page_size: 100, status: 'pending' },
+            }),
+            transformResponse: (response: any) =>
+                normalizePaginatedResponse(response).data.map((delivery: any) => ({
+                    delivery_info_id: delivery.id,
+                    order_id: String(delivery.orderId),
+                    recipient: `Order #${delivery.orderId}`,
+                    location: delivery.address,
+                    phone: '',
+                    delivery_status:
+                        String(delivery.status || '').toLowerCase() === 'pending'
+                            ? 'pending'
+                            : String(delivery.status || '').toLowerCase() === 'delivered'
+                                ? 'delivered'
+                                : String(delivery.status || '').toLowerCase() === 'failed'
+                                    ? 'failed'
+                                    : 'in_transit',
+                    priority: 'normal',
+                    driver: String(delivery.driverId),
+                    created_at: delivery.createdAt,
+                })),
             providesTags: ['POS', 'Delivery' as any],
         }),
         getAllDeliveries: builder.query<DeliveryTicket[], { driver?: string } | void>({
             query: (params) => ({
-                url: '/deliveries',
-                params: params || undefined
+                url: 'deliveries',
+                params: { page_number: 1, page_size: 100, ...(params || {}) }
             }),
+            transformResponse: (response: any) =>
+                normalizePaginatedResponse(response).data.map((delivery: any) => ({
+                    delivery_info_id: delivery.id,
+                    order_id: String(delivery.orderId),
+                    recipient: `Order #${delivery.orderId}`,
+                    location: delivery.address,
+                    phone: '',
+                    delivery_status:
+                        String(delivery.status || '').toLowerCase() === 'pending'
+                            ? 'pending'
+                            : String(delivery.status || '').toLowerCase() === 'delivered'
+                                ? 'delivered'
+                                : String(delivery.status || '').toLowerCase() === 'failed'
+                                    ? 'failed'
+                                    : 'in_transit',
+                    priority: 'normal',
+                    driver: String(delivery.driverId),
+                    created_at: delivery.createdAt,
+                })),
             providesTags: ['POS', 'Delivery' as any],
         }),
         updateDeliveryStatus: builder.mutation<void, { order_id: string; status: string }>({
-            query: ({ order_id, status }) => ({
-                url: `/deliveries/${order_id}/status`,
-                method: 'PATCH',
-                body: { status },
-            }),
+            async queryFn({ order_id, status }, _api, _extraOptions, fetchWithBQ) {
+                const deliveriesResult = await fetchWithBQ('deliveries');
+                const deliveries = normalizePaginatedResponse(deliveriesResult.data as any).data;
+                const delivery = deliveries.find(
+                    (item) => String(item.orderId) === String(order_id),
+                );
+
+                if (!delivery) {
+                    return {
+                        error: {
+                            status: 404,
+                            data: { message: `Delivery for order ${order_id} was not found.` },
+                        } as any,
+                    };
+                }
+
+                const updateResult = await fetchWithBQ({
+                    url: `deliveries/${delivery.id}`,
+                    method: 'PUT',
+                    body: {
+                        status:
+                            status === 'delivered'
+                                ? 'Delivered'
+                                : status === 'failed'
+                                    ? 'Failed'
+                                    : status === 'in_transit'
+                                        ? 'InTransit'
+                                        : 'Pending',
+                        address: delivery.address,
+                    },
+                });
+
+                if (updateResult.error) {
+                    return { error: updateResult.error };
+                }
+
+                return { data: undefined };
+            },
             async onQueryStarted({ order_id, status }, { dispatch, queryFulfilled }) {
                 try {
                     await queryFulfilled;
@@ -46,11 +121,34 @@ export const deliveryApi = baseApi.injectEndpoints({
             invalidatesTags: ['POS', 'Delivery' as any],
         }),
         assignDriver: builder.mutation<void, { order_id: string; driver_id: string }>({
-            query: ({ order_id, driver_id }) => ({
-                url: `/deliveries/${order_id}/assign`,
-                method: 'PATCH',
-                body: { driver_id },
-            }),
+            async queryFn({ order_id, driver_id }, _api, _extraOptions, fetchWithBQ) {
+                const deliveriesResult = await fetchWithBQ('deliveries');
+                const deliveries = normalizePaginatedResponse(deliveriesResult.data as any).data;
+                const delivery = deliveries.find(
+                    (item) => String(item.orderId) === String(order_id),
+                );
+
+                if (!delivery) {
+                    return {
+                        error: {
+                            status: 404,
+                            data: { message: `Delivery for order ${order_id} was not found.` },
+                        } as any,
+                    };
+                }
+
+                const assignResult = await fetchWithBQ({
+                    url: `deliveries/${delivery.id}/assign`,
+                    method: 'PUT',
+                    body: { driverId: Number(driver_id) },
+                });
+
+                if (assignResult.error) {
+                    return { error: assignResult.error };
+                }
+
+                return { data: undefined };
+            },
             invalidatesTags: ['POS', 'Delivery' as any],
         }),
     }),

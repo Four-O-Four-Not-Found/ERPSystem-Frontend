@@ -8,6 +8,8 @@ export type StaffType =
 
 export interface Staff {
   staff_id: string;
+  username?: string;
+  login_identifier?: string;
   staff_type: StaffType;
   email: string;
   password_hash: string;
