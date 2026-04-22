@@ -332,7 +332,10 @@ export const inventoryApi = baseApi.injectEndpoints({
 					warehouse_id: warehouse.id,
 					warehouse_name: warehouse.name,
 					location_address: warehouse.location,
-					manager_id: warehouse.managerId?.toString() ?? null,
+					manager_id:
+						warehouse.managerId === null || warehouse.managerId === undefined
+							? null
+							: Number(warehouse.managerId),
 					is_active: !warehouse.isArchived,
 				}));
 			},
@@ -345,7 +348,10 @@ export const inventoryApi = baseApi.injectEndpoints({
 				body: {
 					name: warehouse.warehouse_name,
 					location: warehouse.location_address,
-					managerId: Number(warehouse.manager_id ?? 0),
+					managerId:
+						warehouse.manager_id !== null && warehouse.manager_id !== undefined
+							? Number(warehouse.manager_id)
+							: 0,
 				},
 			}),
 			invalidatesTags: ["Inventory"],
@@ -360,7 +366,10 @@ export const inventoryApi = baseApi.injectEndpoints({
 				body: {
 					name: warehouse.warehouse_name,
 					location: warehouse.location_address,
-					managerId: Number(warehouse.manager_id ?? 0),
+					managerId:
+						warehouse.manager_id !== null && warehouse.manager_id !== undefined
+							? Number(warehouse.manager_id)
+							: 0,
 				},
 			}),
 			invalidatesTags: ["Inventory"],

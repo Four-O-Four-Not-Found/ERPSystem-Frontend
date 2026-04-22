@@ -53,7 +53,6 @@ export default function InventoryModals({
 	warehouseForm,
 	setWarehouseForm,
 	handleSaveWarehouse,
-	staffMembers,
 	isRestockModalOpen,
 	setIsRestockModalOpen,
 	restockTarget,
@@ -275,16 +274,7 @@ export default function InventoryModals({
 									manager_id: e.target.value,
 								})
 							}
-						>
-							<option value="">No Manager Assigned</option>
-							{staffMembers
-								.filter((s) => s.staff_type === "inventory_manager")
-								.map((staff) => (
-									<option key={staff.staff_id} value={staff.staff_id}>
-										{staff.username || staff.staff_id}
-									</option>
-								))}
-						</select>
+						/>
 					</div>
 
 					<div className="p-5 bg-slate-50 border border-slate-100 rounded-2xl flex items-center justify-between">

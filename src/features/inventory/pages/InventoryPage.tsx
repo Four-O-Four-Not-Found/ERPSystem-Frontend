@@ -88,27 +88,84 @@ export default function GlobalInventoryHub() {
 	const [createWarehouse] = useCreateWarehouseMutation();
 	const [updateWarehouse] = useUpdateWarehouseMutation();
 	const [updateRestockStatus] = useUpdateRestockRequestStatusMutation();
+	const { data: staffData } = useGetStaffQuery({ pageNumber: 1, pageSize: 100 });
 
 	const { data: auditLogs, isLoading: auditLoading } = useGetAuditLogsQuery({
 		tableName: "products",
 	});
 
+	const managerOptions = (staffData?.data || [])
+		.filter(
+			(staff: any) => staff.staff_type === "inventory_manager",
+		)
+		.map((staff: any) => {
+			const firstName = staff.firstname || staff.information?.firstname || "";
+			const lastName = staff.lastname || staff.information?.lastname || "";
+			const fullName = `${firstName} ${lastName}`.trim();
+			return {
+				id: Number(staff.staff_id),
+				name: fullName ? `${fullName} (${staff.staff_id})` : String(staff.staff_id),
+			};
+		})
+		.filter((staff: { id: number }) => !Number.isNaN(staff.id));
+
 	// Handlers
 	const handleSaveWarehouse = async () => {
 		try {
+			const warehouseName = warehouseForm.warehouse_name?.trim();
+			const locationAddress = warehouseForm.location_address?.trim();
+
+			if (!warehouseName) {
+				toast.error("Warehouse name is required");
+				return;
+			}
+
+			if (!locationAddress) {
+				toast.error("Warehouse location is required");
+				return;
+			}
+
+			const warehousePayload = {
+				...warehouseForm,
+				warehouse_name: warehouseName,
+				location_address: locationAddress,
+				manager_id:
+					warehouseForm.manager_id === null ||
+					warehouseForm.manager_id === undefined ||
+					warehouseForm.manager_id === ""
+						? null
+						: Number(warehouseForm.manager_id),
+			};
+
 			if (warehouseForm.warehouse_id) {
 				await updateWarehouse({
 					id: warehouseForm.warehouse_id,
-					warehouse: warehouseForm,
+					warehouse: warehousePayload,
 				}).unwrap();
 				toast.success("Warehouse updated");
 			} else {
-				await createWarehouse(warehouseForm).unwrap();
+				await createWarehouse(warehousePayload).unwrap();
 				toast.success("Warehouse initialized");
 			}
 			setIsWarehouseModalOpen(false);
 		} catch (err: any) {
-			toast.error("Failed to save warehouse");
+			const backendMessage =
+				err?.data?.message ||
+				err?.data?.Message ||
+				err?.data?.error ||
+				err?.error ||
+				(typeof err?.data === "string" ? err.data : null) ||
+				"Failed to save warehouse";
+			const traceId = err?.data?.traceId || err?.data?.TraceId;
+			const errorMessage = traceId
+				? `${backendMessage} (Trace ID: ${traceId})`
+				: backendMessage;
+			console.error("Warehouse save failed", {
+				status: err?.status,
+				data: err?.data,
+				error: err,
+			});
+			toast.error(errorMessage);
 		}
 	};
 
