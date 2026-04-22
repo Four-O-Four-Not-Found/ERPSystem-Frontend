@@ -12,6 +12,7 @@ import {
 	useCreateRestockRequestMutation,
 	useArchiveProductMutation,
 	useCreateInventoryMutation,
+	useUpdateInventoryMutation,
 } from "../api/inventoryApi";
 import {
 	useGetSuppliersQuery,
@@ -112,6 +113,7 @@ export function useInventoryPage() {
 
 	const [createProduct] = useCreateProductMutation();
 	const [createInventory] = useCreateInventoryMutation();
+	const [updateInventory] = useUpdateInventoryMutation();
 	const [updateProduct] = useUpdateProductMutation();
 	const [createRestockRequest] = useCreateRestockRequestMutation();
 	const [archiveProduct] = useArchiveProductMutation();
@@ -224,6 +226,17 @@ export function useInventoryPage() {
 					id: editingTarget.product_id,
 					product: updatedProductPayload,
 				}).unwrap();
+
+				// Refinement: Update inventory record if it exists
+				const inventoryId = editingTarget.inventory_levels?.[0]?.inventory_level_id;
+				if (inventoryId) {
+					await updateInventory({
+						id: inventoryId,
+						quantity: stocksValue,
+						capacity: capacityValue
+					}).unwrap();
+				}
+
 				toast.success("Product updated");
 			} else {
 				const productResult = await createProduct(productPayload).unwrap();

@@ -104,4 +104,36 @@ describe("Two-Step Inventory Creation Flow", () => {
 		expect(createInventoryResult.data).toHaveProperty("warehouseId", 1);
 		expect(createInventoryResult.data).toHaveProperty("quantity", 50);
 	});
+
+	it("should successfully execute sequential product and inventory update", async () => {
+		// Step 1: Update Product
+		const productPayload = {
+			product_id: 501,
+			product_name: "Updated Mechanical Part",
+			price: 300.0,
+			inventory_levels: [{ inventory_level_id: 901 }],
+		};
+
+		const updateProductResult = await store.dispatch(
+			inventoryApi.endpoints.updateProduct.initiate({
+				id: 501,
+				product: productPayload as any,
+			}),
+		);
+
+		expect(updateProductResult.error).toBeUndefined();
+
+		// Step 2: Update Inventory
+		const inventoryPayload = {
+			id: 901,
+			quantity: 75,
+			capacity: 300,
+		};
+
+		const updateInventoryResult = await store.dispatch(
+			inventoryApi.endpoints.updateInventory.initiate(inventoryPayload),
+		);
+
+		expect(updateInventoryResult.error).toBeUndefined();
+	});
 });

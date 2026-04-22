@@ -515,6 +515,17 @@ export const inventoryApi = baseApi.injectEndpoints({
 			}),
 			invalidatesTags: ["Inventory"],
 		}),
+		updateInventory: builder.mutation<
+			void,
+			{ id: number; quantity: number; capacity: number }
+		>({
+			query: ({ id, ...body }) => ({
+				url: `inventories/${id}`,
+				method: "PUT",
+				body,
+			}),
+			invalidatesTags: ["Inventory"],
+		}),
 	}),
 });
 
@@ -534,4 +545,5 @@ export const {
 	useArchiveProductMutation,
 	useBulkUploadProductsMutation,
 	useCreateInventoryMutation,
+	useUpdateInventoryMutation,
 } = inventoryApi;
