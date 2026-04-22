@@ -8,39 +8,38 @@ export const Sidebar = styled.aside<{
 }>`
 	width: ${(props) => (props.$collapsed ? "6rem" : "20rem")};
 	height: 100vh;
-	margin: 0.5rem 0 0.5rem 0.5rem;
+	margin: 0.375rem 0 0.375rem 0.375rem;
 	background-color: ${(props) => props.theme.colors.glassBackground};
-	backdrop-filter: blur(24px);
-	-webkit-backdrop-filter: blur(24px);
+	backdrop-filter: blur(18px);
+	-webkit-backdrop-filter: blur(18px);
 	border-right: 1px solid ${(props) => props.theme.colors.glassBorder};
 	display: flex;
 	flex-direction: column;
 	transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 	overflow: hidden;
 	z-index: 1100;
-	border-radius: 1.25rem;
+	border-radius: 1rem;
 	box-shadow: ${(props) => props.theme.shadows.lg};
 
 	@media (max-width: 1023px) {
 		position: fixed;
-		top: 0.35rem;
-		bottom: 0.35rem;
-		left: 0.35rem;
-		width: 85% !important;
-		max-width: 320px;
+		top: 0.25rem;
+		bottom: 0.25rem;
+		left: 0.25rem;
+		width: min(88vw, 300px) !important;
 		transform: ${(props) =>
 			props.$mobileOpen ? "translateX(0)" : "translateX(-100%)"};
-		box-shadow: 20px 0 80px rgba(0, 0, 0, 0.4);
-		border-radius: 1.25rem;
+		box-shadow: 12px 0 40px rgba(0, 0, 0, 0.18);
+		border-radius: 0.9rem;
 	}
 `;
 
 export const SidebarHeader = styled.div<{ $collapsed?: boolean }>`
-	height: 4.75rem;
+	height: 4.25rem;
 	display: flex;
 	align-items: center;
 	justify-content: ${(props) => (props.$collapsed ? "center" : "space-between")};
-	padding: 0 1rem;
+	padding: 0 0.875rem;
 	border-bottom: 1px solid ${(props) => props.theme.colors.glassBorder};
 `;
 
@@ -91,7 +90,7 @@ export const LogoImage = styled.img<{ $plain?: boolean }>`
 
 export const NavContainer = styled.nav`
 	flex: 1;
-	padding: 0.75rem;
+	padding: 0.6rem;
 	display: flex;
 	flex-direction: column;
 	gap: 0.3rem;
@@ -136,7 +135,7 @@ export const StyledNavLink = styled(Link, {
 
 export const UserProfileCard = styled.div`
 	border-top: 1px solid ${(props) => props.theme.colors.glassBorder};
-	padding: 1rem 0.85rem;
+	padding: 0.875rem 0.75rem;
 	margin-top: auto;
 `;
 
@@ -210,7 +209,7 @@ export const DropdownMenu = styled.div<{
 			? "bottom: calc(100% + 0.5rem);"
 			: "top: calc(100% + 0.5rem);"}
   z-index: 20;
-	width: 16rem;
+	width: min(16rem, calc(100vw - 1rem));
 	overflow: hidden;
 	border-radius: 1rem;
 	border: 1px solid ${(props: any) => props.theme.colors.glassBorder};

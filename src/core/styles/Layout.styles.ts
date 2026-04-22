@@ -14,8 +14,8 @@ export const PageContainer = styled.div`
 	transition: background-color 0.5s ease;
 
 	@media (min-width: 1024px) {
-		padding: 2rem;
-		gap: 1.5rem;
+		padding: 1rem 1.25rem;
+		gap: 1rem;
 	}
 `;
 
@@ -51,7 +51,7 @@ export const Grid = styled.div<{
 				props.columns?.lg || props.columns?.md || props.columns?.default || 1},
 			minmax(min-content, 1fr)
 		);
-		gap: ${(props) => props.gap || "1.5rem"};
+		gap: ${(props) => props.gap || "1rem"};
 	}
 `;
 
@@ -60,7 +60,7 @@ export const MainLayout7030 = styled.div`
 	flex-direction: column;
 	height: 100%;
 	min-height: 0;
-	gap: 1.5rem;
+	gap: 1rem;
 	width: 100%;
 
 	@media (min-width: 1024px) {
@@ -100,7 +100,7 @@ export const RightColumn = styled.div`
 export const ActionRow = styled.div`
 	display: flex;
 	align-items: center;
-	gap: 1rem;
+	gap: 0.75rem;
 	width: 100%;
 	flex-wrap: wrap;
 `;
@@ -108,5 +108,5 @@ export const ActionRow = styled.div`
 export const FilterGroup = styled.div`
 	display: flex;
 	align-items: center;
-	gap: 0.75rem;
+	gap: 0.5rem;
 `;

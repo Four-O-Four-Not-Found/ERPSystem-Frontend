@@ -39,8 +39,8 @@ export default function DeliveryFormModal({
 }: DeliveryFormModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 backdrop-blur-[4px] p-4 overflow-y-auto">
-      <div className="relative w-full max-w-5xl my-8 overflow-hidden rounded-[2.5rem] border border-white/60 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-100 px-8 py-6">
+      <div className="relative w-full max-w-5xl my-4 overflow-hidden rounded-[1.5rem] border border-white/60 bg-white shadow-2xl sm:my-8 sm:rounded-[2rem]">
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-8 sm:py-6">
           <div>
             <h3 className="text-xl font-bold text-slate-900">Delivery Information</h3>
             <p className="mt-1 text-sm font-medium text-slate-500">Map out the route and set a delivery schedule.</p>
@@ -53,9 +53,9 @@ export default function DeliveryFormModal({
           </button>
         </div>
         
-        <form onSubmit={onSubmit} className="p-8">
-            <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1.8fr] gap-8">
-                <div className="space-y-6">
+        <form onSubmit={onSubmit} className="p-5 sm:p-8">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_1.8fr] lg:gap-8">
+                <div className="space-y-5 sm:space-y-6">
                     <div className="space-y-4">
                         <div className="text-xs font-black uppercase tracking-[0.2em] text-slate-400 px-1">Recipient Info</div>
                         <div className="space-y-3">
@@ -144,7 +144,7 @@ export default function DeliveryFormModal({
                     </div>
 
                     {form.location && (
-                        <div className="rounded-[2rem] border-2 border-blue-100 bg-blue-50/30 p-6 space-y-4">
+                        <div className="rounded-[1.5rem] border-2 border-blue-100 bg-blue-50/30 p-5 space-y-4 sm:rounded-[2rem] sm:p-6">
                             <div className="flex items-center gap-2 text-blue-600">
                                 <MapPin size={18} />
                                 <span className="text-xs font-black uppercase tracking-widest">Delivery Route</span>
@@ -166,7 +166,7 @@ export default function DeliveryFormModal({
                     )}
                 </div>
 
-                <div className="relative min-h-[400px] overflow-hidden rounded-[2.5rem] border border-slate-200 bg-slate-50">
+                <div className="relative min-h-[320px] overflow-hidden rounded-[1.5rem] border border-slate-200 bg-slate-50 sm:min-h-[400px] sm:rounded-[2.5rem]">
                     <DeliveryMapSelector 
                         hotspots={hotspots}
                         onLocationSelect={(address, distance, coords) => onFormChange({
@@ -181,17 +181,17 @@ export default function DeliveryFormModal({
                 </div>
             </div>
 
-            <div className="mt-8 flex gap-4 pt-6 border-t border-slate-100">
+            <div className="mt-6 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:mt-8 sm:flex-row sm:gap-4 sm:pt-6">
                 <button 
                     type="button" 
                     onClick={onClose}
-                    className="flex-1 rounded-2xl border border-slate-200 py-4 text-sm font-bold text-slate-400 transition-all hover:bg-slate-50 hover:text-slate-600"
+                    className="flex-1 rounded-2xl border border-slate-200 py-3.5 text-sm font-bold text-slate-400 transition-all hover:bg-slate-50 hover:text-slate-600 sm:py-4"
                 >
                     Back to Order
                 </button>
                 <button 
                     type="submit"
-                    className="flex-[2] rounded-2xl bg-blue-600 py-4 text-sm font-bold text-white shadow-lg shadow-blue-200 transition-all hover:bg-blue-700 hover:shadow-blue-300"
+                    className="flex-[2] rounded-2xl bg-blue-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-200 transition-all hover:bg-blue-700 hover:shadow-blue-300 sm:py-4"
                 >
                     Confirm Delivery Plan
                 </button>

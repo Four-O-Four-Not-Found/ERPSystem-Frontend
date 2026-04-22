@@ -17,6 +17,17 @@ import { Checkbox } from "./checkbox";
 
 const MotionTableRow = motion(S.TableRow);
 
+const resolveValue = (row: unknown, accessorKey: keyof unknown | string) => {
+	if (!row || typeof row !== "object") return undefined;
+
+	return String(accessorKey)
+		.split(".")
+		.reduce<any>((value, key) => {
+			if (value == null) return undefined;
+			return value[key];
+		}, row as Record<string, any>);
+};
+
 export interface Column<T> {
 	header: string;
 	accessorKey: keyof T | string;
@@ -125,7 +136,7 @@ export function DataTable<T>({
 
 	const showFooter = (currentPage !== undefined) || data.length > 10;
 	const visibleRowIds = paginatedData.map((row, rowIdx) =>
-		onRowIdCallback ? onRowIdCallback(row) : (row as any)[rowIdAccessor as string] || rowIdx,
+		onRowIdCallback ? onRowIdCallback(row) : resolveValue(row, rowIdAccessor) || rowIdx,
 	);
 	const allVisibleSelected =
 		enableRowSelection &&
@@ -166,7 +177,7 @@ export function DataTable<T>({
 			{/* MacOS Glass Table Body */}
 			<div className="flex-1 overflow-auto custom-scrollbar relative">
 				{enableRowSelection && bulkToolbar && (selectedRowIds?.length ?? 0) > 0 && (
-					<div className="sticky top-0 z-30 border-b border-blue-200 bg-blue-50 px-4 py-3 dark:border-[#1A2B4C] dark:bg-[#0A1526]">
+					<div className="sticky top-0 z-30 border-b border-border bg-muted/30 px-4 py-3">
 						{bulkToolbar}
 					</div>
 				)}
@@ -189,7 +200,7 @@ export function DataTable<T>({
 										"text-left px-6 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground select-none transition-colors",
 										column.sortable && "cursor-pointer hover:bg-primary/5 hover:text-primary",
 										column.responsiveHidden && "hidden lg:table-cell",
-										column.stickyRight && "sticky right-0 z-20 bg-inherit dark:bg-inherit"
+										column.stickyRight && "sticky right-0 z-20 bg-inherit"
 									)}
 									onClick={() =>
 										column.sortable && handleSort(column.accessorKey.toString())
@@ -250,7 +261,7 @@ export function DataTable<T>({
 							paginatedData.map((row, rowIdx) => {
 								const rowId = onRowIdCallback
 									? onRowIdCallback(row)
-									: (row as any)[rowIdAccessor as string] || rowIdx;
+									: resolveValue(row, rowIdAccessor) || rowIdx;
 								const isSelected = selectedId === rowId;
 								const isChecked = selectedRowIds?.includes(rowId) ?? false;
 
@@ -291,7 +302,7 @@ export function DataTable<T>({
 											</td>
 										)}
 										{columns.map((column, colIdx) => {
-											const value = (row as any)[column.accessorKey as string];
+											const value = resolveValue(row, column.accessorKey);
 											const isNumericOrId =
 												typeof value === "number" ||
 												/id|sku|code|qty|quantity|amount|price|total|balance/i.test(
@@ -304,7 +315,7 @@ export function DataTable<T>({
 													className={cn(
 														isNumericOrId && "font-mono tabular-nums text-primary/80 font-bold",
 														column.responsiveHidden && "hidden lg:table-cell",
-														column.stickyRight && "sticky right-0 z-10 bg-white dark:bg-[#0A1526]"
+														column.stickyRight && "sticky right-0 z-10 bg-card"
 													)}
 												>
 													<div className={cn("flex items-center justify-end gap-2", column.stickyRight && "pr-2")}>

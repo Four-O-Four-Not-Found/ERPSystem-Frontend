@@ -11,8 +11,8 @@ export const supplierApi = baseApi.injectEndpoints({
             query: ({ pageNumber, pageSize }: PaginationParams) => ({
                 url: "suppliers",
                 params: {
-                    pageNumber,
-                    pageSize,
+                    page_number: pageNumber,
+                    page_size: pageSize,
                 },
             }),
             transformResponse: (response: any) =>

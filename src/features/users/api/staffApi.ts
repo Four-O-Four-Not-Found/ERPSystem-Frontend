@@ -9,8 +9,8 @@ export const staffApi = baseApi.injectEndpoints({
 			query: ({ pageNumber, pageSize }: PaginationParams) => ({
 				url: "users",
 				params: {
-					pageNumber,
-					pageSize,
+					page_number: pageNumber,
+					page_size: pageSize,
 				},
 			}),
 			transformResponse: normalizePaginatedResponse<Staff>,
@@ -95,7 +95,14 @@ export const staffApi = baseApi.injectEndpoints({
 				for (const request of candidateRequests) {
 					const result = await fetchWithBQ(request);
 					if (!result.error) {
-						return { data: result.data as any };
+						const data = result.data as any;
+						return {
+							data: {
+								...data,
+								token: data?.token ?? data?.access_token ?? data?.accessToken,
+								refresh_token: data?.refresh_token ?? data?.refreshToken,
+							},
+						};
 					}
 
 					lastError = result.error;

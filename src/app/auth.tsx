@@ -133,8 +133,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 					});
 
 					if (result.ok) {
-						const data = await result.json();
-						const newToken = data.token;
+					const data = await result.json();
+					const newToken = data.token ?? data.access_token ?? data.accessToken;
 						
 						if (newToken) {
 							setMemoryToken(newToken);
@@ -201,7 +201,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 				password: password,
 			}).unwrap();
 
-			const bearerToken = response.token;
+			const bearerToken =
+				response.token ?? response.access_token ?? response.accessToken;
 
 			if (!bearerToken) {
 				console.error(
@@ -264,8 +265,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 			};
 
 			setMemoryToken(bearerToken);
-			if (response.refresh_token) {
-				window.localStorage.setItem("waresense-refresh-token", response.refresh_token);
+			if (response.refresh_token ?? response.refreshToken) {
+				window.localStorage.setItem(
+					"waresense-refresh-token",
+					response.refresh_token ?? response.refreshToken,
+				);
 			}
 			setUser(nextUser);
 			window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));

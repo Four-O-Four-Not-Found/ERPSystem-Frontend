@@ -19,21 +19,21 @@ export const MainContent = styled.div`
 	overflow: hidden;
 	height: 100vh;
 	background: transparent;
-	padding: 0.5rem 0.5rem 0 0.5rem;
+	padding: 0.375rem 0.375rem 0 0.375rem;
 
 	@media (max-width: 1023px) {
-		padding-bottom: 68px;
-		padding-left: 0.5rem;
-		padding-right: 0.5rem;
-		padding-top: 0.5rem;
+		padding-bottom: 64px;
+		padding-left: 0.375rem;
+		padding-right: 0.375rem;
+		padding-top: 0.375rem;
 	}
 `;
 
 export const SidebarOverlay = styled.div<{ $show: boolean }>`
 	position: fixed;
 	inset: 0;
-	background: rgba(2, 6, 23, 0.5);
-	backdrop-filter: blur(12px);
+	background: rgba(2, 6, 23, 0.35);
+	backdrop-filter: blur(8px);
 	z-index: 1000;
 	display: ${(props) => (props.$show ? "block" : "none")};
 	transition: opacity 0.3s ease;

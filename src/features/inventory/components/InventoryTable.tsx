@@ -161,7 +161,7 @@ export default function InventoryTable({
 										onOpenRestockModal(row);
 									}}
 									title="Request Order"
-									className="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 dark:hover:bg-[#0F1E36] transition-colors"
+									className="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 transition-colors"
 								>
 									<ShoppingBag size={14} />
 								</IconButton>
@@ -174,7 +174,7 @@ export default function InventoryTable({
 									onOpenEditModal(row);
 								}}
 								title="Config Details"
-								className="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 dark:hover:bg-[#0F1E36] transition-colors"
+								className="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 transition-colors"
 							>
 								<Pencil size={14} />
 							</IconButton>
@@ -187,7 +187,7 @@ export default function InventoryTable({
 										onDeleteProduct(row.product_id);
 									}}
 									title="Move to Archive"
-									className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-[#0F1E36] transition-colors"
+									className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-slate-100 transition-colors"
 								>
 									<Trash2 size={14} />
 								</IconButton>

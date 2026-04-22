@@ -213,7 +213,7 @@ export default function LoginScreen() {
 							{rotatingFeatureSets[featureSetIndex].map((item, i) => (
 								<div
 									key={`${featureSetIndex}-${item.label}`}
-									className="group flex translate-y-3 animate-[featureSwapIn_520ms_ease-out_forwards] items-start gap-4 rounded-3xl border border-border bg-card p-6 opacity-0 shadow-sm transition-all hover:border-primary/20 hover:bg-white/90 dark:hover:bg-card"
+									className="group flex translate-y-3 animate-[featureSwapIn_520ms_ease-out_forwards] items-start gap-4 rounded-3xl border border-border bg-card p-6 opacity-0 shadow-sm transition-all hover:border-primary/20 hover:bg-white/90"
 									style={{ animationDelay: `${120 + i * 100}ms` }}
 								>
 									<div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">

@@ -11,8 +11,8 @@ export const posApi = baseApi.injectEndpoints({
                 params: {
                     searchQuery: params.searchQuery,
                     filterType: params.filterType,
-                    pageNumber: params.pageNumber,
-                    pageSize: params.pageSize
+                    page_number: params.pageNumber,
+                    page_size: params.pageSize
                 },
             }),
             transformResponse: (response: any) =>

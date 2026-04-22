@@ -222,9 +222,9 @@ export default function AdminDeliveriesPage() {
 											row.delivery_status === "in_transit"
 												? "border-primary/20 bg-primary/10 text-primary"
 												: row.delivery_status === "pending"
-													? "border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-300"
+													? "border-amber-500/20 bg-amber-500/10 text-amber-600"
 													: row.delivery_status === "delivered"
-														? "border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300"
+														? "border-emerald-500/20 bg-emerald-500/10 text-emerald-600"
 														: "border-border bg-muted text-mutedForeground",
 										)}
 									>
@@ -241,7 +241,7 @@ export default function AdminDeliveriesPage() {
 										className={cn(
 											"text-[9px] font-black uppercase",
 											row.priority === "express"
-												? "text-rose-500 dark:text-rose-300"
+												? "text-rose-500"
 												: "text-mutedForeground",
 										)}
 									>
@@ -286,7 +286,7 @@ export default function AdminDeliveriesPage() {
 						</div>
 					</div>
 
-					<div className="relative flex flex-1 items-center justify-center overflow-hidden rounded-3xl border border-border bg-card shadow-[0_18px_45px_rgba(15,23,42,0.12)] dark:shadow-[0_22px_50px_rgba(0,0,0,0.45)]">
+					<div className="relative flex flex-1 items-center justify-center overflow-hidden rounded-3xl border border-border bg-card shadow-[0_18px_45px_rgba(15,23,42,0.12)]">
 						<div
 							ref={mapContainerRef}
 							className="absolute inset-0 z-0 bg-muted/30"
@@ -334,13 +334,13 @@ export default function AdminDeliveriesPage() {
 					{drivers.map((driver: any, idx: number) => (
 						<div
 							key={idx}
-							className="rounded-2xl border border-border bg-card p-6 shadow-[0_18px_45px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-1 dark:shadow-[0_18px_40px_rgba(0,0,0,0.35)]"
+							className="rounded-2xl border border-border bg-card p-6 shadow-[0_18px_45px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-1"
 						>
 							<div className="flex items-center justify-between mb-4">
 								<div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
 									<MapPin size={20} />
 								</div>
-								<span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[9px] font-black uppercase text-emerald-600 dark:text-emerald-300">
+								<span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[9px] font-black uppercase text-emerald-600">
 									Deployment Active
 								</span>
 							</div>

@@ -36,9 +36,9 @@ export default function RestockModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-3 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-300">
-      <div className="w-full max-w-lg rounded-lg bg-white p-5 shadow-2xl shadow-slate-200/50 animate-in zoom-in-95 duration-300">
-        <div className="mb-5 flex items-center justify-between">
+    <div className="fixed inset-0 z-[60] flex items-end justify-center p-2 bg-slate-900/40 backdrop-blur-sm sm:items-center sm:p-3 animate-in fade-in duration-300">
+      <div className="w-full max-w-lg rounded-t-[1.5rem] bg-white p-4 shadow-2xl shadow-slate-200/50 animate-in zoom-in-95 duration-300 sm:rounded-[1.25rem] sm:p-5">
+        <div className="mb-4 flex items-center justify-between sm:mb-5">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
               <ShoppingBag size={20} />
@@ -56,8 +56,8 @@ export default function RestockModal({
           </button>
         </div>
 
-        <div className="mb-5 rounded-lg bg-slate-50 p-4 border border-slate-100">
-            <div className="flex items-center justify-between gap-4">
+        <div className="mb-4 rounded-lg border border-slate-100 bg-slate-50 p-4 sm:mb-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                 <div>
                     <h3 className="text-sm font-bold text-slate-900">{product.product_name}</h3>
                     <p className="text-[11px] font-bold text-slate-400 mt-0.5">{product.sku}</p>
@@ -93,7 +93,7 @@ export default function RestockModal({
             </select>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">
                 Requested Quantity

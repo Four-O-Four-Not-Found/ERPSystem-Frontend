@@ -179,14 +179,14 @@ export default function UsersTable({
                         {user.status}
                       </span>
                     </td>
-                    <td className="sticky right-0 z-10 bg-white dark:bg-[#0A1526] px-5 py-3.5">
+                    <td className="sticky right-0 z-10 bg-card px-5 py-3.5">
                       <div className="flex justify-end">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <button
                               type="button"
                               onClick={(e) => e.stopPropagation()}
-                              className="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 dark:hover:bg-[#0F1E36] transition-colors"
+                              className="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 transition-colors"
                               aria-label="Row actions"
                             >
                               <MoreVertical size={16} />

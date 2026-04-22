@@ -1,12 +1,11 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, ReactNode } from "react";
 import { ThemeProvider } from "@emotion/react";
-import { darkTheme, lightTheme } from "../styles/theme";
+import { lightTheme } from "../styles/theme";
 
-export type ThemeMode = "light" | "dark";
+export type ThemeMode = "light";
 
 interface ThemeContextType {
 	mode: ThemeMode;
-	toggleTheme: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -22,36 +21,17 @@ interface ThemeModeProviderProps {
 }
 
 export const ThemeModeProvider = ({ children }: ThemeModeProviderProps) => {
-	const [mode, setMode] = useState<ThemeMode>(() => {
-		const saved = localStorage.getItem("theme-mode");
-		if (saved === "light" || saved === "dark") {
-			return saved;
-		}
-
-		return window.matchMedia("(prefers-color-scheme: dark)").matches
-			? "dark"
-			: "light";
-	});
-
-	const toggleTheme = () => {
-		const next = mode === "light" ? "dark" : "light";
-		setMode(next);
-		localStorage.setItem("theme-mode", next);
-	};
-
 	useEffect(() => {
 		const root = document.documentElement;
-		root.classList.toggle("dark", mode === "dark");
-		root.dataset.theme = mode;
-		root.style.colorScheme = mode;
-		localStorage.setItem("theme-mode", mode);
-	}, [mode]);
-
-	const theme = mode === "light" ? lightTheme : darkTheme;
+		root.classList.remove("dark");
+		root.dataset.theme = "light";
+		root.style.colorScheme = "light";
+		localStorage.setItem("theme-mode", "light");
+	}, []);
 
 	return (
-		<ThemeContext.Provider value={{ mode, toggleTheme }}>
-			<ThemeProvider theme={theme}>
+		<ThemeContext.Provider value={{ mode: "light" }}>
+			<ThemeProvider theme={lightTheme}>
 				{children}
 			</ThemeProvider>
 		</ThemeContext.Provider>

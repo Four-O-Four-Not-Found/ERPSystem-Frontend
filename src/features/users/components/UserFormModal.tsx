@@ -26,8 +26,8 @@ export default function UserFormModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 backdrop-blur-[4px] p-4">
-      <div className="relative w-full max-w-xl overflow-hidden rounded-[2.5rem] border border-white/60 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-100 px-8 py-6">
+      <div className="relative w-full max-w-xl overflow-hidden rounded-[2rem] border border-white/60 bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-8 sm:py-6">
           <div>
             <h2 className="text-xl font-black text-slate-900">{isEditing ? "Modify Personnel" : "Onboard New Staff"}</h2>
             <p className="mt-0.5 text-sm font-medium text-slate-500">
@@ -39,8 +39,8 @@ export default function UserFormModal({
           </button>
         </div>
 
-        <form onSubmit={onSubmit} className="p-8 space-y-6">
-          <div className="grid grid-cols-2 gap-6">
+        <form onSubmit={onSubmit} className="space-y-5 p-5 sm:space-y-6 sm:p-8">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6">
             <div className="space-y-2">
               <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">First Name</div>
               <div className="relative">
@@ -70,7 +70,7 @@ export default function UserFormModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6">
             <div className="space-y-2">
                 <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">Phone Number</div>
                 <div className="relative">
@@ -118,18 +118,18 @@ export default function UserFormModal({
             {errors.email && <p className="px-1 text-[11px] font-bold text-rose-500">{errors.email}</p>}
           </div>
 
-          <div className="flex items-center justify-end gap-4 pt-6">
+          <div className="flex flex-col-reverse gap-3 pt-4 sm:flex-row sm:items-center sm:justify-end sm:gap-4 sm:pt-6">
             <button 
                 type="button" 
                 onClick={onClose} 
-                className="rounded-2xl border border-slate-200 px-8 py-4 text-sm font-bold text-slate-400 hover:bg-slate-50 hover:text-slate-600 transition-colors"
+                className="rounded-2xl border border-slate-200 px-6 py-3.5 text-sm font-bold text-slate-400 hover:bg-slate-50 hover:text-slate-600 transition-colors sm:px-8 sm:py-4"
             >
                 Cancel
             </button>
             <button 
                 type="submit" 
                 disabled={isSaving} 
-                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-blue-600 px-10 py-4 text-sm font-black text-white shadow-lg shadow-blue-200 transition-all hover:bg-blue-700 hover:shadow-blue-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-blue-600 px-8 py-3.5 text-sm font-black text-white shadow-lg shadow-blue-200 transition-all hover:bg-blue-700 hover:shadow-blue-300 disabled:opacity-50 disabled:cursor-not-allowed sm:px-10 sm:py-4"
             >
                 {isSaving ? <LoaderCircle size={20} className="animate-spin" /> : null}
                 {isEditing ? "Update Personnel" : "Dispatch Account"}

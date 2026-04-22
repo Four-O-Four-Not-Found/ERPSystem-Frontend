@@ -68,7 +68,7 @@ export default function SupplierTable({
             e.stopPropagation();
             onViewDetails(row);
           }}
-          className="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 dark:hover:bg-[#0F1E36] transition-colors"
+          className="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 transition-colors"
           title="View Profile"
         >
           <Eye size={14} />
