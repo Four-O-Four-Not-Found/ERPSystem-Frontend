@@ -19,6 +19,23 @@ export function useUsersPage() {
 	const [updateStaff, { isLoading: isUpdating }] = useUpdateStaffMutation();
 	const [toggleStatus] = useToggleStaffStatusMutation();
 
+	const normalizePhoneNumber = (value: string) => {
+		let digits = (value || "").replace(/\D/g, "");
+		if (digits.startsWith("09") && digits.length === 11) {
+			digits = "63" + digits.substring(1);
+		}
+		return digits ? `+${digits}` : "";
+	};
+
+	const formatPhoneForDisplay = (value: string) => {
+		if (!value) return "";
+		const clean = value.replace(/\D/g, "");
+		if (clean.length === 12 && clean.startsWith("63")) {
+			return `+63 ${clean.substring(2, 5)} ${clean.substring(5, 8)} ${clean.substring(8)}`;
+		}
+		return value;
+	};
+
 	const [isModalOpen, setIsModalOpen] = useState(false);
 	const [editingUserId, setEditingUserId] = useState<string | null>(null);
 	const [deleteTarget, setDeleteTarget] = useState<any>(null);
@@ -43,7 +60,7 @@ export function useUsersPage() {
 				`${s.firstname || s.information?.firstname || ""} ${s.lastname || s.information?.lastname || ""}`.trim(),
 			email: s.email,
 			username: s.username || s.login_identifier || "",
-			phone: s.phone_number || s.information?.phone_number || "",
+			phone: formatPhoneForDisplay(s.phone_number || s.information?.phone_number || ""),
 			role:
 				s.staff_type === "inventory_manager"
 					? "Inventory Manager"
@@ -74,11 +91,6 @@ export function useUsersPage() {
 	};
 
 	const generateTemporaryPassword = () => "Waresense2026!";
-
-	const normalizePhoneNumber = (value: string) => {
-		const digits = (value || "").replace(/\D/g, "");
-		return digits || "";
-	};
 
 	const formatApiError = (err: any) => {
 		const validationErrors = err?.data?.errors as

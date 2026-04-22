@@ -54,14 +54,14 @@ export default function AdminDeliveriesPage() {
 		const raw = deliveriesRaw || [];
 		if (!searchQuery) return raw;
 		return raw.filter(
-			(d) =>
+			(d: any) =>
 				d.recipient.toLowerCase().includes(searchQuery.toLowerCase()) ||
 				d.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
 				d.delivery_info_id.toString().includes(searchQuery),
 		);
 	}, [deliveriesRaw, searchQuery]);
 
-	// Dynamic Hotspot Aggregator
+	// Dynamic Hotspot Aggregator - Refined
 	const hotspots = useMemo(() => {
 		const counts: Record<string, number> = {};
 		activeDeliveries.forEach((d: any) => {
@@ -73,15 +73,16 @@ export default function AdminDeliveriesPage() {
 			});
 		});
 
-		// Ensure all barangays are represented even if they have 0 deliveries
-		return Object.keys(BARANGAY_HUBS).map((brgy) => ({
-			name: brgy,
-			...BARANGAY_HUBS[brgy],
-			density: counts[brgy] || 0,
-		}));
+		return Object.keys(BARANGAY_HUBS)
+			.map((brgy) => ({
+				name: brgy,
+				...BARANGAY_HUBS[brgy],
+				density: counts[brgy] || 0,
+			}))
+			.filter((spot) => spot.density > 0)
+			.sort((a, b) => b.density - a.density);
 	}, [activeDeliveries]);
 
-	// Dynamic Fleet Oversight
 	const drivers = useMemo(() => {
 		const unique = new Set(
 			activeDeliveries.map((d: any) => d.driver).filter(Boolean),
@@ -92,7 +93,6 @@ export default function AdminDeliveriesPage() {
 		}));
 	}, [activeDeliveries]);
 
-	// Carcar City, Cebu coordinates (Poblacion I Center)
 	const center = { lat: 10.1052, lng: 123.6397 };
 
 	useEffect(() => {
@@ -101,7 +101,6 @@ export default function AdminDeliveriesPage() {
 			mapContainerRef.current &&
 			!mapRef.current
 		) {
-			// Initialize map
 			const map = L.map(mapContainerRef.current, {
 				zoomControl: false,
 				attributionControl: false,
@@ -109,26 +108,27 @@ export default function AdminDeliveriesPage() {
 
 			L.tileLayer(
 				"https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-				{
-					maxZoom: 19,
-				},
+				{ maxZoom: 19 },
 			).addTo(map);
 
 			hotspots.forEach((spot: any) => {
-				// Heat Circle - Only visible if there is density
-				if (spot.density > 0) {
-					L.circle([spot.lat, spot.lng], {
-						color: spot.color,
-						fillColor: spot.color,
-						fillOpacity: 0.3,
-						radius: Math.min(spot.density * 500, 2000), // Scaled by real volume
-						stroke: false,
-					}).addTo(map);
-				}
+				L.circle([spot.lat, spot.lng], {
+					color: spot.color,
+					fillColor: spot.color,
+					fillOpacity: 0.25,
+					radius: Math.min(spot.density * 450, 1800),
+					stroke: false,
+				}).addTo(map);
 
-				// Core Pulse
+				const minRadius = 6;
+				const maxRadius = 25;
+				const calculatedRadius = Math.max(
+					minRadius,
+					Math.min(spot.density * 5, maxRadius),
+				);
+
 				L.circleMarker([spot.lat, spot.lng], {
-					radius: 6,
+					radius: calculatedRadius,
 					fillColor: spot.color,
 					color: "#fff",
 					weight: 2,
@@ -137,10 +137,7 @@ export default function AdminDeliveriesPage() {
 				})
 					.bindTooltip(
 						`<div class="p-2 font-black uppercase text-[9px] tracking-widest">${spot.name}: ${spot.density} Deliveries</div>`,
-						{
-							direction: "top",
-							className: "premium-map-tooltip",
-						},
+						{ direction: "top", className: "premium-map-tooltip" },
 					)
 					.addTo(map);
 			});
@@ -148,7 +145,6 @@ export default function AdminDeliveriesPage() {
 			mapRef.current = map;
 		}
 
-		// Cleanup when leaving tab
 		if (activeTab !== "hotspots" && mapRef.current) {
 			mapRef.current.remove();
 			mapRef.current = null;
