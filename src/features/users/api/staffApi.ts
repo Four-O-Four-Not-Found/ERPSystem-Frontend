@@ -35,12 +35,12 @@ export const staffApi = baseApi.injectEndpoints({
 					password: (body as any).password || "Waresense2026!",
 					role:
 						String(body.staff_type || "cashier").toLowerCase() === "admin"
-							? "Admin"
+							? "admin"
 							: String(body.staff_type || "cashier").toLowerCase() === "inventory_manager"
-								? "InventoryManager"
+								? "inventory_manager"
 								: String(body.staff_type || "cashier").toLowerCase() === "logistics"
-									? "Driver"
-									: "Cashier",
+									? "driver"
+									: "cashier",
 				},
 			}),
 			invalidatesTags: ["Staff"],
@@ -54,12 +54,12 @@ export const staffApi = baseApi.injectEndpoints({
 					email: staff.email,
 					role:
 						String(staff.staff_type || "cashier").toLowerCase() === "admin"
-							? "Admin"
+							? "admin"
 							: String(staff.staff_type || "cashier").toLowerCase() === "inventory_manager"
-								? "InventoryManager"
+								? "inventory_manager"
 								: String(staff.staff_type || "cashier").toLowerCase() === "logistics"
-									? "Driver"
-									: "Cashier",
+									? "driver"
+									: "cashier",
 				},
 			}),
 			invalidatesTags: ["Staff"],
