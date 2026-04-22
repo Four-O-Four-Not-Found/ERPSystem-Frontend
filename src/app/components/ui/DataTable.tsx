@@ -318,7 +318,12 @@ export function DataTable<T>({
 														column.stickyRight && "sticky right-0 z-10 bg-card"
 													)}
 												>
-													<div className={cn("flex items-center justify-end gap-2", column.stickyRight && "pr-2")}>
+													<div
+														className={cn(
+															"flex items-center justify-start gap-2",
+															column.stickyRight && "justify-end pr-2",
+														)}
+													>
 														{column.cell ? column.cell({ row }) : (
 															<S.TableCellContent>
 																{value}

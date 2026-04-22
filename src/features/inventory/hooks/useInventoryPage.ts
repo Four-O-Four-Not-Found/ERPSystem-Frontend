@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "../../../app/auth";
 import {
 	useGetProductsQuery,
@@ -373,13 +373,14 @@ export function useInventoryPage() {
 		return healthData;
 	}, [healthData, isInventoryManager, selectedWarehouseId]);
 
-	// Auto-select managed warehouse if only one exists
-	useMemo(() => {
-		if (
-			isInventoryManager &&
-			managedWarehouses.length === 1 &&
-			!selectedWarehouseId
-		) {
+	useEffect(() => {
+		if (!isInventoryManager || managedWarehouses.length === 0) return;
+
+		const hasSelectedManagedWarehouse = managedWarehouses.some(
+			(warehouse) => warehouse.warehouse_id === selectedWarehouseId,
+		);
+
+		if (!hasSelectedManagedWarehouse) {
 			setSelectedWarehouseId(managedWarehouses[0].warehouse_id);
 		}
 	}, [isInventoryManager, managedWarehouses, selectedWarehouseId]);

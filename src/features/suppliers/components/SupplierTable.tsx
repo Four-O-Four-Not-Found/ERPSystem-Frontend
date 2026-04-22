@@ -33,7 +33,7 @@ export default function SupplierTable({
       sortable: true,
       cell: ({ row }: { row: Supplier }) => (
         <div className="flex flex-col">
-          <span className="text-xs font-black text-white uppercase tracking-tight">{row.supplier_name}</span>
+          <span className="text-xs font-black text-slate-900 uppercase tracking-tight">{row.supplier_name}</span>
           <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">ID: {row.supplier_id}</span>
         </div>
       )
@@ -53,7 +53,7 @@ export default function SupplierTable({
       accessorKey: "contact_person",
       cell: ({ row }: { row: Supplier }) => (
         <div className="flex flex-col">
-          <span className="text-[10px] font-black text-white uppercase tracking-tight">{row.contact_person || "Unassigned"}</span>
+          <span className="text-[10px] font-black text-slate-900 uppercase tracking-tight">{row.contact_person || "Unassigned"}</span>
           <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{row.phone_number}</span>
         </div>
       )
