@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router";
 import { Box, TrendingUp, Warehouse as WarehouseIcon } from "lucide-react";
 import { useInventoryPage } from "../hooks/useInventoryPage";
 import { Warehouse } from "../../../core/types/inventory";
@@ -27,6 +28,7 @@ export default function GlobalInventoryHub() {
 	const { user } = useAuth();
 	const isAdmin = user?.staff_type === "admin";
 	const isInventoryManager = user?.staff_type === "inventory_manager";
+	const [searchParams] = useSearchParams();
 
 	const {
 		filteredProducts,
@@ -82,6 +84,24 @@ export default function GlobalInventoryHub() {
 		manager_id: null,
 		is_active: true,
 	});
+
+	useEffect(() => {
+		const requestedTab = searchParams.get("tab");
+		const requestedSubtab = searchParams.get("subtab");
+
+		if (requestedTab) {
+			setActiveTab(requestedTab);
+		}
+
+		if (
+			requestedTab === "warehouses" &&
+			requestedSubtab === "request_orders" &&
+			!selectedWarehouseId &&
+			warehouses.length > 0
+		) {
+			setSelectedWarehouseId(Number(warehouses[0].warehouse_id));
+		}
+	}, [searchParams, selectedWarehouseId, setSelectedWarehouseId, warehouses]);
 
 	const { data: staffData } = useGetStaffQuery({
 		pageNumber: 1,
@@ -257,6 +277,7 @@ export default function GlobalInventoryHub() {
 			icon: WarehouseIcon,
 			content: (
 				<WarehouseManager
+					initialSubTab={searchParams.get("subtab") || "inventory"}
 					warehouses={warehouses}
 					selectedWarehouseId={selectedWarehouseId}
 					setSelectedWarehouseId={setSelectedWarehouseId}

@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
+import { useNavigate } from "react-router";
 import {
 	DollarSign,
 	Truck,
@@ -48,12 +49,28 @@ interface MetricItem {
 	change?: string;
 	description: string;
 	color?: string;
+	href?: string;
 }
 
 const MetricCard = ({ item }: { item: MetricItem }) => {
 	const Icon = item.icon;
+	const navigate = useNavigate();
+	const isClickable = Boolean(item.href);
 	return (
-		<div className="group relative overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_24px_60px_rgba(15,23,42,0.12)]">
+		<div
+			role={isClickable ? "button" : undefined}
+			tabIndex={isClickable ? 0 : undefined}
+			onClick={() => item.href && navigate(item.href)}
+			onKeyDown={(event) => {
+				if (item.href && (event.key === "Enter" || event.key === " ")) {
+					event.preventDefault();
+					navigate(item.href);
+				}
+			}}
+			className={`group relative overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_24px_60px_rgba(15,23,42,0.12)] ${
+				isClickable ? "cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#1e4f85]/30" : ""
+			}`}
+		>
 			<div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0f2747] via-[#1e4f85] to-[#86b6e6]" />
 			<div className="space-y-4 w-full">
 				<div className="flex items-center justify-between gap-3">
@@ -98,6 +115,21 @@ const Dashboard = () => {
 	const [isMessagesOpen, setIsMessagesOpen] = useState(false);
 	const [selectedActivity, setSelectedActivity] = useState<any>(null);
 	const { user } = useAuth();
+	const navigate = useNavigate();
+
+	const handlePrioritySignalNavigation = (label: string) => {
+		if (label === "Revenue today") {
+			navigate("/admin/finance?tab=expenses");
+			return;
+		}
+		if (label === "Low stock alerts") {
+			navigate("/admin/inventory");
+			return;
+		}
+		if (label === "Pending approvals") {
+			navigate("/admin/inventory?tab=warehouses&subtab=request_orders");
+		}
+	};
 
 	const {
 		data: stats,
@@ -134,6 +166,7 @@ const Dashboard = () => {
 				icon: DollarSign,
 				description:
 					"Gross value of all non-voided sales transactions recorded today.",
+				href: "/admin/finance?tab=expenses",
 			},
 			{
 				metric: "Net Profit (Today)",
@@ -158,6 +191,7 @@ const Dashboard = () => {
 				icon: LayoutGrid,
 				description:
 					"Cumulative gross revenue recorded across the entire system history.",
+				href: "/admin/finance?tab=expenses",
 			},
 			{
 				metric: "Accounts Receivable",
@@ -198,6 +232,7 @@ const Dashboard = () => {
 				color: (stats?.low_stock_items || 0) > 0 ? "red" : undefined,
 				description:
 					"Count of product SKUs whose inventory has fallen below the critical threshold.",
+				href: "/admin/inventory",
 			},
 			{
 				metric: "Restock Requests",
@@ -205,6 +240,7 @@ const Dashboard = () => {
 				icon: Bell,
 				description:
 					"Total number of pending restock requests awaiting administrative approval.",
+				href: "/admin/inventory?tab=warehouses&subtab=request_orders",
 			},
 			{
 				metric: "Inbound POs",
@@ -313,7 +349,16 @@ const Dashboard = () => {
 									{prioritySignals.map((signal) => (
 										<div
 											key={signal.label}
-											className="rounded-[1.4rem] border border-white/12 bg-white/10 px-4 py-4 backdrop-blur-sm"
+											role="button"
+											tabIndex={0}
+											onClick={() => handlePrioritySignalNavigation(signal.label)}
+											onKeyDown={(event) => {
+												if (event.key === "Enter" || event.key === " ") {
+													event.preventDefault();
+													handlePrioritySignalNavigation(signal.label);
+												}
+											}}
+											className="rounded-[1.4rem] border border-white/12 bg-white/10 px-4 py-4 backdrop-blur-sm transition-colors hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-white/30"
 										>
 											<div className="mb-3 flex items-center justify-between">
 												<signal.icon size={16} className="text-slate-100" />

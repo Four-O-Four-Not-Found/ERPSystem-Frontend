@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
 	Warehouse as WarehouseIcon,
 	ChevronLeft,
@@ -17,6 +17,7 @@ import InventoryTable from "../components/InventoryTable";
 import { DataTable } from "../../../app/components/ui/DataTable";
 
 interface WarehouseManagerProps {
+	initialSubTab?: string;
 	warehouses: any[];
 	selectedWarehouseId: string | number | null;
 	setSelectedWarehouseId: (id: number | null) => void;
@@ -63,6 +64,7 @@ interface WarehouseManagerProps {
 }
 
 export default function WarehouseManager({
+	initialSubTab = "inventory",
 	warehouses,
 	selectedWarehouseId,
 	setSelectedWarehouseId,
@@ -102,8 +104,12 @@ export default function WarehouseManager({
 	onRestockSort,
 }: WarehouseManagerProps) {
 	const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-	const [warehouseSubTab, setWarehouseSubTab] = useState("inventory");
+	const [warehouseSubTab, setWarehouseSubTab] = useState(initialSubTab);
 	const [isRegistryFilterOpen, setIsRegistryFilterOpen] = useState(false);
+
+	useEffect(() => {
+		setWarehouseSubTab(initialSubTab);
+	}, [initialSubTab]);
 
 	const selectedWarehouse = warehouses.find(
 		(w) => w.warehouse_id === Number(selectedWarehouseId),

@@ -1,4 +1,5 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { useSearchParams } from "react-router";
 import {
 	BarChart3,
 	TrendingUp,
@@ -47,6 +48,7 @@ export default function FinancePage() {
 	const theme = useTheme();
 	const { user } = useAuth();
 	const isAdmin = user?.staff_type === "admin";
+	const [searchParams] = useSearchParams();
 
 	const {
 		summaryData,
@@ -63,6 +65,13 @@ export default function FinancePage() {
 	const [selectedAuditLog, setSelectedAuditLog] = useState<AuditLog | null>(
 		null,
 	);
+
+	useEffect(() => {
+		const requestedTab = searchParams.get("tab");
+		if (requestedTab) {
+			setActiveTab(requestedTab);
+		}
+	}, [searchParams]);
 
 	const { data: auditLogs, isLoading: auditLoading } = useGetAuditLogsQuery({
 		tableName: "expenses",
