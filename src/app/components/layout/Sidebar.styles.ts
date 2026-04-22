@@ -8,30 +8,30 @@ export const Sidebar = styled.aside<{
 }>`
 	width: ${(props) => (props.$collapsed ? "6rem" : "20rem")};
 	height: 100vh;
-	margin: 0;
+	margin: 0.75rem 0 0.75rem 0.75rem;
 	background-color: ${(props) => props.theme.colors.glassBackground};
-	backdrop-filter: blur(16px);
-	-webkit-backdrop-filter: blur(16px);
+	backdrop-filter: blur(24px);
+	-webkit-backdrop-filter: blur(24px);
 	border-right: 1px solid ${(props) => props.theme.colors.glassBorder};
 	display: flex;
 	flex-direction: column;
 	transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 	overflow: hidden;
 	z-index: 1100;
-	border-radius: 0;
+	border-radius: 1.5rem;
 	box-shadow: ${(props) => props.theme.shadows.lg};
 
 	@media (max-width: 1023px) {
 		position: fixed;
-		top: 0;
-		bottom: 0;
-		left: 0;
+		top: 0.5rem;
+		bottom: 0.5rem;
+		left: 0.5rem;
 		width: 85% !important;
 		max-width: 320px;
 		transform: ${(props) =>
 			props.$mobileOpen ? "translateX(0)" : "translateX(-100%)"};
 		box-shadow: 20px 0 80px rgba(0, 0, 0, 0.4);
-		border-radius: 0 2rem 2rem 0;
+		border-radius: 1.5rem;
 	}
 `;
 
@@ -40,7 +40,7 @@ export const SidebarHeader = styled.div<{ $collapsed?: boolean }>`
 	display: flex;
 	align-items: center;
 	justify-content: ${(props) => (props.$collapsed ? "center" : "space-between")};
-	padding: 0 1.5rem;
+	padding: 0 1.25rem;
 	border-bottom: 1px solid ${(props) => props.theme.colors.glassBorder};
 `;
 
@@ -94,7 +94,7 @@ export const NavContainer = styled.nav`
 	padding: 1rem;
 	display: flex;
 	flex-direction: column;
-	gap: 0.5rem;
+	gap: 0.4rem;
 `;
 
 export const StyledNavLink = styled(Link, {
@@ -104,7 +104,7 @@ export const StyledNavLink = styled(Link, {
 	align-items: center;
 	gap: 0.75rem;
 	padding: 0.875rem 1rem;
-	border-radius: ${(props) => props.theme.borderRadius.lg};
+	border-radius: 1rem;
 	transition: ${(props) => props.theme.transitions.default};
 	text-decoration: none;
 	font-weight: 600;

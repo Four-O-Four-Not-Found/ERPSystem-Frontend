@@ -18,6 +18,10 @@ body,
 body {
 	margin: 0;
 	overflow: hidden;
+	background:
+		radial-gradient(circle at top left, rgba(15, 43, 87, 0.08), transparent 32%),
+		radial-gradient(circle at bottom right, rgba(96, 165, 250, 0.05), transparent 30%),
+		var(--background);
 }
 
 /* Global Typography & Data Table Rules */
@@ -27,6 +31,18 @@ span,
 p,
 div {
 	text-align: left;
+}
+
+button,
+input,
+select,
+textarea {
+	font: inherit;
+}
+
+img {
+	display: block;
+	max-width: 100%;
 }
 
 /* Numeric Data Alignment: Right-align prices/quantities */
