@@ -2,7 +2,7 @@
 
 WareSense is a React and TypeScript frontend for warehouse, inventory, delivery, finance, POS, supplier, audit, settings, and staff administration workflows. It consumes a .NET REST API configured through `VITE_API_URL`, uses Redux Toolkit plus RTK Query for data access, and renders a responsive admin experience across desktop, tablet, and phone.
 
-This repository is the client application. In the current local setup it is aligned to `BackUp.API` at `https://localhost:7259/api`.
+This repository is the client application. In the current local setup it is aligned to `WareSense.API` at `https://localhost:7259/api`.
 
 ## What This App Uses
 
@@ -42,7 +42,8 @@ VITE_API_URL=https://localhost:7259/api
 ```
 
 Important:
-- The current frontend contract in this README assumes `BackUp.API`.
+
+- The current frontend contract in this README assumes `WareSense.API`.
 - If you point the frontend to another backend, endpoint compatibility may differ.
 
 ## Install, Run, Build, Test
@@ -70,7 +71,7 @@ flowchart TD
     U[User] --> UI[Routes and Feature Pages]
     UI --> RTK[RTK Query Hooks]
     RTK --> BASE[baseApi]
-    BASE --> API[BackUp.API]
+    BASE --> API[WareSense.API]
     API --> DB[(PostgreSQL / Supabase)]
 ```
 
@@ -81,7 +82,7 @@ sequenceDiagram
     participant User
     participant UI as Frontend UI
     participant Hook as RTK Query Hook
-    participant API as BackUp.API
+    participant API as WareSense.API
     participant DB as Database
 
     User->>UI: Open page or submit action
@@ -106,6 +107,7 @@ flowchart TD
 ```
 
 Notes:
+
 - The frontend now expects lowercase auth response fields: `token` and `refresh_token`.
 - The login page now accepts direct email or staff ID input instead of a staff dropdown.
 
@@ -238,11 +240,11 @@ Several frontend tables now expect this paginated response shape:
 
 ```json
 {
-  "data": [],
-  "page_number": 1,
-  "page_size": 20,
-  "total_records": 100,
-  "total_pages": 5
+	"data": [],
+	"page_number": 1,
+	"page_size": 20,
+	"total_records": 100,
+	"total_pages": 5
 }
 ```
 
@@ -254,10 +256,10 @@ The frontend now expects structured error responses in this shape:
 
 ```json
 {
-  "code": "invalid_credentials",
-  "message": "Invalid email or password.",
-  "details": null,
-  "trace_id": "..."
+	"code": "invalid_credentials",
+	"message": "Invalid email or password.",
+	"details": null,
+	"trace_id": "..."
 }
 ```
 
@@ -329,4 +331,4 @@ After a meaningful frontend or backend integration change, verify:
 
 ## Known Reality
 
-This app is now materially better aligned with `BackUp.API`, but frontend stability still depends on backend completeness. If you extend the system, keep the frontend and backend contracts synchronized instead of layering more compatibility shims.
+This app is now materially better aligned with `WareSense.API`, but frontend stability still depends on backend completeness. If you extend the system, keep the frontend and backend contracts synchronized instead of layering more compatibility shims.

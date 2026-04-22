@@ -6,7 +6,8 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite",
-    "test": "vitest"
+    "test": "vitest",
+    "test:live:deployed": "node test-deployed-api-persistence.js"
   },
   "dependencies": {
     "@emotion/react": "11.14.0",
