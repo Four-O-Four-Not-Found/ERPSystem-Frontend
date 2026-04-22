@@ -1,34 +1,34 @@
 import styled from "@emotion/styled";
 
 export const Header = styled.header`
-	height: 5.25rem;
+	height: 4.5rem;
 	background-color: ${(props) => props.theme.colors.glassBackground};
-	backdrop-filter: blur(26px);
-	-webkit-backdrop-filter: blur(26px);
+	backdrop-filter: blur(20px);
+	-webkit-backdrop-filter: blur(20px);
 	border-bottom: 1px solid ${(props) => props.theme.colors.glassBorder};
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	padding: 0 1.5rem;
+	padding: 0 1rem;
 	z-index: 40;
 	box-shadow: ${(props) =>
 		props.theme.mode === "light"
-			? "0 10px 24px rgba(15, 23, 42, 0.05)"
+			? "0 6px 16px rgba(15, 23, 42, 0.04)"
 			: "none"};
-	border-radius: 1.25rem;
-	margin-bottom: 1rem;
+	border-radius: 1rem;
+	margin-bottom: 0.5rem;
 
 	@media (max-width: 640px) {
-		padding: 0 1rem;
-		height: 4.75rem;
-		margin-bottom: 0.75rem;
+		padding: 0 0.75rem;
+		height: 4.25rem;
+		margin-bottom: 0.5rem;
 	}
 `;
 
 export const MobileHamburger = styled.button`
 	padding: 0.5rem;
-	margin-right: 0.5rem;
-	border-radius: 0.875rem;
+	margin-right: 0.25rem;
+	border-radius: 0.75rem;
 	color: ${(props) => props.theme.colors.foreground};
 	background: ${(props) => props.theme.colors.muted};
 	border: 1px solid ${(props) => props.theme.colors.glassBorder};

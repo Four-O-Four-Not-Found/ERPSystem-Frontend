@@ -9,14 +9,14 @@ import { Button, SearchInputWrapper } from '../../../core/styles/Controls.styles
 export const InventoryContainer = styled(PageContainer)``;
 
 export const ControlCard = styled(UnifiedCard)`
-  padding: 1.25rem 1.75rem;
-  margin-bottom: 0.25rem;
+  padding: 0.9rem 1rem;
+  margin-bottom: 0;
 `;
 
 export const SearchBarRow = styled.div`
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: 0.75rem;
 `;
 
 export const SearchWrapper = styled(SearchInputWrapper)`
@@ -26,15 +26,15 @@ export const SearchWrapper = styled(SearchInputWrapper)`
 export const FilterWrapper = styled.div`
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.5rem;
   
   .icon-box {
     display: flex;
-    height: 3rem;
-    width: 3rem;
+    height: 2.5rem;
+    width: 2.5rem;
     align-items: center;
     justify-content: center;
-    border-radius: 1.25rem;
+    border-radius: 0.85rem;
     background-color: ${(props: any) => props.theme.colors.muted};
     color: ${(props: any) => props.theme.colors.mutedForeground};
   }
@@ -43,8 +43,8 @@ export const FilterWrapper = styled.div`
     border-radius: 1rem;
     border: 1px solid ${(props: any) => props.theme.colors.border};
     background-color: ${(props: any) => props.theme.colors.card};
-    padding: 0.875rem 1.5rem;
-    font-size: 0.875rem;
+    padding: 0.65rem 1rem;
+    font-size: 0.8rem;
     font-weight: 900;
     color: ${(props: any) => props.theme.colors.foreground};
     outline: none;
@@ -58,19 +58,19 @@ export const FilterWrapper = styled.div`
 `;
 
 export const ActionRow = styled.div`
-  margin-top: 1.5rem;
+  margin-top: 1rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.5rem;
   border-top: 1px solid ${(props: any) => props.theme.colors.border};
-  padding-top: 1.5rem;
+  padding-top: 0.9rem;
 `;
 
 export const ContentGrid = styled.div`
   display: grid;
   flex: 1;
-  gap: 2rem;
+  gap: 1rem;
   min-height: 0;
   
   @media (min-width: 1024px) {

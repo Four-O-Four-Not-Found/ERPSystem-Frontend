@@ -19,13 +19,13 @@ export const MainContent = styled.div`
 	overflow: hidden;
 	height: 100vh;
 	background: transparent;
-	padding: 1rem 1rem 0 1rem;
+	padding: 0.5rem 0.5rem 0 0.5rem;
 
 	@media (max-width: 1023px) {
-		padding-bottom: 74px;
-		padding-left: 0.75rem;
-		padding-right: 0.75rem;
-		padding-top: 0.75rem;
+		padding-bottom: 68px;
+		padding-left: 0.5rem;
+		padding-right: 0.5rem;
+		padding-top: 0.5rem;
 	}
 `;
 

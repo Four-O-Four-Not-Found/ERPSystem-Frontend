@@ -15,7 +15,7 @@ export const SectionHeader = styled.h3`
 `;
 
 export const ReportHeader = styled.div`
-	padding: 1.5rem 2rem;
+	padding: 0.9rem 1rem;
 	border-bottom: 1px solid ${(props) => props.theme.colors.border};
 	background-color: ${(props) => props.theme.colors.glassBackground};
 `;
@@ -27,7 +27,7 @@ export const StyledTable = styled.table`
 
 	thead th {
 		text-align: left;
-		padding: 0.75rem 1.5rem;
+		padding: 0.55rem 1rem;
 		font-size: 0.625rem;
 		font-weight: 900;
 		text-transform: uppercase;
@@ -38,7 +38,7 @@ export const StyledTable = styled.table`
 	}
 
 	tbody td {
-		padding: 1rem 1.5rem;
+		padding: 0.7rem 1rem;
 		color: ${(props) => props.theme.colors.foreground};
 		border-bottom: 1px solid ${(props) => props.theme.colors.border}40;
 	}
@@ -91,40 +91,40 @@ export const StatusBadge = styled.span<{ status: string }>`
 `;
 
 export const KPICard = styled(StatCard)`
-	padding: 1.5rem;
+	padding: 0.9rem;
 	min-width: 0;
 	animation: none; // Disabling individual animations for a cleaner look
 `;
 
 export const KPIIconWrapper = styled.div`
-	width: 3.5rem;
-	height: 3.5rem;
+	width: 2.5rem;
+	height: 2.5rem;
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	background-color: ${(props) => props.theme.colors.background};
 	border: 1px solid ${(props) => props.theme.colors.border};
-	border-radius: 1rem;
+	border-radius: 0.8rem;
 	color: ${(props) => props.theme.colors.primary};
 	flex-shrink: 0;
 `;
 
 export const ChartCard = styled(UnifiedCard)`
-	padding: 2rem;
+	padding: 1rem;
 `;
 
 export const ReportCard = styled(UnifiedCard)`
 	padding: 0;
-	border-radius: 2rem;
+	border-radius: 1rem;
 `;
 
 export const ReportIconBox = styled.div<{ color?: string }>`
-	width: 2.75rem;
-	height: 2.75rem;
+	width: 2.25rem;
+	height: 2.25rem;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	border-radius: 1rem;
+	border-radius: 0.8rem;
 	flex-shrink: 0;
 	background-color: ${(props: any) =>
 		props.color && (props.theme.colors as any)[props.color] ? `${(props.theme.colors as any)[props.color]}15` : `${props.theme.colors.primary}15`};

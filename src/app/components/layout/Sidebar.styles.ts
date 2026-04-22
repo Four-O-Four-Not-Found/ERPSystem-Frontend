@@ -8,7 +8,7 @@ export const Sidebar = styled.aside<{
 }>`
 	width: ${(props) => (props.$collapsed ? "6rem" : "20rem")};
 	height: 100vh;
-	margin: 0.75rem 0 0.75rem 0.75rem;
+	margin: 0.5rem 0 0.5rem 0.5rem;
 	background-color: ${(props) => props.theme.colors.glassBackground};
 	backdrop-filter: blur(24px);
 	-webkit-backdrop-filter: blur(24px);
@@ -18,29 +18,29 @@ export const Sidebar = styled.aside<{
 	transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 	overflow: hidden;
 	z-index: 1100;
-	border-radius: 1.5rem;
+	border-radius: 1.25rem;
 	box-shadow: ${(props) => props.theme.shadows.lg};
 
 	@media (max-width: 1023px) {
 		position: fixed;
-		top: 0.5rem;
-		bottom: 0.5rem;
-		left: 0.5rem;
+		top: 0.35rem;
+		bottom: 0.35rem;
+		left: 0.35rem;
 		width: 85% !important;
 		max-width: 320px;
 		transform: ${(props) =>
 			props.$mobileOpen ? "translateX(0)" : "translateX(-100%)"};
 		box-shadow: 20px 0 80px rgba(0, 0, 0, 0.4);
-		border-radius: 1.5rem;
+		border-radius: 1.25rem;
 	}
 `;
 
 export const SidebarHeader = styled.div<{ $collapsed?: boolean }>`
-	height: 5.5rem;
+	height: 4.75rem;
 	display: flex;
 	align-items: center;
 	justify-content: ${(props) => (props.$collapsed ? "center" : "space-between")};
-	padding: 0 1.25rem;
+	padding: 0 1rem;
 	border-bottom: 1px solid ${(props) => props.theme.colors.glassBorder};
 `;
 
@@ -91,10 +91,10 @@ export const LogoImage = styled.img<{ $plain?: boolean }>`
 
 export const NavContainer = styled.nav`
 	flex: 1;
-	padding: 1rem;
+	padding: 0.75rem;
 	display: flex;
 	flex-direction: column;
-	gap: 0.4rem;
+	gap: 0.3rem;
 `;
 
 export const StyledNavLink = styled(Link, {
@@ -103,8 +103,8 @@ export const StyledNavLink = styled(Link, {
 	display: flex;
 	align-items: center;
 	gap: 0.75rem;
-	padding: 0.875rem 1rem;
-	border-radius: 1rem;
+	padding: 0.75rem 0.9rem;
+	border-radius: 0.85rem;
 	transition: ${(props) => props.theme.transitions.default};
 	text-decoration: none;
 	font-weight: 600;
@@ -136,7 +136,7 @@ export const StyledNavLink = styled(Link, {
 
 export const UserProfileCard = styled.div`
 	border-top: 1px solid ${(props) => props.theme.colors.glassBorder};
-	padding: 1.5rem 1rem;
+	padding: 1rem 0.85rem;
 	margin-top: auto;
 `;
 
@@ -149,7 +149,7 @@ export const RoleButton = styled.button`
 	border: 1px solid ${(props: any) => props.theme.colors.glassBorder};
 	background-color: ${(props: any) => props.theme.colors.muted};
 	color: ${(props: any) => props.theme.colors.foreground};
-	padding: 0.875rem;
+	padding: 0.75rem;
 	transition: ${(props) => props.theme.transitions.default};
 	cursor: pointer;
 
@@ -212,7 +212,7 @@ export const DropdownMenu = styled.div<{
   z-index: 20;
 	width: 16rem;
 	overflow: hidden;
-	border-radius: 1.5rem;
+	border-radius: 1rem;
 	border: 1px solid ${(props: any) => props.theme.colors.glassBorder};
 	background-color: ${(props: any) => props.theme.colors.glassBackground};
 	backdrop-filter: blur(32px);
@@ -224,7 +224,7 @@ export const DropdownItem = styled.button<{ $variant?: "danger" | "default" }>`
 	width: 100%;
 	align-items: center;
 	gap: 0.75rem;
-	padding: 1rem 1.25rem;
+	padding: 0.8rem 1rem;
 	font-size: 0.8125rem;
 	font-weight: 600;
 	transition: all 0.2s ease;

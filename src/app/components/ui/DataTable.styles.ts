@@ -10,7 +10,7 @@ export const TableRoot = styled.div`
   -webkit-backdrop-filter: blur(20px);
   overflow: hidden;
   border: 1px solid ${(props) => props.theme.colors.border};
-  border-radius: 1.5rem;
+  border-radius: 0.9rem;
   transition: ${(props) => props.theme.transitions.default};
   box-shadow: ${(props) =>
     props.theme.mode === "dark"
@@ -19,7 +19,7 @@ export const TableRoot = styled.div`
 `;
 
 export const Toolbar = styled.div`
-  padding: 1.25rem 1.5rem;
+  padding: 0.75rem 0.9rem;
   border-bottom: 1px solid ${(props) => props.theme.colors.border};
   background-color: transparent;
   display: flex;
@@ -43,7 +43,7 @@ export const StickyHeader = styled.thead`
     props.theme.mode === "dark" 
       ? "rgba(13, 23, 42, 0.84)" 
       : "rgba(255, 255, 255, 0.88)"};
-  backdrop-filter: blur(16px);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid ${(props) => props.theme.colors.border};
 `;
 
@@ -64,9 +64,9 @@ export const TableRow = styled.tr<{ $isSelected?: boolean }>`
   }
 
   td {
-    padding: 1rem 0.875rem;
+    padding: 0.65rem 0.65rem;
     @media (min-width: 1024px) {
-      padding: 1.1rem 1.25rem;
+      padding: 0.75rem 0.9rem;
     }
   }
 `;
@@ -97,7 +97,7 @@ export const TableCellContent = styled.span`
 `;
 
 export const Footer = styled.div`
-  padding: 1.25rem 1.5rem;
+  padding: 0.75rem 0.9rem;
   border-top: 1px solid ${(props) => props.theme.colors.border};
   background-color: transparent;
   display: flex;

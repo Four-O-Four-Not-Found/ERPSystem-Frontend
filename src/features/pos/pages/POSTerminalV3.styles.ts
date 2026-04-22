@@ -53,7 +53,7 @@ export const Header = styled.header`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.75rem 1.5rem;
+  padding: 0.5rem 1rem;
   background: rgba(255, 255, 255, 0.94);
   border-bottom: 1px solid rgba(11, 27, 51, 0.08);
   box-shadow: 0 18px 40px rgba(7, 17, 31, 0.08);
@@ -64,8 +64,8 @@ export const Header = styled.header`
 export const StatusIndicator = styled.div`
   display: flex;
   align-items: center;
-  gap: 1rem;
-  font-size: 0.75rem;
+  gap: 0.5rem;
+  font-size: 0.7rem;
   color: ${posColors.navy700};
 
   span {
@@ -77,11 +77,11 @@ export const StatusIndicator = styled.div`
 export const TicketContainer = styled.div`
   flex: 1;
   overflow-y: auto;
-  padding: 1rem;
+  padding: 0.75rem;
 `;
 
 export const TicketFooter = styled.div`
-  padding: 1.5rem;
+  padding: 0.9rem;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, ${posColors.navy50} 100%);
   border-top: 1px solid rgba(11, 27, 51, 0.08);
 `;
@@ -90,8 +90,8 @@ export const TotalRow = styled.div<{ bold?: boolean; primary?: boolean }>`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 0.5rem;
-  font-size: ${props => props.bold ? '1.125rem' : '0.875rem'};
+  margin-bottom: 0.35rem;
+  font-size: ${props => props.bold ? '1rem' : '0.8rem'};
   font-weight: ${props => props.bold ? '700' : '500'};
   color: ${props => props.primary ? posColors.ink : posColors.navy900};
 `;
@@ -100,24 +100,24 @@ export const CatalogArea = styled.div`
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 1.5rem;
-  gap: 1.5rem;
+  padding: 1rem;
+  gap: 0.75rem;
   overflow: hidden;
 `;
 
 export const CategoryTabs = styled.div`
   display: flex;
-  gap: 0.5rem;
+  gap: 0.35rem;
   overflow-x: auto;
-  padding-bottom: 0.5rem;
+  padding-bottom: 0.25rem;
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
 `;
 
 export const CategoryTab = styled.button<{ active?: boolean }>`
-  padding: 0.5rem 1.25rem;
+  padding: 0.4rem 0.9rem;
   border-radius: ${theme.borderRadius.full};
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   font-weight: 600;
   white-space: nowrap;
   transition: all 0.2s;
@@ -134,17 +134,17 @@ export const CategoryTab = styled.button<{ active?: boolean }>`
 export const ProductGrid = styled.div`
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: 0.75rem;
   overflow-y: auto;
-  padding-right: 0.5rem;
+  padding-right: 0.25rem;
 `;
 
 export const ProductTile = styled.button`
   display: flex;
   flex-direction: column;
   aspect-ratio: 1;
-  padding: 1rem;
+  padding: 0.8rem;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.99) 0%, rgba(238, 244, 251, 0.98) 100%);
   border: 1px solid ${posColors.mutedBorder};
   border-radius: ${theme.borderRadius.lg};
@@ -164,7 +164,7 @@ export const ProductTile = styled.button`
 `;
 
 export const TileName = styled.span`
-  font-size: 0.875rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: ${posColors.navy900};
   margin-bottom: auto;
@@ -175,19 +175,19 @@ export const TileName = styled.span`
 `;
 
 export const TilePrice = styled.span`
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: ${posColors.ink};
 `;
 
 export const ActionFooter = styled.footer`
-  height: 100px;
+  height: 84px;
   background: rgba(255, 255, 255, 0.96);
   border-top: 1px solid rgba(11, 27, 51, 0.08);
-  padding: 1rem 1.5rem;
+  padding: 0.75rem 1rem;
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.75rem;
 `;
 
 export const PrimaryAction = styled.button<{ variant?: 'danger' | 'warning' | 'primary' }>`
@@ -198,7 +198,7 @@ export const PrimaryAction = styled.button<{ variant?: 'danger' | 'warning' | 'p
   align-items: center;
   justify-content: center;
   gap: 0.25rem;
-  border-radius: ${theme.borderRadius.lg};
+  border-radius: 0.85rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -240,5 +240,5 @@ export const PrimaryAction = styled.button<{ variant?: 'danger' | 'warning' | 'p
 
 export const CheckoutButton = styled(PrimaryAction)`
   flex: 2;
-  font-size: 1rem;
+  font-size: 0.9rem;
 `;

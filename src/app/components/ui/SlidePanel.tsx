@@ -27,17 +27,17 @@ const SlidePanel: React.FC<SlidePanelProps> = ({
   return (
     <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <SheetContent className={width}>
-        <SheetHeader className="border-b pb-4 mb-4">
-          <SheetTitle className="text-xl font-black uppercase tracking-tight text-slate-900 border-l-4 border-blue-600 pl-4">
+        <SheetHeader className="border-b pb-3 mb-3">
+          <SheetTitle className="text-sm font-black uppercase tracking-[0.2em] text-slate-900 border-l-4 border-blue-600 pl-3">
             {title}
           </SheetTitle>
           {description && (
-            <SheetDescription className="font-medium text-slate-500 pl-4">
+            <SheetDescription className="text-xs font-medium text-slate-500 pl-3">
               {description}
             </SheetDescription>
           )}
         </SheetHeader>
-        <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar">
+        <div className="flex-1 overflow-y-auto pr-1 custom-scrollbar">
           {children}
         </div>
       </SheetContent>
