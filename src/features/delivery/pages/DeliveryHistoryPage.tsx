@@ -65,12 +65,12 @@ export default function DeliveryHistoryPage() {
 
 	return (
 		<div
-			className="min-h-full bg-[linear-gradient(180deg,#ffffff_0%,#f3f3f3_52%,#fafafa_100%)] px-3 py-4 sm:px-6 sm:py-6 lg:px-8"
+			className="min-h-full bg-[linear-gradient(180deg,#ffffff_0%,#f3f3f3_52%,#fafafa_100%)] px-3 py-4 sm:px-5 sm:py-5 lg:px-6"
 			style={{
 				fontFamily: '"Poppins", "Inter", ui-sans-serif, system-ui, sans-serif',
 			}}
 		>
-			<div className="mx-auto max-w-7xl space-y-5">
+			<div className="mx-auto max-w-7xl space-y-4">
 				<section className="grid gap-3 md:grid-cols-3">
 					{[
 						{
@@ -94,7 +94,7 @@ export default function DeliveryHistoryPage() {
 					].map((item) => (
 						<div
 							key={item.label}
-							className="rounded-[1.5rem] border border-black/8 bg-white px-4 py-4 shadow-[0_16px_45px_rgba(15,23,42,0.06)]"
+							className="rounded-xl border border-black/8 bg-white px-4 py-3 shadow-[0_16px_45px_rgba(15,23,42,0.06)]"
 						>
 							<div className="flex items-start justify-between gap-3">
 								<div>
@@ -108,8 +108,8 @@ export default function DeliveryHistoryPage() {
 										{item.desc}
 									</div>
 								</div>
-								<div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-black/5 text-black">
-									<item.icon size={18} />
+								<div className="flex h-9 w-9 items-center justify-center rounded-xl bg-black/5 text-black">
+									<item.icon size={16} />
 								</div>
 							</div>
 						</div>
@@ -117,7 +117,7 @@ export default function DeliveryHistoryPage() {
 				</section>
 
 				<section className="grid gap-4 lg:grid-cols-[0.78fr_1.22fr]">
-					<div className="rounded-[1.75rem] border border-black/8 bg-white p-4 shadow-[0_16px_45px_rgba(15,23,42,0.06)] sm:p-5">
+					<div className="rounded-xl border border-black/8 bg-white p-4 shadow-[0_16px_45px_rgba(15,23,42,0.06)] sm:p-4">
 						<div className="flex items-center justify-between gap-3">
 							<div>
 								<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
@@ -132,15 +132,15 @@ export default function DeliveryHistoryPage() {
 							</div>
 						</div>
 
-						<div className="mt-5 space-y-3">
+						<div className="mt-4 space-y-2.5">
 							{historyLoading && (
-								<div className="rounded-2xl bg-[#f4f4f4] px-4 py-6 text-center text-sm font-medium text-slate-500">
+								<div className="rounded-xl bg-[#f4f4f4] px-4 py-4 text-center text-sm font-medium text-slate-500">
 									Loading delivery history...
 								</div>
 							)}
 
 							{!historyLoading && deliveryHistory.length === 0 && (
-								<div className="rounded-2xl bg-[#f4f4f4] px-4 py-6 text-center">
+								<div className="rounded-xl bg-[#f4f4f4] px-4 py-4 text-center">
 									<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
 										No History
 									</div>
@@ -158,7 +158,7 @@ export default function DeliveryHistoryPage() {
 										type="button"
 										key={delivery.order_id}
 										onClick={() => setSelectedOrderId(delivery.order_id)}
-										className={`w-full rounded-[1.4rem] border px-4 py-4 text-left transition ${
+										className={`w-full rounded-xl border px-4 py-3 text-left transition ${
 											isSelected
 												? "border-black bg-black text-white"
 												: "border-black/8 bg-[#fcfcfc] text-slate-950"
@@ -202,15 +202,15 @@ export default function DeliveryHistoryPage() {
 						</div>
 					</div>
 
-					<div className="rounded-[1.75rem] border border-black/8 bg-white p-4 shadow-[0_16px_45px_rgba(15,23,42,0.06)] sm:p-5">
+					<div className="rounded-xl border border-black/8 bg-white p-4 shadow-[0_16px_45px_rgba(15,23,42,0.06)] sm:p-4">
 						{selectedDelivery ? (
 							<div className="space-y-5">
-								<div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+							<div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
 									<div>
 										<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
 											Customer Delivery Detail
 										</div>
-										<h2 className="mt-1 text-2xl font-semibold tracking-tight text-slate-950">
+										<h2 className="mt-1 text-xl font-semibold tracking-tight text-slate-950">
 											{selectedDelivery.recipient}
 										</h2>
 										<p className="mt-1 text-sm font-medium text-slate-500">
