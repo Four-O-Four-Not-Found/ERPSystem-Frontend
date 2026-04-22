@@ -81,8 +81,8 @@ export default function POSTerminalV3() {
 		setSelectedProduct(product);
 	};
 
-	const handleQuantityConfirm = (product: Product, quantity: number) => {
-		handleAddToCart(product, quantity);
+	const handleQuantityConfirm = (product: Product, quantity: number, warehouseId: number, warehouseName: string) => {
+		handleAddToCart(product, quantity, warehouseId, warehouseName);
 		setSelectedProduct(null);
 	};
 
@@ -322,6 +322,7 @@ export default function POSTerminalV3() {
 				{/* Modals */}
 				<QuantityModalV3
 					product={selectedProduct}
+					defaultWarehouseId={selectedWarehouseId || undefined}
 					onConfirm={handleQuantityConfirm}
 					onClose={() => setSelectedProduct(null)}
 				/>

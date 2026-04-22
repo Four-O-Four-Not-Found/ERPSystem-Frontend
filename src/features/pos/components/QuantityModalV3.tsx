@@ -5,27 +5,37 @@ import { Product } from '../../../core/types/inventory';
 
 interface QuantityModalV3Props {
     product: Product | null;
-    onConfirm: (product: Product, quantity: number) => void;
+    defaultWarehouseId?: number;
+    onConfirm: (product: Product, quantity: number, warehouseId: number, warehouseName: string) => void;
     onClose: () => void;
 }
 
 export const QuantityModalV3: React.FC<QuantityModalV3Props> = ({
     product,
+    defaultWarehouseId,
     onConfirm,
     onClose
 }) => {
     const [quantity, setQuantity] = useState<number | null>(null);
     const [inputValue, setInputValue] = useState('');
+    const [selectedWarehouseId, setSelectedWarehouseId] = useState<number | null>(null);
     const inputRef = useRef<HTMLInputElement>(null);
+
+    const availableWarehouses = product?.inventory_levels || [];
 
     useEffect(() => {
         if (!product) return;
         setQuantity(null);
         setInputValue('');
+        
+        // Auto-select warehouse
+        const defaultWH = availableWarehouses.find(w => w.warehouse_id === defaultWarehouseId) || availableWarehouses[0];
+        setSelectedWarehouseId(defaultWH?.warehouse_id || defaultWarehouseId || 0);
+
         window.setTimeout(() => {
             inputRef.current?.focus();
         }, 0);
-    }, [product]);
+    }, [product, defaultWarehouseId, availableWarehouses]);
 
     if (!product) return null;
 
@@ -52,10 +62,16 @@ export const QuantityModalV3: React.FC<QuantityModalV3Props> = ({
     };
 
     const handleConfirm = () => {
-        if (quantity === null || !inputValue) {
+        if (quantity === null || !inputValue || !selectedWarehouseId) {
             return;
         }
-        onConfirm(product, Math.max(1, quantity));
+        const wh = availableWarehouses.find(w => w.warehouse_id === selectedWarehouseId);
+        onConfirm(
+            product, 
+            Math.max(1, quantity), 
+            selectedWarehouseId, 
+            wh?.warehouse?.warehouse_name || `Warehouse #${selectedWarehouseId}`
+        );
     };
 
     return (
@@ -110,6 +126,25 @@ export const QuantityModalV3: React.FC<QuantityModalV3Props> = ({
                     <p className="mt-8 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
                         Price Per Unit: PHP {(product.price / 100).toFixed(2)}
                     </p>
+
+                    {availableWarehouses.length > 0 && (
+                        <div className="mt-6 w-full max-w-[240px]">
+                            <label className="mb-2 block text-center text-[10px] font-black uppercase tracking-[0.15em] text-slate-400">
+                                Select Source Warehouse
+                            </label>
+                            <select
+                                value={selectedWarehouseId || ''}
+                                onChange={(e) => setSelectedWarehouseId(Number(e.target.value))}
+                                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-center text-xs font-bold text-slate-900 outline-none focus:border-[#0b1b33]"
+                            >
+                                {availableWarehouses.map((inv) => (
+                                    <option key={inv.warehouse_id} value={inv.warehouse_id}>
+                                        {inv.warehouse?.warehouse_name || `WH #${inv.warehouse_id}`} ({inv.quantity} in stock)
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                    )}
                 </div>
 
                 <div className="flex gap-3 bg-[#f7fafe] p-6">

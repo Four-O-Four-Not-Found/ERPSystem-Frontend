@@ -52,13 +52,15 @@ export function usePOSPageV3() {
     }, [products]);
 
     // Handlers
-    const handleAddToCart = (product: Product, quantity: number = 1) => {
+    const handleAddToCart = (product: Product, quantity: number = 1, warehouseId?: number, warehouseName?: string) => {
         dispatch(addToCartAction({
             product_id: product.product_id,
             sku: product.sku,
             product_name: product.product_name,
             price: product.price,
-            quantity: quantity
+            quantity: quantity,
+            warehouse_id: warehouseId || selectedWarehouseId || 1,
+            warehouse_name: warehouseName
         }));
         toast.success(`Added ${product.product_name}`);
     };
@@ -87,8 +89,10 @@ export function usePOSPageV3() {
                 created_at: new Date().toISOString(),
                 order_items: cart.map(item => ({
                     product_id: item.product_id,
+                    warehouse_id: item.warehouse_id,
                     quantity: item.quantity,
-                    unit_price: item.price
+                    unit_price: item.price,
+                    total_price: item.price * item.quantity
                 }))
             };
 
@@ -148,8 +152,10 @@ export function usePOSPageV3() {
         selectedWarehouseId,
         setSelectedWarehouseId,
         handleAddToCart,
-        onUpdateQuantity: (id: number, delta: number) => dispatch(updateCartQuantity({ product_id: id, delta })),
-        onRemoveItem: (id: number) => dispatch(removeFromCart(id)),
+        onUpdateQuantity: (id: number, warehouseId: number, delta: number) => 
+            dispatch(updateCartQuantity({ product_id: id, warehouse_id: warehouseId, delta })),
+        onRemoveItem: (id: number, warehouseId: number) => 
+            dispatch(removeFromCart({ product_id: id, warehouse_id: warehouseId })),
         onClearCart: () => dispatch(clearCart()),
         onSuspendOrder: () => {
             dispatch(suspendOrder());

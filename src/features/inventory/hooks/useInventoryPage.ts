@@ -304,6 +304,7 @@ export function useInventoryPage() {
 		setProductForm({
 			...defaultProductForm,
 			added_by: user?.staff_id ?? "",
+			warehouse_id: selectedWarehouseId ? String(selectedWarehouseId) : "",
 			stock_status: "in_stock" as ProductStatus,
 			status: "approved",
 		});

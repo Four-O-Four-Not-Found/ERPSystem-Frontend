@@ -207,7 +207,7 @@ export default function ProductModal({
                     <span className="text-sm font-medium text-slate-700">
                       Category
                     </span>
-                    <input
+                    <select
                       value={productForm.category}
                       onChange={(e) =>
                         onSetProductForm({
@@ -215,9 +215,18 @@ export default function ProductModal({
                           category: e.target.value,
                         })
                       }
-                      placeholder="Power Tools"
                       className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-300 focus:ring-2 focus:ring-emerald-100"
-                    />
+                    >
+                      <option value="">Select Category</option>
+                      <option value="Hand Tools">Hand Tools</option>
+                      <option value="Power Tools">Power Tools</option>
+                      <option value="Fasteners">Fasteners & Hardware</option>
+                      <option value="Electrical">Electrical</option>
+                      <option value="Plumbing">Plumbing</option>
+                      <option value="Structural">Structural & Building</option>
+                      <option value="Safety Gear">Safety Gear</option>
+                      <option value="Paint">Paint & Adhesives</option>
+                    </select>
                   </label>
                   <label className="space-y-2">
                     <span className="text-sm font-medium text-slate-700">
@@ -255,11 +264,16 @@ export default function ProductModal({
                       }
                       className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-300 focus:ring-2 focus:ring-emerald-100"
                     >
-                      <option value="piece">Piece</option>
+                      <option value="piece">Piece (pc)</option>
+                      <option value="pack">Pack</option>
+                      <option value="box">Box</option>
                       <option value="kg">Kilogram (kg)</option>
                       <option value="meter">Meter (m)</option>
-                      <option value="box">Box</option>
                       <option value="liter">Liter (L)</option>
+                      <option value="roll">Roll</option>
+                      <option value="set">Set</option>
+                      <option value="pair">Pair</option>
+                      <option value="bundle">Bundle</option>
                     </select>
                   </label>
                   <label className="space-y-2">
@@ -373,7 +387,7 @@ export default function ProductModal({
                            key={supplier.supplier_id}
                            value={supplier.supplier_id}
                         >
-                           {supplier.supplier_id} - {supplier.supplier_name}
+                           {supplier.supplier_name} (ID: {supplier.supplier_id})
                         </option>
                       ))}
                     </select>

@@ -9,6 +9,8 @@ interface CartItem {
   product_name: string;
   price: number;
   quantity: number;
+  warehouse_id: number;
+  warehouse_name?: string;
 }
 
 interface SuspendedOrder {
@@ -75,22 +77,30 @@ const posSlice = createSlice({
   initialState,
   reducers: {
     addToCart: (state, action: PayloadAction<CartItem>) => {
-      const existing = state.cart.find(i => i.product_id === action.payload.product_id);
+      const existing = state.cart.find(
+        i => i.product_id === action.payload.product_id && i.warehouse_id === action.payload.warehouse_id
+      );
       if (existing) {
-        existing.quantity += 1;
+        existing.quantity += action.payload.quantity;
       } else {
         state.cart.push(action.payload);
       }
     },
-    removeFromCart: (state, action: PayloadAction<number>) => {
-      state.cart = state.cart.filter(i => i.product_id !== action.payload);
+    removeFromCart: (state, action: PayloadAction<{ product_id: number; warehouse_id: number }>) => {
+      state.cart = state.cart.filter(
+        i => !(i.product_id === action.payload.product_id && i.warehouse_id === action.payload.warehouse_id)
+      );
     },
-    updateCartQuantity: (state, action: PayloadAction<{ product_id: number; delta: number }>) => {
-      const item = state.cart.find(i => i.product_id === action.payload.product_id);
+    updateCartQuantity: (state, action: PayloadAction<{ product_id: number; warehouse_id: number; delta: number }>) => {
+      const item = state.cart.find(
+        i => i.product_id === action.payload.product_id && i.warehouse_id === action.payload.warehouse_id
+      );
       if (item) {
         item.quantity = Math.max(0, item.quantity + action.payload.delta);
         if (item.quantity === 0) {
-          state.cart = state.cart.filter(i => i.product_id !== action.payload.product_id);
+          state.cart = state.cart.filter(
+            i => !(i.product_id === action.payload.product_id && i.warehouse_id === action.payload.warehouse_id)
+          );
         }
       }
     },
