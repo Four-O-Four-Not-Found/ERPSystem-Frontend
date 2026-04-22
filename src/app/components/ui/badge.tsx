@@ -45,8 +45,8 @@ const getVariantStyles = (variant: BadgeVariant = "default", themeObj: any) => {
 		case "primary":
 			return `
         background-color: ${themeObj.colors.primary};
-        color: white;
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: ${themeObj.colors.white};
+        border: 1px solid transparent;
       `;
 		default:
 			return `
@@ -63,15 +63,15 @@ export const Badge = styled.span<BadgeProps>`
 	justify-content: center;
 	gap: 0.375rem;
 	padding: ${(props) =>
-		props.size === "sm" ? "0.2rem 0.6rem" : "0.375rem 0.875rem"};
-	font-size: ${(props) => (props.size === "sm" ? "0.6rem" : "0.7rem")};
+		props.size === "sm" ? "0.25rem 0.65rem" : "0.42rem 0.95rem"};
+	font-size: ${(props) => (props.size === "sm" ? "0.62rem" : "0.72rem")};
 	font-weight: 900;
 	text-transform: uppercase;
-	letter-spacing: 0.1em;
+	letter-spacing: 0.12em;
 	border-radius: 9999px;
 	white-space: nowrap;
 	transition: all 0.3s ease;
-	backdrop-filter: blur(4px);
+	backdrop-filter: blur(10px);
 
 	${(props) => getVariantStyles(props.variant, props.theme)}
 

@@ -6,20 +6,20 @@ export const TableRoot = styled.div`
   height: 100%;
   width: 100%;
   background-color: ${(props) => props.theme.colors.card};
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   overflow: hidden;
   border: 1px solid ${(props) => props.theme.colors.border};
-  border-radius: 2rem;
+  border-radius: 1.5rem;
   transition: ${(props) => props.theme.transitions.default};
   box-shadow: ${(props) =>
     props.theme.mode === "dark"
-      ? "0 24px 48px rgba(0, 0, 0, 0.6)"
-      : "0 24px 48px rgba(8, 28, 61, 0.12)"};
+      ? "0 24px 48px rgba(0, 0, 0, 0.5)"
+      : "0 24px 48px rgba(15, 23, 42, 0.08)"};
 `;
 
 export const Toolbar = styled.div`
-  padding: 1.5rem 2rem;
+  padding: 1.25rem 1.5rem;
   border-bottom: 1px solid ${(props) => props.theme.colors.border};
   background-color: transparent;
   display: flex;
@@ -41,9 +41,9 @@ export const StickyHeader = styled.thead`
   z-index: 10;
   background-color: ${(props) => 
     props.theme.mode === "dark" 
-      ? "rgba(13, 27, 56, 0.8)" 
-      : "rgba(255, 255, 255, 0.8)"};
-  backdrop-filter: blur(12px);
+      ? "rgba(13, 23, 42, 0.84)" 
+      : "rgba(255, 255, 255, 0.88)"};
+  backdrop-filter: blur(16px);
   border-bottom: 1px solid ${(props) => props.theme.colors.border};
 `;
 
@@ -57,7 +57,6 @@ export const TableRow = styled.tr<{ $isSelected?: boolean }>`
   }};
 
   &:hover {
-    filter: brightness(1.03);
     background-color: ${(props) => 
       props.theme.mode === "dark" 
         ? "rgba(255, 255, 255, 0.02)" 
@@ -65,9 +64,9 @@ export const TableRow = styled.tr<{ $isSelected?: boolean }>`
   }
 
   td {
-    padding: 1rem 0.75rem;
+    padding: 1rem 0.875rem;
     @media (min-width: 1024px) {
-      padding: 1.5rem 2rem;
+      padding: 1.1rem 1.25rem;
     }
   }
 `;
@@ -98,7 +97,7 @@ export const TableCellContent = styled.span`
 `;
 
 export const Footer = styled.div`
-  padding: 1.5rem 2rem;
+  padding: 1.25rem 1.5rem;
   border-top: 1px solid ${(props) => props.theme.colors.border};
   background-color: transparent;
   display: flex;

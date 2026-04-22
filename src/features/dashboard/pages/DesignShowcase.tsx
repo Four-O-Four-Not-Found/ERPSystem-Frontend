@@ -1,12 +1,5 @@
 import React, { useState } from "react";
-import {
-	Plus,
-	Settings,
-	Filter,
-	Download,
-	MoreVertical,
-	Search,
-} from "lucide-react";
+import { Plus, Download } from "lucide-react";
 import {
 	Card,
 	CardHeader,
@@ -19,11 +12,9 @@ import {
 	Tabs,
 	TabsList,
 	TabsTrigger,
-	TabsContent,
 } from "../../../app/components/ui/tabs";
 import { DataTable } from "../../../app/components/ui/DataTable";
 import Badge from "../../../app/components/ui/badge";
-import * as B from "../../../core/styles/BaseComponents.styles";
 
 interface Order {
 	id: string;
@@ -34,41 +25,11 @@ interface Order {
 }
 
 const mockOrders: Order[] = [
-	{
-		id: "ORD-001",
-		customer: "John Doe",
-		date: "2026-04-20",
-		status: "Pending",
-		total: 1250.0,
-	},
-	{
-		id: "ORD-002",
-		customer: "Jane Smith",
-		date: "2026-04-19",
-		status: "Confirmed",
-		total: 4500.25,
-	},
-	{
-		id: "ORD-003",
-		customer: "Robert Brown",
-		date: "2026-04-18",
-		status: "Shipped",
-		total: 890.0,
-	},
-	{
-		id: "ORD-004",
-		customer: "Alice Johnson",
-		date: "2026-04-20",
-		status: "Confirmed",
-		total: 2100.5,
-	},
-	{
-		id: "ORD-005",
-		customer: "Charlie Davis",
-		date: "2026-04-17",
-		status: "Shipped",
-		total: 320.75,
-	},
+	{ id: "ORD-001", customer: "John Doe", date: "2026-04-20", status: "Pending", total: 1250.0 },
+	{ id: "ORD-002", customer: "Jane Smith", date: "2026-04-19", status: "Confirmed", total: 4500.25 },
+	{ id: "ORD-003", customer: "Robert Brown", date: "2026-04-18", status: "Shipped", total: 890.0 },
+	{ id: "ORD-004", customer: "Alice Johnson", date: "2026-04-20", status: "Confirmed", total: 2100.5 },
+	{ id: "ORD-005", customer: "Charlie Davis", date: "2026-04-17", status: "Shipped", total: 320.75 },
 ];
 
 export default function DesignShowcase() {
@@ -107,22 +68,22 @@ export default function DesignShowcase() {
 			: mockOrders.filter((o) => o.status.toLowerCase() === activeFilter);
 
 	return (
-		<div className="p-8 space-y-12 max-w-7xl mx-auto">
+		<div className="mx-auto max-w-7xl space-y-12 p-8">
 			<header className="space-y-2">
-				<h1 className="text-4xl font-black tracking-tight text-foreground uppercase">
+				<h1 className="text-4xl font-black uppercase tracking-tight text-foreground">
 					Design_Core_System
 				</h1>
-				<p className="text-muted-foreground font-medium">
-					Matte Water Morphism Interface Specifications
+				<p className="font-medium text-muted-foreground">
+					Neutral premium interface showcase
 				</p>
 			</header>
 
 			<section className="space-y-6">
-				<div className="flex items-center justify-between">
+				<div className="flex items-center justify-between gap-4">
 					<h2 className="text-xs font-black uppercase tracking-[0.3em] text-muted-foreground">
 						Order_Registry_Module
 					</h2>
-					<div className="flex gap-4">
+					<div className="flex gap-3">
 						<Button icon={Plus}>Add New Order</Button>
 						<Button variant="secondary" icon={Download}>
 							Export Registry
@@ -148,7 +109,7 @@ export default function DesignShowcase() {
 				</Tabs>
 			</section>
 
-			<section className="grid grid-cols-1 md:grid-cols-2 gap-8">
+			<section className="grid grid-cols-1 gap-8 md:grid-cols-2">
 				<Card>
 					<CardHeader>
 						<CardTitle className="text-xs font-black uppercase tracking-widest text-muted-foreground">
@@ -160,7 +121,7 @@ export default function DesignShowcase() {
 					</CardHeader>
 					<CardContent className="space-y-8">
 						<div className="space-y-3">
-							<span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-50">
+							<span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/50">
 								Button_Variants
 							</span>
 							<div className="flex flex-wrap gap-4">
@@ -173,7 +134,7 @@ export default function DesignShowcase() {
 						</div>
 
 						<div className="space-y-3">
-							<span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-50">
+							<span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/50">
 								Status_Indicators
 							</span>
 							<div className="flex flex-wrap gap-4">
@@ -186,23 +147,23 @@ export default function DesignShowcase() {
 					</CardContent>
 				</Card>
 
-				<Card className="bg-primary text-white overflow-hidden relative">
-					<div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.05),transparent)]" />
+				<Card className="relative overflow-hidden bg-primary text-white">
+					<div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.08),transparent)]" />
 					<CardHeader>
 						<CardTitle className="text-xs font-black uppercase tracking-widest text-white/60">
 							Executive_Summary
 						</CardTitle>
-						<CardDescription className="text-white/40">
+						<CardDescription className="text-white/50">
 							Real-time operational liquidity overview.
 						</CardDescription>
 					</CardHeader>
 					<CardContent>
 						<div className="text-5xl font-black tracking-tighter">₱42.8M</div>
 						<div className="mt-4 flex items-center gap-2">
-							<Badge className="bg-white/10 text-white border-white/20">
+							<Badge className="border-white/15 bg-white/10 text-white">
 								+12.5%
 							</Badge>
-							<span className="text-[10px] font-bold text-white/40 uppercase tracking-widest">
+							<span className="text-[10px] font-bold uppercase tracking-widest text-white/45">
 								Growth Index
 							</span>
 						</div>

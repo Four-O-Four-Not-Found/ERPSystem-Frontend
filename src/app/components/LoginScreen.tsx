@@ -135,7 +135,7 @@ export default function LoginScreen() {
 
 	if (!isInitialized || pageLoading) {
 		return (
-			<div className="flex min-h-screen items-center justify-center bg-white">
+			<div className="flex min-h-screen items-center justify-center bg-background">
 				<LoadingIndicator />
 			</div>
 		);
@@ -161,19 +161,19 @@ export default function LoginScreen() {
 	};
 
 	return (
-		<div className="relative min-h-screen w-full overflow-hidden bg-white font-sans text-slate-950 selection:bg-[#081C3D]/15">
+		<div className="relative min-h-screen w-full overflow-hidden bg-background font-sans text-foreground selection:bg-primary/15">
 			<div className="fixed inset-0 z-0">
-				<div className="absolute left-[-5%] top-[-10%] h-[70%] w-[70%] animate-pulse rounded-full bg-[#081C3D]/6 blur-[130px] duration-[10000ms]" />
-				<div className="absolute bottom-0 right-[-10%] h-[60%] w-[60%] rounded-full bg-black/5 blur-[130px]" />
-				<div className="absolute left-[40%] top-[30%] h-[40%] w-[40%] rounded-full bg-[#1A365D]/4 blur-[100px]" />
-				<div className="absolute inset-0 text-slate-950 opacity-[0.03] [background-image:radial-gradient(circle_at_center,_currentColor_1px,_transparent_1px)] [background-size:40px_40px]" />
+				<div className="absolute left-[-5%] top-[-10%] h-[70%] w-[70%] animate-pulse rounded-full bg-primary/8 blur-[130px] duration-[10000ms]" />
+				<div className="absolute bottom-0 right-[-10%] h-[60%] w-[60%] rounded-full bg-foreground/5 blur-[130px]" />
+				<div className="absolute left-[40%] top-[30%] h-[40%] w-[40%] rounded-full bg-primary/5 blur-[100px]" />
+				<div className="absolute inset-0 text-foreground opacity-[0.03] [background-image:radial-gradient(circle_at_center,_currentColor_1px,_transparent_1px)] [background-size:40px_40px]" />
 			</div>
 
 			<div className="relative z-10 grid min-h-screen w-full xl:grid-cols-[1.24fr_0.76fr]">
-				<section className="relative hidden flex-col justify-between overflow-hidden border-r border-[#081C3D]/12 bg-[linear-gradient(135deg,_rgba(255,255,255,0.96)_0%,_rgba(235,242,250,0.95)_28%,_rgba(8,28,61,0.12)_58%,_rgba(8,28,61,0.24)_100%)] px-12 py-16 xl:flex">
+				<section className="relative hidden flex-col justify-between overflow-hidden border-r border-border bg-[linear-gradient(135deg,_rgba(255,255,255,0.9)_0%,_rgba(240,244,249,0.92)_32%,_rgba(15,43,87,0.08)_66%,_rgba(15,43,87,0.16)_100%)] px-12 py-16 xl:flex">
 					<div className="max-w-2xl space-y-7">
 						<div className="flex items-center gap-4">
-							<div className="flex h-12 w-12 items-center justify-center rounded-xl border border-slate-200 bg-white shadow-sm">
+							<div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-card shadow-sm">
 								<img
 									src="/others/favicon.svg"
 									alt="WareSense logo"
@@ -181,30 +181,30 @@ export default function LoginScreen() {
 								/>
 							</div>
 							<div>
-								<h3 className="text-sm font-black uppercase tracking-[0.3em] text-slate-950">
+								<h3 className="text-sm font-black uppercase tracking-[0.3em] text-foreground">
 									WARESENSE
 								</h3>
-								<p className="text-[10px] font-bold uppercase tracking-widest text-[#081C3D]">
+								<p className="text-[10px] font-bold uppercase tracking-widest text-primary">
 									Intelligent Hardware Management ERP
 								</p>
 							</div>
 						</div>
 
 						<div className="space-y-4">
-							<h1 className="min-h-[7.75rem] text-5xl font-black leading-[1.1] tracking-tight text-slate-950 lg:min-h-[9rem] lg:text-6xl">
+							<h1 className="min-h-[7.75rem] text-5xl font-black leading-[1.08] tracking-tight text-foreground lg:min-h-[9rem] lg:text-6xl">
 								{typedHeadline.includes("hardware command center.") ? (
 									<>
 										{typedHeadline.replace("hardware command center.", "")}
-										<span className="text-[#081C3D]">
+										<span className="text-primary">
 											hardware command center.
 										</span>
 									</>
 								) : (
 									typedHeadline
 								)}
-								<span className="ml-1 inline-block h-[0.95em] w-[0.12em] animate-pulse rounded-full bg-[#081C3D] align-[-0.08em]" />
+								<span className="ml-1 inline-block h-[0.95em] w-[0.12em] animate-pulse rounded-full bg-primary align-[-0.08em]" />
 							</h1>
-							<p className="min-h-[5rem] max-w-xl text-lg font-medium leading-relaxed text-slate-600">
+							<p className="min-h-[5rem] max-w-xl text-lg font-medium leading-relaxed text-muted-foreground">
 								{typedDescription}
 							</p>
 						</div>
@@ -213,17 +213,17 @@ export default function LoginScreen() {
 							{rotatingFeatureSets[featureSetIndex].map((item, i) => (
 								<div
 									key={`${featureSetIndex}-${item.label}`}
-									className="group flex translate-y-3 animate-[featureSwapIn_520ms_ease-out_forwards] items-start gap-4 rounded-3xl border border-slate-200 bg-white p-6 opacity-0 shadow-sm transition-all hover:border-[#081C3D]/20 hover:bg-[#f7fafe]"
+									className="group flex translate-y-3 animate-[featureSwapIn_520ms_ease-out_forwards] items-start gap-4 rounded-3xl border border-border bg-card p-6 opacity-0 shadow-sm transition-all hover:border-primary/20 hover:bg-white/90 dark:hover:bg-card"
 									style={{ animationDelay: `${120 + i * 100}ms` }}
 								>
-									<div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#081C3D]/10 text-[#081C3D]">
+									<div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
 										<item.icon size={20} />
 									</div>
 									<div>
-										<h4 className="mb-0.5 text-sm font-bold text-slate-950">
+										<h4 className="mb-0.5 text-sm font-bold text-foreground">
 											{item.label}
 										</h4>
-										<p className="text-xs font-medium text-slate-500">
+										<p className="text-xs font-medium text-muted-foreground">
 											{item.desc}
 										</p>
 									</div>
@@ -239,7 +239,7 @@ export default function LoginScreen() {
 							].map((item, index) => (
 								<div
 									key={item.label}
-									className="flex translate-y-3 animate-[fadeSlideIn_700ms_ease-out_forwards] items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-[11px] font-black uppercase tracking-[0.2em] text-[#081C3D] opacity-0 shadow-sm"
+									className="flex translate-y-3 animate-[fadeSlideIn_700ms_ease-out_forwards] items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-[11px] font-black uppercase tracking-[0.2em] text-primary opacity-0 shadow-sm"
 									style={{ animationDelay: `${520 + index * 120}ms` }}
 								>
 									<item.icon size={14} />
@@ -277,33 +277,33 @@ export default function LoginScreen() {
 
 				<section className="flex min-h-screen items-start justify-center bg-transparent px-4 py-8 xl:px-6 xl:py-12 xl:pt-16">
 					<div className="relative w-full max-w-[420px]">
-						<div className="relative overflow-hidden rounded-[2.5rem] sm:rounded-[4rem] border border-white/20 bg-[linear-gradient(155deg,_#12315C_0%,_#0E2748_62%,_#0A1E37_100%)] p-8 sm:p-14 shadow-2xl sm:shadow-[0_36px_100px_rgba(8,28,61,0.28)]">
-							<div className="pointer-events-none absolute inset-0 rounded-[2.5rem] sm:rounded-[4rem] bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.18),_transparent_42%)]" />
-							<div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-white/35" />
+						<div className="relative overflow-hidden rounded-[2rem] border border-border bg-card/95 p-8 shadow-[0_24px_80px_rgba(15,23,42,0.12)] backdrop-blur-2xl sm:rounded-[2.5rem] sm:p-14">
+							<div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.48),_transparent_40%)]" />
+							<div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-white/70" />
 
 							<div className="relative space-y-8 sm:space-y-10">
 								<div className="space-y-2 text-center">
-									<div className="mx-auto mb-4 sm:mb-6 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-2xl border border-white/30 bg-white shadow-xl shadow-black/20">
+									<div className="mx-auto mb-4 sm:mb-6 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-2xl border border-border bg-white shadow-lg shadow-slate-200/60">
 										<img
 											src="/others/favicon.svg"
 											alt="WareSense logo"
 											className="h-8 w-8 sm:h-10 sm:w-10 object-contain"
 										/>
 									</div>
-									<h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
+									<h2 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
 										Sign in
 									</h2>
-									<p className="text-xs sm:text-sm font-medium capitalize text-white/80">
+									<p className="text-xs sm:text-sm font-medium capitalize text-muted-foreground">
 										Restricted operational workspace
 									</p>
-									<div className="flex items-center justify-center gap-2 pt-2 text-[10px] font-black uppercase tracking-[0.2em] text-white/65">
-										<Hammer size={12} className="text-white" />
+									<div className="flex items-center justify-center gap-2 pt-2 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
+										<Hammer size={12} className="text-primary" />
 										<span>Tools</span>
-										<span className="text-white/30">|</span>
-										<Package size={12} className="text-white" />
+										<span className="text-border">|</span>
+										<Package size={12} className="text-primary" />
 										<span>Materials</span>
-										<span className="text-white/30">|</span>
-										<Wrench size={12} className="text-white" />
+										<span className="text-border">|</span>
+										<Wrench size={12} className="text-primary" />
 										<span>Operations</span>
 									</div>
 								</div>
@@ -311,12 +311,12 @@ export default function LoginScreen() {
 								<form onSubmit={handleSubmit} className="space-y-8">
 									<div className="space-y-5">
 										<div className="space-y-2">
-											<label className="ml-1 text-[10px] font-black uppercase tracking-[0.25em] text-white/78">
+											<label className="ml-1 text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground">
 												Email or Staff ID
 											</label>
 											<div className="group relative">
 												<User
-													className="absolute left-5 top-1/2 z-20 -translate-y-1/2 text-white/45 transition-colors group-focus-within:text-white"
+													className="absolute left-5 top-1/2 z-20 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary"
 													size={18}
 												/>
 												<input
@@ -327,7 +327,7 @@ export default function LoginScreen() {
 														setUsername(e.target.value);
 														setErrorMessage("");
 													}}
-													className="h-14 w-full rounded-2xl border border-white/18 bg-white/10 pl-14 pr-6 text-white outline-none transition-all placeholder:text-white/35 focus:border-white/40 focus:bg-white/12 focus:ring-4 focus:ring-white/10"
+													className="h-14 w-full rounded-2xl border border-border bg-background/80 pl-14 pr-6 text-foreground outline-none transition-all placeholder:text-muted-foreground/70 focus:border-primary/40 focus:bg-white focus:ring-4 focus:ring-primary/10"
 													placeholder="Enter email or staff ID"
 													autoComplete="username"
 													spellCheck={false}
@@ -336,12 +336,12 @@ export default function LoginScreen() {
 										</div>
 
 										<div className="space-y-2">
-											<label className="ml-1 text-[10px] font-black uppercase tracking-[0.2em] text-white/78">
+											<label className="ml-1 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
 												Access Key
 											</label>
 											<div className="group relative">
 												<Lock
-													className="absolute left-5 top-1/2 -translate-y-1/2 text-white/45 transition-colors group-focus-within:text-white"
+													className="absolute left-5 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary"
 													size={18}
 												/>
 												<input
@@ -352,13 +352,13 @@ export default function LoginScreen() {
 														setPassword(e.target.value);
 														setErrorMessage("");
 													}}
-													className="h-14 w-full rounded-2xl border border-white/18 bg-white/10 pl-14 pr-14 text-white outline-none transition-all placeholder:text-white/35 focus:border-white/40 focus:bg-white/12 focus:ring-4 focus:ring-white/10"
-													placeholder="••••••••"
+													className="h-14 w-full rounded-2xl border border-border bg-background/80 pl-14 pr-14 text-foreground outline-none transition-all placeholder:text-muted-foreground/70 focus:border-primary/40 focus:bg-white focus:ring-4 focus:ring-primary/10"
+													placeholder="Enter password"
 												/>
 												<button
 													type="button"
 													onClick={() => setShowPassword(!showPassword)}
-													className="absolute right-5 top-1/2 -translate-y-1/2 text-white/70 transition-colors hover:text-white"
+													className="absolute right-5 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
 												>
 													{showPassword ? (
 														<EyeOff size={18} />
@@ -371,7 +371,7 @@ export default function LoginScreen() {
 									</div>
 
 									{errorMessage && (
-										<div className="animate-in fade-in slide-in-from-top-1 flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 px-5 py-4 text-xs font-bold uppercase tracking-wider text-white">
+										<div className="animate-in fade-in slide-in-from-top-1 flex items-center gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 px-5 py-4 text-xs font-bold uppercase tracking-wider text-destructive">
 											<AlertTriangle size={18} className="shrink-0" />
 											<p>{errorMessage}</p>
 										</div>
@@ -380,7 +380,7 @@ export default function LoginScreen() {
 									<button
 										type="submit"
 										disabled={isSubmitting}
-										className="group relative flex h-16 w-full items-center justify-center overflow-hidden rounded-2xl bg-white font-black tracking-[0.1em] text-[#081C3D] transition-all hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(255,255,255,0.18)] active:scale-[0.98] disabled:opacity-50"
+										className="group relative flex h-16 w-full items-center justify-center overflow-hidden rounded-2xl bg-primary font-black tracking-[0.1em] text-primary-foreground transition-all hover:scale-[1.01] hover:shadow-[0_18px_40px_rgba(15,43,87,0.24)] active:scale-[0.98] disabled:opacity-50"
 									>
 										<div className="relative z-10 flex items-center gap-3 uppercase">
 											{isSubmitting ? (
@@ -392,14 +392,14 @@ export default function LoginScreen() {
 												<span>Access Workspace</span>
 											)}
 										</div>
-										<div className="absolute inset-0 translate-y-full bg-gradient-to-t from-[#081C3D]/8 to-transparent transition-transform duration-500 group-hover:translate-y-0" />
+										<div className="absolute inset-0 translate-y-full bg-gradient-to-t from-white/10 to-transparent transition-transform duration-500 group-hover:translate-y-0" />
 									</button>
 								</form>
 							</div>
 						</div>
 
-						<div className="mt-8 flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-700">
-							<ShieldCheck size={14} className="text-[#081C3D]" />
+						<div className="mt-8 flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+							<ShieldCheck size={14} className="text-primary" />
 							Hardware Encrypted Session
 						</div>
 					</div>

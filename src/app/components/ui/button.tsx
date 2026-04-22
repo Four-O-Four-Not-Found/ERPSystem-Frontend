@@ -6,22 +6,22 @@ import { Loader2, LucideIcon } from "lucide-react";
 import { cn } from "./utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-all duration-300 active:scale-[0.96] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-primary/20",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-all duration-300 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-primary/20",
   {
     variants: {
       variant: {
         // Primary: Solid Matte Dark Blue
-        default: "bg-primary text-white shadow-[0_4px_12px_rgba(8,28,61,0.15)] hover:shadow-[0_4px_20px_rgba(8,28,61,0.5)] hover:brightness(110%)",
-        primary: "bg-primary text-white shadow-[0_4px_12px_rgba(8,28,61,0.15)] hover:shadow-[0_4px_20px_rgba(8,28,61,0.5)] hover:brightness(110%)",
+        default: "bg-primary text-white shadow-[0_10px_24px_rgba(15,43,87,0.18)] hover:bg-primary-hover hover:shadow-[0_14px_32px_rgba(15,43,87,0.24)]",
+        primary: "bg-primary text-white shadow-[0_10px_24px_rgba(15,43,87,0.18)] hover:bg-primary-hover hover:shadow-[0_14px_32px_rgba(15,43,87,0.24)]",
         
         // Secondary: Translucent Water Morphism Pill
-        secondary: "bg-card backdrop-blur-md text-foreground border border-border hover:bg-card/80 hover:border-primary/40",
+        secondary: "bg-card backdrop-blur-md text-foreground border border-border hover:border-primary/30 hover:bg-white/90",
         
         // Outline: Glass Border-only
-        outline: "bg-transparent border border-border text-foreground hover:bg-card hover:border-primary/40",
+        outline: "bg-transparent border border-border text-foreground hover:bg-card hover:border-primary/30",
         
         // Ghost: Low Profile
-        ghost: "bg-transparent text-foreground hover:bg-card",
+        ghost: "bg-transparent text-foreground hover:bg-muted",
         
         // Destructive: Matte Red
         destructive: "bg-destructive text-white shadow-sm hover:brightness(110%)",
