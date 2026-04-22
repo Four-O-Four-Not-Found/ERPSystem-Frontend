@@ -123,11 +123,11 @@ export default function WarehouseManager({
 					isSidebarCollapsed ? "w-20" : "w-72",
 				)}
 			>
-				<div className="p-6 sm:p-7 border-b border-border bg-card relative">
+				<div className="p-4 sm:p-5 border-b border-border bg-card relative">
 					<div
 						className={cn(
-							"flex items-center justify-between mb-4",
-							isSidebarCollapsed && "justify-center mb-6",
+							"flex items-center justify-between mb-3",
+							isSidebarCollapsed && "justify-center mb-4",
 						)}
 					>
 						{!isSidebarCollapsed && (
@@ -140,7 +140,7 @@ export default function WarehouseManager({
 							className={cn(
 								"h-6 w-6 rounded-lg bg-muted text-mutedForeground flex items-center justify-center hover:bg-border transition-colors",
 								isSidebarCollapsed &&
-									"absolute -right-3 top-8 z-10 border border-border shadow-sm bg-card",
+									"absolute -right-3 top-6 z-10 border border-border shadow-sm bg-card",
 							)}
 						>
 							{isSidebarCollapsed ? (
@@ -172,13 +172,13 @@ export default function WarehouseManager({
 						</div>
 					)}
 				</div>
-				<div className="flex-1 overflow-auto p-3 space-y-2 custom-scrollbar">
+					<div className="flex-1 overflow-auto p-2.5 space-y-2 custom-scrollbar">
 					{warehouses.map((w) => (
 						<button
 							key={w.warehouse_id}
 							onClick={() => setSelectedWarehouseId(w.warehouse_id)}
 							className={cn(
-								"w-full p-4 rounded-2xl flex items-center gap-4 transition-all text-left group",
+								"w-full p-3 rounded-xl flex items-center gap-3 transition-all text-left group",
 								Number(selectedWarehouseId) === w.warehouse_id
 									? "bg-card shadow-sm border border-border"
 									: "hover:bg-muted/50",
@@ -187,7 +187,7 @@ export default function WarehouseManager({
 						>
 							<div
 								className={cn(
-									"h-10 w-10 rounded-xl flex items-center justify-center transition-colors shrink-0",
+									"h-9 w-9 rounded-lg flex items-center justify-center transition-colors shrink-0",
 									Number(selectedWarehouseId) === w.warehouse_id
 										? "bg-primary text-white shadow-lg shadow-primary/10"
 										: "bg-muted text-mutedForeground",
@@ -233,8 +233,8 @@ export default function WarehouseManager({
 						</p>
 					</div>
 				) : (
-					<div className="h-full flex flex-col overflow-hidden">
-						<div className="px-6 sm:px-9 border-b border-border flex items-center justify-between h-14 bg-card shrink-0">
+						<div className="h-full flex flex-col overflow-hidden">
+						<div className="px-4 sm:px-6 border-b border-border flex items-center justify-between h-12 bg-card shrink-0">
 							<div className="flex h-full">
 								{["inventory", "request_orders", "movement", "audit"].map(
 									(tab) => (
@@ -242,7 +242,7 @@ export default function WarehouseManager({
 											key={tab}
 											onClick={() => setWarehouseSubTab(tab)}
 											className={cn(
-												"px-6 h-full text-[10px] font-black uppercase tracking-widest transition-all relative",
+												"px-4 h-full text-[10px] font-black uppercase tracking-widest transition-all relative",
 												warehouseSubTab === tab
 													? "text-primary"
 													: "text-mutedForeground hover:text-foreground",

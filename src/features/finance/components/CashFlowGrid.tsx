@@ -39,11 +39,11 @@ export default function CashFlowGrid({
 	liquidity,
 }: CashFlowGridProps) {
 	return (
-		<div className="flex flex-col gap-8 h-full">
-			<div className="grid grid-cols-1 lg:grid-cols-2 gap-8 flex-1 min-h-0">
+		<div className="flex flex-col gap-4 h-full">
+			<div className="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1 min-h-0">
 				{/* Accounts Receivable Section */}
-				<div className="flex flex-col bg-card rounded-[2.5rem] border border-border shadow-sm overflow-hidden min-h-0">
-					<div className="p-6 sm:p-9 border-b border-border flex items-center justify-between shrink-0">
+				<div className="flex flex-col bg-card rounded-2xl border border-border shadow-sm overflow-hidden min-h-0">
+					<div className="p-4 border-b border-border flex items-center justify-between shrink-0">
 						<div>
 							<h4 className="text-sm font-black uppercase tracking-widest text-foreground">
 								Accounts Receivable
@@ -52,8 +52,8 @@ export default function CashFlowGrid({
 								Expected Sales Inflows
 							</p>
 						</div>
-						<div className="h-10 w-10 bg-emerald-500/10 text-emerald-500 rounded-xl flex items-center justify-center">
-							<ArrowUpRight size={20} />
+						<div className="h-9 w-9 bg-emerald-500/10 text-emerald-500 rounded-lg flex items-center justify-center">
+							<ArrowUpRight size={18} />
 						</div>
 					</div>
 					<div className="flex-1 min-h-0 overflow-hidden">
@@ -86,8 +86,8 @@ export default function CashFlowGrid({
 				</div>
 
 				{/* Accounts Payable Section */}
-				<div className="flex flex-col bg-card rounded-[2.5rem] border border-border shadow-sm overflow-hidden min-h-0">
-					<div className="p-6 sm:p-9 border-b border-border flex items-center justify-between shrink-0">
+				<div className="flex flex-col bg-card rounded-2xl border border-border shadow-sm overflow-hidden min-h-0">
+					<div className="p-4 border-b border-border flex items-center justify-between shrink-0">
 						<div>
 							<h4 className="text-sm font-black uppercase tracking-widest text-foreground">
 								Accounts Payable
@@ -96,8 +96,8 @@ export default function CashFlowGrid({
 								Vendor & Project Obligations
 							</p>
 						</div>
-						<div className="h-10 w-10 bg-rose-500/10 text-rose-500 rounded-xl flex items-center justify-center">
-							<ArrowDownRight size={20} />
+						<div className="h-9 w-9 bg-rose-500/10 text-rose-500 rounded-lg flex items-center justify-center">
+							<ArrowDownRight size={18} />
 						</div>
 					</div>
 					<div className="flex-1 min-h-0 overflow-hidden">

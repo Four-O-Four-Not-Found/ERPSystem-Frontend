@@ -10,13 +10,13 @@ export const UnifiedCard = styled.div<{ padding?: string; elevated?: boolean }>`
 			: props.theme.colors.card};
 	backdrop-filter: blur(16px);
 	-webkit-backdrop-filter: blur(16px);
-	border-radius: 2rem;
+	border-radius: 1rem;
 	border: 1px solid ${(props) => props.theme.colors.border};
-	padding: ${(props) => props.padding || "1.5rem"};
+	padding: ${(props) => props.padding || "1rem"};
 	cursor: pointer;
 
 	@media (min-width: 1024px) {
-		padding: ${(props) => props.padding || "2.25rem"};
+		padding: ${(props) => props.padding || "1.25rem"};
 	}
 	transition: ${(props) => props.theme.transitions.default};
 	container-type: inline-size;
@@ -61,12 +61,12 @@ export const InteractiveCard = styled(UnifiedCard)`
 const StatCardWrapper = styled(UnifiedCard)`
 	display: flex;
 	flex-direction: column;
-	gap: 1.5rem;
+	gap: 1rem;
 	background-color: ${(props) =>
 		props.theme.mode === "dark"
 			? "rgba(255, 255, 255, 0.02)"
 			: props.theme.colors.white};
-	padding: 1.5rem;
+	padding: 1rem;
 	animation: slideInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 	min-width: 0;
 	width: 100%;
@@ -77,7 +77,7 @@ const StatCardWrapper = styled(UnifiedCard)`
 	}
 
 	@media (min-width: 1024px) {
-		padding: 2.25rem;
+		padding: 1.25rem;
 	}
 
 	&:hover {
@@ -226,8 +226,8 @@ export const Badge = styled.span<{
 	display: inline-flex;
 	align-items: center;
 	gap: 0.375rem;
-	padding: 0.375rem 0.875rem;
-	font-size: 0.625rem;
+	padding: 0.3rem 0.75rem;
+	font-size: 0.6rem;
 	font-weight: 900;
 	border-radius: 9999px;
 	text-transform: uppercase;

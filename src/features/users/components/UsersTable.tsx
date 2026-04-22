@@ -56,17 +56,17 @@ export default function UsersTable({
   }, [users, searchTerm, roleFilter, sortConfig]);
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 rounded-[1.5rem] border border-slate-200 bg-white shadow-sm overflow-hidden border-t-4 border-t-blue-600">
-      <div className="border-b border-slate-100 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/50">
-        <div className="flex items-center gap-4 flex-1">
+    <div className="flex-1 flex flex-col min-h-0 rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden border-t-4 border-t-blue-600">
+      <div className="border-b border-slate-100 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50">
+        <div className="flex items-center gap-3 flex-1">
           <div className="relative flex-1 max-w-sm">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input 
               type="text"
               placeholder="Filter by name, email, or ID..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-9 pr-4 py-2 rounded-xl border border-slate-200 bg-white text-[11px] font-bold text-slate-900 outline-none focus:border-blue-400 transition-all w-full"
+              className="pl-9 pr-3 py-2 rounded-lg border border-slate-200 bg-white text-[11px] font-bold text-slate-900 outline-none focus:border-blue-400 transition-all w-full"
             />
           </div>
           
@@ -74,7 +74,7 @@ export default function UsersTable({
             <select 
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-[11px] font-black uppercase tracking-widest text-slate-600 outline-none focus:border-blue-400 cursor-pointer"
+              className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-[11px] font-black uppercase tracking-widest text-slate-600 outline-none focus:border-blue-400 cursor-pointer"
             >
               <option value="all">Every Role</option>
               <option value="admin">Admins</option>
@@ -87,7 +87,7 @@ export default function UsersTable({
                 const [key, direction] = e.target.value.split(":");
                 setSortConfig({ key, direction: direction as any });
               }}
-              className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-[11px] font-black uppercase tracking-widest text-slate-600 outline-none focus:border-blue-400 cursor-pointer"
+              className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-[11px] font-black uppercase tracking-widest text-slate-600 outline-none focus:border-blue-400 cursor-pointer"
             >
               <option value="name:asc">Sort: A-Z</option>
               <option value="name:desc">Sort: Z-A</option>
@@ -100,14 +100,14 @@ export default function UsersTable({
         <div className="flex items-center gap-2">
             <button 
                 onClick={onImport}
-                className="flex items-center justify-center p-2 rounded-xl bg-white border border-slate-200 text-slate-400 hover:text-blue-600 hover:border-blue-200 transition-all h-9 w-9"
+                className="flex items-center justify-center p-2 rounded-lg bg-white border border-slate-200 text-slate-400 hover:text-blue-600 hover:border-blue-200 transition-all h-9 w-9"
                 title="Import CSV"
             >
                 <Plus size={14} className="rotate-45" />
             </button>
             <button 
                 onClick={onAdd}
-                className="flex items-center gap-2 px-6 py-2 rounded-xl bg-slate-900 text-white text-[11px] font-black uppercase tracking-widest shadow-lg shadow-slate-100 active:scale-95 transition-all h-9 whitespace-nowrap"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 text-white text-[11px] font-black uppercase tracking-widest shadow-lg shadow-slate-100 active:scale-95 transition-all h-9 whitespace-nowrap"
             >
                 <Plus size={14} />
                 Add Staff
@@ -125,7 +125,7 @@ export default function UsersTable({
                 { label: "Role", key: "role" },
                 { label: "Status", key: "status" }
               ].map((col) => (
-                <th key={col.key} className="px-8 py-4">
+                <th key={col.key} className="px-5 py-3">
                   <button 
                     onClick={() => handleSort(col.key)}
                     className="group flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-slate-900 transition-colors"
@@ -135,13 +135,13 @@ export default function UsersTable({
                   </button>
                 </th>
               ))}
-              <th className="sticky right-0 z-20 bg-slate-50/95 px-8 py-4 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 text-right">Actions</th>
+              <th className="sticky right-0 z-20 bg-slate-50/95 px-5 py-3 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {isLoading ? (
               <tr>
-                <td colSpan={5} className="px-8 py-20 text-center">
+                <td colSpan={5} className="px-5 py-14 text-center">
                   <div className="flex flex-col items-center gap-3">
                     <div className="h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
                     <span className="text-sm font-bold text-slate-400 uppercase tracking-widest">Fetching Staff...</span>
@@ -150,7 +150,7 @@ export default function UsersTable({
               </tr>
             ) : processedUsers.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-8 py-20 text-center text-sm font-bold text-slate-400 uppercase tracking-widest">
+                <td colSpan={5} className="px-5 py-14 text-center text-sm font-bold text-slate-400 uppercase tracking-widest">
                   No personnel found.
                 </td>
               </tr>
@@ -164,22 +164,22 @@ export default function UsersTable({
                     onClick={() => onSelect(user)}
                     className="group transition-colors hover:bg-slate-50/50 cursor-pointer"
                   >
-                    <td className="px-8 py-5">
+                    <td className="px-5 py-3.5">
                       <div className="font-black text-slate-900 group-hover:text-blue-600 transition-colors">{user.name}</div>
                       <div className="font-mono text-[10px] font-black text-slate-400 uppercase tracking-tighter mt-0.5">{user.id}</div>
                     </td>
-                    <td className="px-8 py-5 text-sm font-bold text-slate-600">{user.email}</td>
-                    <td className="px-8 py-5">
-                        <span className="inline-flex rounded-xl bg-slate-100 px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-700">
+                    <td className="px-5 py-3.5 text-sm font-bold text-slate-600">{user.email}</td>
+                    <td className="px-5 py-3.5">
+                        <span className="inline-flex rounded-lg bg-slate-100 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-slate-700">
                             {user.role}
                         </span>
                     </td>
-                    <td className="px-8 py-5">
+                    <td className="px-5 py-3.5">
                       <span className={`inline-flex rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-widest ${isActive ? "bg-emerald-50 text-emerald-600 border border-emerald-100" : "bg-slate-100 text-slate-400 border border-slate-200"}`}>
                         {user.status}
                       </span>
                     </td>
-                    <td className="sticky right-0 z-10 bg-white dark:bg-[#0A1526] px-8 py-5">
+                    <td className="sticky right-0 z-10 bg-white dark:bg-[#0A1526] px-5 py-3.5">
                       <div className="flex justify-end">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>

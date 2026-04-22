@@ -69,8 +69,8 @@ export default function InventoryOverview({
 	);
 
 	return (
-		<div className="p-4 sm:p-8 overflow-auto h-full custom-scrollbar bg-background/5">
-			<div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-10">
+	<div className="p-3 sm:p-5 overflow-auto h-full custom-scrollbar bg-background/5">
+		<div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4">
 				{stockSummaryData.map((stat, idx) => (
 					<StatCard
 						key={idx}
@@ -100,10 +100,10 @@ export default function InventoryOverview({
 				)}
 			/>
 
-			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 				{loading ? (
 					Array.from({ length: 3 }).map((_, i) => (
-						<Skeleton key={i} className="h-48 w-full rounded-3xl" />
+						<Skeleton key={i} className="h-40 w-full rounded-2xl" />
 					))
 				) : (
 					warehouseValuations.map((w: any) => (
@@ -113,11 +113,11 @@ export default function InventoryOverview({
 								setSelectedWarehouseId(w.warehouse_id);
 								setActiveTab("warehouses");
 							}}
-							className="p-6"
+							className="p-4"
 						>
-							<div className="flex items-start gap-4 mb-8">
-								<div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300">
-									<WarehouseIcon size={24} />
+							<div className="flex items-start gap-3 mb-4">
+								<div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300">
+									<WarehouseIcon size={20} />
 								</div>
 								<div>
 									<h5 className="font-black text-foreground group-hover:text-primary transition-colors leading-tight">

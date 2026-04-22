@@ -91,8 +91,8 @@ export default function AuditLogDrawer({ log, onClose }: AuditLogDrawerProps) {
 		>
 			<div className="space-y-8">
 				{/* Header Summary */}
-				<div className="flex flex-col items-center text-center p-8 bg-slate-900 rounded-3xl text-white shadow-xl shadow-slate-200">
-					<div className="h-16 w-16 rounded-2xl bg-white/10 flex items-center justify-center text-blue-400 mb-6 border border-white/10">
+ <div className="flex flex-col items-center text-center p-5 bg-slate-900 rounded-2xl text-white shadow-xl shadow-slate-200">
+ <div className="h-12 w-12 rounded-xl bg-white/10 flex items-center justify-center text-blue-400 mb-4 border border-white/10">
 						<Terminal size={28} />
 					</div>
 					<h3 className="text-cq-xl font-black uppercase tracking-tight">
@@ -125,7 +125,7 @@ export default function AuditLogDrawer({ log, onClose }: AuditLogDrawerProps) {
 
 				{/* Metadata Grid */}
 				<div className="grid grid-cols-2 gap-4">
-					<div className="p-4 bg-slate-50 border border-slate-100 rounded-2xl">
+ <div className="p-3 bg-slate-50 border border-slate-100 rounded-xl">
 						<div className="flex items-center gap-2 mb-2">
 							<User size={12} className="text-slate-400" />
 							<span className="text-cq-2xs font-black text-slate-400 uppercase tracking-widest">
@@ -136,7 +136,7 @@ export default function AuditLogDrawer({ log, onClose }: AuditLogDrawerProps) {
 							{log.performed_by}
 						</span>
 					</div>
-					<div className="p-4 bg-slate-50 border border-slate-100 rounded-2xl">
+ <div className="p-3 bg-slate-50 border border-slate-100 rounded-xl">
 						<div className="flex items-center gap-2 mb-2">
 							<Clock size={12} className="text-slate-400" />
 							<span className="text-cq-2xs font-black text-slate-400 uppercase tracking-widest">
@@ -162,7 +162,7 @@ export default function AuditLogDrawer({ log, onClose }: AuditLogDrawerProps) {
 							<span className="absolute -top-2 left-4 px-2 bg-white text-cq-2xs font-black text-rose-500 uppercase tracking-widest">
 								Old State
 							</span>
-							<pre className="p-5 bg-slate-50 border border-slate-100 rounded-2xl text-cq-xs text-slate-600 overflow-auto max-h-[200px] custom-scrollbar">
+ <pre className="p-3 bg-slate-50 border border-slate-100 rounded-xl text-cq-xs text-slate-600 overflow-auto max-h-[180px] custom-scrollbar">
 								{log.old_data
 									? JSON.stringify(log.old_data, null, 2)
 									: "/* NO PREVIOUS DATA */"}
@@ -173,7 +173,7 @@ export default function AuditLogDrawer({ log, onClose }: AuditLogDrawerProps) {
 							<span className="absolute -top-2 left-4 px-2 bg-white text-cq-2xs font-black text-emerald-500 uppercase tracking-widest">
 								New State
 							</span>
-							<pre className="p-5 bg-slate-50 border border-slate-100 rounded-2xl text-cq-xs text-slate-900 font-bold overflow-auto max-h-[200px] custom-scrollbar">
+ <pre className="p-3 bg-slate-50 border border-slate-100 rounded-xl text-cq-xs text-slate-900 font-bold overflow-auto max-h-[180px] custom-scrollbar">
 								{log.new_data
 									? JSON.stringify(log.new_data, null, 2)
 									: "/* NO CHANGE DATA */"}
@@ -187,7 +187,7 @@ export default function AuditLogDrawer({ log, onClose }: AuditLogDrawerProps) {
 						<h4 className="text-cq-xs font-black uppercase tracking-widest text-slate-400">
 							Contextual Metadata
 						</h4>
-						<pre className="p-5 bg-blue-50/50 border border-blue-100 rounded-2xl text-cq-xs text-blue-900 italic overflow-auto">
+ <pre className="p-3 bg-blue-50/50 border border-blue-100 rounded-xl text-cq-xs text-blue-900 italic overflow-auto">
 							{JSON.stringify(log.metadata, null, 2)}
 						</pre>
 					</div>

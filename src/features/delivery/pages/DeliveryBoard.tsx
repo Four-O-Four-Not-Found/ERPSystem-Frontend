@@ -152,11 +152,11 @@ export default function DeliveryBoard() {
 					title="Logistics Overview"
 					subtitle="Cross-Border Fulfillment Governance"
 					actions={
-						<div className="flex bg-white p-1 rounded-2xl gap-1 border border-slate-100 shadow-sm transition-all duration-300">
+						<div className="flex bg-white p-1 rounded-xl gap-1 border border-slate-100 shadow-sm transition-all duration-300">
 							<button
 								onClick={() => setActiveView("sales")}
 								className={cn(
-									"flex items-center gap-2 px-3 sm:px-6 py-2 rounded-xl text-[9px] sm:text-[10px] font-black uppercase tracking-widest transition-all",
+									"flex items-center gap-2 px-3 sm:px-5 py-2 rounded-lg text-[9px] sm:text-[10px] font-black uppercase tracking-widest transition-all",
 									activeView === "sales"
 										? "bg-slate-900 text-white"
 										: "text-slate-400 hover:text-slate-600",
@@ -168,7 +168,7 @@ export default function DeliveryBoard() {
 							<button
 								onClick={() => setActiveView("procurement")}
 								className={cn(
-									"flex items-center gap-2 px-3 sm:px-6 py-2 rounded-xl text-[9px] sm:text-[10px] font-black uppercase tracking-widest transition-all",
+									"flex items-center gap-2 px-3 sm:px-5 py-2 rounded-lg text-[9px] sm:text-[10px] font-black uppercase tracking-widest transition-all",
 									activeView === "procurement"
 										? "bg-slate-900 text-white"
 										: "text-slate-400 hover:text-slate-600",
@@ -188,18 +188,18 @@ export default function DeliveryBoard() {
 					searchPlaceholder="Filter logistics chain..."
 				/>
 
-				<div className="mt-8 flex-1 overflow-hidden min-h-0">
+				<div className="mt-4 flex-1 overflow-hidden min-h-0">
 					<Tabs
 						defaultValue="pending"
 						className="h-full flex flex-col bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm"
 					>
-						<div className="p-6 border-b border-slate-50 flex items-center justify-between shrink-0">
+						<div className="p-3 border-b border-slate-50 flex items-center justify-between shrink-0">
 							<TabsList className="bg-slate-50 p-1 rounded-lg">
 								{COLUMNS.map((col) => (
 									<TabsTrigger
 										key={col.id}
 										value={col.id}
-										className="px-6 py-2 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm"
+										className="px-4 py-2 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm"
 									>
 										<div className="flex items-center gap-2">
 											<col.icon size={12} className={col.color} />
@@ -281,19 +281,19 @@ export default function DeliveryBoard() {
 					</Tabs>
 				</div>
 
-				<RightDrawer
+					<RightDrawer
 					isOpen={!!selectedItem}
 					onClose={() => setSelectedItem(null)}
 					title={selectedItem?.id || "Shipment Detail"}
 					description="Delivery Logistics Context"
 					footer={
-						<div className="flex gap-3 w-full">
-							<div className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-[10px] font-black uppercase text-slate-500">
+						<div className="flex gap-2 w-full">
+							<div className="flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[10px] font-black uppercase text-slate-500">
 								Driver assignment not available in current API
 							</div>
 							<B.Button
 								variant="primary"
-								className="flex-1 py-3 text-[10px] font-black uppercase"
+								className="flex-1 py-2.5 text-[10px] font-black uppercase"
 							>
 								Print Pass
 							</B.Button>
@@ -301,8 +301,8 @@ export default function DeliveryBoard() {
 					}
 				>
 					{selectedItem && (
-						<div className="space-y-6">
-							<div className="p-6 bg-slate-50 rounded-xl border border-slate-100 flex items-center gap-4">
+						<div className="space-y-4">
+							<div className="p-4 bg-slate-50 rounded-lg border border-slate-100 flex items-center gap-3">
 								<div>
 									<h3 className="text-xs font-black text-slate-900 uppercase tracking-tight truncate max-w-[200px]">
 										{selectedItem.customer}
@@ -324,20 +324,20 @@ export default function DeliveryBoard() {
 								</div>
 							</div>
 
-							<div className="flex gap-4">
+							<div className="flex gap-3">
 								<a 
 									href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(selectedItem.address)}`}
 									target="_blank"
 									rel="noopener noreferrer"
-									className="flex-1 flex items-center justify-center gap-2 py-3 bg-blue-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-blue-500/20 hover:bg-blue-700 transition-all"
+									className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-blue-600 text-white rounded-lg text-[10px] font-black uppercase tracking-widest shadow-lg shadow-blue-500/20 hover:bg-blue-700 transition-all"
 								>
 									<Navigation size={14} />
 									Get Directions
 								</a>
 							</div>
 
-							<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-								<div className="p-4 bg-white border border-slate-100 rounded-lg">
+							<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+								<div className="p-3 bg-white border border-slate-100 rounded-lg">
 									<span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">
 										Distance
 									</span>
@@ -348,7 +348,7 @@ export default function DeliveryBoard() {
 											: "N/A"}
 									</div>
 								</div>
-								<div className="p-4 bg-white border border-slate-100 rounded-lg">
+								<div className="p-3 bg-white border border-slate-100 rounded-lg">
 									<span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">
 										Gas Market Price
 									</span>
@@ -359,7 +359,7 @@ export default function DeliveryBoard() {
 											: "62.40 PHP/L"}
 									</div>
 								</div>
-								<div className="p-4 bg-white border border-slate-100 rounded-lg">
+								<div className="p-3 bg-white border border-slate-100 rounded-lg">
 									<span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">
 										Assigned Agent
 									</span>
@@ -368,7 +368,7 @@ export default function DeliveryBoard() {
 										{selectedItem.driver || "Unassigned"}
 									</div>
 								</div>
-								<div className="p-4 bg-white border border-slate-100 rounded-lg">
+								<div className="p-3 bg-white border border-slate-100 rounded-lg">
 									<span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">
 										Contact Detail
 									</span>
@@ -377,7 +377,7 @@ export default function DeliveryBoard() {
 										{selectedItem.phone || "N/A"}
 									</div>
 								</div>
-								<div className="p-4 bg-white border border-slate-100 rounded-lg col-span-2">
+								<div className="p-3 bg-white border border-slate-100 rounded-lg col-span-2">
 									<span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">
 										Preferred Window
 									</span>

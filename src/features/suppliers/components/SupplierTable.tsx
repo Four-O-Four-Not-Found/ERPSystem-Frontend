@@ -43,7 +43,7 @@ export default function SupplierTable({
       accessorKey: "status",
       sortable: true,
       cell: ({ row }: { row: Supplier }) => (
-        <Badge variant={row.status === "active" ? "success" : "default"} className="h-5 px-2 text-[9px] font-black uppercase tracking-widest">
+        <Badge variant={row.status === "active" ? "success" : "default"} className="h-4 px-2 text-[9px] font-black uppercase tracking-widest">
           {row.status}
         </Badge>
       )
@@ -82,7 +82,7 @@ export default function SupplierTable({
       variant="primary"
       size="sm"
       onClick={onOnboardClick}
-      className="h-9 px-4 text-[10px] shadow-sm uppercase font-black tracking-widest"
+      className="h-9 px-3.5 text-[10px] shadow-sm uppercase font-black tracking-widest"
     >
       <Plus size={14} />
       Onboard Vendor

@@ -36,27 +36,27 @@ export default function RestockModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-300">
-      <div className="w-full max-w-lg rounded-xl bg-white p-8 shadow-2xl shadow-slate-200/50 animate-in zoom-in-95 duration-300">
-        <div className="mb-8 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-[1.25rem] bg-blue-50 text-blue-600">
-              <ShoppingBag size={24} />
+    <div className="fixed inset-0 z-[60] flex items-center justify-center p-3 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-300">
+      <div className="w-full max-w-lg rounded-lg bg-white p-5 shadow-2xl shadow-slate-200/50 animate-in zoom-in-95 duration-300">
+        <div className="mb-5 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+              <ShoppingBag size={20} />
             </div>
             <div>
-              <h2 className="text-xl font-black text-slate-900 leading-none">Create Request Order</h2>
-              <p className="mt-1.5 text-xs font-bold text-slate-400 uppercase tracking-widest">Submit for Admin Approval</p>
+              <h2 className="text-base font-black text-slate-900 leading-none">Create Request Order</h2>
+              <p className="mt-1 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Submit for Admin Approval</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="rounded-2xl p-2 text-slate-400 transition-colors hover:bg-slate-50 hover:text-slate-900"
+            className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-50 hover:text-slate-900"
           >
-            <X size={20} />
+            <X size={18} />
           </button>
         </div>
 
-        <div className="mb-8 rounded-xl bg-slate-50 p-6 border border-slate-100">
+        <div className="mb-5 rounded-lg bg-slate-50 p-4 border border-slate-100">
             <div className="flex items-center justify-between gap-4">
                 <div>
                     <h3 className="text-sm font-bold text-slate-900">{product.product_name}</h3>
@@ -73,7 +73,7 @@ export default function RestockModal({
             </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">
               Select Target Supplier
@@ -81,7 +81,7 @@ export default function RestockModal({
             <select
               value={selectedSupplierId}
               onChange={(e) => setSelectedSupplierId(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-5 py-4 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-4 focus:ring-blue-400/5"
+              className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-400/5"
               required
             >
               <option value="">Choose a supplier...</option>
@@ -93,7 +93,7 @@ export default function RestockModal({
             </select>
           </div>
 
-          <div className="grid grid-cols-2 gap-6">
+          <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">
                 Requested Quantity
@@ -103,7 +103,7 @@ export default function RestockModal({
                   type="number"
                   value={quantity}
                   onChange={(e) => setQuantity(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-5 py-4 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-4 focus:ring-blue-400/5 placeholder:text-slate-300"
+                  className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-400/5 placeholder:text-slate-300"
                   required
                   min="1"
                 />
@@ -114,28 +114,28 @@ export default function RestockModal({
                 Unit Cost (Each)
               </label>
               <div className="relative">
-                <span className="absolute left-5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">₱</span>
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">₱</span>
                 <input
                   type="number"
                   step="0.01"
                   value={unitCost}
                   onChange={(e) => setUnitCost(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-white pl-10 pr-5 py-4 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-4 focus:ring-blue-400/5 placeholder:text-slate-300"
+                  className="w-full rounded-lg border border-slate-200 bg-white pl-9 pr-4 py-3 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-400/5 placeholder:text-slate-300"
                   required
                 />
               </div>
             </div>
           </div>
 
-          <div className="rounded-xl bg-blue-600 p-6 text-white shadow-xl shadow-blue-200/50 border border-blue-500/20">
+          <div className="rounded-lg bg-blue-600 p-4 text-white shadow-xl shadow-blue-200/50 border border-blue-500/20">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10">
-                    <Calculator size={20} />
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10">
+                    <Calculator size={18} />
                 </div>
                 <div>
                     <p className="text-[10px] font-bold text-white/60 uppercase tracking-widest">Procurement Value</p>
-                    <p className="text-2xl font-black text-white">₱ {totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
+                    <p className="text-xl font-black text-white">₱ {totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
                 </div>
               </div>
               <div className="h-10 w-[1px] bg-white/10 mx-2" />
@@ -151,7 +151,7 @@ export default function RestockModal({
 
           <button
             type="submit"
-            className="w-full rounded-xl bg-slate-900 py-5 text-sm font-black text-white shadow-xl shadow-slate-200 transition-all hover:bg-slate-800 hover:-translate-y-0.5 active:translate-y-0"
+            className="w-full rounded-lg bg-slate-900 py-4 text-sm font-black text-white shadow-xl shadow-slate-200 transition-all hover:bg-slate-800 hover:-translate-y-0.5 active:translate-y-0"
           >
             Submit Request Order
           </button>
