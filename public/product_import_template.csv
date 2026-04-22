@@ -1,0 +1,8 @@
+sku,product_name,category,price,unit_of_measure,warehouse_id,stocks,capacity
+SKU-ELEC-001,MacBook Pro M3,Electronics,1299.99,unit,1,50,100
+SKU-ELEC-002,iPhone 15 Pro,Electronics,999.00,unit,1,100,200
+SKU-FURN-001,Ergonomic Chair,Furniture,250.00,unit,2,30,50
+SKU-FURN-002,Standing Desk,Furniture,450.00,unit,2,20,40
+SKU-SOFT-001,Windows 11 Pro,Software,199.00,license,1,500,1000
+SKU-OFFI-001,Paper Ream A4,Office Supplies,5.50,pack,1,1000,5000
+SKU-OFFI-002,Gel Pen Black,Office Supplies,1.20,box,2,200,1000
