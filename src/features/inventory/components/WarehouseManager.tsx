@@ -48,7 +48,7 @@ interface WarehouseManagerProps {
 	onRestockSort: (key: string, direction: "asc" | "desc") => void;
 
 	// Handlers
-	openAddProduct: () => void;
+	openAddProduct: (warehouseId?: number) => void;
 	openEditProduct: (p: any) => void;
 	openRestockModal: (p: any) => void;
 	handleArchiveProduct: (id: number) => void;
@@ -293,7 +293,7 @@ export default function WarehouseManager({
 											}
 											onExportClick={onExportReport}
 											onImportClick={onImportCsv}
-											onAddClick={openAddProduct}
+											onAddClick={() => openAddProduct(selectedWarehouseId ? Number(selectedWarehouseId) : undefined)}
 											searchPlaceholder="Filter node resources..."
 										/>
 										<div className="flex items-center gap-4 ml-6 pl-6 border-l border-border">
@@ -360,7 +360,7 @@ export default function WarehouseManager({
 											onRestoreProduct={handleRestoreProduct}
 											onApproveProduct={handleApproveProduct}
 											onRejectProduct={handleRejectProduct}
-											onOpenAddModal={openAddProduct}
+											onOpenAddModal={() => openAddProduct(selectedWarehouseId ? Number(selectedWarehouseId) : undefined)}
 											onSelect={onSelectProduct}
 											loading={loading}
 										/>
