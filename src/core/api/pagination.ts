@@ -10,8 +10,18 @@ type BackendPaginatedResponse<T> = {
 };
 
 export function normalizePaginatedResponse<T>(
-  response: BackendPaginatedResponse<T> | T[],
+  response: BackendPaginatedResponse<T> | T[] | null | undefined,
 ): PaginatedResponse<T> {
+  if (!response) {
+    return {
+      data: [],
+      page_number: 1,
+      page_size: 0,
+      total_records: 0,
+      total_pages: 1,
+    };
+  }
+
   if (Array.isArray(response)) {
     return {
       data: response,

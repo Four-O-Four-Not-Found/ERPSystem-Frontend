@@ -1,5 +1,11 @@
 import { useState, useMemo } from "react";
-import { Pencil, Trash2, UserX, UserCog, Search, ArrowUpDown, Plus } from "lucide-react";
+import { Pencil, Trash2, UserX, UserCog, Search, ArrowUpDown, Plus, MoreVertical } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/app/components/ui/dropdown-menu";
 
 import { UsersTableProps } from "./UsersTable.types";
 
@@ -129,7 +135,7 @@ export default function UsersTable({
                   </button>
                 </th>
               ))}
-              <th className="px-8 py-4 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 text-right">Actions</th>
+              <th className="sticky right-0 z-20 bg-slate-50/95 px-8 py-4 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -173,26 +179,50 @@ export default function UsersTable({
                         {user.status}
                       </span>
                     </td>
-                    <td className="px-8 py-5">
-                      <div className="flex justify-end gap-2">
-                        <button
-                          onClick={() => onEdit(user)}
-                          className="flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-400 transition-all hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 active:scale-95"
-                        >
-                          <Pencil size={18} />
-                        </button>
-                        <button
-                          onClick={() => onStatusToggle(user)}
-                          className={`flex h-10 w-10 items-center justify-center rounded-2xl transition-all active:scale-95 ${isActive ? "bg-slate-100 text-slate-400 hover:bg-amber-50 hover:text-amber-600" : "bg-emerald-600 text-white shadow-lg shadow-emerald-200 hover:bg-emerald-700"}`}
-                        >
-                          {isActive ? <UserX size={18} /> : <UserCog size={18} />}
-                        </button>
-                        <button
-                          onClick={() => onDelete(user)}
-                          className="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-50 text-rose-400 transition-all hover:bg-rose-600 hover:text-white active:scale-95"
-                        >
-                          <Trash2 size={18} />
-                        </button>
+                    <td className="sticky right-0 z-10 bg-white dark:bg-[#0A1526] px-8 py-5">
+                      <div className="flex justify-end">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <button
+                              type="button"
+                              onClick={(e) => e.stopPropagation()}
+                              className="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 dark:hover:bg-[#0F1E36] transition-colors"
+                              aria-label="Row actions"
+                            >
+                              <MoreVertical size={16} />
+                            </button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="min-w-40">
+                            <DropdownMenuItem
+                              onSelect={(e) => {
+                                e.preventDefault();
+                                onEdit(user);
+                              }}
+                            >
+                              <Pencil className="size-4" />
+                              Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onSelect={(e) => {
+                                e.preventDefault();
+                                onStatusToggle(user);
+                              }}
+                            >
+                              {isActive ? <UserX className="size-4" /> : <UserCog className="size-4" />}
+                              {isActive ? "Deactivate" : "Activate"}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              variant="destructive"
+                              onSelect={(e) => {
+                                e.preventDefault();
+                                onDelete(user);
+                              }}
+                            >
+                              <Trash2 className="size-4" />
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </div>
                     </td>
                   </tr>

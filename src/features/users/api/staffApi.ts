@@ -82,13 +82,31 @@ export const staffApi = baseApi.injectEndpoints({
 				};
 			},
 			invalidatesTags: ["Staff"],
-		}),
+	}),
 		login: builder.mutation<any, any>({
-			query: (credentials: any) => ({
-				url: "auth/login",
-				method: "POST",
-				body: credentials,
-			}),
+			async queryFn(credentials, _api, _extraOptions, fetchWithBQ) {
+				const candidateRequests = [
+					{ url: "auth/login", method: "POST", body: credentials },
+					{ url: "staff/login", method: "POST", body: credentials },
+				];
+
+				let lastError: any = null;
+
+				for (const request of candidateRequests) {
+					const result = await fetchWithBQ(request);
+					if (!result.error) {
+						return { data: result.data as any };
+					}
+
+					lastError = result.error;
+					const status = Number((result.error as any)?.status);
+					if (status !== 404 && status !== 405) {
+						return { error: result.error as any };
+					}
+				}
+
+				return { error: lastError ?? { status: 500, data: { message: "Login failed." } } as any };
+			},
 		}),
 	}),
 });

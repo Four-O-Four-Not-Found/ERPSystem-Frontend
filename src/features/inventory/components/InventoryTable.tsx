@@ -147,8 +147,9 @@ export default function InventoryTable({
 		{
 			header: "Operations",
 			accessorKey: "actions",
+			stickyRight: true,
 			cell: ({ row }) => (
-				<div className="flex justify-end items-center gap-3">
+				<div className="flex justify-end items-center gap-2">
 					{!row.is_deleted ? (
 						<>
 							{(isAdmin || isInventoryManager) && (
@@ -160,6 +161,7 @@ export default function InventoryTable({
 										onOpenRestockModal(row);
 									}}
 									title="Request Order"
+									className="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 dark:hover:bg-[#0F1E36] transition-colors"
 								>
 									<ShoppingBag size={14} />
 								</IconButton>
@@ -172,6 +174,7 @@ export default function InventoryTable({
 									onOpenEditModal(row);
 								}}
 								title="Config Details"
+								className="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 dark:hover:bg-[#0F1E36] transition-colors"
 							>
 								<Pencil size={14} />
 							</IconButton>
@@ -184,6 +187,7 @@ export default function InventoryTable({
 										onDeleteProduct(row.product_id);
 									}}
 									title="Move to Archive"
+									className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-slate-100 dark:hover:bg-[#0F1E36] transition-colors"
 								>
 									<Trash2 size={14} />
 								</IconButton>
