@@ -60,6 +60,8 @@ function normalizeRole(value: unknown): UserRole | null {
 	if (typeof value !== "string") return null;
 	const normalized = value.trim().toLowerCase();
 	if (isUserRole(normalized)) return normalized;
+	if (normalized === "inventorymanager") return "inventory_manager";
+	if (normalized === "warehouse_staff") return "inventory_manager";
 	if (normalized === "driver") return "logistics";
 	return null;
 }
@@ -215,11 +217,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 				};
 			}
 
-			const matchedUser =
-				response && isUserRole(response.staff_type)
-					? response
-					: null;
-
 			const tokenPayload = decodeJwtPayload(bearerToken);
 			const decodedRole =
 				normalizeRole(tokenPayload?.role) ??
@@ -239,9 +236,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 						? tokenPayload.name
 						: normalizedUsername;
 
-			const resolvedRole =
-				(matchedUser ? normalizeRole(matchedUser.staff_type) : null) ??
-				decodedRole;
+			const apiRole =
+				normalizeRole(response.role ?? response.staff_type ?? response.user_role) ??
+				normalizeRole(response.Role);
+			const resolvedRole = apiRole ?? decodedRole;
 
 			if (!resolvedRole) {
 				console.error(
@@ -255,13 +253,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 			}
 
 			const nextUser: AuthUser = {
-				staff_id: matchedUser?.staff_id ?? decodedId,
+				staff_id: String(response.user_id ?? response.userId ?? response.staff_id ?? decodedId),
 				staff_type: resolvedRole,
-				email: matchedUser?.email ?? decodedEmail,
-				firstname:
-					matchedUser?.firstname ??
-					decodedName,
-				lastname: matchedUser?.lastname ?? "",
+				email: String(response.email ?? decodedEmail),
+				firstname: String(response.username ?? response.unique_name ?? decodedName),
+				lastname: "",
 			};
 
 			setMemoryToken(bearerToken);

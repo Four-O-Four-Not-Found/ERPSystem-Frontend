@@ -2,7 +2,7 @@ import { ApiError } from "./types";
 
 const BASE_URL =
   import.meta.env.VITE_API_URL ||
-  "https://waresense-fcfvgzhgfxf3evd3.eastasia-01.azurewebsites.net/api";
+  "https://waresensev2-fea9bxc7f5cuaqaz.eastasia-01.azurewebsites.net/api";
 
 async function handleResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {

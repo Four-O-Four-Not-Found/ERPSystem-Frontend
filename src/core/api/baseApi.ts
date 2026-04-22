@@ -83,7 +83,8 @@ export const baseApi = createApi({
 				if (refreshResult.data) {
 					// Success: store new token and retry original request
 					const data = refreshResult.data as any;
-					const newToken = data.token || data.Token;
+					const newToken =
+						data.token ?? data.access_token ?? data.accessToken ?? data.Token;
 					setMemoryToken(newToken);
 
 					// Retry original request with new token
