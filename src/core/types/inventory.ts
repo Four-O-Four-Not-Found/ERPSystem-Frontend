@@ -4,7 +4,7 @@ export interface Warehouse {
 	warehouse_id: number;
 	warehouse_name: string;
 	location_address: string;
-	manager_id: string | null;
+	manager_id: number | null;
 	is_active: boolean;
 	created_at?: string;
 }

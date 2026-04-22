@@ -21,6 +21,7 @@ interface InventoryModalsProps {
 	warehouseForm: Partial<Warehouse>;
 	setWarehouseForm: (f: any) => void;
 	handleSaveWarehouse: () => void;
+	managerOptions: Array<{ id: number; name: string }>;
 	
 	// Restock Modal
 	isRestockModalOpen: boolean;
@@ -49,6 +50,7 @@ export default function InventoryModals({
 	warehouseForm,
 	setWarehouseForm,
 	handleSaveWarehouse,
+	managerOptions,
 	isRestockModalOpen,
 	setIsRestockModalOpen,
 	restockTarget,
@@ -235,7 +237,29 @@ export default function InventoryModals({
 									location_address: e.target.value,
 								})
 							}
-						/>
+							/>
+						</div>
+					<div className="space-y-2">
+						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+							Assigned Manager
+						</label>
+						<select
+							className="w-full h-12 px-4 border border-slate-100 rounded-2xl bg-slate-50 text-[11px] font-black uppercase outline-none focus:border-blue-400 transition-colors"
+							value={warehouseForm.manager_id ?? ""}
+							onChange={(e: any) =>
+								setWarehouseForm({
+									...warehouseForm,
+									manager_id: e.target.value ? Number(e.target.value) : null,
+								})
+							}
+						>
+							<option value="">No manager assigned</option>
+							{managerOptions.map((manager) => (
+								<option key={manager.id} value={manager.id}>
+									{manager.name}
+								</option>
+							))}
+						</select>
 					</div>
 					<div className="p-5 bg-slate-50 border border-slate-100 rounded-2xl flex items-center justify-between">
 						<div>

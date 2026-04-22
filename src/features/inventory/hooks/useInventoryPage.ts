@@ -337,7 +337,9 @@ export function useInventoryPage() {
 	const managedWarehouses = useMemo(() => {
 		if (!warehousesData) return [];
 		if (!isInventoryManager) return warehousesData;
-		return warehousesData.filter((w) => w.manager_id === user?.staff_id);
+		const currentManagerId = Number(user?.staff_id);
+		if (Number.isNaN(currentManagerId)) return [];
+		return warehousesData.filter((w) => w.manager_id === currentManagerId);
 	}, [warehousesData, isInventoryManager, user?.staff_id]);
 
 	const managedValuations = useMemo(() => {

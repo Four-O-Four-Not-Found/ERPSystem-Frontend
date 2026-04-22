@@ -108,6 +108,7 @@ export default function WarehouseManager({
 	const selectedWarehouse = warehouses.find(
 		(w) => w.warehouse_id === Number(selectedWarehouseId),
 	);
+	const currentManagerId = Number(user?.staff_id);
 
 	return (
 		<div
@@ -259,7 +260,7 @@ export default function WarehouseManager({
 							<div className="flex gap-2 pr-2">
 								{(isAdmin ||
 									(isInventoryManager &&
-										selectedWarehouse?.manager_id === user?.staff_id)) && (
+										selectedWarehouse?.manager_id === currentManagerId)) && (
 									<B.Button
 										variant="secondary"
 										className="h-9 px-4 text-[10px]"
