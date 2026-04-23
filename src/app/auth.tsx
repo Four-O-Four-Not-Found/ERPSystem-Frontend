@@ -85,6 +85,17 @@ function decodeJwtPayload(token: string): Record<string, unknown> | null {
 	}
 }
 
+function isTokenExpired(token: string, skewSeconds = 30): boolean {
+	const payload = decodeJwtPayload(token);
+	const exp = payload?.exp;
+	if (typeof exp !== "number") {
+		return false;
+	}
+
+	const nowInSeconds = Math.floor(Date.now() / 1000);
+	return exp <= nowInSeconds + skewSeconds;
+}
+
 function isUserRole(value: unknown): value is UserRole {
 	return (
 		value === "admin" ||
@@ -128,10 +139,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	const [loginApi] = staffApi.useLoginMutation();
 	useEffect(() => {
 		const initAuth = async () => {
+			const storedAccessToken = window.localStorage.getItem(
+				"waresense-access-token",
+			);
 			const refreshToken = window.localStorage.getItem("waresense-refresh-token");
 			const storedUser = window.localStorage.getItem(AUTH_STORAGE_KEY);
 
-			if (refreshToken && storedUser) {
+			if (storedUser && storedAccessToken && !isTokenExpired(storedAccessToken)) {
+				setMemoryToken(storedAccessToken);
+				console.log("[Auth] Restored valid access token from local storage.");
+			} else if (refreshToken && storedUser) {
 				try {
 					// Attempt bootstrap refresh to restore session
 					const result = await fetch(`${API_BASE_URL}/staff/refresh`, {
@@ -169,7 +186,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 					}
 				} catch (error) {
 					console.error("[Auth] Bootstrap refresh network error:", error);
+					if (!storedAccessToken || isTokenExpired(storedAccessToken)) {
+						clearLocalAuthState();
+						setUser(null);
+					}
 				}
+			} else if (storedUser && storedAccessToken && isTokenExpired(storedAccessToken)) {
+				console.info(
+					"[Auth] Stored access token is expired and no refresh token is available.",
+				);
+				clearLocalAuthState();
+				setUser(null);
 			} else {
 				if (!hasLoggedNoSessionRestore) {
 					console.log("[Auth] No session found to restore.");
