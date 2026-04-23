@@ -100,7 +100,7 @@ export default function GlobalInventoryHub() {
 			!selectedWarehouseId &&
 			warehouses.length > 0
 		) {
-			setSelectedWarehouseId(Number(warehouses[0].warehouse_id));
+			setSelectedWarehouseId(warehouses[0].warehouse_id);
 		}
 	}, [searchParams, selectedWarehouseId, setSelectedWarehouseId, warehouses]);
 

@@ -110,12 +110,18 @@ export const financeApi = baseApi.injectEndpoints({
           page_size: pageSize,
         },
       }),
-      transformResponse: (response: any) =>
+        transformResponse: (response: any) =>
         normalizePaginatedResponse<Transaction>(
           (Array.isArray(response) ? response : []).map((transaction: any) => ({
             id: String(transaction.id),
-            type: String(transaction.type || '').toLowerCase() === 'sale' ? 'revenue' : 'expense',
-            description: `Order #${transaction.orderId}`,
+            type:
+              String(transaction.type || '').toLowerCase() === 'sale'
+                ? 'revenue'
+                : 'expense',
+            description:
+              String(transaction.type || '').toLowerCase() === 'expense'
+                ? 'Operational Expense'
+                : `Order #${transaction.orderId}`,
             amount: Number(transaction.amount ?? 0),
             total: Number(transaction.amount ?? 0),
             status: String(transaction.status || '').toLowerCase(),
@@ -135,7 +141,7 @@ export const financeApi = baseApi.injectEndpoints({
         (Array.isArray(response) ? response : []).map((expense: any) => ({
           id: String(expense.id),
           type: 'expense',
-          description: expense.description,
+          description: expense.description ?? 'Operational Expense',
           amount: Number(expense.amount ?? 0),
           total: Number(expense.amount ?? 0),
           status: 'approved',
@@ -144,11 +150,15 @@ export const financeApi = baseApi.injectEndpoints({
       providesTags: ['Finance'],
     }),
     createExpense: builder.mutation<Transaction, Partial<Transaction>>({
-      queryFn: async () => ({
-        error: {
-          status: 405,
-          data: { message: 'The backup API exposes read-only expense data.' },
-        } as any,
+      query: (expense: Partial<Transaction>) => ({
+        url: 'transactions/expense',
+        method: 'POST',
+        body: {
+          description: expense.description,
+          amount: expense.amount ?? 0,
+          status: expense.status ?? 'pending',
+          source: expense.orderId ?? null,
+        },
       }),
       invalidatesTags: ['Finance'],
     }),

@@ -20,8 +20,8 @@ import RightDrawer from "../../../app/components/ui/RightDrawer";
 interface WarehouseManagerProps {
 	initialSubTab?: string;
 	warehouses: any[];
-	selectedWarehouseId: string | number | null;
-	setSelectedWarehouseId: (id: number | null) => void;
+	selectedWarehouseId: string | null;
+	setSelectedWarehouseId: (id: string | null) => void;
 	isAdmin: boolean;
 	isInventoryManager: boolean;
 	user: any;
@@ -50,13 +50,13 @@ interface WarehouseManagerProps {
 	onRestockSort: (key: string, direction: "asc" | "desc") => void;
 
 	// Handlers
-	openAddProduct: (warehouseId?: number) => void;
+	openAddProduct: (warehouseId?: string) => void;
 	openEditProduct: (p: any) => void;
 	openRestockModal: (p: any) => void;
-	handleArchiveProduct: (id: number) => void;
-	handleRestoreProduct: (id: number) => void;
-	handleApproveProduct: (id: number) => void;
-	handleRejectProduct: (id: number) => void;
+	handleArchiveProduct: (id: string) => void;
+	handleRestoreProduct: (id: string) => void;
+	handleApproveProduct: (id: string) => void;
+	handleRejectProduct: (id: string) => void;
 	handleApproveRestock: (id: string) => void;
 	handleRejectRestock: (id: string) => void;
 	handleDeliverRestock: (id: string) => void;
@@ -114,9 +114,9 @@ export default function WarehouseManager({
 	}, [initialSubTab]);
 
 	const selectedWarehouse = warehouses.find(
-		(w) => w.warehouse_id === Number(selectedWarehouseId),
+		(w) => w.warehouse_id === selectedWarehouseId,
 	);
-	const currentManagerId = Number(user?.staff_id);
+	const currentManagerId = user?.staff_id;
 
 	return (
 		<div
@@ -188,7 +188,7 @@ export default function WarehouseManager({
 							onClick={() => setSelectedWarehouseId(w.warehouse_id)}
 							className={cn(
 								"w-full p-3 rounded-xl flex items-center gap-3 transition-all text-left group",
-								Number(selectedWarehouseId) === w.warehouse_id
+								selectedWarehouseId === w.warehouse_id
 									? "bg-card shadow-sm border border-border"
 									: "hover:bg-muted/50",
 								isSidebarCollapsed && "justify-center p-2",
@@ -197,7 +197,7 @@ export default function WarehouseManager({
 							<div
 								className={cn(
 									"h-9 w-9 rounded-lg flex items-center justify-center transition-colors shrink-0",
-									Number(selectedWarehouseId) === w.warehouse_id
+									selectedWarehouseId === w.warehouse_id
 										? "bg-primary text-white shadow-lg shadow-primary/10"
 										: "bg-muted text-mutedForeground",
 								)}
@@ -209,7 +209,7 @@ export default function WarehouseManager({
 									<p
 										className={cn(
 											"text-xs font-black truncate uppercase tracking-tight",
-											Number(selectedWarehouseId) === w.warehouse_id
+											selectedWarehouseId === w.warehouse_id
 												? "text-foreground"
 												: "text-foreground/70",
 										)}
@@ -301,7 +301,7 @@ export default function WarehouseManager({
 											}
 											onExportClick={onExportReport}
 											onImportClick={onImportCsv}
-											onAddClick={() => openAddProduct(selectedWarehouseId ? Number(selectedWarehouseId) : undefined)}
+											onAddClick={() => openAddProduct(selectedWarehouseId || undefined)}
 											searchPlaceholder="Filter node resources..."
 										/>
 										<div className="flex items-center gap-4 ml-6 pl-6 border-l border-border">
@@ -368,7 +368,7 @@ export default function WarehouseManager({
 											onRestoreProduct={handleRestoreProduct}
 											onApproveProduct={handleApproveProduct}
 											onRejectProduct={handleRejectProduct}
-											onOpenAddModal={() => openAddProduct(selectedWarehouseId ? Number(selectedWarehouseId) : undefined)}
+											onOpenAddModal={() => openAddProduct(selectedWarehouseId || undefined)}
 											onSelect={onSelectProduct}
 											loading={loading}
 										/>
@@ -403,6 +403,21 @@ export default function WarehouseManager({
 												),
 											},
 											{
+												header: "Warehouse",
+												accessorKey: "warehouse_name",
+												sortable: true,
+												cell: ({ row }: any) => (
+													<div className="flex flex-col">
+														<span className="text-[10px] font-black text-foreground uppercase">
+															{row.warehouse_name || "N/A"}
+														</span>
+														<span className="text-[9px] font-bold text-mutedForeground font-mono tracking-tight">
+															ID: #{row.warehouse_id ?? "N/A"}
+														</span>
+													</div>
+												),
+											},
+											{
 												header: "Requested Resource",
 												accessorKey: "product.product_name",
 												sortable: true,
@@ -413,6 +428,9 @@ export default function WarehouseManager({
 														</span>
 														<span className="text-[9px] font-bold text-mutedForeground font-mono tracking-tight">
 															ID: #{row.product?.product_id}
+														</span>
+														<span className="text-[9px] font-bold text-mutedForeground font-mono tracking-tight">
+															Inventory: #{row.inventory_id ?? "N/A"}
 														</span>
 													</div>
 												),
@@ -729,6 +747,25 @@ export default function WarehouseManager({
 							</div>
 						</div>
 
+						<div className="grid grid-cols-2 gap-4">
+							<div className="p-4 bg-card border border-border rounded-xl">
+								<span className="text-[9px] font-black uppercase tracking-widest text-mutedForeground block mb-1">
+									Inventory Ref
+								</span>
+								<span className="text-sm font-black text-foreground font-mono">
+									#{selectedRestock.inventory_id ?? selectedRestock.inventoryId ?? "N/A"}
+								</span>
+							</div>
+							<div className="p-4 bg-card border border-border rounded-xl">
+								<span className="text-[9px] font-black uppercase tracking-widest text-mutedForeground block mb-1">
+									Warehouse Ref
+								</span>
+								<span className="text-sm font-black text-foreground font-mono">
+									#{selectedRestock.warehouse_id ?? selectedRestock.warehouseId ?? "N/A"}
+								</span>
+							</div>
+						</div>
+
 						<div className="space-y-4">
 							<h5 className="text-[10px] font-black uppercase tracking-widest text-mutedForeground">
 								Logistics Context
@@ -738,6 +775,24 @@ export default function WarehouseManager({
 									<span className="font-bold text-mutedForeground uppercase">Supplier</span>
 									<span className="font-black text-foreground uppercase text-right">
 										{selectedRestock.supplier?.supplier_name}
+									</span>
+								</div>
+								<div className="flex justify-between items-center text-[11px]">
+									<span className="font-bold text-mutedForeground uppercase">Product</span>
+									<span className="font-black text-foreground uppercase text-right">
+										{selectedRestock.product?.product_name ?? "Unknown Product"}
+									</span>
+								</div>
+								<div className="flex justify-between items-center text-[11px]">
+									<span className="font-bold text-mutedForeground uppercase">Inventory ID</span>
+									<span className="font-black text-foreground uppercase text-right font-mono">
+										#{selectedRestock.inventory_id ?? selectedRestock.inventoryId ?? "N/A"}
+									</span>
+								</div>
+								<div className="flex justify-between items-center text-[11px]">
+									<span className="font-bold text-mutedForeground uppercase">Warehouse ID</span>
+									<span className="font-black text-foreground uppercase text-right font-mono">
+										#{selectedRestock.warehouse_id ?? selectedRestock.warehouseId ?? "N/A"}
 									</span>
 								</div>
 								<div className="flex justify-between items-center text-[11px]">
@@ -790,6 +845,19 @@ export default function WarehouseManager({
 									className="w-full py-4 text-[10px] font-black uppercase tracking-[0.2em]"
 								>
 									Mark_ As_ Received
+								</B.Button>
+							)}
+
+							{isAdmin && selectedRestock.status !== "received" && (
+								<B.Button
+									variant="secondary"
+									onClick={() => {
+										handleApproveRestock(selectedRestock.request_id);
+										setSelectedRestock(null);
+									}}
+									className="w-full py-4 text-[10px] font-black uppercase tracking-[0.2em]"
+								>
+									Admin_ Approve Now
 								</B.Button>
 							)}
 							

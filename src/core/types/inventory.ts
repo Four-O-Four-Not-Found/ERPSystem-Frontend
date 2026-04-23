@@ -1,7 +1,7 @@
 export type ProductStatus = "in_stock" | "low" | "out";
 
 export interface Warehouse {
-	warehouse_id: number;
+	warehouse_id: string;
 	warehouse_name: string;
 	location_address: string;
 	manager_id: string | null;
@@ -12,9 +12,9 @@ export interface Warehouse {
 }
 
 export interface InventoryLevel {
-	inventory_level_id: number;
-	product_id: number;
-	warehouse_id: number;
+	inventory_level_id: string;
+	product_id: string;
+	warehouse_id: string;
 	quantity: number;
 	location_aisle: string;
 	stock_minimum: number;
@@ -26,14 +26,14 @@ export interface InventoryLevel {
 }
 
 export interface Product {
-	product_id: number;
+	product_id: string;
 	product_name: string;
 	category: string;
 	unit_of_measure: string;
 	weight_kg: number;
 	price: number;
 	added_by: string;
-	supplier_id: number | null;
+	supplier_id: string | null;
 	status: "approved" | "archived";
 	created_at?: string;
 	is_deleted: boolean;
@@ -53,9 +53,9 @@ export interface ProductView extends Product {
 }
 
 export interface InventoryHistoryEntry {
-	transaction_id: number;
-	product_id: number;
-	warehouse_id: number;
+	transaction_id: string;
+	product_id: string;
+	warehouse_id: string;
 	transaction_type: string; // sale, restock, void_return, manual_adjustment, transfer_out, transfer_in
 	quantity_change: number;
 	reference_id: string | null;
@@ -67,15 +67,15 @@ export interface InventoryHistoryEntry {
 	order_id?: string;
 	order_type?: string;
 	quantity?: number;
-	delivery_info_id?: number | null;
+	delivery_info_id?: string | null;
 	is_deleted?: boolean;
 }
 
 export interface InventoryRecord {
-	inventory_id: number;
-	warehouse_id: number;
+	inventory_id: string;
+	warehouse_id: string;
 	warehouse_name: string;
-	product_id: number;
+	product_id: string;
 	product_name: string;
 	quantity: number;
 	capacity: number;
@@ -85,10 +85,10 @@ export interface InventoryRecord {
 
 export interface RestockRequest {
 	request_id: string;
-	inventory_id?: number;
-	product_id: number;
-	warehouse_id: number;
-	supplier_id: number;
+	inventory_id?: string;
+	product_id: string;
+	warehouse_id: string;
+	supplier_id: string;
 	quantity: number;
 	amount: number;
 	notes: string;

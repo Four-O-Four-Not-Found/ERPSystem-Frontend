@@ -1,4 +1,4 @@
-import { Package, Pencil, Trash2, ShoppingBag } from "lucide-react";
+import { Package, Pencil, Trash2, ShoppingBag, PlusCircle } from "lucide-react";
 import { ProductView, ProductStatus } from "../../../core/types/inventory";
 import { InventoryTableProps } from "./InventoryTable.types";
 import { DataTable, Column } from "../../../app/components/ui/DataTable";
@@ -139,6 +139,28 @@ export default function InventoryTable({
 					<Badge variant={getStatusColor(row.stock_status) as any}>
 						{getStatusLabel(row.stock_status)}
 					</Badge>
+				</div>
+			),
+		},
+		{
+			header: "Actions",
+			accessorKey: "actions",
+			responsiveHidden: true,
+			cell: ({ row }) => (
+				<div className="flex items-center gap-2">
+					{(isAdmin || isInventoryManager) && !row.is_deleted && (
+						<B.Button
+							variant="secondary"
+							className="h-9 px-3 text-[10px]"
+							onClick={(e: any) => {
+								e.stopPropagation();
+								onOpenRestockModal(row);
+							}}
+						>
+							<PlusCircle size={14} className="mr-2" />
+							Restock
+						</B.Button>
+					)}
 				</div>
 			),
 		},

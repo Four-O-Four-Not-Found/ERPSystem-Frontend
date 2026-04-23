@@ -80,6 +80,8 @@ export default function InventorySidebar({
 											</span>
 										</div>
 										<div className="mt-3 grid grid-cols-2 gap-2 text-xs text-gray-600">
+											<span>Inventory: {request.inventory_id ?? (request as any).inventoryId ?? "N/A"}</span>
+											<span>Warehouse: {request.warehouse_id ?? (request as any).warehouseId ?? "N/A"}</span>
 											<span>Quantity: {request.quantity}</span>
 											<span>
 												Amount: {((request.amount || 0) / 100).toFixed(2)}

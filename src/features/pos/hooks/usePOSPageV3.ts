@@ -36,6 +36,15 @@ export function usePOSPageV3() {
     const [selectedWarehouseId, setSelectedWarehouseId] = useState<number | null>(null);
 
     const products = productsData?.data || [];
+    const inventoryMap = useMemo(() => {
+        const map = new Map<number, any[]>();
+        (inventoryHealth || []).forEach((item: any) => {
+            const current = map.get(item.product_id) || [];
+            current.push(item);
+            map.set(item.product_id, current);
+        });
+        return map;
+    }, [inventoryHealth]);
 
     useEffect(() => {
         if (!selectedWarehouseId && warehousesData?.length) {
@@ -53,6 +62,35 @@ export function usePOSPageV3() {
         return Array.from(new Set(cats)) as string[];
     }, [products]);
 
+    const enrichedProducts = useMemo(() => {
+        return products.map((product: Product) => {
+            const inventoryLevels = (inventoryMap.get(product.product_id) || []).map((inventory: any) => ({
+                inventory_level_id: inventory.inventory_id,
+                product_id: inventory.product_id,
+                warehouse_id: inventory.warehouse_id,
+                quantity: inventory.quantity,
+                location_aisle: inventory.location_aisle || "N/A",
+                stock_minimum: inventory.stock_minimum || 5,
+                capacity: inventory.capacity,
+                created_at: inventory.created_at,
+                updated_at: inventory.created_at,
+                is_deleted: !!inventory.is_deleted,
+                warehouse: {
+                    warehouse_id: inventory.warehouse_id,
+                    warehouse_name: inventory.warehouse_name,
+                    location_address: inventory.warehouse_name,
+                    manager_id: null,
+                    is_active: true,
+                },
+            }));
+
+            return {
+                ...product,
+                inventory_levels: inventoryLevels,
+            };
+        });
+    }, [products, inventoryMap]);
+
     const productStocks = useMemo(() => {
         const stockMap: Record<number, number> = {};
         (inventoryHealth || []).forEach((item: any) => {
@@ -63,8 +101,13 @@ export function usePOSPageV3() {
 
     // Handlers
     const handleAddToCart = (product: Product, quantity: number = 1, warehouseId?: number, warehouseName?: string) => {
+        const selectedInventory = (inventoryMap.get(product.product_id) || []).find(
+            (inv: any) => !warehouseId || Number(inv.warehouse_id) === Number(warehouseId),
+        ) || (inventoryMap.get(product.product_id) || [])[0];
+
         dispatch(addToCartAction({
             product_id: product.product_id,
+            inventory_id: selectedInventory?.inventory_id,
             product_name: product.product_name,
             price: product.price,
             quantity: quantity,
@@ -144,7 +187,7 @@ export function usePOSPageV3() {
     };
 
     return {
-        products,
+        products: enrichedProducts,
         categories,
         cart,
         suspendedOrders,

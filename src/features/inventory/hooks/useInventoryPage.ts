@@ -64,7 +64,7 @@ export function useInventoryPage() {
 	const pageSize = 20;
 
 	// Hub Reorganization State
-	const [selectedWarehouseId, setSelectedWarehouseId] = useState<number | null>(
+	const [selectedWarehouseId, setSelectedWarehouseId] = useState<string | null>(
 		null,
 	);
 	const [showArchived, setShowArchived] = useState(false);
@@ -207,11 +207,11 @@ export function useInventoryPage() {
 			price: priceValue,
 			added_by: user?.staff_id || sanitizedForm.added_by,
 			supplier_id: sanitizedForm.supplier_id
-				? Number(sanitizedForm.supplier_id)
+				? (sanitizedForm.supplier_id)
 				: null,
 			unit_of_measure: sanitizedForm.unit_of_measure,
 			weight_kg: weightValue,
-			warehouse_id: Number(sanitizedForm.warehouse_id) || 1,
+			warehouse_id: sanitizedForm.warehouse_id || "",
 		};
 
 		try {
@@ -255,7 +255,7 @@ export function useInventoryPage() {
 
 				// Step 2: Create inventory record
 				await createInventory({
-					warehouseId: Number(productPayload.warehouse_id),
+					warehouseId: String(productPayload.warehouse_id),
 					productId: productId as any, // Cast to any to handle Guid strings
 					quantity: stocksValue,
 					capacity: capacityValue,
@@ -277,10 +277,10 @@ export function useInventoryPage() {
 	};
 
 	const handleRestock = async (data: {
-		supplierId: number;
+		supplierId: string;
 		quantity: number;
 		unitCost: number;
-		warehouseId?: number;
+		warehouseId?: string;
 		notes?: string;
 	}) => {
 		if (!restockTarget) return;
@@ -288,13 +288,20 @@ export function useInventoryPage() {
 			// Sanitize input data
 			const sanitizedData = sanitizeObject(data);
 			const isAdmin = user?.staff_type === "admin";
-			const inventoryId =
-				restockTarget.inventory_levels?.find(
-					(level) =>
-						!sanitizedData.warehouseId ||
-						Number(level.warehouse_id) === Number(sanitizedData.warehouseId),
-				)?.inventory_level_id ||
-				restockTarget.inventory_levels?.[0]?.inventory_level_id;
+			const resolvedWarehouseId =
+				sanitizedData.warehouseId ||
+				restockTarget.inventory_levels?.[0]?.warehouse_id ||
+				selectedWarehouseId ||
+				undefined;
+			const inventoryRecord = (healthData || []).find((entry: any) => {
+				const sameProduct =
+					entry.product_id === restockTarget.product_id;
+				const sameWarehouse =
+					!resolvedWarehouseId ||
+					entry.warehouse_id === resolvedWarehouseId;
+				return sameProduct && sameWarehouse;
+			});
+			const inventoryId = inventoryRecord?.inventory_id;
 
 			if (!inventoryId) {
 				toast.error("No inventory record is linked to this product yet.");
@@ -309,12 +316,9 @@ export function useInventoryPage() {
 
 			// Use the new request-approval workflow
 			await createRestockRequest({
-				inventory_id: Number(inventoryId),
+				inventory_id: inventoryId,
 				supplier_id: sanitizedData.supplierId,
-				warehouse_id:
-					selectedWarehouseId ||
-					restockTarget.inventory_levels?.[0]?.warehouse_id ||
-					1,
+				warehouse_id: resolvedWarehouseId || "",
 				quantity: sanitizedData.quantity,
 				amount: sanitizedData.quantity * sanitizedData.unitCost,
 				notes:
@@ -344,7 +348,7 @@ export function useInventoryPage() {
 		}
 	};
 
-	const handleArchiveProduct = async (id: number) => {
+	const handleArchiveProduct = async (id: string) => {
 		try {
 			await archiveProduct(id).unwrap();
 			toast.success("Product moved to archive");
@@ -353,20 +357,20 @@ export function useInventoryPage() {
 		}
 	};
 
-	const handleRestoreProduct = async (id: number) => {
+	const handleRestoreProduct = async (id: string) => {
 		toast.info("Restore is not available in the current API.");
 	};
 
-	const handleApproveProduct = async (id: number) => {
+	const handleApproveProduct = async (id: string) => {
 		toast.info("Product approval is not available in the current API.");
 	};
 
-	const handleRejectProduct = async (id: number) => {
+	const handleRejectProduct = async (id: string) => {
 		toast.info("Product rejection is not available in the current API.");
 	};
 
-	const openAddModal = (warehouseId?: number) => {
-		const resolvedWarehouseId = warehouseId || selectedWarehouseId || 1;
+	const openAddModal = (warehouseId?: string) => {
+		const resolvedWarehouseId = warehouseId || selectedWarehouseId || "";
 		setEditingTarget(null);
 		setProductForm({
 			...defaultProductForm,

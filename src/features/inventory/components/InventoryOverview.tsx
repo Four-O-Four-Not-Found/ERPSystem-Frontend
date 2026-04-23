@@ -17,7 +17,7 @@ interface InventoryOverviewProps {
 	inventoryHealth: any[];
 	warehouseValuations: any[];
 	warehouses: any[];
-	setSelectedWarehouseId: (id: number | null) => void;
+	setSelectedWarehouseId: (id: string | null) => void;
 	setActiveTab: (tab: string) => void;
 	onOpenAddWarehouse: () => void;
 	isAdmin: boolean;

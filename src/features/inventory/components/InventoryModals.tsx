@@ -16,7 +16,7 @@ interface InventoryModalsProps {
 	editingTarget: boolean | any;
 	handleSaveProduct: () => void;
 	warehouses: Warehouse[];
-	catalogProducts: ProductView[];
+	catalogProducts: any[];
 
 	// Warehouse Modal
 	isWarehouseModalOpen: boolean;
@@ -24,7 +24,7 @@ interface InventoryModalsProps {
 	warehouseForm: Partial<Warehouse>;
 	setWarehouseForm: (form: Partial<Warehouse>) => void;
 	handleSaveWarehouse: () => Promise<void>;
-	managerOptions: Array<{ id: string | number; name: string }>;
+	managerOptions: Array<{ id: string; name: string }>;
 
 	// Restock Modal
 	isRestockModalOpen: boolean;

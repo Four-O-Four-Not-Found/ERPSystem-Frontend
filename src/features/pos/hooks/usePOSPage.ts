@@ -26,11 +26,9 @@ export function usePOSPage() {
 	const { data: productsData, isLoading: inventoryLoading } =
 		useGetProductsQuery({ pageNumber: 1, pageSize: 200 });
 	const { data: warehousesData } = useGetWarehousesQuery();
+	const { data: inventoryRecords } = useGetInventoryHealthQuery();
 	const { data: historyData, isLoading: historyLoading } =
 		useGetTransactionHistoryQuery({ pageNumber: 1, pageSize: 20 });
-	const { data: inventoryHealth } = useGetInventoryHealthQuery(
-		selectedWarehouseId || undefined,
-	);
 	const { cart, loading: posLoading } = useAppSelector((state) => state.pos);
 	const { taxConfiguration } = useAppSelector((state) => state.finance);
 
@@ -65,11 +63,13 @@ export function usePOSPage() {
 
 	const inventoryMap = useMemo(() => {
 		const map = new Map<number, any>();
-		(inventoryHealth || []).forEach((item) => {
-			map.set(item.product_id, item);
+		(inventoryRecords || []).forEach((item) => {
+			const current = map.get(item.product_id) || [];
+			current.push(item);
+			map.set(item.product_id, current);
 		});
 		return map;
-	}, [inventoryHealth]);
+	}, [inventoryRecords]);
 	const tax = Math.round(
 		subtotal * ((taxConfiguration?.percentage || 0) / 100),
 	);
@@ -89,6 +89,35 @@ export function usePOSPage() {
 		});
 	}, [products, searchQuery, selectedCategory]);
 
+	const enrichedProducts = useMemo(() => {
+		return filteredProducts.map((product: Product) => {
+			const inventoryLevels = (inventoryMap.get(product.product_id) || []).map((inventory: any) => ({
+				inventory_level_id: inventory.inventory_id,
+				product_id: inventory.product_id,
+				warehouse_id: inventory.warehouse_id,
+				quantity: inventory.quantity,
+				location_aisle: inventory.location_aisle || "N/A",
+				stock_minimum: inventory.stock_minimum || 5,
+				capacity: inventory.capacity,
+				created_at: inventory.created_at,
+				updated_at: inventory.created_at,
+				is_deleted: !!inventory.is_deleted,
+				warehouse: {
+					warehouse_id: inventory.warehouse_id,
+					warehouse_name: inventory.warehouse_name,
+					location_address: inventory.warehouse_name,
+					manager_id: null,
+					is_active: true,
+				},
+			}));
+
+			return {
+				...product,
+				inventory_levels: inventoryLevels,
+			};
+		});
+	}, [filteredProducts, inventoryMap]);
+
 	const categories = useMemo(
 		() => [
 			"All",
@@ -99,26 +128,40 @@ export function usePOSPage() {
 
 	// Handlers
 	const handleAddToCart = (product: Product) => {
+		const selectedInventory = (inventoryMap.get(product.product_id) || []).find(
+			(inv: any) => !selectedWarehouseId || Number(inv.warehouse_id) === Number(selectedWarehouseId),
+		) || (inventoryMap.get(product.product_id) || [])[0];
+		const inventoryId = selectedInventory?.inventory_id;
 		const available = getAvailableStocks(product.product_id);
 		if (available <= 0) {
 			toast.error("Item out of stock!");
+			return;
+		}
+		if (!inventoryId) {
+			toast.error("No inventory item is linked to this product.");
 			return;
 		}
 
 		dispatch(
 			addToCartAction({
 				product_id: product.product_id,
-				inventory_id: inventory.inventory_id,
+				inventory_id: inventoryId,
 				product_name: product.product_name,
 				price: product.price,
 				quantity: 1,
-				warehouse_id: selectedWarehouseId || 1,
+				warehouse_id: Number(selectedInventory?.warehouse_id || selectedWarehouseId || 1),
+				warehouse_name: selectedInventory?.warehouse_name,
 			}),
 		);
 	};
 
 	const getAvailableStocks = (productId: number) => {
-		const inventory = inventoryMap.get(productId);
+		const inventories = inventoryMap.get(productId) || [];
+		const inventory = inventories.find(
+			(inv: any) =>
+				!selectedWarehouseId ||
+				Number(inv.warehouse_id) === Number(selectedWarehouseId),
+		) || inventories[0];
 		const inCart = cart.find((i) => i.product_id === productId)?.quantity || 0;
 		return (inventory?.quantity || 0) - inCart;
 	};
@@ -232,7 +275,7 @@ export function usePOSPage() {
 	};
 
 	return {
-		products: filteredProducts,
+		products: enrichedProducts,
 		categories,
 		cart,
 		subtotal,

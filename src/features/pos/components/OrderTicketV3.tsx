@@ -52,6 +52,9 @@ export const OrderTicketV3: React.FC<OrderTicketV3Props> = ({
                                         <div className="line-clamp-1 text-xs font-bold text-slate-950">{item.product_name}</div>
                                         <div className="flex gap-2 text-[10px] font-medium text-slate-500">
                                             <span className="font-mono uppercase tracking-tighter">ID: #{item.product_id}</span>
+                                            <span className="rounded bg-slate-100 px-1 text-slate-600">
+                                                Inv: #{item.inventory_id}
+                                            </span>
                                             {item.warehouse_name && (
                                                 <span className="rounded bg-slate-100 px-1 text-slate-600">WH: {item.warehouse_name}</span>
                                             )}

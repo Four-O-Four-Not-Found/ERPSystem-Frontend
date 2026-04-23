@@ -63,6 +63,8 @@ export const ProductCatalogV3: React.FC<ProductCatalogV3Props> = ({
                     {filteredProducts.map((product) => {
                         const stock = productStocks[product.product_id] ?? 0;
                         const isOutOfStock = stock <= 0;
+                        const warehouseCount = product.inventory_levels?.length || 0;
+                        const hasMultipleWarehouses = warehouseCount > 1;
                         
                         return (
                             <S.ProductTile 
@@ -74,6 +76,20 @@ export const ProductCatalogV3: React.FC<ProductCatalogV3Props> = ({
                                 <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">{product.category}</div>
                                 <S.TileName>{product.product_name}</S.TileName>
                                 <S.TilePrice>PHP {(product.price / 100).toFixed(2)}</S.TilePrice>
+                                <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-[9px] font-bold uppercase tracking-[0.16em]">
+                                    <span className="rounded-full bg-slate-100 px-2 py-1 text-slate-600">
+                                        {stock} {product.unit_of_measure}
+                                    </span>
+                                    {hasMultipleWarehouses ? (
+                                        <span className="rounded-full bg-amber-100 px-2 py-1 text-amber-700">
+                                            {warehouseCount} warehouses
+                                        </span>
+                                    ) : (
+                                        <span className="rounded-full bg-emerald-100 px-2 py-1 text-emerald-700">
+                                            Single warehouse
+                                        </span>
+                                    )}
+                                </div>
                             </S.ProductTile>
                         );
                     })}

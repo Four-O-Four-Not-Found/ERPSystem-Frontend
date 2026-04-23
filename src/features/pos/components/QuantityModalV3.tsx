@@ -74,6 +74,11 @@ export const QuantityModalV3: React.FC<QuantityModalV3Props> = ({
         );
     };
 
+    const selectedInventory = availableWarehouses.find(
+        (w) => w.warehouse_id === selectedWarehouseId,
+    );
+    const warehouseCount = availableWarehouses.length;
+
     return (
         <Dialog open={!!product} onOpenChange={onClose}>
             <DialogContent className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 text-slate-950 sm:max-w-md">
@@ -87,6 +92,16 @@ export const QuantityModalV3: React.FC<QuantityModalV3Props> = ({
                     <p className="mt-1 text-xs font-bold uppercase tracking-widest text-slate-500">
                         {product.product_name}
                     </p>
+                    <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[9px] font-black uppercase tracking-[0.16em]">
+                        <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-600">
+                            {warehouseCount} warehouse{warehouseCount === 1 ? "" : "s"}
+                        </span>
+                        {selectedInventory && (
+                            <span className="rounded-full bg-emerald-100 px-3 py-1 text-emerald-700">
+                                Inventory ID #{selectedInventory.inventory_level_id}
+                            </span>
+                        )}
+                    </div>
                 </DialogHeader>
 
                 <div className="flex flex-col items-center p-10">
@@ -143,6 +158,11 @@ export const QuantityModalV3: React.FC<QuantityModalV3Props> = ({
                                     </option>
                                 ))}
                             </select>
+                            {selectedInventory && (
+                                <p className="mt-3 text-center text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                                    Using inventory #{selectedInventory.inventory_level_id} from {selectedInventory.warehouse?.warehouse_name || `warehouse #${selectedInventory.warehouse_id}`}
+                                </p>
+                            )}
                         </div>
                     )}
                 </div>

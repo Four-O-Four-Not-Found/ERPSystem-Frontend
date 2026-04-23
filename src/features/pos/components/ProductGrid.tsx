@@ -38,6 +38,8 @@ export default function ProductGrid({
           {products.map(product => {
             const available = getAvailableStocks(product.product_id);
             const isOutOfStock = available <= 0;
+            const warehouseCount = product.inventory_levels?.length || 0;
+            const hasMultipleWarehouses = warehouseCount > 1;
             return (
               <tr 
                 key={product.product_id} 
@@ -52,6 +54,16 @@ export default function ProductGrid({
                   <td className="px-5 py-4">
                       <div className="text-[11px] font-bold text-slate-900 uppercase line-clamp-1">{product.product_name}</div>
                       <div className="text-[9px] font-black text-slate-400 uppercase mt-1 tracking-widest">{product.category}</div>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                          <span className="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-slate-600">
+                              {warehouseCount > 0 ? `${warehouseCount} warehouse${warehouseCount === 1 ? "" : "s"}` : "No inventory linked"}
+                          </span>
+                          {hasMultipleWarehouses && (
+                              <span className="rounded-full bg-amber-100 px-2 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-amber-700">
+                                  Choose inventory source
+                              </span>
+                          )}
+                      </div>
                   </td>
                   <td className="px-5 py-4 text-right">
                       <div className="text-[11px] font-black text-blue-600">₱{(product.price / 100).toFixed(2)}</div>

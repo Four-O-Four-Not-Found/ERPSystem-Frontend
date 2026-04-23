@@ -3,6 +3,9 @@ import { useEffect, useState } from "react";
 
 interface CartItem {
   product_id: number;
+  inventory_id?: number;
+  warehouse_id?: number;
+  warehouse_name?: string;
   product_name: string;
   price: number;
   quantity: number;
@@ -68,6 +71,22 @@ export default function CartSidebar({
                                 <td className="px-5 py-3">
                                     <div className="text-[10px] font-bold text-foreground uppercase truncate max-w-[120px]">{item.product_name}</div>
                                     <div className="text-[8px] font-black text-mutedForeground uppercase tracking-widest">ID: #{item.product_id}</div>
+                                    <div className="mt-1 flex flex-wrap gap-2">
+                                        {item.inventory_id && (
+                                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[8px] font-black uppercase tracking-[0.14em] text-slate-600">
+                                                Inv #{item.inventory_id}
+                                            </span>
+                                        )}
+                                        {item.warehouse_name ? (
+                                            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[8px] font-black uppercase tracking-[0.14em] text-emerald-700">
+                                                {item.warehouse_name}
+                                            </span>
+                                        ) : item.warehouse_id ? (
+                                            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[8px] font-black uppercase tracking-[0.14em] text-emerald-700">
+                                                WH #{item.warehouse_id}
+                                            </span>
+                                        ) : null}
+                                    </div>
                                 </td>
                                 <td className="px-5 py-3">
                                     <div className="flex items-center justify-center gap-2">
