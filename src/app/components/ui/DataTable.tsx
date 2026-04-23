@@ -12,7 +12,7 @@ import { Checkbox } from "./checkbox";
 
 const MotionTableRow = motion(S.TableRow);
 
-const resolveValue = (row: unknown, accessorKey: keyof unknown | string) => {
+const resolveValue = (row: any, accessorKey: any) => {
 	if (!row || typeof row !== "object") return undefined;
 
 	return String(accessorKey)
