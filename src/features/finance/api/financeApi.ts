@@ -61,7 +61,7 @@ export interface Transaction {
 export enum ExpenseRequestStatus {
 	Pending = 0,
 	Approved = 1,
-	Rejected = 2
+	Rejected = 2,
 }
 
 export interface ExpenseRequest {
@@ -166,12 +166,24 @@ export const financeApi = baseApi.injectEndpoints({
 					const typeValue = Number(transaction.type);
 					// Enforce strict type logic based on presence of IDs
 					let typeLabel: "revenue" | "refund" | "expense";
-					if (transaction.orderId && !transaction.purchaseOrderId && !transaction.expenseRequestId) {
+					if (
+						transaction.orderId &&
+						!transaction.purchaseOrderId &&
+						!transaction.expenseRequestId
+					) {
 						typeLabel = "revenue";
-					} else if (transaction.purchaseOrderId || transaction.expenseRequestId) {
+					} else if (
+						transaction.purchaseOrderId ||
+						transaction.expenseRequestId
+					) {
 						typeLabel = "expense";
 					} else {
-						typeLabel = typeValue === 0 ? "revenue" : typeValue === 1 ? "refund" : "expense";
+						typeLabel =
+							typeValue === 0
+								? "revenue"
+								: typeValue === 1
+									? "refund"
+									: "expense";
 					}
 
 					// Backend Enums: Completed = 0, Voided = 1
@@ -192,14 +204,19 @@ export const financeApi = baseApi.injectEndpoints({
 						created_at: transaction.createdAt || transaction.created_at,
 						updated_at: transaction.updatedAt || transaction.updated_at,
 						order_id: transaction.orderId || transaction.order_id,
-						handledBy: transaction.handledByUsername || transaction.handled_by_username,
+						handledBy:
+							transaction.handledByUsername || transaction.handled_by_username,
 						handled_by_id: transaction.handledById || transaction.handled_by_id,
 						amount_given: transaction.amount_given || transaction.AmountGiven,
-						change_amount: transaction.change_amount || transaction.ChangeAmount,
-						payment_method: transaction.payment_method || transaction.PaymentMethod,
+						change_amount:
+							transaction.change_amount || transaction.ChangeAmount,
+						payment_method:
+							transaction.payment_method || transaction.PaymentMethod,
 						items: transaction.items || transaction.Items || [],
-						expense_request_id: transaction.expenseRequestId || transaction.expense_request_id,
-						purchase_order_id: transaction.purchaseOrderId || transaction.purchase_order_id,
+						expense_request_id:
+							transaction.expenseRequestId || transaction.expense_request_id,
+						purchase_order_id:
+							transaction.purchaseOrderId || transaction.purchase_order_id,
 						is_archived: !!(transaction.isArchived || transaction.is_archived),
 					};
 				});
@@ -226,7 +243,7 @@ export const financeApi = baseApi.injectEndpoints({
 			transformResponse: (response: any) => {
 				const rawData = Array.isArray(response)
 					? response
-					: response.Data ?? response.data ?? response.items ?? [];
+					: (response.Data ?? response.data ?? response.items ?? []);
 
 				return rawData.map((expense: any) => ({
 					id: String(expense.id),
@@ -248,7 +265,7 @@ export const financeApi = baseApi.injectEndpoints({
 					description: expense.description,
 					amount: expense.amount ?? 0,
 					status: expense.status ?? "pending",
-					source: expense.orderId ?? null,
+					source: expense.order_id ?? null,
 				},
 			}),
 			invalidatesTags: ["Finance"],
