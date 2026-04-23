@@ -27,7 +27,7 @@ export default function ProductGrid({
       <table className="w-full text-left table-fixed">
         <thead className="bg-slate-50 border-b border-slate-100">
           <tr>
-            <th className="px-5 py-4 text-[9px] font-black uppercase tracking-widest text-slate-400 w-[15%]">SKU</th>
+            <th className="px-5 py-4 text-[9px] font-black uppercase tracking-widest text-slate-400 w-[15%]">ID</th>
             <th className="px-5 py-4 text-[9px] font-black uppercase tracking-widest text-slate-400">Product Name</th>
             <th className="px-5 py-4 text-[9px] font-black uppercase tracking-widest text-slate-400 w-[20%] text-right">Unit Price</th>
             <th className="px-5 py-4 text-[9px] font-black uppercase tracking-widest text-slate-400 w-[15%] text-right">Inventory</th>
@@ -47,7 +47,7 @@ export default function ProductGrid({
                 )}
               >
                   <td className="px-5 py-4">
-                      <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{product.sku}</div>
+                      <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">#{product.product_id}</div>
                   </td>
                   <td className="px-5 py-4">
                       <div className="text-[11px] font-bold text-slate-900 uppercase line-clamp-1">{product.product_name}</div>

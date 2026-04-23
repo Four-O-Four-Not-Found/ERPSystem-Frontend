@@ -72,7 +72,7 @@ export default function InventoryModals({
 				title={
 					productForm.product_id
 						? "Sync Resource Registry"
-						: "Initialize Resource SKU"
+						: "Initialize Resource Entry"
 				}
 				description="Register or modify high-priority assets in the global distributed ledger."
 				footer={
@@ -131,25 +131,7 @@ export default function InventoryModals({
 						</select>
 					</div>
 
-					<div className="grid grid-cols-2 gap-4">
-						<div className="space-y-2">
-							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-								Registry SKU
-							</label>
-							<B.Input
-								placeholder={editingTarget ? "SKU-XXXXXX" : "AUTO-GENERATED"}
-								value={productForm.sku}
-								readOnly={!editingTarget}
-								onChange={(e: any) =>
-									setProductForm({ ...productForm, sku: e.target.value })
-								}
-								className={
-									!editingTarget
-										? "bg-slate-100/50 cursor-not-allowed opacity-60"
-										: ""
-								}
-							/>
-						</div>
+					<div className="grid grid-cols-1">
 						<div className="space-y-2">
 							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
 								Unit Appraisal (Price)
@@ -357,7 +339,8 @@ export default function InventoryModals({
 				isOpen={isProductImportOpen}
 				onClose={() => setIsProductImportOpen(false)}
 				onUpload={handleProductCsvUpload}
-				title="Import Warehouse Inventory CSV"
+				title="Import Product Catalog"
+				description="Required Columns: product_name (or name), category, unit_of_measure, price. Optional: warehouse_id, stocks, capacity."
 				isUploading={isUploadingProducts}
 			/>
 		</>

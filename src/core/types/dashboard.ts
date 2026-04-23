@@ -18,7 +18,7 @@ export interface RecentTransactionPreview {
 }
 
 export interface LowStockAlert {
-  sku: string;
+  product_id: number;
   name: string;
   stock: number;
   min: number;

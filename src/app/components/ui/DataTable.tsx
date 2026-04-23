@@ -305,7 +305,7 @@ export function DataTable<T>({
 											const value = resolveValue(row, column.accessorKey);
 											const isNumericOrId =
 												typeof value === "number" ||
-												/id|sku|code|qty|quantity|amount|price|total|balance/i.test(
+												/id|code|qty|quantity|amount|price|total|balance/i.test(
 													column.accessorKey.toString(),
 												);
 

@@ -60,7 +60,7 @@ export default function RestockModal({
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                 <div>
                     <h3 className="text-sm font-bold text-slate-900">{product.product_name}</h3>
-                    <p className="text-[11px] font-bold text-slate-400 mt-0.5">{product.sku}</p>
+                    <p className="text-[11px] font-bold text-slate-400 mt-0.5">ID: #{product.product_id}</p>
                 </div>
                 <div className="text-right">
                     <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Current Stock</p>

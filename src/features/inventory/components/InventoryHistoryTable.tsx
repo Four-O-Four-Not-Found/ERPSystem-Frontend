@@ -66,7 +66,7 @@ export default function InventoryHistoryTable({
                         {entry.product?.product_name || `Product #${entry.product_id}`}
                        </span>
                        <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider whitespace-nowrap">
-                        {entry.product?.sku}
+                        ID: #{entry.product_id}
                        </span>
                     </div>
                   </td>

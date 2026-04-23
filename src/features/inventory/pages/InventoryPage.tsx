@@ -342,7 +342,7 @@ export default function GlobalInventoryHub() {
 				isOpen={!!selectedProduct}
 				onClose={() => setSelectedProduct(null)}
 				title="Resource Telemetry"
-				description={`${selectedProduct?.product_name || "Entity"} SKU: ${selectedProduct?.sku || "SYNC_NULL"}`}
+				description={`${selectedProduct?.product_name || "Entity"}`}
 			>
 				{selectedProduct && (
 					<div className="space-y-8">
@@ -354,7 +354,7 @@ export default function GlobalInventoryHub() {
 								{selectedProduct.product_name}
 							</h3>
 							<p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mt-2">
-								REGISTRY_SKU: {selectedProduct.sku}
+								REGISTRY_ID: #{selectedProduct.product_id}
 							</p>
 						</div>
 					</div>

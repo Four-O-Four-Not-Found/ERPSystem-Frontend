@@ -410,7 +410,7 @@ export default function WarehouseManager({
 															{row.product?.product_name || "Syncing..."}
 														</span>
 														<span className="text-[9px] font-bold text-mutedForeground font-mono tracking-tight">
-															{row.product?.sku}
+															ID: #{row.product?.product_id}
 														</span>
 													</div>
 												),
@@ -647,7 +647,7 @@ export default function WarehouseManager({
 															{row.product?.product_name}
 														</span>
 														<span className="text-[9px] font-bold text-slate-400 font-mono">
-															#{row.product?.sku}
+															ID: #{row.product?.product_id}
 														</span>
 													</div>
 												),

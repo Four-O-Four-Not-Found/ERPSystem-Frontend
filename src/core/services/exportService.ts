@@ -42,7 +42,7 @@ export const exportService = {
 
 		// Prepare Table Data
 		const tableData = products.map((p) => [
-			p.sku,
+			p.product_id,
 			p.product_name,
 			p.category,
 			p.stocks.toString(),
@@ -53,7 +53,7 @@ export const exportService = {
 		// Generate Table
 		autoTable(doc, {
 			startY: 65,
-			head: [["SKU", "Product Name", "Category", "Stocks", "Status", "Price"]],
+			head: [["ID", "Product Name", "Category", "Stocks", "Status", "Price"]],
 			body: tableData,
 		});
 

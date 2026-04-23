@@ -21,8 +21,7 @@ export const ProductCatalogV3: React.FC<ProductCatalogV3Props> = ({
 
     const filteredProducts = useMemo(() => {
         return products.filter((p) => {
-            const matchesSearch = p.product_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                                p.sku.toLowerCase().includes(searchQuery.toLowerCase());
+            const matchesSearch = p.product_name.toLowerCase().includes(searchQuery.toLowerCase());
             const matchesCategory = selectedCategory === 'all' || p.category?.toLowerCase() === selectedCategory.toLowerCase();
             return matchesSearch && matchesCategory;
         });
@@ -35,7 +34,7 @@ export const ProductCatalogV3: React.FC<ProductCatalogV3Props> = ({
                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
                     <input
                         type="text"
-                        placeholder="Search product name or SKU..."
+                        placeholder="Search product name..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="h-12 w-full rounded-xl border border-slate-300 bg-white/95 pl-12 pr-4 text-sm font-medium text-slate-900 outline-none transition-all focus:border-slate-900 focus:ring-4 focus:ring-slate-900/10"

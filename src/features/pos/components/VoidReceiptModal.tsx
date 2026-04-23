@@ -169,7 +169,7 @@ export default function VoidReceiptModal({
                         <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-50 text-slate-400"><Package size={20} /></div>
                         <div className="flex-1">
                           <div className="text-sm font-bold text-slate-900">{item.product_name}</div>
-                          <div className="text-[11px] font-medium text-slate-400">{item.sku}</div>
+                          <div className="text-[11px] font-medium text-slate-400">ID: #{item.product_id}</div>
                         </div>
                         <div className="flex items-center gap-1 rounded-xl border border-slate-100 p-1">
                           <button onClick={() => onSetEditData({...editData, items: editData.items.map((i:any) => i.product_id === item.product_id ? {...i, quantity: Math.max(1, i.quantity - 1)} : i)})} className="p-1 hover:bg-slate-50 text-slate-500"><Minus size={14} /></button>

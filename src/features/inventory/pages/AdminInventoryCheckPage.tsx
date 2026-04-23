@@ -48,7 +48,6 @@ export default function AdminInventoryCheckPage() {
 		{
 			id: "DIS-001",
 			item: "Industrial Pipe Fitting 20mm",
-			sku: "PIPE-20-FE",
 			systemQty: 840,
 			physicalQty: 835,
 			variance: -5,
@@ -58,7 +57,6 @@ export default function AdminInventoryCheckPage() {
 		{
 			id: "DIS-002",
 			item: "Galvanized Steel Bolt M12",
-			sku: "BOLT-M12-GS",
 			systemQty: 12,
 			physicalQty: 15,
 			variance: +3,
@@ -68,7 +66,6 @@ export default function AdminInventoryCheckPage() {
 		{
 			id: "DIS-003",
 			item: "Welding Rods E6013",
-			sku: "ROD-6013-5KG",
 			systemQty: 45,
 			physicalQty: 40,
 			variance: -5,
@@ -100,8 +97,7 @@ export default function AdminInventoryCheckPage() {
 
 	const filteredProducts = floorProducts.filter((product) => {
 		const matchesSearch =
-			product.product_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-			product.sku.toLowerCase().includes(searchQuery.toLowerCase());
+			product.product_name.toLowerCase().includes(searchQuery.toLowerCase());
 		const matchesStatus =
 			statusFilter === "all" || product.status === statusFilter;
 
@@ -159,11 +155,11 @@ export default function AdminInventoryCheckPage() {
 							isLoading={productsLoading}
 							columns={[
 								{
-									header: "SKU",
-									accessorKey: "sku",
+									header: "ID",
+									accessorKey: "product_id",
 									cell: ({ row }: any) => (
-										<span className="font-mono text-[10px] font-black text-slate-400">
-											{row.sku}
+										<span className="font-mono text-[10px] font-black text-slate-400 uppercase tracking-tighter">
+											#{row.product_id}
 										</span>
 									),
 								},
@@ -240,7 +236,7 @@ export default function AdminInventoryCheckPage() {
 								),
 							},
 							{ header: "Item", accessorKey: "item" },
-							{ header: "SKU", accessorKey: "sku" },
+							{ header: "ID", accessorKey: "id", cell: ({row}: any) => <span className="font-black text-slate-400">#{row.id}</span> },
 							{
 								header: "Variance",
 								accessorKey: "variance",
@@ -384,7 +380,7 @@ export default function AdminInventoryCheckPage() {
 								{selectedDiscrepancy.item}
 							</h3>
 							<p className="text-[10px] font-bold text-mutedForeground mt-2 uppercase tracking-widest">
-								SKU: {selectedDiscrepancy.sku}
+								ID: #{selectedDiscrepancy.id}
 							</p>
 						</GlassPanel>
 

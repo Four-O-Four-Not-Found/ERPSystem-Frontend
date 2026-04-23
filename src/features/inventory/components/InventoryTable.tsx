@@ -61,7 +61,7 @@ export default function InventoryTable({
 							{row.is_deleted && <Badge variant="secondary">Archived</Badge>}
 						</div>
 						<span className="text-[10px] text-mutedForeground font-bold uppercase tracking-widest mt-1.5 block">
-							{row.sku}
+							#{row.product_id}
 						</span>
 					</div>
 				</div>

@@ -7,7 +7,6 @@ interface ProductModalProps {
   editingTarget: Product | null;
   productForm: {
     product_id: string;
-    sku: string;
     product_name: string;
     category: string;
     stocks: string;
@@ -159,7 +158,7 @@ export default function ProductModal({
             </div>
             <div className="max-h-[68vh] overflow-y-auto px-4 py-4">
               <div className="space-y-4">
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid gap-4 md:grid-cols-1">
                   <label className="space-y-2">
                     <span className="text-sm font-medium text-slate-700">
                       Product ID
@@ -170,19 +169,6 @@ export default function ProductModal({
                       }
                       disabled
                       className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500"
-                    />
-                  </label>
-                  <label className="space-y-2">
-                    <span className="text-sm font-medium text-slate-700">
-                      SKU
-                    </span>
-                    <input
-                      value={productForm.sku}
-                      onChange={(e) =>
-                        onSetProductForm({ ...productForm, sku: e.target.value })
-                      }
-                      placeholder="HW-1020"
-                      className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-emerald-300 focus:ring-2 focus:ring-emerald-100"
                     />
                   </label>
                 </div>

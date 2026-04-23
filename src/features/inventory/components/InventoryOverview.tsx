@@ -137,7 +137,7 @@ export default function InventoryOverview({
 									<StandardDetailRow>
 										<span className="label">Resource Count</span>
 										<span className="value">
-											{valuation?.total_items ?? 0} SKU
+											{valuation?.total_items ?? 0} Items
 										</span>
 									</StandardDetailRow>
 								</div>
