@@ -6,7 +6,7 @@ import { cn } from "../../../app/components/ui/utils";
 interface ProductGridProps {
   products: Product[];
   onAddToCart: (product: Product) => void;
-  getAvailableStocks: (productId: number) => number;
+  getAvailableStocks: (productId: string) => number;
 }
 
 export default function ProductGrid({
@@ -27,7 +27,6 @@ export default function ProductGrid({
       <table className="w-full text-left table-fixed">
         <thead className="bg-slate-50 border-b border-slate-100">
           <tr>
-            <th className="px-5 py-4 text-[9px] font-black uppercase tracking-widest text-slate-400 w-[15%]">ID</th>
             <th className="px-5 py-4 text-[9px] font-black uppercase tracking-widest text-slate-400">Product Name</th>
             <th className="px-5 py-4 text-[9px] font-black uppercase tracking-widest text-slate-400 w-[20%] text-right">Unit Price</th>
             <th className="px-5 py-4 text-[9px] font-black uppercase tracking-widest text-slate-400 w-[15%] text-right">Inventory</th>
@@ -48,14 +47,11 @@ export default function ProductGrid({
                 )}
               >
                   <td className="px-5 py-4">
-                      <div className="text-[10px] font-black text-slate-400 uppercase tracking-widest">#{product.product_id}</div>
-                  </td>
-                  <td className="px-5 py-4">
                       <div className="text-[11px] font-bold text-slate-900 uppercase line-clamp-1">{product.product_name}</div>
                       <div className="text-[9px] font-black text-slate-400 uppercase mt-1 tracking-widest">{product.category}</div>
                       <div className="mt-2 flex flex-wrap gap-2">
                           <span className="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-slate-600">
-                              {inventory ? `WH #${inventory.warehouse_id}` : "No inventory linked"}
+                              {inventory ? `Warehouse Stocked` : "No inventory linked"}
                           </span>
                       </div>
                   </td>

@@ -88,7 +88,7 @@ export const QuantityModalV3: React.FC<QuantityModalV3Props> = ({
                     <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[9px] font-black uppercase tracking-[0.16em]">
                         {selectedInventory && (
                     <span className="rounded-full bg-emerald-100 px-3 py-1 text-emerald-700">
-                                Inventory ID #{selectedInventory.inventory_id}
+                                Inventory Linked
                     </span>
                         )}
                     </div>
@@ -135,7 +135,7 @@ export const QuantityModalV3: React.FC<QuantityModalV3Props> = ({
                     <div className="mt-6 w-full max-w-[240px] text-center">
                         {selectedInventory ? (
                             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
-                                Using inventory #{selectedInventory.inventory_id} from {selectedInventory.warehouse?.warehouse_name || `warehouse #${selectedInventory.warehouse_id}`}
+                                Sourced from {selectedInventory.warehouse?.warehouse_name || `linked warehouse`}
                             </p>
                         ) : (
                             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-rose-500">
