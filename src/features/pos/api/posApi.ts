@@ -20,30 +20,29 @@ export const posApi = baseApi.injectEndpoints({
 					normalizePaginatedResponse(response).data.map((order: any) => ({
 						order_id: String(order.id),
 						order_type:
-							String(order.orderType || "").toLowerCase() === "delivery"
+							String(order.order_type || "").toLowerCase() === "delivery"
 								? "delivery"
 								: "instore",
-						fulfillment_warehouse_id: String(order.fulfillmentWarehouseId ?? ""),
-						cashier_id: String(order.cashierId),
+						fulfillment_warehouse_id: String(order.fulfillment_warehouse_id ?? ""),
+						cashier_id: String(order.cashier_id),
 						subtotal: Number(order.subtotal ?? 0),
 						tax_amount: Number(order.tax ?? 0),
-						delivery_fee: 0,
-						total_amount: Number(order.totalAmount ?? 0),
-						is_void: !!order.isArchived,
-						date_time: order.createdAt,
-						created_at: order.createdAt,
-						updated_at: order.createdAt,
-						is_deleted: !!order.isArchived,
-						order_items: (order.orderItems || []).map(
+						delivery_fee: Number(order.delivery_fee ?? 0),
+						total_amount: Number(order.total_amount ?? 0),
+						is_void: !!order.is_archived,
+						date_time: order.created_at,
+						created_at: order.created_at,
+						updated_at: order.created_at,
+						is_deleted: !!order.is_archived,
+						order_items: (order.order_items || []).map(
 							(item: any, index: number) => ({
 								item_id: String(item.id || index),
-								order_id: String(order.id),
-								product_id: String(item.productId),
-								inventory_id: String(item.inventoryId),
-								warehouse_id: String(item.warehouseId),
+								inventory_id: String(item.inventory_id),
+								product_id: item.product_id ? String(item.product_id) : undefined,
+								product_name: item.product_name,
 								quantity: Number(item.quantity ?? 0),
-								unit_price: Number(item.unitPrice ?? 0),
-								line_total: Number(item.totalPrice ?? 0),
+								unit_price: Number(item.unit_price ?? 0),
+								line_total: Number(item.total_price ?? 0),
 							}),
 						),
 					})),
@@ -51,15 +50,13 @@ export const posApi = baseApi.injectEndpoints({
 			providesTags: ["POS"],
 		}),
 		createTransaction: builder.mutation<Order, Partial<Order>>({
-			query: (order: Partial<Order>) => ({
-				url: "orders",
-				method: "POST",
-				body: {
-					orderType: order.order_type === "delivery" ? "Delivery" : "InStore",
-					cashierId: order.cashier_id, // Send as string/Guid
+			query: (order: Partial<Order>) => {
+				const body = {
+					order_type: order.order_type === "delivery" ? "delivery" : "in_store",
+					cashier_id: order.cashier_id,
 					subtotal: order.subtotal ?? 0,
 					tax: order.tax_amount ?? 0,
-					totalAmount: order.total_amount ?? 0,
+					total_amount: order.total_amount ?? 0,
 					items: (order.order_items || []).map((item) => {
 						const inventoryId = String(item.inventory_id || "").trim();
 						const normalizedInventoryId = inventoryId.toLowerCase();
@@ -70,21 +67,27 @@ export const posApi = baseApi.injectEndpoints({
 							normalizedInventoryId === "00000000-0000-0000-0000-000000000000"
 						) {
 							throw new Error(
-								`Invalid inventory id for product ${item.product_id} in warehouse ${item.warehouse_id}.`,
+								`Invalid inventory id for product ${item.product_id ?? "unknown"} in warehouse ${item.warehouse_id ?? "unknown"}.`,
 							);
 						}
 
 						return {
-							productId: item.product_id,
-							warehouseId: item.warehouse_id,
-							inventoryId,
+							inventory_id: inventoryId,
 							quantity: item.quantity,
-							unitPrice: item.unit_price,
-							totalPrice: item.line_total ?? item.unit_price * item.quantity,
+							unit_price: item.unit_price,
+							total_price: item.line_total ?? item.unit_price * item.quantity,
 						};
 					}),
-				},
-			}),
+				};
+
+				console.log("FINAL ORDER BODY BEING SENT:", JSON.stringify(body, null, 2));
+
+				return {
+					url: "orders",
+					method: "POST",
+					body,
+				};
+			},
 			invalidatesTags: ["POS", "Inventory"],
 		}),
 		getOrderById: builder.query<Order, string>({
@@ -93,36 +96,35 @@ export const posApi = baseApi.injectEndpoints({
 				({
 					order_id: String(order.id),
 					order_type:
-						String(order.orderType || "").toLowerCase() === "delivery"
+						String(order.order_type || "").toLowerCase() === "delivery"
 							? "delivery"
 							: "instore",
 					payment_status:
-						String(order.paymentStatus || "").toLowerCase() === "pending"
+						String(order.payment_status || "").toLowerCase() === "pending"
 							? "pending"
-							: String(order.paymentStatus || "").toLowerCase() === "refunded"
+							: String(order.payment_status || "").toLowerCase() === "refunded"
 								? "refunded"
 								: "paid",
-					fulfillment_warehouse_id: String(order.fulfillmentWarehouseId ?? ""),
-					cashier_id: String(order.cashierId ?? ""),
-					cashier_name: order.cashierUsername ?? "Unknown",
+					fulfillment_warehouse_id: String(order.fulfillment_warehouse_id ?? ""),
+					cashier_id: String(order.cashier_id ?? ""),
+					cashier_name: order.cashier_name ?? "Unknown",
 					subtotal: Number(order.subtotal ?? 0),
 					tax_amount: Number(order.tax ?? 0),
-					delivery_fee: 0,
-					total_amount: Number(order.totalAmount ?? 0),
-					is_void: !!order.isArchived,
-					date_time: order.createdAt,
-					created_at: order.createdAt,
-					updated_at: order.createdAt,
-					is_deleted: !!order.isArchived,
-					order_items: (order.orderItems || []).map((item: any, index: number) => ({
+					delivery_fee: Number(order.delivery_fee ?? 0),
+					total_amount: Number(order.total_amount ?? 0),
+					is_void: !!order.is_archived,
+					date_time: order.created_at,
+					created_at: order.created_at,
+					updated_at: order.created_at,
+					is_deleted: !!order.is_archived,
+					order_items: (order.order_items || []).map((item: any, index: number) => ({
 						item_id: String(item.id || index),
-						order_id: String(order.id),
-						product_id: String(item.productId),
-						inventory_id: String(item.inventoryId),
-						warehouse_id: String(item.warehouseId),
+						inventory_id: String(item.inventory_id),
+						product_id: item.product_id ? String(item.product_id) : undefined,
+						product_name: item.product_name,
 						quantity: Number(item.quantity ?? 0),
-						unit_price: Number(item.unitPrice ?? 0),
-						line_total: Number(item.totalPrice ?? 0),
+						unit_price: Number(item.unit_price ?? 0),
+						line_total: Number(item.total_price ?? 0),
 					})),
 				}) as any,
 			providesTags: (result, error, id) => [{ type: "POS", id }],
