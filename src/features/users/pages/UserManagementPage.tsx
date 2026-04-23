@@ -28,6 +28,7 @@ type AttendanceEntry = {
 	activity: "Time In" | "Time Out";
 	staffId: string;
 	source: string;
+	status: "Late" | "On Time" | "Early Out" | "N/A";
 };
 
 type AttendanceSummary = {
@@ -67,6 +68,7 @@ export default function UserManagementPage() {
 
 	const [selectedUser, setSelectedUser] = useState<any>(null);
 	const [isImportOpen, setIsImportOpen] = useState(false);
+	const [attendanceDate, setAttendanceDate] = useState("");
 	const [uploadStaffCsv, { isLoading: isUploadingStaff }] =
 		useUploadStaffCsvMutation();
 
@@ -83,16 +85,34 @@ export default function UserManagementPage() {
 		})
 		.map((log) => {
 			const action = String(log.action || "").toUpperCase();
+			const timestamp = log.created_at;
+			const hour = new Date(timestamp).getHours();
+			const status =
+				action === "LOGIN"
+					? hour >= 9
+						? "Late"
+						: "On Time"
+					: hour < 17
+						? "Early Out"
+						: "N/A";
 			return {
-				timestamp: log.created_at,
+				timestamp,
 				activity: action === "LOGIN" ? "Time In" : "Time Out",
 				staffId: log.performed_by || "SYSTEM",
 				source: log.table_name || "Staff",
+				status,
 			} satisfies AttendanceEntry;
 		});
 
+	const filteredAttendanceEntries = attendanceDate
+		? attendanceEntries.filter(
+				(entry) =>
+					new Date(entry.timestamp).toISOString().slice(0, 10) === attendanceDate,
+			)
+		: attendanceEntries;
+
 	const attendanceSummary = useMemo(() => {
-		const ordered = [...attendanceEntries].sort(
+		const ordered = [...filteredAttendanceEntries].sort(
 			(a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
 		);
 
@@ -129,12 +149,47 @@ export default function UserManagementPage() {
 	}, [attendanceEntries]);
 
 	const latestAttendance = attendanceEntries[0];
-	const timeInCount = attendanceEntries.filter(
+	const timeInCount = filteredAttendanceEntries.filter(
 		(entry) => entry.activity === "Time In",
 	).length;
-	const timeOutCount = attendanceEntries.filter(
+	const timeOutCount = filteredAttendanceEntries.filter(
 		(entry) => entry.activity === "Time Out",
 	).length;
+	const lateCount = filteredAttendanceEntries.filter(
+		(entry) => entry.status === "Late",
+	).length;
+	const earlyOutCount = filteredAttendanceEntries.filter(
+		(entry) => entry.status === "Early Out",
+	).length;
+
+	const exportAttendanceCsv = () => {
+		const headers = [
+			"timestamp",
+			"activity",
+			"staffId",
+			"source",
+			"status",
+		];
+		const rows = filteredAttendanceEntries.map((entry) =>
+			[
+				entry.timestamp,
+				entry.activity,
+				entry.staffId,
+				entry.source,
+				entry.status,
+			].map((value) => `"${String(value).replace(/"/g, '""')}"`).join(","),
+		);
+		const csv = [headers.join(","), ...rows].join("\n");
+		const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+		const url = URL.createObjectURL(blob);
+		const anchor = document.createElement("a");
+		anchor.href = url;
+		anchor.download = `attendance-${attendanceDate || "all"}.csv`;
+		document.body.appendChild(anchor);
+		anchor.click();
+		anchor.remove();
+		URL.revokeObjectURL(url);
+	};
 
 	const handleOpenAddModal = () => {
 		setEditingUserId(null);
@@ -371,6 +426,39 @@ export default function UserManagementPage() {
 			icon: History,
 			content: (
 				<div className="h-full overflow-auto custom-scrollbar p-6 space-y-6">
+					<div className="flex flex-col gap-3 rounded-[1.5rem] border border-slate-200 bg-white p-4 shadow-[0_18px_44px_rgba(15,23,42,0.08)] lg:flex-row lg:items-center lg:justify-between">
+						<div className="space-y-1">
+							<div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
+								Attendance Filters
+							</div>
+							<div className="text-sm font-bold text-slate-950">
+								Focus the log to a single day or export the current view.
+							</div>
+						</div>
+						<div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+							<input
+								type="date"
+								value={attendanceDate}
+								onChange={(e) => setAttendanceDate(e.target.value)}
+								className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm font-medium text-slate-900 outline-none transition-all focus:border-primary/30 focus:bg-white"
+							/>
+							<B.Button
+								variant="outline"
+								onClick={() => setAttendanceDate("")}
+								className="h-11 px-4 text-[10px] font-black uppercase tracking-widest"
+							>
+								Clear Filter
+							</B.Button>
+							<B.Button
+								variant="primary"
+								onClick={exportAttendanceCsv}
+								className="h-11 px-4 text-[10px] font-black uppercase tracking-widest"
+							>
+								Export CSV
+							</B.Button>
+						</div>
+					</div>
+
 					<div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
 						<div className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)]">
 							<div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
@@ -407,15 +495,24 @@ export default function UserManagementPage() {
 						</div>
 						<div className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)]">
 							<div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
-								Latest Event
+								Late Check-ins
 							</div>
-							<div className="mt-2 text-lg font-black tracking-tight text-slate-950">
-								{latestAttendance ? latestAttendance.activity : "No events"}
+							<div className="mt-2 text-2xl font-black tracking-tight text-amber-600">
+								{lateCount}
 							</div>
 							<div className="mt-1 text-xs font-medium text-slate-500">
-								{latestAttendance
-									? `${latestAttendance.staffId} at ${new Date(latestAttendance.timestamp).toLocaleString()}`
-									: "Waiting for the first attendance event"}
+								Check-ins after 9:00 AM local time
+							</div>
+						</div>
+						<div className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)]">
+							<div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
+								Early Outs
+							</div>
+							<div className="mt-2 text-2xl font-black tracking-tight text-sky-700">
+								{earlyOutCount}
+							</div>
+							<div className="mt-1 text-xs font-medium text-slate-500">
+								Logout before 5:00 PM local time
 							</div>
 						</div>
 					</div>
@@ -478,6 +575,22 @@ export default function UserManagementPage() {
 									),
 								},
 								{
+									header: "LAST EVENT",
+									accessorKey: "lastEvent",
+									cell: ({ row }: any) => {
+										const source = filteredAttendanceEntries.find(
+											(entry) => entry.staffId === row.staffId,
+										);
+										return (
+											<span className="text-[10px] font-bold uppercase text-mutedForeground">
+												{source
+													? `${source.activity} · ${source.status}`
+													: "N/A"}
+											</span>
+										);
+									},
+								},
+								{
 									header: "STATUS",
 									accessorKey: "currentStatus",
 									cell: ({ row }: any) => (
@@ -508,11 +621,11 @@ export default function UserManagementPage() {
 								</p>
 							</div>
 							<div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
-								{attendanceEntries.length} entries
+								{filteredAttendanceEntries.length} entries
 							</div>
 						</div>
 					<DataTable
-						data={attendanceEntries}
+						data={filteredAttendanceEntries}
 						isLoading={auditLoading}
 						columns={[
 							{
@@ -548,6 +661,23 @@ export default function UserManagementPage() {
 								cell: ({ row }: any) => (
 									<span className="text-[11px] font-black uppercase text-foreground">
 										{row.source}
+									</span>
+								),
+							},
+							{
+								header: "STATUS",
+								accessorKey: "status",
+								cell: ({ row }: any) => (
+									<span
+										className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-widest ${
+											row.status === "Late"
+												? "border border-amber-200 bg-amber-50 text-amber-700"
+												: row.status === "Early Out"
+													? "border border-sky-200 bg-sky-50 text-sky-700"
+													: "border border-slate-200 bg-slate-50 text-slate-500"
+										}`}
+									>
+										{row.status}
 									</span>
 								),
 							},

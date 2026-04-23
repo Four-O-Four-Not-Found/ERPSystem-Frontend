@@ -164,7 +164,6 @@ export default function InventoryModals({
 						<select
 							className="w-full h-12 px-4 border border-slate-100 rounded-2xl bg-slate-50 text-[11px] font-black uppercase outline-none focus:border-blue-400 transition-colors"
 							value={productForm.supplier_id}
-							disabled={!!productForm.product_id && !editingTarget}
 							onChange={(e: any) =>
 								setProductForm({
 									...productForm,
@@ -174,7 +173,10 @@ export default function InventoryModals({
 						>
 							<option value="">Select Supplier</option>
 							{suppliers.map((supplier) => (
-								<option key={supplier.supplier_id} value={supplier.supplier_id}>
+								<option
+									key={supplier.supplier_id || supplier.supplier_name}
+									value={supplier.supplier_id}
+								>
 									{supplier.supplier_name} (ID: {supplier.supplier_id})
 								</option>
 							))}

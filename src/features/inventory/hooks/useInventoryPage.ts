@@ -23,6 +23,7 @@ import {
 	Product,
 	ProductStatus,
 	ProductView,
+	InventorySource,
 } from "../../../core/types/inventory";
 import { toast } from "sonner";
 import { exportService } from "../../../core/services/exportService";
@@ -132,30 +133,75 @@ export function useInventoryPage() {
 	const [productForm, setProductForm] = useState(defaultProductForm);
 
 	const [isRestockModalOpen, setIsRestockModalOpen] = useState(false);
-	const [restockTarget, setRestockTarget] = useState<ProductView | null>(null);
+	const [restockTarget, setRestockTarget] = useState<any | null>(null);
 
 	const products = productsData?.data || [];
 	const history = historyData?.data || [];
 
 	const filteredProducts = useMemo((): ProductView[] => {
-		const inventoryByProductId = new Map(
-			(healthData || []).map((item: any) => [item.product_id, item]),
-		);
+		const inventoryByProductId = new Map<string, any[]>();
+		for (const item of healthData || []) {
+			const list = inventoryByProductId.get(item.product_id) || [];
+			list.push(item);
+			inventoryByProductId.set(item.product_id, list);
+		}
 
 		return products
 			.map((p) => {
-				const inventoryRecord = inventoryByProductId.get(p.product_id);
+				const inventoryRecords = inventoryByProductId.get(p.product_id) || [];
+				const inventoryLevels = inventoryRecords.map((record) => ({
+					inventory_level_id: String(record.inventory_id),
+					product_id: String(record.product_id),
+					warehouse_id: String(record.warehouse_id),
+					quantity: Number(record.quantity ?? 0),
+					location_aisle: record.location_aisle || "",
+					stock_minimum: Number(record.stock_minimum ?? 5),
+					capacity: Number(record.capacity ?? 100),
+					created_at: record.created_at || record.createdAt || "",
+					updated_at: record.updated_at || record.updatedAt || "",
+					is_deleted: !!record.is_deleted,
+					warehouse: record.warehouse_id
+						? {
+								warehouse_id: String(record.warehouse_id),
+								warehouse_name: record.warehouse_name || `Warehouse #${record.warehouse_id}`,
+								location_address: record.warehouse_name || "",
+								manager_id: null,
+								is_active: !record.is_deleted,
+							}
+						: undefined,
+				}));
+				const inventoryRecord = inventoryRecords[0];
+				const selectedInventory = inventoryRecord
+					? {
+							inventory_id: String(inventoryRecord.inventory_id),
+							product_id: String(inventoryRecord.product_id),
+							warehouse_id: String(inventoryRecord.warehouse_id),
+							quantity: Number(inventoryRecord.quantity ?? 0),
+							capacity: Number(inventoryRecord.capacity ?? 100),
+							location_aisle: inventoryRecord.location_aisle || "",
+							stock_minimum: Number(inventoryRecord.stock_minimum ?? 5),
+							warehouse: inventoryRecord.warehouse_id
+								? {
+										warehouse_id: String(inventoryRecord.warehouse_id),
+										warehouse_name:
+											inventoryRecord.warehouse_name ||
+											`Warehouse #${inventoryRecord.warehouse_id}`,
+										location_address: inventoryRecord.warehouse_name || "",
+										manager_id: null,
+										is_active: !inventoryRecord.is_deleted,
+									}
+								: undefined,
+						}
+					: undefined;
 				const totalStocks =
-					inventoryRecord?.quantity ??
-					(p.inventory_levels?.reduce(
-						(sum, level) => sum + level.quantity,
-						0,
-					) ||
-						0);
-				const mainLevel = p.inventory_levels?.[0];
+					inventoryRecords.reduce((sum, record) => sum + Number(record.quantity ?? 0), 0) ??
+					(p.inventory_levels?.reduce((sum, level) => sum + level.quantity, 0) || 0);
+				const mainLevel = inventoryLevels[0] || p.inventory_levels?.[0];
 
 				return {
 					...p,
+					inventory_levels: inventoryLevels.length > 0 ? inventoryLevels : p.inventory_levels,
+					selected_inventory: selectedInventory,
 					stocks: totalStocks,
 					capacity: inventoryRecord?.capacity ?? (mainLevel?.capacity || 100),
 					stock_minimum: mainLevel?.stock_minimum || 5,
@@ -192,6 +238,11 @@ export function useInventoryPage() {
 			toast.error(
 				`Price must be a non-negative number. Received: ${sanitizedForm.price || "empty"}`,
 			);
+			return;
+		}
+
+		if (!sanitizedForm.warehouse_id) {
+			toast.error("Select a warehouse before saving inventory.");
 			return;
 		}
 
@@ -401,7 +452,31 @@ export function useInventoryPage() {
 	};
 
 	const openRestockModal = (p: ProductView) => {
-		setRestockTarget(p);
+		const selectedLevel = (p as any).selected_inventory || p.inventory_levels?.[0];
+		setRestockTarget(
+			selectedLevel
+				? {
+						...p,
+						selected_inventory: {
+							inventory_id: String(
+								selectedLevel.inventory_id || selectedLevel.inventory_level_id,
+							),
+							product_id: String(selectedLevel.product_id),
+							warehouse_id: String(selectedLevel.warehouse_id),
+							quantity: Number(selectedLevel.quantity ?? 0),
+							capacity: Number(selectedLevel.capacity ?? 0),
+							location_aisle: selectedLevel.location_aisle || "",
+							stock_minimum: Number(selectedLevel.stock_minimum ?? 5),
+							warehouse: selectedLevel.warehouse,
+						},
+						selected_inventory_level_id: String(
+							selectedLevel.inventory_id || selectedLevel.inventory_level_id,
+						),
+						selected_warehouse_id: String(selectedLevel.warehouse_id),
+						inventory_levels: [selectedLevel],
+					}
+				: p,
+		);
 		setIsRestockModalOpen(true);
 	};
 

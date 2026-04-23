@@ -87,7 +87,15 @@ export default function GlobalInventoryHub() {
 	});
 	const getRestockCandidate = (product: any, inventoryLevel?: any) => ({
 		...product,
-		inventory_levels: inventoryLevel ? [inventoryLevel] : product.inventory_levels || [],
+		selected_inventory_level_id: inventoryLevel?.inventory_level_id
+			? String(inventoryLevel.inventory_level_id)
+			: product.selected_inventory_level_id || "",
+		selected_warehouse_id: inventoryLevel?.warehouse_id
+			? String(inventoryLevel.warehouse_id)
+			: product.selected_warehouse_id || "",
+		inventory_levels: inventoryLevel
+			? [inventoryLevel]
+			: product.inventory_levels || [],
 	});
 
 	useEffect(() => {

@@ -500,7 +500,12 @@ export const inventoryApi = baseApi.injectEndpoints({
 			query: (body) => ({
 				url: "inventories",
 				method: "POST",
-				body,
+				body: {
+					WarehouseId: body.warehouseId,
+					ProductId: body.productId,
+					Quantity: body.quantity,
+					Capacity: body.capacity,
+				},
 			}),
 			invalidatesTags: ["Inventory"],
 		}),
