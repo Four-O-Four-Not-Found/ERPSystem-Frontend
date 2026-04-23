@@ -17,6 +17,16 @@ const USERS = {
   driver: process.env.WARESENSE_DRIVER_EMAIL || 'driver@waresense.erp',
 };
 
+const SEEDED_FLOW_IDS = {
+  warehouse_id: '44444444-4444-4444-4444-444444444444',
+  supplier_id: '55555555-5555-5555-5555-555555555555',
+  product_id: '66666666-6666-6666-6666-666666666666',
+  inventory_id: '77777777-7777-7777-7777-777777777777',
+  restock_request_id: '88888888-8888-8888-8888-888888888888',
+  purchase_order_id: '99999999-9999-9999-9999-999999999999',
+  order_id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+};
+
 const FIXTURE_TAG = `full-flow-${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}`;
 const TLS_DISABLED = API_BASE.startsWith('https://localhost');
 
@@ -462,12 +472,13 @@ async function queryOne(client, sql, params = []) {
 
 async function verifyDatabaseState(client, report) {
   const checks = {};
+  const flowIds = report.fixtures.seeded ?? report.fixtures;
 
   if (await tableExists(client, 'warehouses')) {
     checks.warehouse = await queryOne(
       client,
       'select warehouse_id, warehouse_name from public.warehouses where warehouse_id = $1',
-      [report.fixtures.warehouse.warehouse_id],
+      [flowIds.warehouse?.warehouse_id ?? flowIds.warehouse_id],
     );
   }
 
@@ -475,7 +486,7 @@ async function verifyDatabaseState(client, report) {
     checks.product = await queryOne(
       client,
       'select product_id, product_name, sku, supplier_id from public.products where product_id = $1',
-      [report.fixtures.product.product_id],
+      [flowIds.product?.product_id ?? flowIds.product_id],
     );
   }
 
@@ -543,7 +554,7 @@ async function verifyDatabaseState(client, report) {
         from public.inventory_levels
         where product_id = $1 and warehouse_id = $2
       `,
-      [report.fixtures.product.product_id, report.fixtures.warehouse.warehouse_id],
+      [flowIds.product?.product_id ?? flowIds.product_id, flowIds.warehouse?.warehouse_id ?? flowIds.warehouse_id],
     );
   }
 
@@ -616,7 +627,7 @@ async function run() {
     apiBase: API_BASE,
     generatedAt: new Date().toISOString(),
     fixtureTag: FIXTURE_TAG,
-    fixtures: {},
+    fixtures: { seeded: SEEDED_FLOW_IDS },
     notifications: {},
     flows: {},
   };

@@ -5,6 +5,8 @@ export interface OrderItem {
   item_id?: number;
   order_id?: string;
   product_id: number;
+  inventory_id: number;
+  warehouse_id: number;
   quantity: number;
   unit_price: number;
   line_total?: number;
@@ -34,7 +36,6 @@ export interface DeliveryInformation {
 export interface Order {
   order_id?: string;
   order_type: "instore" | "delivery";
-  payment_status: "pending" | "paid" | "refunded";
   fulfillment_warehouse_id: number;
   cashier_id: string;
   subtotal: number;

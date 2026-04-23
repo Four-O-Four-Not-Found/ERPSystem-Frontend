@@ -81,6 +81,11 @@ export function useInventoryPage() {
 			includeArchived: showArchived,
 		});
 
+	const { data: catalogData } = useGetProductsQuery({
+		pageNumber: 1,
+		pageSize: 1000,
+	});
+
 	const { data: historyData, isLoading: historyLoading } =
 		useGetInventoryHistoryQuery({
 			pageNumber: historyPage,
@@ -142,7 +147,10 @@ export function useInventoryPage() {
 				const inventoryRecord = inventoryByProductId.get(p.product_id);
 				const totalStocks =
 					inventoryRecord?.quantity ??
-					(p.inventory_levels?.reduce((sum, level) => sum + level.quantity, 0) ||
+					(p.inventory_levels?.reduce(
+						(sum, level) => sum + level.quantity,
+						0,
+					) ||
 						0);
 				const mainLevel = p.inventory_levels?.[0];
 
@@ -181,7 +189,9 @@ export function useInventoryPage() {
 
 		const priceValue = parseNumericInput(sanitizedForm.price);
 		if (isNaN(priceValue) || priceValue < 0) {
-			toast.error(`Price must be a non-negative number. Received: ${sanitizedForm.price || "empty"}`);
+			toast.error(
+				`Price must be a non-negative number. Received: ${sanitizedForm.price || "empty"}`,
+			);
 			return;
 		}
 
@@ -224,28 +234,38 @@ export function useInventoryPage() {
 				}).unwrap();
 
 				// Refinement: Update inventory record if it exists
-				const inventoryId = editingTarget.inventory_levels?.[0]?.inventory_level_id;
+				const inventoryId =
+					editingTarget.inventory_levels?.[0]?.inventory_level_id;
 				if (inventoryId) {
 					await updateInventory({
 						id: inventoryId,
 						quantity: stocksValue,
-						capacity: capacityValue
+						capacity: capacityValue,
 					}).unwrap();
 				}
 
 				toast.success("Product updated");
 			} else {
-				const productResult = await createProduct(productPayload).unwrap();
-				
+				let productId = productForm.product_id;
+
+				if (!productId) {
+					const productResult = await createProduct(productPayload).unwrap();
+					productId = String(productResult.product_id);
+				}
+
 				// Step 2: Create inventory record
 				await createInventory({
-					warehouseId: productPayload.warehouse_id,
-					productId: productResult.product_id,
+					warehouseId: Number(productPayload.warehouse_id),
+					productId: productId as any, // Cast to any to handle Guid strings
 					quantity: stocksValue,
-					capacity: capacityValue
+					capacity: capacityValue,
 				}).unwrap();
-				
-				toast.success("Product and Inventory initialized");
+
+				toast.success(
+					productForm.product_id
+						? "Product linked to warehouse"
+						: "Product and Inventory initialized",
+				);
 			}
 
 			setIsProductModalOpen(false);
@@ -268,23 +288,48 @@ export function useInventoryPage() {
 			// Sanitize input data
 			const sanitizedData = sanitizeObject(data);
 			const isAdmin = user?.staff_type === "admin";
+			const inventoryId =
+				restockTarget.inventory_levels?.find(
+					(level) =>
+						!sanitizedData.warehouseId ||
+						Number(level.warehouse_id) === Number(sanitizedData.warehouseId),
+				)?.inventory_level_id ||
+				restockTarget.inventory_levels?.[0]?.inventory_level_id;
 
-			toast.info(isAdmin ? "Initiating auto-approved procurement..." : "Submitting Request Order for approval...");
+			if (!inventoryId) {
+				toast.error("No inventory record is linked to this product yet.");
+				return;
+			}
+
+			toast.info(
+				isAdmin
+					? "Initiating auto-approved procurement..."
+					: "Submitting Request Order for approval...",
+			);
 
 			// Use the new request-approval workflow
 			await createRestockRequest({
-				product_id: restockTarget.product_id,
+				inventory_id: Number(inventoryId),
 				supplier_id: sanitizedData.supplierId,
-				warehouse_id: selectedWarehouseId || restockTarget.inventory_levels?.[0]?.warehouse_id || 1,
+				warehouse_id:
+					selectedWarehouseId ||
+					restockTarget.inventory_levels?.[0]?.warehouse_id ||
+					1,
 				quantity: sanitizedData.quantity,
 				amount: sanitizedData.quantity * sanitizedData.unitCost,
-				notes: sanitizedData.notes || `Request Order for ${restockTarget.product_name}`,
+				notes:
+					sanitizedData.notes ||
+					`Request Order for ${restockTarget.product_name}`,
 				requestor_staff_id: user?.staff_id || "manager",
 			}).unwrap();
 
 			setIsRestockModalOpen(false);
 			setRestockTarget(null);
-			toast.success(isAdmin ? "Approved & Purchase Order Created!" : "Request Order submitted to Admin!");
+			toast.success(
+				isAdmin
+					? "Approved & Purchase Order Created!"
+					: "Request Order submitted to Admin!",
+			);
 		} catch (err: any) {
 			toast.error(err.message || "Failed to submit Request Order");
 		}
@@ -364,7 +409,9 @@ export function useInventoryPage() {
 	const managedWarehouses = useMemo(() => {
 		if (!warehousesData) return [];
 		if (!isInventoryManager) return warehousesData;
-		return warehousesData.filter((w) => String(w.manager_id) === String(user?.staff_id));
+		return warehousesData.filter(
+			(w) => String(w.manager_id) === String(user?.staff_id),
+		);
 	}, [warehousesData, isInventoryManager, user?.staff_id]);
 
 	const managedValuations = useMemo(() => {
@@ -417,6 +464,7 @@ export function useInventoryPage() {
 		},
 		restockRequests: restockData?.data || [],
 		suppliers: suppliersData?.data || [],
+		catalogProducts: catalogData?.data || [],
 		users,
 		searchQuery,
 		setSearchQuery,

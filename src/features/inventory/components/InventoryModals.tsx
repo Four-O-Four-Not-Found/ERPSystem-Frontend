@@ -16,6 +16,7 @@ interface InventoryModalsProps {
 	editingTarget: boolean | any;
 	handleSaveProduct: () => void;
 	warehouses: Warehouse[];
+	catalogProducts: ProductView[];
 
 	// Warehouse Modal
 	isWarehouseModalOpen: boolean;
@@ -47,6 +48,7 @@ export default function InventoryModals({
 	editingTarget,
 	handleSaveProduct,
 	warehouses,
+	catalogProducts,
 	isWarehouseModalOpen,
 	setIsWarehouseModalOpen,
 	warehouseForm,
@@ -95,6 +97,52 @@ export default function InventoryModals({
 				}
 			>
 				<div className="space-y-6">
+					{!productForm.product_id && (
+						<div className="space-y-2">
+							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+								Select Existing Resource (Optional)
+							</label>
+							<select
+								className="w-full h-12 px-4 border border-slate-100 rounded-2xl bg-slate-50 text-[11px] font-black uppercase outline-none focus:border-blue-400 transition-colors"
+								value={productForm.product_id || ""}
+								onChange={(e: any) => {
+									const selectedId = e.target.value;
+									if (!selectedId) {
+										setProductForm({
+											...productForm,
+											product_id: "",
+											product_name: "",
+											category: "",
+											price: "",
+											supplier_id: "",
+										});
+										return;
+									}
+									const p = catalogProducts.find(
+										(item) => String(item.product_id) === String(selectedId),
+									);
+									if (p) {
+										setProductForm({
+											...productForm,
+											product_id: String(p.product_id),
+											product_name: p.product_name,
+											category: p.category,
+											price: String(p.price),
+											supplier_id: p.supplier_id ? String(p.supplier_id) : "",
+										});
+									}
+								}}
+							>
+								<option value="">-- Initialize New Resource --</option>
+								{catalogProducts.map((p) => (
+									<option key={p.product_id} value={p.product_id}>
+										{p.product_name} (ID: {p.product_id})
+									</option>
+								))}
+							</select>
+						</div>
+					)}
+
 					<div className="space-y-2">
 						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
 							Resource Label (Product Name)
@@ -102,6 +150,7 @@ export default function InventoryModals({
 						<B.Input
 							placeholder="e.g. Industrial Polymer A-12"
 							value={productForm.product_name}
+							disabled={!!productForm.product_id && !editingTarget}
 							onChange={(e: any) =>
 								setProductForm({ ...productForm, product_name: e.target.value })
 							}
@@ -115,6 +164,7 @@ export default function InventoryModals({
 						<select
 							className="w-full h-12 px-4 border border-slate-100 rounded-2xl bg-slate-50 text-[11px] font-black uppercase outline-none focus:border-blue-400 transition-colors"
 							value={productForm.supplier_id}
+							disabled={!!productForm.product_id && !editingTarget}
 							onChange={(e: any) =>
 								setProductForm({
 									...productForm,
@@ -140,6 +190,7 @@ export default function InventoryModals({
 								type="text"
 								placeholder="₱0.00"
 								value={productForm.price || ""}
+								disabled={!!productForm.product_id && !editingTarget}
 								onChange={(e: any) =>
 									setProductForm({
 										...productForm,

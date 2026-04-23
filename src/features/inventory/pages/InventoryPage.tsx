@@ -66,6 +66,7 @@ export default function GlobalInventoryHub() {
 		history: transactions,
 		restockRequests,
 		editingTarget,
+		catalogProducts,
 		restockSort,
 		setRestockSort,
 	} = useInventoryPage();
@@ -452,6 +453,7 @@ export default function GlobalInventoryHub() {
 				editingTarget={!!editingTarget}
 				handleSaveProduct={handleSaveProduct}
 				warehouses={warehouses}
+				catalogProducts={catalogProducts}
 				isWarehouseModalOpen={isWarehouseModalOpen}
 				setIsWarehouseModalOpen={setIsWarehouseModalOpen}
 				warehouseForm={warehouseForm}

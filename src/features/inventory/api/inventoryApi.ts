@@ -333,7 +333,11 @@ export const inventoryApi = baseApi.injectEndpoints({
 				url: "restockrequests",
 				method: "POST",
 				body: {
-					inventoryId: (request as any).inventory_id ?? request.product_id ?? 0,
+					inventoryId:
+						(request as any).inventory_id ??
+						(request as any).inventoryId ??
+						request.product_id ??
+						0,
 					supplierId: request.supplier_id || null,
 					requestedQuantity: request.quantity ?? 0,
 					notes: request.notes ?? "",

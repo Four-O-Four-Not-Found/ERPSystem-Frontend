@@ -6,8 +6,11 @@ import {
 	removeFromCart,
 	clearCart,
 } from "../redux/posSlice";
-import { useGetProductsQuery } from "../../inventory/api/inventoryApi";
-import { useGetWarehousesQuery } from "../../inventory/api/inventoryApi";
+import {
+	useGetProductsQuery,
+	useGetWarehousesQuery,
+	useGetInventoryHealthQuery,
+} from "../../inventory/api/inventoryApi";
 import {
 	useGetTransactionHistoryQuery,
 	useCreateTransactionMutation,
@@ -25,6 +28,9 @@ export function usePOSPage() {
 	const { data: warehousesData } = useGetWarehousesQuery();
 	const { data: historyData, isLoading: historyLoading } =
 		useGetTransactionHistoryQuery({ pageNumber: 1, pageSize: 20 });
+	const { data: inventoryHealth } = useGetInventoryHealthQuery(
+		selectedWarehouseId || undefined,
+	);
 	const { cart, loading: posLoading } = useAppSelector((state) => state.pos);
 	const { taxConfiguration } = useAppSelector((state) => state.finance);
 
@@ -56,6 +62,14 @@ export function usePOSPage() {
 		(sum, item) => sum + item.price * item.quantity,
 		0,
 	);
+
+	const inventoryMap = useMemo(() => {
+		const map = new Map<number, any>();
+		(inventoryHealth || []).forEach((item) => {
+			map.set(item.product_id, item);
+		});
+		return map;
+	}, [inventoryHealth]);
 	const tax = Math.round(
 		subtotal * ((taxConfiguration?.percentage || 0) / 100),
 	);
@@ -94,6 +108,7 @@ export function usePOSPage() {
 		dispatch(
 			addToCartAction({
 				product_id: product.product_id,
+				inventory_id: inventory.inventory_id,
 				product_name: product.product_name,
 				price: product.price,
 				quantity: 1,
@@ -103,14 +118,9 @@ export function usePOSPage() {
 	};
 
 	const getAvailableStocks = (productId: number) => {
-		const product = products.find((p: Product) => p.product_id === productId);
+		const inventory = inventoryMap.get(productId);
 		const inCart = cart.find((i) => i.product_id === productId)?.quantity || 0;
-		const totalStock =
-			product?.inventory_levels?.reduce(
-				(sum, level) => sum + level.quantity,
-				0,
-			) || 0;
-		return totalStock - inCart;
+		return (inventory?.quantity || 0) - inCart;
 	};
 
 	const handleCheckout = () => {
@@ -170,6 +180,8 @@ export function usePOSPage() {
 				date_time: new Date().toISOString(),
 				order_items: cart.map((item) => ({
 					product_id: item.product_id,
+					inventory_id: item.inventory_id,
+					warehouse_id: item.warehouse_id,
 					quantity: item.quantity,
 					unit_price: item.price,
 				})),
@@ -251,9 +263,10 @@ export function usePOSPage() {
 		handleCheckout,
 		handleSelectOrderType,
 		handleFinalizeOrder,
-		onUpdateQuantity: (id: number, delta: number) =>
-			dispatch(updateCartQuantity({ product_id: id, warehouse_id: selectedWarehouseId || 1, delta })),
-		onRemoveItem: (id: number) => dispatch(removeFromCart({ product_id: id, warehouse_id: selectedWarehouseId || 1 })),
+		onUpdateQuantity: (inventoryId: number, delta: number) =>
+			dispatch(updateCartQuantity({ inventory_id: inventoryId, delta })),
+		onRemoveItem: (inventoryId: number) =>
+			dispatch(removeFromCart({ inventory_id: inventoryId })),
 		onClearCart: () => dispatch(clearCart()),
 		handleVoidReceipt,
 		recentHistory:

@@ -8,7 +8,10 @@
     "dev": "vite",
     "test": "vitest",
     "test:live:deployed": "node test-deployed-api-persistence.js",
-    "test:live:comprehensive": "node test-comprehensive-business-flows.js"
+    "test:live:comprehensive": "node test-comprehensive-business-flows.js",
+    "seed:flow": "node seed-flow-data.js",
+    "seed:flow:cleanup": "node cleanup-flow-seed.js",
+    "test:backup:comprehensive": "node test-backup-comprehensive.js"
   },
   "dependencies": {
     "@emotion/react": "11.14.0",
