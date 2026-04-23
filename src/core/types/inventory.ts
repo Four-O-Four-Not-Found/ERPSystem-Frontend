@@ -29,6 +29,8 @@ export interface Product {
 	unit_of_measure: string;
 	weight_kg: number;
 	price: number;
+	cost_price: number;
+	description: string;
 	added_by: string;
 	supplier_id: string | null;
 	status: "approved" | "archived";

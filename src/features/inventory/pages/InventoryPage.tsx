@@ -22,6 +22,7 @@ import { toast } from "sonner";
 // Decoupled Components
 import InventoryOverview from "../components/InventoryOverview";
 import WarehouseManager from "../components/WarehouseManager";
+import ProductManager from "../components/ProductManager";
 import InventoryModals from "../components/InventoryModals";
 
 export default function GlobalInventoryHub() {
@@ -355,6 +356,29 @@ export default function GlobalInventoryHub() {
 					onRestockSort={(key, direction) =>
 						setRestockSort({ sortBy: key, sortDirection: direction })
 					}
+				/>
+			),
+		},
+		{
+			id: "products",
+			label: "Products",
+			icon: Box,
+			content: (
+				<ProductManager
+					products={catalogProducts}
+					isAdmin={isAdmin}
+					isInventoryManager={isInventoryManager}
+					onOpenAddProduct={() => openAddModal()}
+					onImportProducts={() => setIsProductImportOpen(true)}
+					onOpenEditProduct={openEditModal}
+					handleArchiveProduct={handleArchiveProduct}
+					handleRestoreProduct={handleRestoreProduct}
+					onSelectProduct={setSelectedProduct}
+					loading={loading}
+					searchQuery={searchQuery}
+					setSearchQuery={setSearchQuery}
+					statusFilter={statusFilter}
+					setStatusFilter={setStatusFilter}
 				/>
 			),
 		},

@@ -128,7 +128,8 @@ export default function InventoryModals({
 											product_name: p.product_name,
 											category: p.category,
 											price: String(p.price),
-											supplier_id: p.supplier_id ? String(p.supplier_id) : "",
+											cost_price: String(p.cost_price || 0),
+											description: p.description || "",
 										});
 									}
 								}}
@@ -145,7 +146,7 @@ export default function InventoryModals({
 
 					<div className="space-y-2">
 						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-							Resource Label (Product Name)
+							Product Name
 						</label>
 						<B.Input
 							placeholder="e.g. Industrial Polymer A-12"
@@ -157,36 +158,59 @@ export default function InventoryModals({
 						/>
 					</div>
 
-					<div className="space-y-2">
-						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-							Select Supplier
-						</label>
-						<select
-							className="w-full h-12 px-4 border border-slate-100 rounded-2xl bg-slate-50 text-[11px] font-black uppercase outline-none focus:border-blue-400 transition-colors"
-							value={productForm.supplier_id}
-							onChange={(e: any) =>
-								setProductForm({
-									...productForm,
-									supplier_id: e.target.value,
-								})
-							}
-						>
-							<option value="">Select Supplier</option>
-							{suppliers.map((supplier) => (
-								<option
-									key={supplier.supplier_id || supplier.supplier_name}
-									value={supplier.supplier_id}
-								>
-									{supplier.supplier_name} (ID: {supplier.supplier_id})
-								</option>
-							))}
-						</select>
-					</div>
-
-					<div className="grid grid-cols-1">
+					<div className="grid grid-cols-2 gap-4">
 						<div className="space-y-2">
 							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-								Unit Appraisal (Price)
+								Category
+							</label>
+							<B.Input
+								placeholder="e.g. Raw Materials"
+								value={productForm.category}
+								disabled={!!productForm.product_id && !editingTarget}
+								onChange={(e: any) =>
+									setProductForm({ ...productForm, category: e.target.value })
+								}
+							/>
+						</div>
+						<div className="space-y-2">
+							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+								Unit of Measure
+							</label>
+							<B.Input
+								placeholder="e.g. kg, pc, box"
+								value={productForm.unit_of_measure}
+								disabled={!!productForm.product_id && !editingTarget}
+								onChange={(e: any) =>
+									setProductForm({
+										...productForm,
+										unit_of_measure: e.target.value,
+									})
+								}
+							/>
+						</div>
+					</div>
+
+					<div className="grid grid-cols-2 gap-4">
+						<div className="space-y-2">
+							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+								Cost Price
+							</label>
+							<B.Input
+								type="text"
+								placeholder="₱0.00"
+								value={productForm.cost_price || ""}
+								disabled={!!productForm.product_id && !editingTarget}
+								onChange={(e: any) =>
+									setProductForm({
+										...productForm,
+										cost_price: formatCurrencyValue(e.target.value),
+									})
+								}
+							/>
+						</div>
+						<div className="space-y-2">
+							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+								Selling Price
 							</label>
 							<B.Input
 								type="text"
@@ -203,47 +227,19 @@ export default function InventoryModals({
 						</div>
 					</div>
 
-					<div className="grid grid-cols-2 gap-4">
-						<div className="space-y-2">
-							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-								Init Quantity
-							</label>
-							<B.Input
-								type="number"
-								placeholder="0"
-								value={productForm.stocks}
-								onChange={(e: any) =>
-									setProductForm({ ...productForm, stocks: e.target.value })
-								}
-							/>
-						</div>
-						<div className="space-y-2">
-							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-								Storage Capacity
-							</label>
-							<B.Input
-								type="number"
-								placeholder="100"
-								value={productForm.capacity}
-								onChange={(e: any) =>
-									setProductForm({ ...productForm, capacity: e.target.value })
-								}
-							/>
-						</div>
-					</div>
-
 					<div className="space-y-2">
 						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-							Assigned Warehouse
+							Description
 						</label>
-						<div className="p-4 bg-slate-100/80 rounded-2xl border border-slate-200">
-							<p className="text-[11px] font-black uppercase text-slate-600">
-								Warehouse ID: {productForm.warehouse_id || "NOT_SET"}
-							</p>
-							<p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">
-								Context locked to the warehouse node you clicked.
-							</p>
-						</div>
+						<textarea
+							className="w-full h-32 p-4 border border-slate-100 rounded-2xl bg-slate-50 text-[11px] font-black uppercase outline-none focus:border-blue-400 transition-colors resize-none"
+							placeholder="Detailed resource description and specifications..."
+							value={productForm.description || ""}
+							disabled={!!productForm.product_id && !editingTarget}
+							onChange={(e: any) =>
+								setProductForm({ ...productForm, description: e.target.value })
+							}
+						/>
 					</div>
 				</div>
 			</RightDrawer>
@@ -393,7 +389,7 @@ export default function InventoryModals({
 				onClose={() => setIsProductImportOpen(false)}
 				onUpload={handleProductCsvUpload}
 				title="Import Product Catalog"
-				description="Required Columns: product_name (or name), category, unit_of_measure, price. Optional: warehouse_id, stocks, capacity."
+				description="Required Columns: name, category, price, cost_price, unit_of_measure. Optional: description."
 				isUploading={isUploadingProducts}
 			/>
 		</>

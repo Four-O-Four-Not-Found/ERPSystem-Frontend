@@ -135,6 +135,18 @@ export function usePOSPageV3() {
         );
     };
 
+    const findLiveInventoryById = (inventoryId: string | number) => {
+        const normalizedInventoryId = String(inventoryId || "").trim().toLowerCase();
+        if (!normalizedInventoryId || normalizedInventoryId === "virtual" || normalizedInventoryId === "00000000-0000-0000-0000-000000000000") {
+            return undefined;
+        }
+
+        return (inventoryHealth || []).find(
+            (inv: any) =>
+                String(inv.inventory_id || "").trim().toLowerCase() === normalizedInventoryId,
+        );
+    };
+
     const resolveInventoryId = (productId: string | number, warehouseId?: string | number) => {
         return findLiveInventoryRecord(productId, warehouseId)?.inventory_id || "";
     };
@@ -181,12 +193,12 @@ export function usePOSPageV3() {
                 deliveryData?.warehouse_id || selectedWarehouseId || "1",
             );
             const resolvedOrderItems = cart.map((item) => {
-                const exactInventory = findLiveInventoryRecord(item.product_id, item.warehouse_id);
-                const resolvedInventoryId = exactInventory?.inventory_id || "";
+                const exactInventory = findLiveInventoryById(item.inventory_id);
+                const resolvedInventoryId = String(exactInventory?.inventory_id || item.inventory_id || "").trim();
 
 				if (!resolvedInventoryId) {
 					throw new Error(
-						`No live inventory row found for product ${item.product_id} in warehouse ${item.warehouse_id}.`,
+						`No live inventory row found for inventory ${item.inventory_id} on product ${item.product_id}.`,
 					);
 				}
 

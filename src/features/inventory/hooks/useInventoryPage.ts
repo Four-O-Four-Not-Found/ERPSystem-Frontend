@@ -38,16 +38,10 @@ const defaultProductForm = {
 	product_id: "",
 	product_name: "",
 	category: "",
-	stocks: "",
-	capacity: "",
-	stock_status: "in_stock" as ProductStatus,
-	status: "pending" as "pending" | "approved" | "rejected" | "archived",
 	price: "",
-	added_by: "",
-	supplier_id: "",
-	unit_of_measure: "piece",
-	weight_kg: "0",
-	warehouse_id: "",
+	cost_price: "",
+	description: "",
+	unit_of_measure: "",
 };
 
 const parseNumericInput = (value: unknown): number => {
@@ -311,7 +305,7 @@ export function useInventoryPage() {
 				stock_status: (Number(inventoryRecord.quantity ?? 0) === 0
 					? "out"
 					: Number(inventoryRecord.quantity ?? 0) <=
-							Number(inventoryRecord.stock_minimum ?? 5)
+						  Number(inventoryRecord.stock_minimum ?? 5)
 						? "low"
 						: "in_stock") as "in_stock" | "low" | "out",
 				added_by: product.added_by || "",
@@ -347,86 +341,42 @@ export function useInventoryPage() {
 		}
 
 		const priceValue = parseNumericInput(sanitizedForm.price);
+		const costPriceValue = parseNumericInput(sanitizedForm.cost_price);
+
 		if (isNaN(priceValue) || priceValue < 0) {
 			toast.error(
-				`Price must be a non-negative number. Received: ${sanitizedForm.price || "empty"}`,
+				`Selling Price must be a non-negative number. Received: ${sanitizedForm.price || "empty"}`,
 			);
 			return;
 		}
 
-		if (!sanitizedForm.warehouse_id) {
-			toast.error("Select a warehouse before saving inventory.");
+		if (isNaN(costPriceValue) || costPriceValue < 0) {
+			toast.error(
+				`Cost Price must be a non-negative number. Received: ${sanitizedForm.cost_price || "empty"}`,
+			);
 			return;
 		}
 
-		const stocksValue = parseNumericInput(sanitizedForm.stocks) || 0;
-		const capacityValue = parseNumericInput(sanitizedForm.capacity) || 0;
-		const weightValue = parseNumericInput(sanitizedForm.weight_kg) || 0;
-
-		const productPayload: any = {
+		const productPayload = {
 			product_name: sanitizedForm.product_name,
 			category: sanitizedForm.category,
-			stock_initial: stocksValue,
-			capacity: capacityValue,
 			price: priceValue,
-			added_by: user?.staff_id || sanitizedForm.added_by,
-			supplier_id: sanitizedForm.supplier_id ? sanitizedForm.supplier_id : null,
+			cost_price: costPriceValue,
+			description: sanitizedForm.description || "",
 			unit_of_measure: sanitizedForm.unit_of_measure,
-			weight_kg: weightValue,
-			warehouse_id: sanitizedForm.warehouse_id || "",
 		};
 
 		try {
 			if (editingTarget) {
-				const updatedProductPayload: Partial<Product> = {
-					...editingTarget,
-					product_id: editingTarget.product_id,
-					product_name: productPayload.product_name,
-					category: productPayload.category,
-					price: productPayload.price,
-					added_by: productPayload.added_by,
-					supplier_id: productPayload.supplier_id,
-					unit_of_measure: productPayload.unit_of_measure,
-					weight_kg: productPayload.weight_kg,
-				};
-
 				await updateProduct({
 					id: editingTarget.product_id,
-					product: updatedProductPayload,
+					product: productPayload,
 				}).unwrap();
 
-				// Refinement: Update inventory record if it exists
-				const inventoryId = editingTarget.inventory?.inventory_id;
-				if (inventoryId) {
-					await updateInventory({
-						id: inventoryId,
-						quantity: stocksValue,
-						capacity: capacityValue,
-					}).unwrap();
-				}
-
-				toast.success("Product updated");
+				toast.success("Product metadata updated");
 			} else {
-				let productId = productForm.product_id;
-
-				if (!productId) {
-					const productResult = await createProduct(productPayload).unwrap();
-					productId = String(productResult.product_id);
-				}
-
-				// Step 2: Create inventory record
-				await createInventory({
-					warehouseId: String(productPayload.warehouse_id),
-					productId: productId as any, // Cast to any to handle Guid strings
-					quantity: stocksValue,
-					capacity: capacityValue,
-				}).unwrap();
-
-				toast.success(
-					productForm.product_id
-						? "Product linked to warehouse"
-						: "Product and Inventory initialized",
-				);
+				await createProduct(productPayload).unwrap();
+				toast.success("New product registered successfully");
 			}
 
 			setIsProductModalOpen(false);
@@ -490,7 +440,8 @@ export function useInventoryPage() {
 					`Request Order for ${restockTarget.product_name}`,
 			}).unwrap();
 
-			const newRequestId = requestResult?.request_id || (requestResult as any)?.id;
+			const newRequestId =
+				requestResult?.request_id || (requestResult as any)?.id;
 			if (isAdmin && newRequestId) {
 				await updateRestockStatus({
 					id: newRequestId,
@@ -541,16 +492,9 @@ export function useInventoryPage() {
 		toast.info("Product rejection is not available in the current API.");
 	};
 
-	const openAddModal = (warehouseId?: string) => {
-		const resolvedWarehouseId = warehouseId || selectedWarehouseId || "";
+	const openAddModal = () => {
 		setEditingTarget(null);
-		setProductForm({
-			...defaultProductForm,
-			added_by: user?.staff_id ?? "",
-			warehouse_id: String(resolvedWarehouseId),
-			stock_status: "in_stock" as ProductStatus,
-			status: "approved",
-		});
+		setProductForm(defaultProductForm);
 		setIsProductModalOpen(true);
 	};
 
@@ -560,16 +504,10 @@ export function useInventoryPage() {
 			product_id: String(p.product_id),
 			product_name: p.product_name,
 			category: p.category,
-			stocks: String(p.stocks),
-			capacity: String(p.capacity),
-			status: p.status,
 			price: String(p.price),
-			added_by: p.added_by,
-			supplier_id: p.supplier_id ? String(p.supplier_id) : "",
-			unit_of_measure: p.unit_of_measure || "piece",
-			weight_kg: String(p.weight_kg || 0),
-			warehouse_id: String(p.inventory?.warehouse_id || ""),
-			stock_status: p.stock_status,
+			cost_price: String(p.cost_price || 0),
+			description: p.description || "",
+			unit_of_measure: p.unit_of_measure || "",
 		});
 		setIsProductModalOpen(true);
 	};

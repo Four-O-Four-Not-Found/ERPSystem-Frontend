@@ -109,3 +109,10 @@ export const ExportPDFButton = styled.button`
     color: ${(props: any) => props.theme.colors.white};
   }
 `;
+export const TableSurface = styled(UnifiedCard)`
+  padding: 0;
+  overflow: hidden;
+  border-radius: 2rem;
+  border: 1px solid ${(props: any) => props.theme.colors.border};
+  background-color: ${(props: any) => props.theme.colors.card};
+`;

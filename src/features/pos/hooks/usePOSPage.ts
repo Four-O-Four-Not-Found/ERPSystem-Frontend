@@ -43,7 +43,7 @@ export function usePOSPage() {
 	const [amountReceived, setAmountReceived] = useState("");
 	const [paymentError, setPaymentError] = useState("");
 	const [showVoidModal, setShowVoidModal] = useState(false);
-	const [selectedWarehouseId, setSelectedWarehouseId] = useState<number | null>(
+	const [selectedWarehouseId, setSelectedWarehouseId] = useState<string | null>(
 		null,
 	);
 
@@ -51,7 +51,7 @@ export function usePOSPage() {
 
 	useEffect(() => {
 		if (!selectedWarehouseId && warehousesData?.length) {
-			setSelectedWarehouseId(warehousesData[0].warehouse_id);
+			setSelectedWarehouseId(String(warehousesData[0].warehouse_id));
 		}
 	}, [selectedWarehouseId, warehousesData]);
 
@@ -71,6 +71,7 @@ export function usePOSPage() {
 		});
 		return map;
 	}, [inventoryRecords]);
+
 	const tax = Math.round(
 		subtotal * ((taxConfiguration?.percentage || 0) / 100),
 	);
@@ -83,6 +84,17 @@ export function usePOSPage() {
 				String(inv.inventory_id || "").toLowerCase() !== "00000000-0000-0000-0000-000000000000" &&
 				String(inv.inventory_id || "").toLowerCase() !== "virtual" &&
 				String(inv.inventory_id || "").trim() !== "",
+		);
+	};
+
+	const findLiveInventoryById = (inventoryId: string | number) => {
+		const normalizedInventoryId = String(inventoryId || "").trim().toLowerCase();
+		if (!normalizedInventoryId || normalizedInventoryId === "virtual" || normalizedInventoryId === "00000000-0000-0000-0000-000000000000") {
+			return undefined;
+		}
+
+		return (inventoryRecords || []).find(
+			(inv: any) => String(inv.inventory_id || "").trim().toLowerCase() === normalizedInventoryId,
 		);
 	};
 
@@ -128,7 +140,7 @@ export function usePOSPage() {
 					: undefined,
 			};
 		});
-	}, [filteredProducts, inventoryMap]);
+	}, [filteredProducts, inventoryMap, selectedWarehouseId]);
 
 	const categories = useMemo(
 		() => [
@@ -143,7 +155,7 @@ export function usePOSPage() {
 		const productKey = String(product.product_id);
 		const selectedInventory = findLiveInventoryRecord(productKey, selectedWarehouseId || undefined);
 		const inventoryId = selectedInventory?.inventory_id;
-		const available = getAvailableStocks(product.product_id);
+		const available = getAvailableStocks(productKey);
 		if (available <= 0) {
 			toast.error("Item out of stock!");
 			return;
@@ -155,20 +167,20 @@ export function usePOSPage() {
 
 		dispatch(
 			addToCartAction({
-				product_id: product.product_id,
-				inventory_id: inventoryId,
+				product_id: String(product.product_id),
+				inventory_id: String(inventoryId),
 				product_name: product.product_name,
 				price: product.price,
 				quantity: 1,
-				warehouse_id: Number(selectedInventory?.warehouse_id || selectedWarehouseId || 1),
+				warehouse_id: String(selectedInventory?.warehouse_id || selectedWarehouseId || "1"),
 				warehouse_name: selectedInventory?.warehouse_name,
 			}),
 		);
 	};
 
-	const getAvailableStocks = (productId: number) => {
-		const inventory = findLiveInventoryRecord(String(productId), selectedWarehouseId || undefined);
-		const inCart = cart.find((i) => i.product_id === productId)?.quantity || 0;
+	const getAvailableStocks = (productId: string) => {
+		const inventory = findLiveInventoryRecord(productId, selectedWarehouseId || undefined);
+		const inCart = cart.find((i) => String(i.product_id) === String(productId))?.quantity || 0;
 		return (inventory?.quantity || 0) - inCart;
 	};
 
@@ -216,9 +228,8 @@ export function usePOSPage() {
 			const sanitizedDelivery = deliveryData
 				? sanitizeObject(deliveryData)
 				: null;
-			const fulfillmentWarehouseId = Number(
-				sanitizedDelivery?.warehouse_id || selectedWarehouseId || 1,
-			);
+			const fulfillmentWarehouseId = 
+				sanitizedDelivery?.warehouse_id || selectedWarehouseId || "1";
 
 			const orderData: any = {
 				order_type: pendingOrderType,
@@ -232,18 +243,19 @@ export function usePOSPage() {
 				is_void: false,
 				date_time: new Date().toISOString(),
 				order_items: cart.map((item) => {
-					const resolvedInventoryId = resolveInventoryId(item.product_id, item.warehouse_id);
+					const exactInventory = findLiveInventoryById(item.inventory_id);
+					const resolvedInventoryId = String(exactInventory?.inventory_id || item.inventory_id || "").trim();
 
 					if (!resolvedInventoryId) {
 						throw new Error(
-							`No live inventory row found for product ${item.product_id} in warehouse ${item.warehouse_id}.`,
+							`No live inventory row found for inventory ${item.inventory_id} on product ${item.product_id}.`,
 						);
 					}
 
 					return {
-						product_id: item.product_id,
+						product_id: String(item.product_id),
 						inventory_id: resolvedInventoryId,
-						warehouse_id: item.warehouse_id,
+						warehouse_id: String(item.warehouse_id),
 						quantity: item.quantity,
 						unit_price: item.price,
 					};
