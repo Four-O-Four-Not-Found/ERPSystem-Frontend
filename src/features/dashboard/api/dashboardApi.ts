@@ -52,8 +52,8 @@ export interface RecentActivity {
 
 export const dashboardApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getDashboardStats: builder.query<DashboardStats, void>({
-      async queryFn(_arg, _api, _extraOptions, fetchWithBQ) {
+    getDashboardStats: builder.query<DashboardStats, { staff_id: string; role: string } | void>({
+      async queryFn(user, _api, _extraOptions, fetchWithBQ) {
         const [summaryResult, restockResult, warehouseResult, productResult, orderResult] =
           await Promise.all([
             fetchWithBQ('dashboard/summary'),
@@ -92,10 +92,25 @@ export const dashboardApi = baseApi.injectEndpoints({
         }
 
         const summary = summaryResult.data as any;
-        const restockRequests = normalizePaginatedResponse<RestockRequest>(restockResult.data as any).data;
-        const warehouses = normalizePaginatedResponse<Warehouse>(warehouseResult.data as any).data;
-        const products = normalizePaginatedResponse<Product>(productResult.data as any).data;
-        const orders = normalizePaginatedResponse<Order>(orderResult.data as any).data;
+        const isManager = user?.role === 'inventory_manager' || user?.role === 'warehouse_staff';
+        const rawRestock = normalizePaginatedResponse<RestockRequest>(restockResult.data as any).data;
+        const rawWarehouses = normalizePaginatedResponse<Warehouse>(warehouseResult.data as any).data;
+        const rawProducts = normalizePaginatedResponse<Product>(productResult.data as any).data;
+        const rawOrders = normalizePaginatedResponse<Order>(orderResult.data as any).data;
+
+        const managedWarehouses = isManager 
+          ? rawWarehouses.filter(w => String(w.manager_id) === String(user?.staff_id))
+          : rawWarehouses;
+        const managedWarehouseIds = managedWarehouses.map(w => String(w.warehouse_id));
+
+        const restockRequests = isManager 
+          ? rawRestock.filter(r => managedWarehouseIds.includes(String(r.warehouse_id)))
+          : rawRestock;
+        const warehouses = managedWarehouses;
+        const products = isManager 
+          ? rawProducts.filter(p => !p.inventory || managedWarehouseIds.includes(String(p.inventory.warehouse_id)))
+          : rawProducts;
+        const orders = rawOrders;
 
         const now = new Date();
         const isToday = (value?: string) => {
@@ -148,15 +163,30 @@ export const dashboardApi = baseApi.injectEndpoints({
       },
       providesTags: ['Dashboard'],
     }),
-    getRecentActivity: builder.query<RecentActivity, void>({
-      async queryFn(_arg, _api, _extraOptions, fetchWithBQ) {
+    getRecentActivity: builder.query<RecentActivity, { staff_id: string; role: string } | void>({
+      async queryFn(user, _api, _extraOptions, fetchWithBQ) {
         const [ordersResult, inventoriesResult] = await Promise.all([
           fetchWithBQ('orders'),
           fetchWithBQ('inventories'),
         ]);
 
         const orders = normalizePaginatedResponse<Order>(ordersResult.data as any).data;
-        const inventories = normalizePaginatedResponse<InventoryRecord>(inventoriesResult.data as any).data;
+        const allInventories = normalizePaginatedResponse<InventoryRecord>(inventoriesResult.data as any).data;
+
+        const isManager = user?.role === 'inventory_manager' || user?.role === 'warehouse_staff';
+        
+        let managedWarehouseIds: string[] = [];
+        if (isManager) {
+          const warehouseResult = await fetchWithBQ('warehouses');
+          const rawWarehouses = normalizePaginatedResponse<Warehouse>(warehouseResult.data as any).data;
+          managedWarehouseIds = rawWarehouses
+            .filter(w => String(w.manager_id) === String(user?.staff_id))
+            .map(w => String(w.warehouse_id));
+        }
+
+        const inventories = isManager 
+          ? allInventories.filter(i => managedWarehouseIds.includes(String(i.warehouse_id)))
+          : allInventories;
 
         return {
           data: {
@@ -170,7 +200,7 @@ export const dashboardApi = baseApi.injectEndpoints({
                 id: String(order.order_id),
                 customer: order.cashier_name ?? `Order #${order.order_id}`,
                 amount: Number(order.total_amount ?? 0),
-                status: String(order.payment_status || '').toLowerCase(),
+                status: order.is_void ? "voided" : "completed",
                 time: order.created_at || '',
               })),
             low_stock_items: inventories

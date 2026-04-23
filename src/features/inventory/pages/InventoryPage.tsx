@@ -11,6 +11,7 @@ import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
 import { useGetAuditLogsQuery, AuditLog } from "../../audit/api/auditApi";
 import {
 	useUpdateRestockRequestStatusMutation,
+	useUpdatePurchaseOrderStatusMutation,
 	useCreateWarehouseMutation,
 	useUpdateWarehouseMutation,
     useUpdateProductMutation,
@@ -139,6 +140,7 @@ export default function GlobalInventoryHub() {
 	const [createWarehouse] = useCreateWarehouseMutation();
 	const [updateWarehouse] = useUpdateWarehouseMutation();
 	const [updateRestockStatus] = useUpdateRestockRequestStatusMutation();
+	const [updatePOStatus] = useUpdatePurchaseOrderStatusMutation();
 
 	const { data: auditLogs, isLoading: auditLoading } = useGetAuditLogsQuery({
 		tableName: "products",
@@ -259,14 +261,24 @@ export default function GlobalInventoryHub() {
 		}
 	};
 
-	const handleDeliverRestock = async (id: string) => {
+	const handleDeliverRestock = async (request: any) => {
 		try {
-			await updateRestockStatus({
-				id,
+			const poId = request.purchase_order_id || request.purchaseOrderId;
+			
+			if (!poId) {
+				toast.error("No linked Purchase Order found to receive.");
+				return;
+			}
+
+			await updatePOStatus({
+				id: poId,
 				status: "received",
+				actual_quantity_received: request.requested_quantity || request.quantity,
 			}).unwrap();
+			
 			toast.success("Shipment received and stock updated");
 		} catch (err) {
+			console.error("Failed to confirm delivery", err);
 			toast.error("Failed to confirm delivery");
 		}
 	};

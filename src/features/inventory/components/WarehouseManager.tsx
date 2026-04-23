@@ -59,7 +59,7 @@ interface WarehouseManagerProps {
 	handleRejectProduct: (id: string) => void;
 	handleApproveRestock: (id: string) => void;
 	handleRejectRestock: (id: string) => void;
-	handleDeliverRestock: (id: string) => void;
+	handleDeliverRestock: (request: any) => void;
 	onSelectProduct: (p: any) => void;
 	onSelectAuditLog: (l: any) => void;
 }
@@ -181,7 +181,7 @@ export default function WarehouseManager({
 						</div>
 					)}
 				</div>
-					<div className="flex-1 overflow-auto p-2.5 space-y-2 custom-scrollbar">
+				<div className="flex-1 overflow-auto p-2.5 space-y-2 custom-scrollbar">
 					{warehouses.map((w) => (
 						<button
 							key={w.warehouse_id}
@@ -242,7 +242,7 @@ export default function WarehouseManager({
 						</p>
 					</div>
 				) : (
-						<div className="h-full flex flex-col overflow-hidden">
+					<div className="h-full flex flex-col overflow-hidden">
 						<div className="px-4 sm:px-6 border-b border-border flex items-center justify-between h-12 bg-card shrink-0">
 							<div className="flex h-full">
 								{["inventory", "request_orders", "movement", "audit"].map(
@@ -301,7 +301,9 @@ export default function WarehouseManager({
 											}
 											onExportClick={onExportReport}
 											onImportClick={onImportCsv}
-											onAddClick={() => openAddProduct(selectedWarehouseId || undefined)}
+											onAddClick={() =>
+												openAddProduct(selectedWarehouseId || undefined)
+											}
 											searchPlaceholder="Filter node resources..."
 										/>
 										<div className="flex items-center gap-4 ml-6 pl-6 border-l border-border">
@@ -360,16 +362,18 @@ export default function WarehouseManager({
 									<div className="flex-1 min-h-0 overflow-auto custom-scrollbar">
 										<InventoryTable
 											inventoryRows={inventoryRows}
-										selectedWarehouseId={selectedWarehouseId}
-										isAdmin={isAdmin}
-										isInventoryManager={isInventoryManager}
-										onOpenEditModal={openEditProduct}
-										onOpenRestockModal={openRestockModal}
+											selectedWarehouseId={selectedWarehouseId}
+											isAdmin={isAdmin}
+											isInventoryManager={isInventoryManager}
+											onOpenEditModal={openEditProduct}
+											onOpenRestockModal={openRestockModal}
 											onDeleteProduct={handleArchiveProduct}
 											onRestoreProduct={handleRestoreProduct}
 											onApproveProduct={handleApproveProduct}
 											onRejectProduct={handleRejectProduct}
-											onOpenAddModal={() => openAddProduct(selectedWarehouseId || undefined)}
+											onOpenAddModal={() =>
+												openAddProduct(selectedWarehouseId || undefined)
+											}
 											onSelect={onSelectProduct}
 											loading={loading}
 										/>
@@ -493,7 +497,8 @@ export default function WarehouseManager({
 														{row.status}
 													</span>
 												),
-											},											{
+											},
+											{
 												header: "Sync Timestamp",
 												accessorKey: "created_at",
 												sortable: true,
@@ -506,7 +511,6 @@ export default function WarehouseManager({
 										]}
 										onRowClick={(row) => setSelectedRestock(row)}
 										renderExpandableRow={(row: any) => (
-
 											<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 p-4">
 												<div className="space-y-2">
 													<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">
@@ -729,7 +733,8 @@ export default function WarehouseManager({
 								<Plus size={32} />
 							</div>
 							<h4 className="text-lg font-black text-foreground uppercase tracking-tight">
-								{selectedRestock.product?.product_name || "Refining Resource..."}
+								{selectedRestock.product?.product_name ||
+									"Refining Resource..."}
 							</h4>
 							<p className="text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground mt-1">
 								Request_ID: #{selectedRestock.request_id?.slice(0, 8)}
@@ -761,7 +766,10 @@ export default function WarehouseManager({
 									Inventory Ref
 								</span>
 								<span className="text-sm font-black text-foreground font-mono">
-									#{selectedRestock.inventory_id ?? selectedRestock.inventoryId ?? "N/A"}
+									#
+									{selectedRestock.inventory_id ??
+										selectedRestock.inventoryId ??
+										"N/A"}
 								</span>
 							</div>
 							<div className="p-4 bg-card border border-border rounded-xl">
@@ -769,7 +777,10 @@ export default function WarehouseManager({
 									Warehouse Ref
 								</span>
 								<span className="text-sm font-black text-foreground font-mono">
-									#{selectedRestock.warehouse_id ?? selectedRestock.warehouseId ?? "N/A"}
+									#
+									{selectedRestock.warehouse_id ??
+										selectedRestock.warehouseId ??
+										"N/A"}
 								</span>
 							</div>
 						</div>
@@ -780,37 +791,59 @@ export default function WarehouseManager({
 							</h5>
 							<div className="space-y-3">
 								<div className="flex justify-between items-center text-[11px]">
-									<span className="font-bold text-mutedForeground uppercase">Supplier</span>
+									<span className="font-bold text-mutedForeground uppercase">
+										Supplier
+									</span>
 									<span className="font-black text-foreground uppercase text-right">
 										{selectedRestock.supplier?.supplier_name}
 									</span>
 								</div>
 								<div className="flex justify-between items-center text-[11px]">
-									<span className="font-bold text-mutedForeground uppercase">Product</span>
+									<span className="font-bold text-mutedForeground uppercase">
+										Product
+									</span>
 									<span className="font-black text-foreground uppercase text-right">
 										{selectedRestock.product?.product_name ?? "Unknown Product"}
 									</span>
 								</div>
 								<div className="flex justify-between items-center text-[11px]">
-									<span className="font-bold text-mutedForeground uppercase">Inventory ID</span>
+									<span className="font-bold text-mutedForeground uppercase">
+										Inventory ID
+									</span>
 									<span className="font-black text-foreground uppercase text-right font-mono">
-										#{selectedRestock.inventory_id ?? selectedRestock.inventoryId ?? "N/A"}
+										#
+										{selectedRestock.inventory_id ??
+											selectedRestock.inventoryId ??
+											"N/A"}
 									</span>
 								</div>
 								<div className="flex justify-between items-center text-[11px]">
-									<span className="font-bold text-mutedForeground uppercase">Warehouse ID</span>
+									<span className="font-bold text-mutedForeground uppercase">
+										Warehouse ID
+									</span>
 									<span className="font-black text-foreground uppercase text-right font-mono">
-										#{selectedRestock.warehouse_id ?? selectedRestock.warehouseId ?? "N/A"}
+										#
+										{selectedRestock.warehouse_id ??
+											selectedRestock.warehouseId ??
+											"N/A"}
 									</span>
 								</div>
 								<div className="flex justify-between items-center text-[11px]">
-									<span className="font-bold text-mutedForeground uppercase">Status</span>
-									<span className={cn(
-										"px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-widest",
-										selectedRestock.status === "approved" ? "bg-emerald-500 text-white" :
-										selectedRestock.status === "received" ? "bg-blue-500 text-white" :
-										selectedRestock.status === "rejected" ? "bg-rose-500 text-white" : "bg-amber-500 text-white"
-									)}>
+									<span className="font-bold text-mutedForeground uppercase">
+										Status
+									</span>
+									<span
+										className={cn(
+											"px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-widest",
+											selectedRestock.status === "approved"
+												? "bg-emerald-500 text-white"
+												: selectedRestock.status === "received"
+													? "bg-blue-500 text-white"
+													: selectedRestock.status === "rejected"
+														? "bg-rose-500 text-white"
+														: "bg-amber-500 text-white",
+										)}
+									>
 										{selectedRestock.status}
 									</span>
 								</div>
@@ -843,18 +876,27 @@ export default function WarehouseManager({
 								</>
 							)}
 
-							{(isAdmin || isInventoryManager) && selectedRestock.status === "approved" && (
-								<B.Button
-									variant="primary"
-									onClick={() => {
-										handleDeliverRestock(selectedRestock.request_id);
-										setSelectedRestock(null);
-									}}
-									className="w-full py-4 text-[10px] font-black uppercase tracking-[0.2em]"
-								>
-									Mark_ As_ Received
-								</B.Button>
-							)}
+							{(isAdmin || isInventoryManager) &&
+								selectedRestock.status === "approved" && (
+									<B.Button
+										variant="primary"
+										onClick={() => {
+											handleDeliverRestock(selectedRestock);
+											setSelectedRestock(null);
+										}}
+										disabled={
+											selectedRestock.status === "received" ||
+											selectedRestock.purchase_order_status === "Received" ||
+											selectedRestock.purchaseOrderStatus === "Received"
+										}
+										className="w-full py-4 text-[10px] font-black uppercase tracking-[0.2em]"
+									>
+										{selectedRestock.purchase_order_status === "Received" ||
+										selectedRestock.purchaseOrderStatus === "Received"
+											? "Already_ Received"
+											: "Mark_ As_ Received"}
+									</B.Button>
+								)}
 
 							{isAdmin && selectedRestock.status !== "received" && (
 								<B.Button
@@ -868,7 +910,7 @@ export default function WarehouseManager({
 									Admin_ Approve Now
 								</B.Button>
 							)}
-							
+
 							<B.Button
 								variant="secondary"
 								onClick={() => setSelectedRestock(null)}

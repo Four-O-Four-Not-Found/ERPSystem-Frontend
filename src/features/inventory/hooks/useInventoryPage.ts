@@ -70,11 +70,41 @@ export function useInventoryPage() {
 		sortDirection: "asc" | "desc";
 	}>({ sortBy: "created_at", sortDirection: "desc" });
 
+	// Search and Filtering State
+	const [searchQuery, setSearchQuery] = useState("");
+	const [statusFilter, setStatusFilter] = useState("all");
+
+	// Modal State
+	const [isProductModalOpen, setIsProductModalOpen] = useState(false);
+	const [isRestockModalOpen, setIsRestockModalOpen] = useState(false);
+
+	// Form and Target State
+	const [productForm, setProductForm] = useState(defaultProductForm);
+	const [editingTarget, setEditingTarget] = useState<ProductView | null>(null);
+	const [restockTarget, setRestockTarget] = useState<ProductView | null>(null);
+
+	// Mutations
+	const [createProduct] = useCreateProductMutation();
+	const [updateProduct] = useUpdateProductMutation();
+	const [createRestockRequest] = useCreateRestockRequestMutation();
+	const [updateRestockStatus] = useUpdateRestockRequestStatusMutation();
+	const [archiveProduct] = useArchiveProductMutation();
+
+	const warehouseQueryId = useMemo(() => {
+		if (
+			!selectedWarehouseId ||
+			selectedWarehouseId === "00000000-0000-0000-0000-000000000000"
+		) {
+			return undefined;
+		}
+		return selectedWarehouseId;
+	}, [selectedWarehouseId]);
+
 	const { data: productsData, isLoading: productsLoading } =
 		useGetProductsQuery({
 			pageNumber: productPage,
 			pageSize,
-			warehouseId: selectedWarehouseId || undefined,
+			warehouseId: warehouseQueryId,
 			includeArchived: showArchived,
 		});
 
@@ -87,119 +117,100 @@ export function useInventoryPage() {
 		useGetInventoryHistoryQuery({
 			pageNumber: historyPage,
 			pageSize,
-			warehouseId: selectedWarehouseId || undefined,
+			warehouseId: warehouseQueryId,
 		});
 
 	const { data: restockData, isLoading: restockLoading } =
 		useGetRestockRequestsQuery({
 			pageNumber: 1,
 			pageSize: 50,
-			warehouseId: selectedWarehouseId || undefined,
+			warehouseId: warehouseQueryId,
 			sortBy: restockSort.sortBy,
 			sortDirection: restockSort.sortDirection,
 		});
 	const { data: warehousesData, isLoading: warehousesLoading } =
 		useGetWarehousesQuery();
 	const { data: healthData } = useGetInventoryHealthQuery(
-		selectedWarehouseId || undefined,
+		warehouseQueryId || undefined,
 	);
 	const { data: valuationsData } = useGetWarehouseValuationsQuery(
-		selectedWarehouseId || undefined,
+		warehouseQueryId || undefined,
 	);
 	const { data: suppliersData, isLoading: suppliersLoading } =
 		useGetSuppliersQuery({
 			pageNumber: 1,
 			pageSize: 100,
 		});
+	const isAdmin = user?.staff_type === "admin";
+	const isInventoryManager = user?.staff_type === "inventory_manager";
+	const providesManagement = isAdmin || isInventoryManager;
 
-	const [createProduct] = useCreateProductMutation();
-	const [createInventory] = useCreateInventoryMutation();
-	const [updateInventory] = useUpdateInventoryMutation();
-	const [updateProduct] = useUpdateProductMutation();
-	const [createRestockRequest] = useCreateRestockRequestMutation();
-	const [updateRestockStatus] = useUpdateRestockRequestStatusMutation();
-	const [archiveProduct] = useArchiveProductMutation();
-	const [restock] = useRestockMutation();
+	const managedWarehouses = useMemo(() => {
+		if (!warehousesData) return [];
+		if (isAdmin) return warehousesData;
+		if (!isInventoryManager) return warehousesData;
+		return warehousesData.filter(
+			(w: any) => String(w.manager_id) === String(user?.staff_id),
+		);
+	}, [warehousesData, isAdmin, isInventoryManager, user?.staff_id]);
 
-	const { users } = useAppSelector((state) => state.users);
+	const managedWarehouseIds = useMemo(
+		() => managedWarehouses.map((w: any) => w.warehouse_id),
+		[managedWarehouses],
+	);
 
-	const [searchQuery, setSearchQuery] = useState("");
-	const [statusFilter, setStatusFilter] = useState("all");
-	const [isProductModalOpen, setIsProductModalOpen] = useState(false);
-	const [editingTarget, setEditingTarget] = useState<Product | null>(null);
-	const [productForm, setProductForm] = useState(defaultProductForm);
+	const rawProducts = productsData?.data || [];
 
-	const [isRestockModalOpen, setIsRestockModalOpen] = useState(false);
-	const [restockTarget, setRestockTarget] = useState<any | null>(null);
+	const products = useMemo(() => {
+		if (!isInventoryManager || selectedWarehouseId) return rawProducts;
+		// If manager and no specific warehouse selected, show all products from managed warehouses
+		return rawProducts.filter(
+			(p) =>
+				!p.inventory ||
+				managedWarehouseIds.includes(String(p.inventory.warehouse_id)),
+		);
+	}, [
+		rawProducts,
+		isInventoryManager,
+		selectedWarehouseId,
+		managedWarehouseIds,
+	]);
 
-	const products = productsData?.data || [];
 	const history = historyData?.data || [];
 
 	const filteredProducts = useMemo((): ProductView[] => {
-		const inventoryByProductId = new Map<string, any[]>();
-		for (const item of healthData || []) {
-			const productKey = String(item.product_id);
-			const list = inventoryByProductId.get(productKey) || [];
-			list.push(item);
-			inventoryByProductId.set(productKey, list);
-		}
-
 		return products
-			.map((p) => {
-				const inventoryRecords =
-					inventoryByProductId.get(String(p.product_id)) || [];
-				const inventoryRecord = inventoryRecords[0];
-				const inventory = inventoryRecord
-					? {
-							inventory_id: String(inventoryRecord.inventory_id),
-							product_id: String(inventoryRecord.product_id),
-							warehouse_id: String(inventoryRecord.warehouse_id),
-							quantity: Number(inventoryRecord.quantity ?? 0),
-							capacity: Number(inventoryRecord.capacity ?? 100),
-							location_aisle: inventoryRecord.location_aisle || "",
-							stock_minimum: Number(inventoryRecord.stock_minimum ?? 5),
-							warehouse: inventoryRecord.warehouse_id
-								? {
-										warehouse_id: String(inventoryRecord.warehouse_id),
-										warehouse_name:
-											inventoryRecord.warehouse_name ||
-											`Warehouse #${inventoryRecord.warehouse_id}`,
-										location_address: inventoryRecord.warehouse_name || "",
-										manager_id: null,
-										is_active: !inventoryRecord.is_deleted,
-									}
-								: undefined,
-						}
-					: undefined;
-				const totalStocks = inventoryRecords.reduce(
-					(sum, record) => sum + Number(record.quantity ?? 0),
-					0,
-				);
-				const mainLevel = inventory;
+			.filter((product) => {
+				const matchesSearch = product.product_name
+					.toLowerCase()
+					.includes(searchQuery.toLowerCase());
+				const matchesWarehouse =
+					!selectedWarehouseId ||
+					selectedWarehouseId === "00000000-0000-0000-0000-000000000000" ||
+					String(product.inventory?.warehouse_id) ===
+						String(selectedWarehouseId);
+				const matchesStatus =
+					statusFilter === "all" || product.status === statusFilter;
+
+				return matchesSearch && matchesWarehouse && matchesStatus;
+			})
+			.map((product) => {
+				const stocks = Number(product.inventory?.quantity ?? 0);
+				const minimum = Number(product.inventory?.stock_minimum ?? 5);
+				let stockStatus: ProductStatus = "in_stock";
+				if (stocks === 0) stockStatus = "out";
+				else if (stocks <= minimum) stockStatus = "low";
 
 				return {
-					...p,
-					inventory,
-					stocks: totalStocks,
-					capacity: inventoryRecord?.capacity ?? (mainLevel?.capacity || 100),
-					stock_minimum: mainLevel?.stock_minimum || 5,
-					location_aisle: mainLevel?.location_aisle || "N/A",
-					stock_status: (totalStocks === 0
-						? "out"
-						: totalStocks <= (mainLevel?.stock_minimum || 5)
-							? "low"
-							: "in_stock") as ProductStatus,
+					...product,
+					stocks,
+					capacity: Number(product.inventory?.capacity ?? 1000),
+					stock_minimum: minimum,
+					location_aisle: product.inventory?.location_aisle ?? "N/A",
+					stock_status: stockStatus,
 				};
-			})
-			.filter((p) => {
-				const productName = (p.product_name || "").toLowerCase();
-				const search = searchQuery.toLowerCase();
-
-				const m = productName.includes(search);
-				const s = statusFilter === "all" || p.stock_status === statusFilter;
-				return m && s;
 			});
-	}, [products, healthData, searchQuery, statusFilter]);
+	}, [products, searchQuery, selectedWarehouseId, statusFilter]);
 
 	const inventoryRows = useMemo(() => {
 		const productsById = new Map<string, Product>();
@@ -209,15 +220,17 @@ export function useInventoryPage() {
 
 		const rowsById = new Map<string, any>();
 		const upsertRow = (row: any) => {
-			const rowKey = String(
-				row.inventory_id || `${row.product_id}:${row.warehouse_id}`,
-			);
+			const rowKey =
+				row.inventory_id &&
+				row.inventory_id !== "00000000-0000-0000-0000-000000000000"
+					? String(row.inventory_id)
+					: `${row.product_id}:${row.warehouse_id}`;
 			if (!rowsById.has(rowKey)) {
 				rowsById.set(rowKey, row);
 			}
 		};
 
-		for (const record of healthData || []) {
+		for (const record of (healthData || []) as any[]) {
 			const product = productsById.get(String(record.product_id));
 			const inventory: InventorySource = {
 				inventory_id: String(record.inventory_id),
@@ -323,12 +336,24 @@ export function useInventoryPage() {
 		}
 
 		return Array.from(rowsById.values()).filter((row) => {
-			const warehouseMatch =
-				!selectedWarehouseId ||
-				String(row.warehouse_id) === String(selectedWarehouseId);
-			return warehouseMatch;
+			if (
+				selectedWarehouseId &&
+				selectedWarehouseId !== "00000000-0000-0000-0000-000000000000"
+			) {
+				return String(row.warehouse_id) === String(selectedWarehouseId);
+			}
+			if (isInventoryManager && !isAdmin) {
+				return managedWarehouseIds.includes(String(row.warehouse_id));
+			}
+			return true;
 		});
-	}, [healthData, products, selectedWarehouseId]);
+	}, [
+		healthData,
+		products,
+		selectedWarehouseId,
+		isInventoryManager,
+		managedWarehouseIds,
+	]);
 
 	const handleSaveProduct = async () => {
 		// 1. Sanitize the form data
@@ -401,13 +426,11 @@ export function useInventoryPage() {
 			const isAdmin = user?.staff_type === "admin";
 			const resolvedWarehouseId =
 				sanitizedData.warehouseId ||
-				restockTarget.warehouse_id ||
 				restockTarget.selected_warehouse_id ||
 				restockTarget.inventory?.warehouse_id ||
 				selectedWarehouseId ||
 				undefined;
 			const inventoryId =
-				restockTarget.inventory_id ||
 				restockTarget.inventory?.inventory_id ||
 				(healthData || []).find((entry: any) => {
 					const sameProduct =
@@ -514,18 +537,6 @@ export function useInventoryPage() {
 			selectedLevel
 				? {
 						...p,
-						inventory_id: String(selectedLevel.inventory_id),
-						warehouse_id: String(selectedLevel.warehouse_id),
-						inventory: {
-							inventory_id: String(selectedLevel.inventory_id),
-							product_id: String(selectedLevel.product_id),
-							warehouse_id: String(selectedLevel.warehouse_id),
-							quantity: Number(selectedLevel.quantity ?? 0),
-							capacity: Number(selectedLevel.capacity ?? 0),
-							location_aisle: selectedLevel.location_aisle || "",
-							stock_minimum: Number(selectedLevel.stock_minimum ?? 5),
-							warehouse: selectedLevel.warehouse,
-						},
 						selected_warehouse_id: String(selectedLevel.warehouse_id),
 					}
 				: p,
@@ -533,28 +544,18 @@ export function useInventoryPage() {
 		setIsRestockModalOpen(true);
 	};
 
-	// Multi-Warehouse Filtration Logic
-	const isInventoryManager = user?.staff_type === "inventory_manager";
-
-	const managedWarehouses = useMemo(() => {
-		if (!warehousesData) return [];
-		if (!isInventoryManager) return warehousesData;
-		return warehousesData.filter(
-			(w) => String(w.manager_id) === String(user?.staff_id),
-		);
-	}, [warehousesData, isInventoryManager, user?.staff_id]);
-
 	const managedValuations = useMemo(() => {
 		if (!valuationsData) return [];
 		if (!isInventoryManager) return valuationsData;
 		// If a specific warehouse is selected, trust the API filtered result
 		if (selectedWarehouseId) return valuationsData;
 		// Otherwise, filter the global list to only include managed IDs
-		const managedIds = managedWarehouses.map((w) => w.warehouse_id);
-		return valuationsData.filter((v) => managedIds.includes(v.warehouse_id));
+		return valuationsData.filter((v) =>
+			managedWarehouseIds.includes(String(v.warehouse_id)),
+		);
 	}, [
 		valuationsData,
-		managedWarehouses,
+		managedWarehouseIds,
 		isInventoryManager,
 		selectedWarehouseId,
 	]);
@@ -562,20 +563,18 @@ export function useInventoryPage() {
 	const managedHealth = useMemo(() => {
 		if (!healthData) return [];
 		if (!isInventoryManager) return healthData;
-		// For health, we don't have a direct warehouse_id in the RPC return,
-		// but the API now supports filtering by warehouseId.
-		// If selectedWarehouseId is set, healthData is already filtered.
-		// If NOT set, we ideally want the sum of managed warehouses, but
-		// for now we'll just show all health data as the RPC doesn't support multiple IDs.
-		// However, since Managers only see their warehouses in the dashboard, this is mostly fine.
-		return healthData;
-	}, [healthData, isInventoryManager, selectedWarehouseId]);
+		// Strictly filter health data to only include managed warehouses
+		return healthData.filter(
+			(h: any) =>
+				managedWarehouseIds.includes(String(h.warehouse_id)) || isAdmin,
+		);
+	}, [healthData, isInventoryManager, isAdmin, managedWarehouseIds]);
 
 	useEffect(() => {
 		if (!isInventoryManager || managedWarehouses.length === 0) return;
 
 		const hasSelectedManagedWarehouse = managedWarehouses.some(
-			(warehouse) => warehouse.warehouse_id === selectedWarehouseId,
+			(warehouse: any) => warehouse.warehouse_id === selectedWarehouseId,
 		);
 
 		if (!hasSelectedManagedWarehouse) {
@@ -596,7 +595,6 @@ export function useInventoryPage() {
 		restockRequests: restockData?.data || [],
 		suppliers: suppliersData?.data || [],
 		catalogProducts: catalogData?.data || [],
-		users,
 		searchQuery,
 		setSearchQuery,
 		statusFilter,

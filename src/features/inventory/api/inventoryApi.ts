@@ -35,16 +35,37 @@ export const inventoryApi = baseApi.injectEndpoints({
 				normalizePaginatedResponse<Product>(
 					(response?.data ?? (Array.isArray(response) ? response : [])).map(
 						(product: any) => ({
-							product_id: product.product_id || product.id,
-							product_name: product.product_name || product.name,
-							category: product.category,
-							unit_of_measure: product.unit_of_measure,
-							weight_kg: product.weight_kg ?? 0,
-							price: Number(product.price ?? 0),
-							cost_price: Number(product.cost_price ?? 0),
-							description: product.description || "",
-							added_by: product.added_by || "",
-							supplier_id: product.supplier_id ?? null,
+							product_id:
+								product.product_id ||
+								product.id ||
+								product.ProductId ||
+								product.Id,
+							product_name:
+								product.product_name ||
+								product.name ||
+								product.ProductName ||
+								product.Name,
+							category: product.category || product.Category,
+							unit_of_measure:
+								product.unit_of_measure ||
+								product.unitOfMeasure ||
+								product.UnitOfMeasure,
+							weight_kg:
+								product.weight_kg ?? product.weightKg ?? product.WeightKg ?? 0,
+							price: Number(product.price ?? product.Price ?? 0),
+							cost_price: Number(
+								product.cost_price ??
+									product.costPrice ??
+									product.CostPrice ??
+									0,
+							),
+							description: product.description || product.Description || "",
+							added_by: product.added_by || product.AddedBy || "",
+							supplier_id:
+								product.supplier_id ??
+								product.supplierId ??
+								product.SupplierId ??
+								null,
 							status:
 								product.is_archived || product.is_deleted
 									? "archived"
@@ -313,8 +334,18 @@ export const inventoryApi = baseApi.injectEndpoints({
 								request.RequestedByName ??
 								"Unknown",
 							supplier: {
-								supplier_id: String(request.supplier_id || request.supplierId || request.SupplierId || ""),
-								supplier_name: String(request.supplier_name || request.supplierName || request.SupplierName || "Unknown Supplier"),
+								supplier_id: String(
+									request.supplier_id ||
+										request.supplierId ||
+										request.SupplierId ||
+										"",
+								),
+								supplier_name: String(
+									request.supplier_name ||
+										request.supplierName ||
+										request.SupplierName ||
+										"Unknown Supplier",
+								),
 							},
 							status: (String(request.status || "").toLowerCase() ===
 								"approved" ||
@@ -332,27 +363,68 @@ export const inventoryApi = baseApi.injectEndpoints({
 							is_deleted: !!(request.is_archived || request.isArchived),
 							deleted_at: null,
 							deleted_by: null,
-							product: (request.product_name || request.productName || request.ProductName)
-										? {
-												product_id: String(request.product_id || request.productId || request.ProductId || ""),
-												product_name: String(request.product_name || request.productName || request.ProductName || "Unknown Product"),
-												category: String(request.category || request.Category || ""),
-												unit_of_measure: String(request.unit_of_measure || request.unitOfMeasure || request.UnitOfMeasure || "piece"),
-												weight_kg: 0,
-												price: Number(request.price || request.Price || 0),
-												cost_price: Number(request.cost_price || request.costPrice || request.CostPrice || 0),
-												description: String(request.description || request.Description || ""),
-												added_by: "",
-												supplier_id: request.supplier_id || request.supplierId || request.SupplierId || null,
-												status: "approved",
-												is_deleted: false,
-											}
-										: undefined,
+							product:
+								request.product_name ||
+								request.productName ||
+								request.ProductName
+									? {
+											product_id: String(
+												request.product_id ||
+													request.productId ||
+													request.ProductId ||
+													"",
+											),
+											product_name: String(
+												request.product_name ||
+													request.productName ||
+													request.ProductName ||
+													"Unknown Product",
+											),
+											category: String(
+												request.category || request.Category || "",
+											),
+											unit_of_measure: String(
+												request.unit_of_measure ||
+													request.unitOfMeasure ||
+													request.UnitOfMeasure ||
+													"piece",
+											),
+											weight_kg: 0,
+											price: Number(request.price || request.Price || 0),
+											cost_price: Number(
+												request.cost_price ||
+													request.costPrice ||
+													request.CostPrice ||
+													0,
+											),
+											description: String(
+												request.description || request.Description || "",
+											),
+											added_by: "",
+											supplier_id:
+												request.supplier_id ||
+												request.supplierId ||
+												request.SupplierId ||
+												null,
+											status: "approved",
+											is_deleted: false,
+										}
+									: undefined,
 							warehouse_name:
 								(request.warehouse_name || request.warehouseName) ??
 								"Unknown Warehouse",
 							cost_price: Number(request.cost_price ?? 0),
 							description: request.description ?? "",
+							purchase_order_id:
+								request.purchase_order_id ||
+								request.purchaseOrderId ||
+								request.PurchaseOrderId ||
+								null,
+							purchase_order_status:
+								request.purchase_order_status ||
+								request.purchaseOrderStatus ||
+								request.PurchaseOrderStatus ||
+								null,
 						}),
 					),
 				),
@@ -411,7 +483,28 @@ export const inventoryApi = baseApi.injectEndpoints({
 							? "Approved"
 							: status === "rejected"
 								? "Rejected"
-								: "Pending",
+								: status === "received"
+									? "Approved" // Restock request stays approved when received
+									: "Pending",
+				},
+			}),
+			invalidatesTags: ["Inventory"],
+		}),
+		updatePurchaseOrderStatus: builder.mutation<
+			void,
+			{
+				id: string;
+				status: string;
+				actual_quantity_received?: number;
+			}
+		>({
+			query: ({ id, status, actual_quantity_received }) => ({
+				url: `purchaseorders/${id}/status`,
+				method: "PUT",
+				body: {
+					status:
+						status.toLowerCase() === "received" ? "Received" : "Pending",
+					actual_quantity_received: actual_quantity_received,
 				},
 			}),
 			invalidatesTags: ["Inventory"],
@@ -422,11 +515,40 @@ export const inventoryApi = baseApi.injectEndpoints({
 				const rawData =
 					response?.data ?? (Array.isArray(response) ? response : []);
 				return rawData.map((warehouse: any) => ({
-					warehouse_id: warehouse.id,
-					warehouse_name: warehouse.name,
-					location_address: warehouse.location,
-					manager_id: warehouse.managerId || null,
-					is_active: !warehouse.isArchived,
+					warehouse_id: String(
+						warehouse.id ||
+							warehouse.Id ||
+							warehouse.warehouse_id ||
+							warehouse.warehouseId ||
+							"",
+					),
+					warehouse_name: String(
+						warehouse.name ||
+							warehouse.Name ||
+							warehouse.warehouse_name ||
+							warehouse.warehouseName ||
+							"Unknown Warehouse",
+					),
+					location_address: String(
+						warehouse.location ||
+							warehouse.Location ||
+							warehouse.location_address ||
+							warehouse.locationAddress ||
+							"",
+					),
+					manager_id:
+						String(
+							warehouse.managerId ||
+								warehouse.ManagerId ||
+								warehouse.manager_id ||
+								warehouse.managerId ||
+								"",
+						) || null,
+					is_active: !(
+						warehouse.isArchived ||
+						warehouse.is_archived ||
+						warehouse.IsArchived
+					),
 				}));
 			},
 			providesTags: ["Inventory"],
@@ -500,16 +622,43 @@ export const inventoryApi = baseApi.injectEndpoints({
 							item.inventory_level_id;
 						return {
 							inventory_id: String(rawId || ""),
-							product_id: item.productId || item.product_id || item.ProductId || "",
-							product_name: item.productName || item.product_name || item.ProductName || "Unknown Product",
-							warehouse_id: item.warehouseId || item.warehouse_id || item.WarehouseId || "",
-							warehouse_name: item.warehouseName || item.warehouse_name || item.WarehouseName || "Unknown Warehouse",
+							product_id:
+								item.productId || item.product_id || item.ProductId || "",
+							product_name:
+								item.productName ||
+								item.product_name ||
+								item.ProductName ||
+								"Unknown Product",
+							warehouse_id:
+								item.warehouseId || item.warehouse_id || item.WarehouseId || "",
+							warehouse_name:
+								item.warehouseName ||
+								item.warehouse_name ||
+								item.WarehouseName ||
+								"Unknown Warehouse",
 							quantity: Number(item.quantity ?? item.Quantity ?? 0),
 							capacity: Number(item.capacity ?? item.Capacity ?? 100),
-							location_aisle: item.locationAisle || item.location_aisle || item.LocationAisle || "Main",
-							stock_minimum: Number(item.stockMinimum ?? item.stock_minimum ?? item.StockMinimum ?? 5),
-							supplier_name: item.supplier_name || item.supplierName || item.SupplierName || "Unknown Supplier",
-							last_updated: item.updated_at || item.updatedAt || item.UpdatedAt || new Date().toISOString(),
+							location_aisle:
+								item.locationAisle ||
+								item.location_aisle ||
+								item.LocationAisle ||
+								"Main",
+							stock_minimum: Number(
+								item.stockMinimum ??
+									item.stock_minimum ??
+									item.StockMinimum ??
+									5,
+							),
+							supplier_name:
+								item.supplier_name ||
+								item.supplierName ||
+								item.SupplierName ||
+								"Unknown Supplier",
+							last_updated:
+								item.updated_at ||
+								item.updatedAt ||
+								item.UpdatedAt ||
+								new Date().toISOString(),
 							created_at: item.createdAt ?? item.created_at,
 							is_deleted: !!item.isArchived,
 							health_status:
@@ -536,17 +685,33 @@ export const inventoryApi = baseApi.injectEndpoints({
 				const grouped = new Map<string, any>();
 
 				for (const item of items) {
-					const warehouseIdValue = item.warehouseId;
+					const warehouseIdValue =
+						item.warehouseId ||
+						item.warehouse_id ||
+						item.WarehouseId ||
+						"00000000-0000-0000-0000-000000000000";
+					const warehouseNameValue =
+						item.warehouseName ||
+						item.warehouse_name ||
+						item.WarehouseName ||
+						"Unknown Warehouse";
 					const current = grouped.get(warehouseIdValue) ?? {
 						warehouse_id: warehouseIdValue,
-						warehouse_name: item.warehouseName,
+						warehouse_name: warehouseNameValue,
 						monetary_value: 0,
 						total_items: 0,
 					};
 					current.total_items += 1;
 					current.monetary_value +=
-						Number(item.quantity ?? 0) *
-						Number(item.unitPrice ?? item.price ?? 0);
+						Number(item.quantity ?? item.Quantity ?? 0) *
+						Number(
+							item.unitPrice ??
+								item.unit_price ??
+								item.UnitPrice ??
+								item.price ??
+								item.Price ??
+								0,
+						);
 					grouped.set(warehouseIdValue, current);
 				}
 
@@ -618,4 +783,5 @@ export const {
 	useBulkUploadProductsMutation,
 	useCreateInventoryMutation,
 	useUpdateInventoryMutation,
+	useUpdatePurchaseOrderStatusMutation,
 } = inventoryApi;

@@ -136,14 +136,14 @@ const Dashboard = () => {
 		isLoading: statsLoading,
 		isError: statsError,
 		error: statsErrorInfo,
-	} = useGetDashboardStatsQuery();
+	} = useGetDashboardStatsQuery(user ? { staff_id: user.staff_id, role: user.staff_type } : undefined);
 
 	const {
 		data: activity,
 		isLoading: activityLoading,
 		isError: activityError,
 		error: activityErrorInfo,
-	} = useGetRecentActivityQuery();
+	} = useGetRecentActivityQuery(user ? { staff_id: user.staff_id, role: user.staff_type } : undefined);
 
 	const [activeTab, setActiveTab] = useState("overview");
 	const [selectedAuditLog, setSelectedAuditLog] = useState<AuditLog | null>(
