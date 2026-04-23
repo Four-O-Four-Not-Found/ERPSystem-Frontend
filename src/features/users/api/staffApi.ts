@@ -82,7 +82,7 @@ export const staffApi = baseApi.injectEndpoints({
 				};
 			},
 			invalidatesTags: ["Staff"],
-	}),
+		}),
 		login: builder.mutation<any, any>({
 			async queryFn(credentials, _api, _extraOptions, fetchWithBQ) {
 				const candidateRequests = [

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-	Plus,
 	User,
 	Shield,
 	Phone,
@@ -23,6 +22,7 @@ import { DataTable } from "../../../app/components/ui/DataTable";
 import CSVImporter from "../../../app/components/ui/CSVImporter";
 import { useUploadStaffCsvMutation } from "../api/staffApi";
 import { toast } from "sonner";
+import { AlertCircle } from "lucide-react";
 
 export default function UserManagementPage() {
 	const {
@@ -46,6 +46,9 @@ export default function UserManagementPage() {
 		handleSubmit,
 		onStatusToggle,
 		onArchiveUser,
+    emailWarning,
+    isSendingEmail, 
+    resendWelcomeEmail,
 	} = useUsersPage();
 
 	const [selectedUser, setSelectedUser] = useState<any>(null);
@@ -363,6 +366,12 @@ export default function UserManagementPage() {
 				<UserCredentialsModal
 					credentials={generatedCredentials}
 					onClose={() => setGeneratedCredentials(null)}
+					onResendEmail={() =>
+						resendWelcomeEmail(
+							generatedCredentials.email,
+							generatedCredentials,
+						)
+					}
 				/>
 			)}
 
@@ -477,6 +486,33 @@ export default function UserManagementPage() {
 						</div>
 					</div>
 				)}
+
+      {emailWarning && (
+      <div className="fixed bottom-4 right-4 z-50 animate-in slide-in-from-bottom-5 duration-300">
+        <div className="rounded-2xl bg-yellow-50 border border-yellow-200 p-4 max-w-md shadow-xl">
+          <div className="flex gap-3">
+            <AlertCircle className="h-5 w-5 text-yellow-600 flex-shrink-0" />
+            <div>
+              <p className="text-sm font-bold text-yellow-800">Email Warning</p>
+              <p className="text-xs text-yellow-700 mt-1">{emailWarning}</p>
+              <button
+								disabled={isSendingEmail}
+                onClick={() => {
+                  // Option to resend email
+                  const lastCreatedUser = generatedCredentials;
+                  if (lastCreatedUser) {
+                    resendWelcomeEmail(lastCreatedUser.email, lastCreatedUser);
+                  }
+                }}
+                className="mt-3 text-xs font-bold text-yellow-800 underline hover:text-yellow-900 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isSendingEmail ? "Sending..." : "Try to resend email"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    )}
 			</RightDrawer>
 
 			<CSVImporter

@@ -10,7 +10,7 @@ import {
 	staffApi,
 } from "../features/users/api/staffApi";
 import { auditApi } from "../features/audit/api/auditApi";
-import { setMemoryToken } from "../core/api/baseApi";
+import { clearStoredSession, setMemoryToken } from "../core/api/baseApi";
 import { API_BASE_URL } from "../core/api/config";
 
 import { UserRole, roleDefaultRoute, roleAllowedRoutes } from "./authConstants";
@@ -53,6 +53,11 @@ type AuthContextValue = {
 };
 
 const AUTH_STORAGE_KEY = "waresense-auth";
+
+function clearLocalAuthState() {
+	clearStoredSession();
+	window.localStorage.removeItem(AUTH_STORAGE_KEY);
+}
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
@@ -140,16 +145,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 						
 						if (newToken) {
 							setMemoryToken(newToken);
-							if (data.refresh_token) {
-								window.localStorage.setItem("waresense-refresh-token", data.refresh_token);
+							if (data.refresh_token ?? data.refreshToken) {
+								window.localStorage.setItem(
+									"waresense-refresh-token",
+									data.refresh_token ?? data.refreshToken,
+								);
 							}
 							console.log("[Auth] Bootstrap refresh success. Token synced.");
 						} else {
 							console.warn("[Auth] Bootstrap succeeded but no token returned.");
 						}
 					} else {
-						console.warn("[Auth] Bootstrap refresh failed. Status:", result.status);
-						window.localStorage.removeItem("waresense-refresh-token");
+						if (result.status === 401) {
+							console.info(
+								"[Auth] Bootstrap refresh rejected expired session. Clearing stored auth state.",
+							);
+						} else {
+							console.warn("[Auth] Bootstrap refresh failed. Status:", result.status);
+						}
+						clearLocalAuthState();
+						setUser(null);
 					}
 				} catch (error) {
 					console.error("[Auth] Bootstrap refresh network error:", error);
@@ -177,7 +192,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 		const handleSessionExpired = () => {
 			alert("Your session has expired. Please log in again to continue.");
 			setUser(null);
-			setMemoryToken(null);
+			clearLocalAuthState();
 		};
 
 		window.addEventListener("storage", syncCheck);
@@ -318,8 +333,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 			});
 		}
 		setUser(null);
-		setMemoryToken(null);
-		window.localStorage.removeItem(AUTH_STORAGE_KEY);
+		clearLocalAuthState();
 		// Clear any other diagnostic or temporary session items
 		window.sessionStorage.clear();
 	};

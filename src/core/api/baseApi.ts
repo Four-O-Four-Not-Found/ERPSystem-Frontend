@@ -21,6 +21,13 @@ export const setMemoryToken = (token: string | null) => {
 	}
 };
 
+export const clearStoredSession = () => {
+	setMemoryToken(null);
+	localStorage.removeItem("waresense-refresh-token");
+	localStorage.removeItem("waresense-auth");
+	localStorage.removeItem("token");
+};
+
 const rawBaseQuery = fetchBaseQuery({
 	baseUrl: API_BASE_URL,
 	prepareHeaders: (headers: Headers, { endpoint }: { endpoint: string }) => {
@@ -86,14 +93,19 @@ export const baseApi = createApi({
 					const newToken =
 						data.token ?? data.access_token ?? data.accessToken ?? data.Token;
 					setMemoryToken(newToken);
+					if (data.refresh_token ?? data.refreshToken) {
+						localStorage.setItem(
+							"waresense-refresh-token",
+							data.refresh_token ?? data.refreshToken,
+						);
+					}
 
 					// Retry original request with new token
 					result = await rawBaseQuery(args, api, extraOptions);
 				} else {
 					// Failure: purge session and redirect
 					console.error("Refresh failed. Redirecting to login...");
-					setMemoryToken(null);
-					localStorage.removeItem("waresense-auth");
+					clearStoredSession();
 
 					// Trigger a custom event for the UI to show a "Session Expired" message if desired
 					window.dispatchEvent(new CustomEvent("auth:session-expired"));
