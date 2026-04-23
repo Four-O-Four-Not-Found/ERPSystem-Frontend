@@ -3,6 +3,7 @@ import { Bell, Clock, Menu } from "lucide-react";
 import { useAuth } from "../auth";
 import * as S from "./layout/Header.styles";
 import ThemeToggle from "./ui/ThemeToggle";
+import { useCreateUserLogMutation } from "@/features/users/api/userLogApi";
 
 interface HeaderProps {
 	title: string;
@@ -22,7 +23,19 @@ const Header = ({
 	onMenuClick,
 }: HeaderProps) => {
 	const [currentTime, setCurrentTime] = useState(new Date());
-	const { user } = useAuth();
+	const { user, logout } = useAuth();
+	const [createUserLog] = useCreateUserLogMutation();
+
+	const handleTimeOut = async () => {
+		try {
+			await createUserLog({ type: "time_out" }).unwrap();
+			logout();
+		} catch (error) {
+			console.error("Failed to time out:", error);
+			// Still logout if it fails? Maybe just logout anyway.
+			logout();
+		}
+	};
 
 	useEffect(() => {
 		const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -66,11 +79,25 @@ const Header = ({
 					</span>
 				</div>
 
+				{user.staff_type !== "admin" && (
+					<button
+						onClick={handleTimeOut}
+						className="flex items-center gap-2 px-3 py-1.5 bg-red-50 text-red-600 rounded-lg border border-red-100 hover:bg-red-100 transition-colors"
+					>
+						<span className="text-[10px] font-bold uppercase tracking-wider">
+							Log Time Out
+						</span>
+					</button>
+				)}
+
 				<div className="flex items-center gap-2 sm:gap-4">
 					{showThemeToggle && <ThemeToggle />}
 					{showNotifications && (
 						<button className="group relative rounded-xl border border-border bg-white p-2 text-muted-foreground shadow-sm transition-colors hover:border-primary/30 hover:text-primary">
-							<Bell size={18} className="transition-colors group-hover:text-primary" />
+							<Bell
+								size={18}
+								className="transition-colors group-hover:text-primary"
+							/>
 							<span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-destructive rounded-full border-2 border-white"></span>
 						</button>
 					)}

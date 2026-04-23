@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import {
+	Calendar,
 	CalendarRange,
 	CheckCircle2,
 	Clock3,
@@ -13,11 +14,17 @@ import {
 import { useAuth } from "../../../app/auth";
 import {
 	useGetAllDeliveriesQuery,
-	useUpdateDeliveryStatusMutation,
+	useSubmitDeliveryProofMutation,
+	useBatchTransitMutation,
 	type DeliveryTicket,
 } from "../api/deliveryApi";
+import { DeliveryProofModal } from "../components/DeliveryProofModal";
 
-type DriverDeliveryStatus = "Delivered" | "Undeliverable";
+type DriverDeliveryStatus =
+	| "Delivered"
+	| "Rescheduled"
+	| "Cancelled"
+	| "In Transit";
 
 type DriverDeliveryItem = {
 	id: string;
@@ -30,8 +37,14 @@ type DriverDeliveryItem = {
 	status: string;
 	rawStatus: string;
 	deliveryDate: Date;
+	createdAt: string;
 	latitude?: number;
 	longitude?: number;
+	orderItems?: any[];
+	subtotal?: number;
+	totalAmount?: number;
+	deliveryFee?: number;
+	proofs?: any[];
 };
 
 type DriverTab = "today" | "next";
@@ -45,7 +58,9 @@ function startOfMonth(date: Date) {
 }
 
 function getScheduleDate(delivery: DeliveryTicket) {
-	return new Date(delivery.preferred_time || delivery.created_at);
+	return new Date(
+		delivery.scheduled_date || delivery.preferred_time || delivery.created_at,
+	);
 }
 
 function getWindowLabel(delivery: DeliveryTicket) {
@@ -74,7 +89,7 @@ function formatStatus(status: string) {
 
 function mapDeliveryToItem(delivery: DeliveryTicket): DriverDeliveryItem {
 	return {
-		id: `DEL-${delivery.delivery_info_id}`,
+		id: String(delivery.id),
 		orderId: delivery.order_id,
 		customer: delivery.recipient,
 		location: delivery.location,
@@ -86,23 +101,32 @@ function mapDeliveryToItem(delivery: DeliveryTicket): DriverDeliveryItem {
 		status: formatStatus(delivery.delivery_status),
 		rawStatus: delivery.delivery_status,
 		deliveryDate: getScheduleDate(delivery),
+		createdAt: delivery.created_at,
 		latitude: delivery.latitude,
 		longitude: delivery.longitude,
+		orderItems: delivery.order_items,
+		subtotal: delivery.subtotal,
+		totalAmount: delivery.total_amount,
+		deliveryFee: delivery.delivery_fee,
+		proofs: delivery.proofs,
 	};
 }
 
 export default function PendingDeliveriesPage() {
 	const { user } = useAuth();
 	const [activeTab, setActiveTab] = useState<DriverTab>("today");
-	const [pendingConfirmation, setPendingConfirmation] = useState<{
-		tab: DriverTab;
-		orderId: string;
-		status: DriverDeliveryStatus;
-	} | null>(null);
 
 	const { data: deliveriesRaw = [], isLoading } = useGetAllDeliveriesQuery();
-	const [updateDeliveryStatus, { isLoading: isUpdatingStatus }] =
-		useUpdateDeliveryStatusMutation();
+
+	const [submitProof, { isLoading: isSubmittingProof }] =
+		useSubmitDeliveryProofMutation();
+
+	const [batchTransit, { isLoading: isBatching }] = useBatchTransitMutation();
+
+	const [activeProof, setActiveProof] = useState<{
+		deliveryId: string;
+		status: DriverDeliveryStatus;
+	} | null>(null);
 
 	const { todayDeliveries, nextDayDeliveries, metricValues } = useMemo(() => {
 		const now = new Date();
@@ -114,6 +138,7 @@ export default function PendingDeliveriesPage() {
 		const monthStart = startOfMonth(now);
 
 		const assignedDeliveries = deliveriesRaw.filter((delivery) => {
+			if (user?.staff_type === "admin") return true;
 			if (!user?.staff_id) return false;
 			return delivery.driver === user.staff_id;
 		});
@@ -186,21 +211,52 @@ export default function PendingDeliveriesPage() {
 	const handleAction = (
 		tab: DriverTab,
 		orderId: string,
-		nextStatus: DriverDeliveryStatus,
+		status: DriverDeliveryStatus,
 	) => {
-		setPendingConfirmation({ tab, orderId, status: nextStatus });
+		const delivery = (deliveriesRaw as any[]).find(
+			(d) => String(d.order_id || d.orderId) === String(orderId),
+		);
+		if (!delivery) return;
+
+		const internalId = String(delivery.id || delivery.delivery_info_id);
+
+		if (status === "In Transit") {
+			// Skip modal for In Transit
+			submitProof({
+				delivery_id: internalId,
+				status: "in_transit",
+			}).unwrap();
+			return;
+		}
+
+		setActiveProof({
+			deliveryId: internalId,
+			status: status,
+		});
 	};
 
-	const confirmAction = async () => {
-		if (!pendingConfirmation) return;
+	const handleProofConfirm = async (photo: File, notes: string) => {
+		if (!activeProof) return;
 
-		await updateDeliveryStatus({
-			order_id: pendingConfirmation.orderId,
-			status:
-				pendingConfirmation.status === "Delivered" ? "delivered" : "failed",
-		}).unwrap();
+		try {
+			await submitProof({
+				delivery_id: activeProof.deliveryId,
+				photo: photo,
+				notes: notes,
+				status:
+					activeProof.status === "Delivered"
+						? "delivered"
+						: activeProof.status === "Rescheduled"
+							? "rescheduled"
+							: activeProof.status === "Cancelled"
+								? "cancelled"
+								: "in_transit",
+			}).unwrap();
 
-		setPendingConfirmation(null);
+			setActiveProof(null);
+		} catch (error) {
+			console.error("Failed to submit proof:", error);
+		}
 	};
 
 	return (
@@ -277,6 +333,23 @@ export default function PendingDeliveriesPage() {
 					</div>
 
 					<div className="space-y-4 px-4 py-4 sm:px-5 sm:py-5">
+						{!isLoading &&
+							activeTab === "today" &&
+							deliveries.some((d) => d.rawStatus === "pending") && (
+								<button
+									onClick={() => batchTransit().unwrap()}
+									disabled={isBatching}
+									className="flex w-full items-center justify-center gap-2 rounded-xl bg-black px-4 py-3 text-sm font-bold uppercase tracking-[0.18em] text-white transition hover:bg-slate-900 disabled:opacity-50"
+								>
+									{isBatching ? (
+										<Loader2 size={18} className="animate-spin" />
+									) : (
+										<Truck size={18} />
+									)}
+									Start All Deliveries (To Transit)
+								</button>
+							)}
+
 						{isLoading && (
 							<div className="flex min-h-[180px] items-center justify-center rounded-xl border border-black/8 bg-[#fcfcfc]">
 								<div className="flex items-center gap-3 text-sm font-medium text-slate-500">
@@ -319,6 +392,18 @@ export default function PendingDeliveriesPage() {
 											</div>
 
 											<div>
+												<div className="flex flex-wrap items-center gap-3">
+													<div className="text-[10px] uppercase font-medium tracking-wider text-slate-500">
+														Placed{" "}
+														{new Date(delivery.createdAt).toLocaleDateString()}
+													</div>
+
+													<div className="flex items-center gap-1.5 rounded-full bg-blue-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-blue-600">
+														<Calendar size={10} />
+														Deliver on{" "}
+														{delivery.deliveryDate.toLocaleDateString()}
+													</div>
+												</div>
 												<h3 className="text-xl font-semibold tracking-tight text-slate-950">
 													{delivery.customer}
 												</h3>
@@ -406,50 +491,325 @@ export default function PendingDeliveriesPage() {
 													</div>
 												</div>
 											</div>
+
+											{/* Order Summary Section */}
+											{delivery.orderItems &&
+												delivery.orderItems.length > 0 && (
+													<div className="mt-4 overflow-hidden rounded-xl border border-black/5 bg-white transition hover:border-black/10">
+														<div className="border-b border-black/5 bg-[#fcfcfc] px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
+															Order Items
+														</div>
+														<div className="p-3">
+															<div className="space-y-2">
+																{delivery.orderItems.map((item, idx) => (
+																	<div
+																		key={idx}
+																		className="flex items-center justify-between gap-3 text-xs"
+																	>
+																		<div className="flex items-center gap-2">
+																			<span className="flex h-5 w-5 items-center justify-center rounded-md bg-black/5 text-[10px] font-bold text-black">
+																				{Number(item.quantity)}
+																			</span>
+																			<span className="font-semibold text-slate-900 line-clamp-1">
+																				{item.product_name || "Unknown Product"}
+																			</span>
+																		</div>
+																		<span className="font-medium text-slate-500 tabular-nums">
+																			₱
+																			{Number(
+																				item.total_price ||
+																					item.quantity * item.unit_price,
+																			).toLocaleString()}
+																		</span>
+																	</div>
+																))}
+															</div>
+
+															<div className="mt-3 border-t border-black/5 pt-3 space-y-1">
+																<div className="flex justify-between text-[9px] font-medium uppercase text-slate-500">
+																	<span>Subtotal</span>
+																	<span>
+																		₱
+																		{Number(
+																			delivery.subtotal || 0,
+																		).toLocaleString()}
+																	</span>
+																</div>
+																<div className="flex justify-between text-[9px] font-medium uppercase text-slate-500">
+																	<span>Delivery Fee</span>
+																	<span>
+																		₱
+																		{Number(
+																			delivery.deliveryFee || 0,
+																		).toLocaleString()}
+																	</span>
+																</div>
+																<div className="mt-1 flex justify-between text-[11px] font-bold uppercase text-slate-950">
+																	<span className="tracking-wider">
+																		Total Amount
+																	</span>
+																	<span className="text-black">
+																		₱
+																		{Number(
+																			delivery.totalAmount || 0,
+																		).toLocaleString()}
+																	</span>
+																</div>
+															</div>
+														</div>
+													</div>
+												)}
 										</div>
 
-										<div className="w-full rounded-xl border border-slate-200 bg-white p-4 lg:w-[260px]">
-											<div className="flex h-9 w-9 items-center justify-center rounded-xl bg-black/5 text-black">
-												<PackageCheck size={18} />
-											</div>
-											<div className="mt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-												Actions
-											</div>
-											<div className="mt-2 text-sm font-medium text-slate-500">
-												Update this delivery after confirming the actual route
-												outcome.
-											</div>
+										<div className="flex w-full flex-col gap-4 lg:w-[260px]">
+											{/* Proofs Section */}
+											{delivery.proofs && delivery.proofs.length > 0 && (
+												<div className="w-full rounded-xl border border-blue-100 bg-blue-50/30 p-4">
+													<div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-blue-600">
+														<PackageCheck size={14} />
+														Delivery Proofs
+													</div>
+													<div className="mt-4 space-y-4">
+														{delivery.proofs.map((proof, pIdx) => (
+															<div
+																key={pIdx}
+																className="space-y-2 border-b border-blue-100/50 pb-3 last:border-0 last:pb-0"
+															>
+																<div className="text-[9px] font-semibold text-slate-400">
+																	Status:{" "}
+																	<span className="text-slate-900 font-bold uppercase">
+																		{proof.status}
+																	</span>{" "}
+																	•{" "}
+																	{new Date(proof.created_at).toLocaleString()}
+																</div>
+																{(() => {
+																	const photoUrl =
+																		proof.photo_urls ||
+																		(proof as any).photoUrls;
+																	if (!photoUrl) return null;
 
-											<div className="mt-3 space-y-2">
-												<button
-													type="button"
-													onClick={() =>
-														handleAction(
-															activeTab,
-															delivery.orderId,
-															"Delivered",
-														)
-													}
-													className="flex w-full items-center justify-center gap-2 rounded-xl bg-black px-4 py-2.5 text-sm font-semibold uppercase tracking-[0.14em] text-white"
-												>
-													<CheckCircle2 size={16} />
-													Delivered
-												</button>
-												<button
-													type="button"
-													onClick={() =>
-														handleAction(
-															activeTab,
-															delivery.orderId,
-															"Undeliverable",
-														)
-													}
-													className="flex w-full items-center justify-center gap-2 rounded-xl border border-black/12 bg-white px-4 py-2.5 text-sm font-semibold uppercase tracking-[0.14em] text-black"
-												>
-													<XCircle size={16} />
-													Undeliverable
-												</button>
-											</div>
+																	return (
+																		<div className="aspect-square overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-black/5">
+																			<img
+																				src={photoUrl}
+																				alt={`Proof for ${proof.status}`}
+																				className="h-full w-full object-cover"
+																				onError={(e) => {
+																					console.error(
+																						"History image load failed:",
+																						photoUrl,
+																					);
+																					(e.target as any).src =
+																						"https://via.placeholder.com/400x400?text=Image+Load+Failed";
+																				}}
+																			/>
+																		</div>
+																	);
+																})()}
+																{proof.notes && (
+																	<p className="text-[10px] italic leading-relaxed text-slate-600">
+																		"{proof.notes}"
+																	</p>
+																)}
+															</div>
+														))}
+													</div>
+												</div>
+											)}
+
+											{/* Actions Section / Delivery Proof */}
+											{delivery.rawStatus === "delivered" ? (
+												<div className="w-full overflow-hidden rounded-xl border border-green-100 bg-green-50/30 shadow-sm">
+													<div className="border-b border-green-100 bg-green-100/50 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-green-700">
+														Successful Delivery
+													</div>
+													<div className="p-4">
+														{(() => {
+															const deliveredProof = delivery.proofs?.find(
+																(p) => p.status?.toLowerCase() === "delivered",
+															);
+															const photoUrl =
+																deliveredProof?.photo_urls ||
+																(deliveredProof as any)?.photoUrls;
+
+															if (photoUrl) {
+																return (
+																	<div className="space-y-3">
+																		<div className="aspect-square w-full overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-black/5">
+																			<img
+																				src={photoUrl}
+																				alt="Delivery Proof"
+																				className="h-full w-full object-cover"
+																				onError={(e) => {
+																					console.error(
+																						"Image load failed:",
+																						photoUrl,
+																					);
+																					(e.target as any).src =
+																						"https://via.placeholder.com/400x400?text=Image+Load+Failed";
+																				}}
+																			/>
+																		</div>
+																		<div className="flex items-center gap-2 text-[10px] font-bold text-green-600">
+																			<CheckCircle2 size={14} />
+																			COMPLETED
+																		</div>
+																		{deliveredProof?.notes && (
+																			<p className="text-[10px] italic leading-relaxed text-slate-600">
+																				"{deliveredProof.notes}"
+																			</p>
+																		)}
+
+																		{/* Compact Order Details */}
+																		<div className="mt-4 rounded-xl border border-green-200/50 bg-white/50 p-3">
+																			<div className="mb-2 text-[9px] font-bold uppercase tracking-wider text-slate-400">
+																				Order Summary
+																			</div>
+																			<div className="space-y-1.5">
+																				{delivery.orderItems
+																					?.slice(0, 3)
+																					.map((item, idx) => (
+																						<div
+																							key={idx}
+																							className="flex justify-between text-[10px]"
+																						>
+																							<span className="font-medium text-slate-700 line-clamp-1">
+																								{item.quantity}x{" "}
+																								{item.product_name || "Item"}
+																							</span>
+																							<span className="font-bold text-slate-900">
+																								₱
+																								{Number(
+																									item.total_price ||
+																										item.quantity *
+																											item.unit_price,
+																								).toLocaleString()}
+																							</span>
+																						</div>
+																					))}
+																				{delivery.orderItems &&
+																					delivery.orderItems.length > 3 && (
+																						<div className="text-[9px] text-slate-400 italic">
+																							+ {delivery.orderItems.length - 3}{" "}
+																							more items
+																						</div>
+																					)}
+																			</div>
+																			<div className="mt-2 border-t border-green-100 pt-2 flex justify-between items-center font-bold text-black">
+																				<span className="text-[10px] uppercase tracking-wider">
+																					Total
+																				</span>
+																				<span className="text-xs">
+																					₱
+																					{Number(
+																						delivery.totalAmount || 0,
+																					).toLocaleString()}
+																				</span>
+																			</div>
+																		</div>
+																	</div>
+																);
+															}
+
+															return (
+																<div className="flex flex-col items-center justify-center py-6 text-center">
+																	<PackageCheck
+																		size={32}
+																		className="text-green-500/50"
+																	/>
+																	<p className="mt-2 text-[10px] font-bold uppercase text-green-600">
+																		Confirmed Delivered
+																	</p>
+																	{delivery.proofs &&
+																		delivery.proofs.length > 0 && (
+																			<p className="mt-1 text-[8px] text-slate-400 italic">
+																				{delivery.proofs.length} proof record(s)
+																				found
+																			</p>
+																		)}
+																</div>
+															);
+														})()}
+													</div>
+												</div>
+											) : (
+												<div className="w-full rounded-xl border border-slate-200 bg-white p-4">
+													<div className="flex h-9 w-9 items-center justify-center rounded-xl bg-black/5 text-black">
+														<PackageCheck size={18} />
+													</div>
+													<div className="mt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+														Actions
+													</div>
+													<div className="mt-2 text-sm font-medium text-slate-500">
+														Update this delivery after confirming the actual
+														route outcome.
+													</div>
+
+													<div className="mt-3 space-y-2">
+														<button
+															type="button"
+															onClick={() =>
+																handleAction(
+																	activeTab,
+																	delivery.orderId,
+																	"In Transit",
+																)
+															}
+															disabled={delivery.rawStatus === "delivered"}
+															className="flex w-full items-center justify-center gap-2 rounded-xl border border-black/12 bg-white px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-black transition hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+														>
+															<Truck size={14} />
+															In Transit
+														</button>
+														<button
+															type="button"
+															onClick={() =>
+																handleAction(
+																	activeTab,
+																	delivery.orderId,
+																	"Rescheduled",
+																)
+															}
+															disabled={delivery.rawStatus === "delivered"}
+															className="flex w-full items-center justify-center gap-2 rounded-xl border border-black/12 bg-white px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-black transition hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+														>
+															<CalendarRange size={14} />
+															Reschedule
+														</button>
+														<button
+															type="button"
+															onClick={() =>
+																handleAction(
+																	activeTab,
+																	delivery.orderId,
+																	"Delivered",
+																)
+															}
+															disabled={delivery.rawStatus === "delivered"}
+															className="flex w-full items-center justify-center gap-2 rounded-xl bg-black px-4 py-2.5 text-sm font-semibold uppercase tracking-[0.14em] text-white disabled:bg-slate-300 disabled:cursor-not-allowed"
+														>
+															<CheckCircle2 size={16} />
+															Delivered
+														</button>
+														<button
+															type="button"
+															onClick={() =>
+																handleAction(
+																	activeTab,
+																	delivery.orderId,
+																	"Cancelled",
+																)
+															}
+															disabled={delivery.rawStatus === "delivered"}
+															className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-red-600 disabled:opacity-50 disabled:cursor-not-allowed"
+														>
+															<XCircle size={16} />
+															Cancel
+														</button>
+													</div>
+												</div>
+											)}
 										</div>
 									</div>
 								</article>
@@ -458,45 +818,14 @@ export default function PendingDeliveriesPage() {
 				</section>
 			</div>
 
-			{pendingConfirmation && (
-				<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 px-4">
-					<div className="w-full max-w-md rounded-xl border border-black/10 bg-white p-5 shadow-[0_22px_70px_rgba(15,23,42,0.18)]">
-						<div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">
-							Confirm Action
-						</div>
-						<h3 className="mt-2 text-xl font-semibold tracking-tight text-slate-950">
-							Are you sure?
-						</h3>
-						<p className="mt-2 text-sm font-medium leading-relaxed text-slate-500">
-							This will mark the selected delivery as{" "}
-							<span className="font-semibold text-slate-950">
-								{pendingConfirmation.status}
-							</span>
-							.
-						</p>
-
-						<div className="mt-5 grid grid-cols-2 gap-3">
-							<button
-								type="button"
-								onClick={() => setPendingConfirmation(null)}
-								className="rounded-xl border border-black/10 bg-white px-4 py-2.5 text-sm font-semibold uppercase tracking-[0.14em] text-black"
-							>
-								Cancel
-							</button>
-							<button
-								type="button"
-								disabled={isUpdatingStatus}
-								onClick={() => void confirmAction()}
-								className="flex items-center justify-center gap-2 rounded-xl bg-black px-4 py-2.5 text-sm font-semibold uppercase tracking-[0.14em] text-white disabled:opacity-60"
-							>
-								{isUpdatingStatus && (
-									<Loader2 size={16} className="animate-spin" />
-								)}
-								Confirm
-							</button>
-						</div>
-					</div>
-				</div>
+			{activeProof && (
+				<DeliveryProofModal
+					deliveryId={activeProof.deliveryId}
+					status={activeProof.status}
+					isSubmitting={isSubmittingProof}
+					onConfirm={handleProofConfirm}
+					onCancel={() => setActiveProof(null)}
+				/>
 			)}
 		</div>
 	);

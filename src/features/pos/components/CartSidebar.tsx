@@ -2,9 +2,9 @@ import { ShoppingCart, Trash2, Minus, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 
 interface CartItem {
-  product_id: number;
+  product_id: string;
   inventory_id?: string;
-  warehouse_id?: string | number;
+  warehouse_id?: string;
   warehouse_name?: string;
   product_name: string;
   price: number;

@@ -318,6 +318,8 @@ export function usePOSPageV3() {
 					await createDelivery({
 						...orderData.delivery_information,
 						order_id: result.order_id, // Reference the new order id
+						scheduled_date:
+							deliveryData.preferred_time || new Date().toISOString(),
 					}).unwrap();
 				} catch (deliveryErr) {
 					console.error("Delivery creation failed:", deliveryErr);

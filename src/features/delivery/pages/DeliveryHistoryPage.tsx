@@ -292,6 +292,96 @@ export default function DeliveryHistoryPage() {
 									</div>
 								</div>
 
+								{/* Delivery Proof Card */}
+								{(String(selectedDelivery.delivery_status).toLowerCase() ===
+									"delivered" ||
+									(selectedDelivery as any).status === 2) && (
+									<div className="overflow-hidden rounded-3xl border border-green-100 bg-green-50/30 p-1 shadow-sm">
+										<div className="flex items-center justify-between px-4 py-2 bg-green-100/50 rounded-t-[1.3rem] border-b border-green-100">
+											<div className="flex items-center gap-2">
+												<CheckCircle2 size={14} className="text-green-600" />
+												<span className="text-[10px] font-bold uppercase tracking-widest text-green-700">
+													Verified Delivery Proof
+												</span>
+											</div>
+										</div>
+										<div className="grid gap-4 p-4 lg:grid-cols-[1.2fr_0.8fr]">
+											<div className="space-y-3">
+												{(() => {
+													const deliveredProof = selectedDelivery.proofs?.find(
+														(p: any) =>
+															p.status?.toLowerCase() === "delivered" ||
+															p.status === 2,
+													);
+													const photoUrl =
+														deliveredProof?.photo_urls ||
+														(deliveredProof as any)?.photoUrls ||
+														(deliveredProof as any)?.photo_url ||
+														(deliveredProof as any)?.photoUrl ||
+														"";
+
+													if (photoUrl && photoUrl.trim() !== "") {
+														return (
+															<div className="space-y-2">
+																<div className="aspect-square w-full overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
+																	<img
+																		src={photoUrl}
+																		alt="Delivery Proof"
+																		className="h-full w-full object-cover"
+																		onError={(e) => {
+																			console.error(
+																				"Image load failed:",
+																				photoUrl,
+																			);
+																			(e.target as any).src =
+																				"https://via.placeholder.com/400x400?text=Scan+Error";
+																		}}
+																	/>
+																</div>
+																<div className="px-2 py-1 bg-slate-50 rounded border border-slate-100 overflow-hidden">
+																	<p className="text-[7px] break-all font-mono text-slate-400 select-all">
+																		URL: {photoUrl}
+																	</p>
+																</div>
+															</div>
+														);
+													}
+													return (
+														<div className="flex aspect-square w-full flex-col items-center justify-center rounded-2xl bg-slate-100 border-2 border-dashed border-slate-200 text-slate-400">
+															<Package size={40} className="opacity-20" />
+															<span className="mt-2 text-[10px] font-bold uppercase">
+																No Image Logged
+															</span>
+															{deliveredProof && (
+																<span className="mt-1 text-[8px] italic">
+																	Proof record exists but URL is empty
+																</span>
+															)}
+														</div>
+													);
+												})()}
+											</div>
+
+											<div className="flex flex-col justify-between space-y-4 py-1">
+												<div>
+													<div className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-2">
+														Driver Notes
+													</div>
+													<div className="rounded-2xl border border-green-200/50 bg-white/70 p-4 min-h-[100px]">
+														<p className="text-sm italic leading-relaxed text-slate-700">
+															{selectedDelivery.proofs?.find(
+																(p: any) =>
+																	p.status?.toLowerCase() === "delivered",
+															)?.notes ||
+																"No additional notes from the driver."}
+														</p>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+								)}
+
 								<div className="rounded-[1.5rem] border border-black/8 bg-[#fcfcfc] p-4">
 									<div className="flex items-center gap-3">
 										<div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-black/5 text-black">

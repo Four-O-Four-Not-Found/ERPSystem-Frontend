@@ -194,6 +194,24 @@ export default function DeliveryFormModal({
 
 									<div className="space-y-4">
 										<div className="text-xs font-black uppercase tracking-[0.2em] text-slate-400 px-1">
+											Delivery Date
+										</div>
+										<div className="relative">
+											<Calendar
+												className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 z-10"
+												size={18}
+											/>
+											<DatePicker
+												selected={selectedDateTime}
+												onChange={onDateTimeChange}
+												placeholderText="Select Delivery Date"
+												className="w-full rounded-2xl border border-slate-200 bg-slate-50/50 py-3.5 pl-11 pr-4 text-sm font-medium outline-none transition-all focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-400/5"
+											/>
+										</div>
+									</div>
+
+									<div className="space-y-4">
+										<div className="text-xs font-black uppercase tracking-[0.2em] text-slate-400 px-1">
 											Zone Selection
 										</div>
 										<div className="grid grid-cols-2 gap-3">

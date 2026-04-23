@@ -2,13 +2,29 @@ import { baseApi } from "../../../core/api/baseApi";
 import { normalizePaginatedResponse } from "../../../core/api/pagination";
 import { Order } from "../../../core/types/pos";
 
+export interface DeliveryProof {
+	id: string;
+	delivery_id: string;
+	photo_urls: string;
+	notes?: string;
+	status: string;
+	created_at: string;
+}
+
 export interface DeliveryTicket {
+	id: number;
 	delivery_info_id: number;
 	order_id: string;
 	recipient: string;
 	location: string;
 	phone: string;
-	delivery_status: "pending" | "in_transit" | "delivered" | "failed";
+	delivery_status:
+		| "pending"
+		| "in_transit"
+		| "delivered"
+		| "failed"
+		| "rescheduled"
+		| "cancelled";
 	priority: "normal" | "express";
 	driver?: string;
 	total_weight_kg?: number;
@@ -19,7 +35,13 @@ export interface DeliveryTicket {
 	created_at: string;
 	latitude?: number;
 	longitude?: number;
+	subtotal?: number;
+	total_amount?: number;
+	scheduled_date?: string;
+	order_items?: any[];
+	delivery_fee?: number;
 	order?: Order;
+	proofs?: DeliveryProof[];
 }
 
 export const deliveryApi = baseApi.injectEndpoints({
@@ -31,30 +53,44 @@ export const deliveryApi = baseApi.injectEndpoints({
 			}),
 			transformResponse: (response: any) =>
 				normalizePaginatedResponse(response).data.map((delivery: any) => ({
+					id: delivery.id || delivery.delivery_info_id,
 					delivery_info_id: delivery.id || delivery.delivery_info_id,
 					order_id: String(delivery.order_id || delivery.orderId),
 					recipient: `Order #${delivery.order_id || delivery.orderId}`,
 					location: delivery.address || delivery.location,
 					phone: "",
-					delivery_status:
-						String(
+					delivery_status: (() => {
+						const s = String(
 							delivery.status || delivery.delivery_status || "",
-						).toLowerCase() === "pending"
-							? "pending"
-							: String(
-										delivery.status || delivery.delivery_status || "",
-								  ).toLowerCase() === "delivered"
-								? "delivered"
-								: String(
-											delivery.status || delivery.delivery_status || "",
-									  ).toLowerCase() === "failed"
-									? "failed"
-									: "in_transit",
+						).toLowerCase();
+						if (s === "0" || s === "pending") return "pending";
+						if (s === "2" || s === "delivered") return "delivered";
+						if (s === "1" || s === "intransit" || s === "in_transit")
+							return "in_transit";
+						if (s === "3" || s === "rescheduled") return "rescheduled";
+						if (s === "4" || s === "cancelled") return "cancelled";
+						return "in_transit"; // Default
+					})(),
+
 					priority: "normal",
 					driver: String(delivery.driver_id || delivery.driverId || ""),
 					created_at: delivery.created_at || delivery.createdAt,
 					latitude: delivery.latitude,
 					longitude: delivery.longitude,
+					subtotal: delivery.subtotal,
+					total_amount: delivery.total_amount,
+					scheduled_date: delivery.scheduled_date || delivery.scheduledDate,
+					order_items: delivery.order_items,
+					delivery_fee: delivery.deliveryFee,
+					proofs: (delivery.proofs || []).map((p: any) => ({
+						id: p.id,
+						delivery_id: p.deliveryId || p.delivery_id,
+						photo_urls:
+							p.photoUrls || p.photo_urls || p.PhotoUrls || p.PhotoUrl || "",
+						notes: p.notes,
+						status: p.status,
+						created_at: p.createdAt || p.created_at,
+					})),
 				})),
 			providesTags: ["POS", "Delivery" as any],
 		}),
@@ -68,30 +104,44 @@ export const deliveryApi = baseApi.injectEndpoints({
 			}),
 			transformResponse: (response: any) =>
 				normalizePaginatedResponse(response).data.map((delivery: any) => ({
+					id: delivery.id || delivery.delivery_info_id,
 					delivery_info_id: delivery.id || delivery.delivery_info_id,
 					order_id: String(delivery.order_id || delivery.orderId),
 					recipient: `Order #${delivery.order_id || delivery.orderId}`,
 					location: delivery.address || delivery.location,
 					phone: "",
-					delivery_status:
-						String(
+					delivery_status: (() => {
+						const s = String(
 							delivery.status || delivery.delivery_status || "",
-						).toLowerCase() === "pending"
-							? "pending"
-							: String(
-										delivery.status || delivery.delivery_status || "",
-								  ).toLowerCase() === "delivered"
-								? "delivered"
-								: String(
-											delivery.status || delivery.delivery_status || "",
-									  ).toLowerCase() === "failed"
-									? "failed"
-									: "in_transit",
+						).toLowerCase();
+						if (s === "0" || s === "pending") return "pending";
+						if (s === "2" || s === "delivered") return "delivered";
+						if (s === "1" || s === "intransit" || s === "in_transit")
+							return "in_transit";
+						if (s === "3" || s === "rescheduled") return "rescheduled";
+						if (s === "4" || s === "cancelled") return "cancelled";
+						return "in_transit"; // Default
+					})(),
+
 					priority: "normal",
 					driver: String(delivery.driver_id || delivery.driverId || ""),
 					created_at: delivery.created_at || delivery.createdAt,
 					latitude: delivery.latitude,
 					longitude: delivery.longitude,
+					subtotal: delivery.subtotal,
+					total_amount: delivery.total_amount,
+					scheduled_date: delivery.scheduled_date || delivery.scheduledDate,
+					order_items: delivery.order_items,
+					delivery_fee: delivery.deliveryFee,
+					proofs: (delivery.proofs || delivery.Proofs || []).map((p: any) => ({
+						id: p.id,
+						delivery_id: p.deliveryId || p.delivery_id,
+						photo_urls:
+							p.photoUrls || p.photo_urls || p.PhotoUrls || p.PhotoUrl || "",
+						notes: p.notes,
+						status: p.status,
+						created_at: p.createdAt || p.created_at,
+					})),
 				})),
 			providesTags: ["POS", "Delivery" as any],
 		}),
@@ -188,6 +238,45 @@ export const deliveryApi = baseApi.injectEndpoints({
 			},
 			invalidatesTags: ["POS", "Delivery" as any],
 		}),
+		submitDeliveryProof: builder.mutation<
+			void,
+			{
+				delivery_id: string;
+				photo?: File;
+				notes?: string;
+				status: "delivered" | "rescheduled" | "cancelled" | "in_transit";
+			}
+		>({
+			query: ({ delivery_id, photo, notes, status }) => {
+				const formData = new FormData();
+				if (photo) formData.append("photo", photo, photo.name);
+				formData.append(
+					"status",
+					status === "delivered"
+						? "Delivered"
+						: status === "rescheduled"
+							? "Rescheduled"
+							: status === "cancelled"
+								? "Cancelled"
+								: "InTransit",
+				);
+				if (notes) formData.append("notes", notes);
+
+				return {
+					url: `deliveries/${delivery_id}/proof`,
+					method: "POST",
+					body: formData,
+				};
+			},
+			invalidatesTags: ["POS", "Delivery" as any],
+		}),
+		batchTransit: builder.mutation<{ count: number }, void>({
+			query: () => ({
+				url: "deliveries/batch-transit",
+				method: "POST",
+			}),
+			invalidatesTags: ["POS", "Delivery" as any],
+		}),
 	}),
 });
 
@@ -196,4 +285,6 @@ export const {
 	useGetAllDeliveriesQuery,
 	useUpdateDeliveryStatusMutation,
 	useAssignDriverMutation,
+	useSubmitDeliveryProofMutation,
+	useBatchTransitMutation,
 } = deliveryApi;

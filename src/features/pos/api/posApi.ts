@@ -23,7 +23,9 @@ export const posApi = baseApi.injectEndpoints({
 							String(order.order_type || "").toLowerCase() === "delivery"
 								? "delivery"
 								: "instore",
-						fulfillment_warehouse_id: String(order.fulfillment_warehouse_id ?? ""),
+						fulfillment_warehouse_id: String(
+							order.fulfillment_warehouse_id ?? "",
+						),
 						cashier_id: String(order.cashier_id),
 						subtotal: Number(order.subtotal ?? 0),
 						tax_amount: Number(order.tax ?? 0),
@@ -38,7 +40,9 @@ export const posApi = baseApi.injectEndpoints({
 							(item: any, index: number) => ({
 								item_id: String(item.id || index),
 								inventory_id: String(item.inventory_id),
-								product_id: item.product_id ? String(item.product_id) : undefined,
+								product_id: item.product_id
+									? String(item.product_id)
+									: undefined,
 								product_name: item.product_name,
 								quantity: Number(item.quantity ?? 0),
 								unit_price: Number(item.unit_price ?? 0),
@@ -80,7 +84,10 @@ export const posApi = baseApi.injectEndpoints({
 					}),
 				};
 
-				console.log("FINAL ORDER BODY BEING SENT:", JSON.stringify(body, null, 2));
+				console.log(
+					"FINAL ORDER BODY BEING SENT:",
+					JSON.stringify(body, null, 2),
+				);
 
 				return {
 					url: "orders",
@@ -110,7 +117,9 @@ export const posApi = baseApi.injectEndpoints({
 							: String(order.payment_status || "").toLowerCase() === "refunded"
 								? "refunded"
 								: "paid",
-					fulfillment_warehouse_id: String(order.fulfillment_warehouse_id ?? ""),
+					fulfillment_warehouse_id: String(
+						order.fulfillment_warehouse_id ?? "",
+					),
 					cashier_id: String(order.cashier_id ?? ""),
 					cashier_name: order.cashier_name ?? "Unknown",
 					subtotal: Number(order.subtotal ?? 0),
@@ -122,15 +131,17 @@ export const posApi = baseApi.injectEndpoints({
 					created_at: order.created_at,
 					updated_at: order.created_at,
 					is_deleted: !!order.is_archived,
-					order_items: (order.order_items || []).map((item: any, index: number) => ({
-						item_id: String(item.id || index),
-						inventory_id: String(item.inventory_id),
-						product_id: item.product_id ? String(item.product_id) : undefined,
-						product_name: item.product_name,
-						quantity: Number(item.quantity ?? 0),
-						unit_price: Number(item.unit_price ?? 0),
-						line_total: Number(item.total_price ?? 0),
-					})),
+					order_items: (order.order_items || []).map(
+						(item: any, index: number) => ({
+							item_id: String(item.id || index),
+							inventory_id: String(item.inventory_id),
+							product_id: item.product_id ? String(item.product_id) : undefined,
+							product_name: item.product_name,
+							quantity: Number(item.quantity ?? 0),
+							unit_price: Number(item.unit_price ?? 0),
+							line_total: Number(item.total_price ?? 0),
+						}),
+					),
 				}) as any,
 			providesTags: (result, error, id) => [{ type: "POS", id }],
 		}),
@@ -155,6 +166,7 @@ export const posApi = baseApi.injectEndpoints({
 					address: delivery.address,
 					barangay: delivery.barangay,
 					purok: delivery.purok,
+					scheduled_date: delivery.scheduled_date,
 				},
 			}),
 			invalidatesTags: ["POS"],
