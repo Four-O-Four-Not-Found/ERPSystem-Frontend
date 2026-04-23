@@ -15,6 +15,7 @@ const getStatusLabel = (s: ProductStatus) =>
 
 export default function InventoryTable({
 	products,
+	selectedWarehouseId,
 	isAdmin,
 	isInventoryManager,
 	onOpenRestockModal,
@@ -63,6 +64,21 @@ export default function InventoryTable({
 						<span className="text-[10px] text-mutedForeground font-bold uppercase tracking-widest mt-1.5 block">
 							#{row.product_id}
 						</span>
+						<div className="mt-2 flex flex-wrap gap-2">
+							{(row.inventory_levels || []).map((level) => (
+								<span
+									key={level.inventory_level_id}
+									className={cn(
+										"rounded-full px-2 py-1 text-[8px] font-black uppercase tracking-[0.14em]",
+										String(selectedWarehouseId || "") === String(level.warehouse_id)
+											? "bg-emerald-100 text-emerald-700"
+											: "bg-slate-100 text-slate-600",
+									)}
+								>
+									Inv #{level.inventory_level_id} {level.warehouse?.warehouse_name ? `| ${level.warehouse.warehouse_name}` : ""}
+								</span>
+							))}
+						</div>
 					</div>
 				</div>
 			),
@@ -154,7 +170,20 @@ export default function InventoryTable({
 							className="h-9 px-3 text-[10px]"
 							onClick={(e: any) => {
 								e.stopPropagation();
-								onOpenRestockModal(row);
+								const targetLevel =
+									(row.inventory_levels || []).find(
+										(level) =>
+											!selectedWarehouseId ||
+											String(level.warehouse_id) === String(selectedWarehouseId),
+									) || row.inventory_levels?.[0];
+								onOpenRestockModal(
+									targetLevel
+										? {
+												...row,
+												inventory_levels: [targetLevel],
+											}
+										: row,
+								);
 							}}
 						>
 							<PlusCircle size={14} className="mr-2" />

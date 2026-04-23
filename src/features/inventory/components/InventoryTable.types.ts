@@ -2,6 +2,7 @@ import { ProductView } from "../../../core/types/inventory";
 
 export interface InventoryTableProps {
   products: ProductView[];
+  selectedWarehouseId?: string | null;
   isAdmin: boolean;
   isInventoryManager: boolean;
   onOpenRestockModal: (product: ProductView) => void;

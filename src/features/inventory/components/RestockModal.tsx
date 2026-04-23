@@ -63,6 +63,11 @@ export default function RestockModal({
                 <div>
                     <h3 className="text-sm font-bold text-slate-900">{product.product_name}</h3>
                     <p className="text-[11px] font-bold text-slate-400 mt-0.5">ID: #{product.product_id}</p>
+                    {product.inventory_levels?.[0] && (
+                      <p className="text-[11px] font-bold text-emerald-600 mt-0.5">
+                        Inventory: #{product.inventory_levels[0].inventory_level_id} | Warehouse: #{product.inventory_levels[0].warehouse_id}
+                      </p>
+                    )}
                 </div>
                 <div className="text-right">
                     <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Current Stock</p>

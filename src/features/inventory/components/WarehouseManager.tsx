@@ -358,12 +358,13 @@ export default function WarehouseManager({
 										</div>
 									)}
 									<div className="flex-1 min-h-0 overflow-auto custom-scrollbar">
-										<InventoryTable
-											products={filteredProducts}
-											isAdmin={isAdmin}
-											isInventoryManager={isInventoryManager}
-											onOpenEditModal={openEditProduct}
-											onOpenRestockModal={openRestockModal}
+									<InventoryTable
+										products={filteredProducts}
+										selectedWarehouseId={selectedWarehouseId}
+										isAdmin={isAdmin}
+										isInventoryManager={isInventoryManager}
+										onOpenEditModal={openEditProduct}
+										onOpenRestockModal={openRestockModal}
 											onDeleteProduct={handleArchiveProduct}
 											onRestoreProduct={handleRestoreProduct}
 											onApproveProduct={handleApproveProduct}
@@ -387,9 +388,16 @@ export default function WarehouseManager({
 												accessorKey: "request_id",
 												sortable: true,
 												cell: ({ row }: any) => (
-													<span className="font-mono text-[10px] font-black text-slate-400 tracking-tight">
+													<button
+														type="button"
+														className="font-mono text-[10px] font-black text-slate-400 tracking-tight hover:text-foreground"
+														onClick={(e) => {
+															e.stopPropagation();
+															setSelectedRestock(row);
+														}}
+													>
 														#{row.request_id?.slice(0, 8) || "N/A"}
-													</span>
+													</button>
 												),
 											},
 											{

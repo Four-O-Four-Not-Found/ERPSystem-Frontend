@@ -85,6 +85,10 @@ export default function GlobalInventoryHub() {
 		manager_id: null,
 		is_active: true,
 	});
+	const getRestockCandidate = (product: any, inventoryLevel?: any) => ({
+		...product,
+		inventory_levels: inventoryLevel ? [inventoryLevel] : product.inventory_levels || [],
+	});
 
 	useEffect(() => {
 		const requestedTab = searchParams.get("tab");
@@ -357,15 +361,66 @@ export default function GlobalInventoryHub() {
 							<p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mt-2">
 								REGISTRY_ID: #{selectedProduct.product_id}
 							</p>
+							<div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+								{(selectedProduct.inventory_levels || []).map((level: any) => (
+									<span
+										key={level.inventory_level_id}
+										className="rounded-full bg-slate-100 px-3 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-slate-600"
+									>
+										Inv #{level.inventory_level_id} | WH #{level.warehouse_id}
+									</span>
+								))}
+							</div>
 						</div>
 
 						{/* Primary Action Suite */}
 						<div className="grid grid-cols-1 gap-4">
+							{selectedProduct.inventory_levels?.length > 1 && (
+								<div className="rounded-2xl border border-border bg-card p-4">
+									<div className="mb-3 flex items-center justify-between">
+										<h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground">
+											Choose Inventory Row
+										</h4>
+										<span className="text-[9px] font-bold text-mutedForeground">
+											{selectedProduct.inventory_levels.length} locations
+										</span>
+									</div>
+									<div className="space-y-2">
+										{selectedProduct.inventory_levels.map((level: any) => (
+											<button
+												key={level.inventory_level_id}
+												onClick={() => {
+													openRestockModal(getRestockCandidate(selectedProduct, level));
+													setSelectedProduct(null);
+												}}
+												className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-left transition-colors hover:border-primary hover:bg-primary/5"
+											>
+												<div className="flex flex-col">
+													<span className="text-xs font-black uppercase text-foreground">
+														Inventory #{level.inventory_level_id}
+													</span>
+													<span className="text-[9px] font-bold uppercase tracking-widest text-mutedForeground">
+														Warehouse #{level.warehouse_id}
+													</span>
+												</div>
+												<span className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">
+													{level.quantity} in stock
+												</span>
+											</button>
+										))}
+									</div>
+								</div>
+							)}
 							{(isAdmin || isInventoryManager) && !selectedProduct.is_deleted && (
 								<B.Button
 									variant="primary"
 									onClick={() => {
-										openRestockModal(selectedProduct);
+										openRestockModal(
+											getRestockCandidate(
+												selectedProduct,
+												selectedProduct.inventory_levels?.[0],
+											),
+										);
 										setSelectedProduct(null);
 									}}
 									className="w-full py-5 text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-primary/10"
