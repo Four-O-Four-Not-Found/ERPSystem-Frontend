@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 
 interface CartItem {
   product_id: number;
-  sku: string;
   product_name: string;
   price: number;
   quantity: number;
@@ -68,7 +67,7 @@ export default function CartSidebar({
                             <tr key={item.product_id} className="hover:bg-muted/50 transition-colors">
                                 <td className="px-5 py-3">
                                     <div className="text-[10px] font-bold text-foreground uppercase truncate max-w-[120px]">{item.product_name}</div>
-                                    <div className="text-[8px] font-black text-mutedForeground uppercase tracking-widest">{item.sku}</div>
+                                    <div className="text-[8px] font-black text-mutedForeground uppercase tracking-widest">ID: #{item.product_id}</div>
                                 </td>
                                 <td className="px-5 py-3">
                                     <div className="flex items-center justify-center gap-2">

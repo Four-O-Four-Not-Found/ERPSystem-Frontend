@@ -84,7 +84,7 @@ export default function ExportModal({
 											search: e.target.value,
 										})
 									}
-									placeholder="Search name, SKU, PO, request..."
+									placeholder="Search name, ID, PO, request..."
 									className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
 								/>
 							</div>

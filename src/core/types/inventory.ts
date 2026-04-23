@@ -27,7 +27,6 @@ export interface InventoryLevel {
 
 export interface Product {
 	product_id: number;
-	sku: string;
 	product_name: string;
 	category: string;
 	unit_of_measure: string;
@@ -78,7 +77,6 @@ export interface InventoryRecord {
 	warehouse_name: string;
 	product_id: number;
 	product_name: string;
-	product_sku: string;
 	quantity: number;
 	capacity: number;
 	is_deleted: boolean;

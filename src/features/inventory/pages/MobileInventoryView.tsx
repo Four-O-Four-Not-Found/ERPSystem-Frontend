@@ -25,7 +25,6 @@ import { DataTable } from "../../../app/components/ui/DataTable";
 interface InventoryItem {
   id: number;
   name: string;
-  sku: string;
   quantity: number;
   status: 'healthy' | 'low' | 'out';
   lastAudit: string;
@@ -41,10 +40,10 @@ export default function MobileInventoryView() {
     // Simulate loading inventory
     const timer = setTimeout(() => {
       setItems([
-        { id: 1, name: "Industrial Pipe Fitting 20mm", sku: "PIPE-20-FE", quantity: 840, status: 'healthy', lastAudit: "2h ago" },
-        { id: 2, name: "Galvanized Steel Bolt M12", sku: "BOLT-M12-GS", quantity: 12, status: 'low', lastAudit: "4h ago" },
-        { id: 3, name: "Heavy Duty Caster Wheel", sku: "WHEEL-HD-01", quantity: 0, status: 'out', lastAudit: "1d ago" },
-        { id: 4, name: "Welding Rods E6013", sku: "ROD-6013-5KG", quantity: 45, status: 'healthy', lastAudit: "3h ago" },
+        { id: 1, name: "Industrial Pipe Fitting 20mm", quantity: 840, status: 'healthy', lastAudit: "2h ago" },
+        { id: 2, name: "Galvanized Steel Bolt M12", quantity: 12, status: 'low', lastAudit: "4h ago" },
+        { id: 3, name: "Heavy Duty Caster Wheel", quantity: 0, status: 'out', lastAudit: "1d ago" },
+        { id: 4, name: "Welding Rods E6013", quantity: 45, status: 'healthy', lastAudit: "3h ago" },
       ]);
       setLoading(false);
     }, 800);
@@ -64,7 +63,7 @@ export default function MobileInventoryView() {
             searchQuery={search}
             onSearchChange={setSearch}
             columns={[
-                { header: "SKU", accessorKey: "sku" },
+                { header: "ID", accessorKey: "id", cell: ({row}) => <span className="font-mono text-[9px] font-bold text-slate-400">#{row.id}</span> },
                 { header: "Item Name", accessorKey: "name" },
                 { header: "Qty", accessorKey: "quantity" },
                 { header: "Status", accessorKey: "status", cell: ({row}) => (
@@ -167,7 +166,7 @@ export default function MobileInventoryView() {
                  <Search size={18} className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400" />
                  <input 
                    type="text"
-                   placeholder="Search SKU or Name..."
+                   placeholder="Search Resource Name..."
                    value={search}
                    onChange={(e) => setSearch(e.target.value)}
                    className="w-full h-12 pl-14 pr-6 bg-slate-100 border-none rounded-lg text-[10px] font-black uppercase tracking-wider focus:ring-2 focus:ring-blue-500/20 transition-all placeholder:text-slate-400"

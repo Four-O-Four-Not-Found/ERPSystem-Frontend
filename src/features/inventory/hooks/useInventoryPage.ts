@@ -33,7 +33,6 @@ import {
 
 const defaultProductForm = {
 	product_id: "",
-	sku: "",
 	product_name: "",
 	category: "",
 	stocks: "",
@@ -162,10 +161,9 @@ export function useInventoryPage() {
 			})
 			.filter((p) => {
 				const productName = (p.product_name || "").toLowerCase();
-				const sku = (p.sku || "").toLowerCase();
 				const search = searchQuery.toLowerCase();
 
-				const m = productName.includes(search) || sku.includes(search);
+				const m = productName.includes(search);
 				const s = statusFilter === "all" || p.stock_status === statusFilter;
 				return m && s;
 			});
@@ -192,7 +190,6 @@ export function useInventoryPage() {
 		const weightValue = parseNumericInput(sanitizedForm.weight_kg) || 0;
 
 		const productPayload: any = {
-			sku: sanitizedForm.sku?.toUpperCase() || "",
 			product_name: sanitizedForm.product_name,
 			category: sanitizedForm.category,
 			stock_initial: stocksValue,
@@ -212,7 +209,6 @@ export function useInventoryPage() {
 				const updatedProductPayload: Partial<Product> = {
 					...editingTarget,
 					product_id: editingTarget.product_id,
-					sku: productPayload.sku,
 					product_name: productPayload.product_name,
 					category: productPayload.category,
 					price: productPayload.price,
@@ -271,8 +267,9 @@ export function useInventoryPage() {
 		try {
 			// Sanitize input data
 			const sanitizedData = sanitizeObject(data);
+			const isAdmin = user?.staff_type === "admin";
 
-			toast.info("Submitting Request Order for approval...");
+			toast.info(isAdmin ? "Initiating auto-approved procurement..." : "Submitting Request Order for approval...");
 
 			// Use the new request-approval workflow
 			await createRestockRequest({
@@ -287,7 +284,7 @@ export function useInventoryPage() {
 
 			setIsRestockModalOpen(false);
 			setRestockTarget(null);
-			toast.success("Request Order submitted to Admin!");
+			toast.success(isAdmin ? "Approved & Purchase Order Created!" : "Request Order submitted to Admin!");
 		} catch (err: any) {
 			toast.error(err.message || "Failed to submit Request Order");
 		}
@@ -340,7 +337,6 @@ export function useInventoryPage() {
 		setEditingTarget(p);
 		setProductForm({
 			product_id: String(p.product_id),
-			sku: p.sku,
 			product_name: p.product_name,
 			category: p.category,
 			stocks: String(p.stocks),

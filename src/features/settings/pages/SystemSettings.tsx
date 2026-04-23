@@ -66,7 +66,7 @@ export default function SystemSettings() {
               { header: "Location", accessorKey: "location_address" },
               { header: "Manager ID", accessorKey: "manager_id", cell: ({row}: any) => <span className="font-mono text-xs text-blue-500">{row.manager_id ?? '—'}</span> },
               { header: "Stock", accessorKey: "current_stock", cell: ({row}: any) => <span className="font-mono font-bold text-slate-900">{row.current_stock ?? 0}</span> },
-              { header: "SKUs", accessorKey: "sku_count", cell: ({row}: any) => <span className="font-mono text-slate-500">{row.sku_count ?? 0}</span> },
+              { header: "Products", accessorKey: "sku_count", cell: ({row}: any) => <span className="font-mono text-slate-500">{row.sku_count ?? 0}</span> },
               { header: "Status", accessorKey: "is_active", cell: ({row}: any) => (
                   <span className={`px-2 py-1 text-[10px] uppercase font-black tracking-widest rounded-full border ${row.is_active ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-slate-50 text-slate-500 border-slate-200'}`}>
                     {row.is_active ? 'ACTIVE' : 'INACTIVE'}

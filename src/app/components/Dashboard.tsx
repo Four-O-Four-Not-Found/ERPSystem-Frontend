@@ -231,7 +231,7 @@ const Dashboard = () => {
 				icon: Box,
 				color: (stats?.low_stock_items || 0) > 0 ? "red" : undefined,
 				description:
-					"Count of product SKUs whose inventory has fallen below the critical threshold.",
+					"Count of products whose inventory has fallen below the critical threshold.",
 				href: "/admin/inventory",
 			},
 			{
@@ -398,7 +398,7 @@ const Dashboard = () => {
 											<div className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">Inventory risk</div>
 											<div className="mt-1 text-sm font-bold text-slate-950">
 												{(stats?.low_stock_items || 0) > 0
-													? `${stats?.low_stock_items || 0} SKU alerts require replenishment planning.`
+													? `${stats?.low_stock_items || 0} Low stock products require replenishment planning.`
 													: "No critical low-stock pressure detected."}
 											</div>
 										</div>
@@ -552,7 +552,7 @@ const Dashboard = () => {
 													Inventory pressure
 												</div>
 												<p className="mt-1 text-sm text-slate-600">
-													Low-stock SKUs surfaced for fast mobile and tablet review.
+													Low-stock products surfaced for fast mobile and tablet review.
 												</p>
 											</div>
 											<B.Badge variant={lowStockItems.length > 0 ? "warning" : "success"}>
@@ -562,14 +562,14 @@ const Dashboard = () => {
 										<div className="space-y-3">
 											{lowStockItems.slice(0, 5).map((item) => (
 												<div
-													key={`${item.sku}-${item.name}`}
+													key={`${item.product_id}-${item.name}`}
 													className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-4"
 												>
 													<div className="flex items-start justify-between gap-4">
 														<div>
 															<div className="text-sm font-bold text-slate-950">{item.name}</div>
 															<div className="mt-1 text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">
-																{item.sku} • {item.warehouse}
+																#{item.product_id} • {item.warehouse}
 															</div>
 														</div>
 														<div className="text-right">

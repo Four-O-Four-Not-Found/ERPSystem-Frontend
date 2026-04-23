@@ -1,17 +1,12 @@
 import { useState, useMemo } from "react";
-import {
-	LayoutGrid,
-	History,
-	Users,
-	ClipboardList,
-} from "lucide-react";
+import { LayoutGrid, History, Users, ClipboardList } from "lucide-react";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
 import { DataTable } from "../../../app/components/ui/DataTable";
 import { useGetAuditLogsQuery, AuditLog } from "../../audit/api/auditApi";
 import {
 	useGetPurchaseOrderByIdQuery,
-    useUpdatePurchaseOrderStatusMutation,
+	useUpdatePurchaseOrderStatusMutation,
 } from "../api/supplierApi";
 import SupplierTable from "../components/SupplierTable";
 import POKanbanBoard from "../components/POKanbanBoard";
@@ -48,6 +43,7 @@ export default function ProcurementPage() {
 		setSupplierForm,
 		handleSaveSupplier,
 		openAddModal,
+		openEditModal,
 	} = useSuppliersPage();
 
 	const [activeTab, setActiveTab] = useState("overview");
@@ -55,17 +51,26 @@ export default function ProcurementPage() {
 		null,
 	);
 
-    const [updatePOStatus, { isLoading: isUpdatingPO }] = useUpdatePurchaseOrderStatusMutation();
+	const [updatePOStatus, { isLoading: isUpdatingPO }] =
+		useUpdatePurchaseOrderStatusMutation();
 
-    const handleMarkAsReceived = async (id: string, quantity: number) => {
-        try {
-            await updatePOStatus({ id, status: 'received', actualQuantityReceived: quantity }).unwrap();
-            toast.success(`Purchase Order ${id} marked as received. Inventory replenished.`);
-            setSelectedPOId(null);
-        } catch (err: any) {
-            toast.error(err?.data?.message || "Failed to update purchase order status");
-        }
-    };
+	const handleMarkAsReceived = async (id: string, quantity: number) => {
+		try {
+			await updatePOStatus({
+				id,
+				status: "received",
+				actualQuantityReceived: quantity,
+			}).unwrap();
+			toast.success(
+				`Purchase Order ${id} marked as received. Inventory replenished.`,
+			);
+			setSelectedPOId(null);
+		} catch (err: any) {
+			toast.error(
+				err?.data?.message || "Failed to update purchase order status",
+			);
+		}
+	};
 
 	// Real PO items from DB
 	const { data: selectedPO, isLoading: poItemsLoading } =
@@ -227,9 +232,21 @@ export default function ProcurementPage() {
 				footer={
 					<div className="flex gap-3">
 						<B.Button
+							variant="primary"
+							onClick={() => {
+								if (selectedSupplier) {
+									openEditModal(selectedSupplier);
+									setIsDetailDrawerOpen(false);
+								}
+							}}
+							className="flex-1 text-[11px] font-black uppercase tracking-widest"
+						>
+							Edit Vendor Profile
+						</B.Button>
+						<B.Button
 							variant="secondary"
 							onClick={() => setIsDetailDrawerOpen(false)}
-							className="flex-1"
+							className="flex-1 text-[11px] font-black uppercase tracking-widest"
 						>
 							Close Profile
 						</B.Button>
@@ -253,12 +270,12 @@ export default function ProcurementPage() {
 
 			<POManifestDrawer
 				selectedPOId={selectedPOId}
-                status={selectedPO?.status || ""}
+				status={selectedPO?.status || ""}
 				onClose={() => setSelectedPOId(null)}
 				poItems={poItems}
 				isLoading={poItemsLoading}
-                onMarkAsReceived={handleMarkAsReceived}
-                isUpdating={isUpdatingPO}
+				onMarkAsReceived={handleMarkAsReceived}
+				isUpdating={isUpdatingPO}
 			/>
 		</HubPageLayout>
 	);

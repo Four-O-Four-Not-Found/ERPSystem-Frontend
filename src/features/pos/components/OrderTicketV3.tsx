@@ -6,7 +6,6 @@ interface CartItem {
     product_id: number;
     warehouse_id: number;
     warehouse_name?: string;
-    sku: string;
     product_name: string;
     price: number;
     quantity: number;
@@ -52,7 +51,7 @@ export const OrderTicketV3: React.FC<OrderTicketV3Props> = ({
                                     <td className="py-4">
                                         <div className="line-clamp-1 text-xs font-bold text-slate-950">{item.product_name}</div>
                                         <div className="flex gap-2 text-[10px] font-medium text-slate-500">
-                                            <span>{item.sku}</span>
+                                            <span className="font-mono uppercase tracking-tighter">ID: #{item.product_id}</span>
                                             {item.warehouse_name && (
                                                 <span className="rounded bg-slate-100 px-1 text-slate-600">WH: {item.warehouse_name}</span>
                                             )}

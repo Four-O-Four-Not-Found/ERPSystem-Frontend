@@ -65,7 +65,6 @@ export function usePOSPageV3() {
     const handleAddToCart = (product: Product, quantity: number = 1, warehouseId?: number, warehouseName?: string) => {
         dispatch(addToCartAction({
             product_id: product.product_id,
-            sku: product.sku,
             product_name: product.product_name,
             price: product.price,
             quantity: quantity,

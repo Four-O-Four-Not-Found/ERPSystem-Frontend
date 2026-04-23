@@ -36,7 +36,6 @@ export const inventoryApi = baseApi.injectEndpoints({
 					(response?.data ?? (Array.isArray(response) ? response : [])).map(
 						(product: any) => ({
 							product_id: product.id,
-							sku: product.sku,
 							product_name: product.name,
 							category: product.category,
 							unit_of_measure: product.unitOfMeasure,
@@ -82,7 +81,6 @@ export const inventoryApi = baseApi.injectEndpoints({
 				url: "products",
 				method: "POST",
 				body: {
-					sku: product.sku || null,
 					name: product.product_name,
 					category: product.category,
 					price: product.price ?? 0,
@@ -205,9 +203,8 @@ export const inventoryApi = baseApi.injectEndpoints({
 								created_at: purchaseOrder.createdAt,
 								product: inventory
 									? {
-											product_id: inventory.productId,
-											sku: inventory.productSku,
-											product_name: inventory.productName,
+										product_id: Number(inventory?.productId ?? 0),
+										product_name: inventory.productName,
 											category: "",
 											unit_of_measure: "piece",
 											weight_kg: 0,
@@ -311,7 +308,6 @@ export const inventoryApi = baseApi.injectEndpoints({
 							product: request.productName
 								? {
 										product_id: Number(request.productId ?? 0),
-										sku: "",
 										product_name: request.productName,
 										category: "",
 										unit_of_measure: "piece",
@@ -338,7 +334,9 @@ export const inventoryApi = baseApi.injectEndpoints({
 				method: "POST",
 				body: {
 					inventoryId: (request as any).inventory_id ?? request.product_id ?? 0,
+					supplierId: request.supplier_id || null,
 					requestedQuantity: request.quantity ?? 0,
+					notes: request.notes ?? "",
 				},
 			}),
 			invalidatesTags: ["Inventory"],
@@ -444,7 +442,6 @@ export const inventoryApi = baseApi.injectEndpoints({
 					inventory_id: item.id,
 					product_id: item.productId,
 					product_name: item.productName,
-					sku: item.productSku,
 					warehouse_id: item.warehouseId,
 					warehouse_name: item.warehouseName,
 					quantity: Number(item.quantity ?? 0),

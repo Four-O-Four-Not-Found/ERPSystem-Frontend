@@ -42,7 +42,7 @@ export interface RecentActivity {
     time: string;
   }>;
   low_stock_items: Array<{
-    sku: string;
+    product_id: number;
     name: string;
     stock: number;
     min: number;
@@ -177,7 +177,7 @@ export const dashboardApi = baseApi.injectEndpoints({
               .filter((item: any) => Number(item.quantity ?? 0) <= 5)
               .slice(0, 5)
               .map((item: any) => ({
-                sku: item.productSku ?? 'N/A',
+                product_id: item.product_id,
                 name: item.productName ?? 'Unknown Product',
                 stock: Number(item.quantity ?? 0),
                 min: 5,

@@ -5,7 +5,6 @@ import { PaginationParams } from '../../../core/api/types';
 
 interface CartItem {
   product_id: number;
-  sku: string;
   product_name: string;
   price: number;
   quantity: number;

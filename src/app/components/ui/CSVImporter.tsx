@@ -9,6 +9,7 @@ interface CSVImporterProps {
   title: string;
   templateUrl?: string;
   isUploading?: boolean;
+  description?: string;
 }
 
 const CSVImporter: React.FC<CSVImporterProps> = ({
@@ -18,6 +19,7 @@ const CSVImporter: React.FC<CSVImporterProps> = ({
   title,
   templateUrl,
   isUploading = false,
+  description,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedFile, setSelectedFile] = React.useState<File | null>(null);
@@ -71,6 +73,14 @@ const CSVImporter: React.FC<CSVImporterProps> = ({
               <FileText size={12} />
               Download Schema Template
             </a>
+          </div>
+        )}
+
+        {description && (
+          <div className="px-5 py-4 bg-slate-50/50 border-b border-slate-100">
+            <p className="text-[10px] font-bold text-slate-500 leading-relaxed uppercase tracking-wider">
+              {description}
+            </p>
           </div>
         )}
 

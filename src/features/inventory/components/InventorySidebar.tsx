@@ -132,8 +132,8 @@ export default function InventorySidebar({
 											<div className="text-sm font-medium text-gray-900">
 												{entry.product?.product_name || `Product #${entry.product_id}`}
 											</div>
-											<div className="text-xs text-gray-500">
-												{entry.product?.sku || "N/A"}
+											<div className="text-xs text-gray-500 uppercase tracking-widest font-bold">
+												ID: {entry.product?.product_id}
 											</div>
 										</div>
 										<span className="rounded-full bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-700">

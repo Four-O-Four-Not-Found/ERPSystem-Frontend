@@ -181,7 +181,7 @@ export default function POSTerminalV2() {
 			.filter(
 				(p) =>
 					p.product_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-					p.sku.toLowerCase().includes(searchQuery.toLowerCase()),
+					p.product_id?.toString().includes(searchQuery.toLowerCase()),
 			)
 			.slice(0, 6);
 	}, [products, searchQuery]);
@@ -332,7 +332,7 @@ export default function POSTerminalV2() {
 													</div>
 													<div className="flex flex-col items-start">
 														<span className="text-xs font-black text-slate-900 uppercase tracking-tight">{p.product_name}</span>
-														<span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{p.sku}</span>
+														<span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">ID: #{p.product_id}</span>
 													</div>
 												</div>
 												<div className="text-right">

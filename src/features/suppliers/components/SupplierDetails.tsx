@@ -62,7 +62,7 @@ export default function SupplierDetails({
                 <TrendingUp size={12} />
                 Linked Assets
             </div>
-            <div className="text-sm font-bold text-slate-900">{linkedProductsCount} SKUs</div>
+            <div className="text-sm font-bold text-slate-900">{linkedProductsCount} Products</div>
           </div>
         </div>
         

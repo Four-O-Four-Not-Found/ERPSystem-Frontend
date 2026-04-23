@@ -23,7 +23,6 @@ const handlers = [
 		return HttpResponse.json(
 			{
 				id: 501,
-				sku: body.sku || "AUTO-SKU-1",
 				name: body.name,
 				category: body.category,
 				price: body.price,
@@ -72,7 +71,6 @@ describe("Two-Step Inventory Creation Flow", () => {
 		// Step 1: Create Product
 		const productPayload = {
 			product_name: "Test Mechanical Part",
-			sku: "MECH-001",
 			category: "Hardware",
 			price: 250.75,
 			supplier_id: 10,
@@ -85,7 +83,6 @@ describe("Two-Step Inventory Creation Flow", () => {
 
 		expect(createProductResult.data).toBeDefined();
 		expect(createProductResult.data).toHaveProperty("product_id", 501);
-		expect(createProductResult.data.sku).toBe("MECH-001");
 
 		// Step 2: Create Inventory
 		const inventoryPayload = {

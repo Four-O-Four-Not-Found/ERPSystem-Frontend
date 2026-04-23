@@ -13,7 +13,6 @@ describe('InventoryService', () => {
   it('should add a new product', async () => {
     const newProduct = {
       product_name: 'New Item',
-      sku: 'NEW-001',
       price: 1000
     };
     

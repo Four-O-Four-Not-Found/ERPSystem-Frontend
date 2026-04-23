@@ -135,11 +135,6 @@ export default function POSTerminalV3() {
 				item.product_name ||
 				products.find((p) => p.product_id === item.product_id)?.product_name ||
 				`Product #${item.product_id}`,
-			sku:
-				item.product?.sku ||
-				item.sku ||
-				products.find((p) => p.product_id === item.product_id)?.sku ||
-				"",
 		}));
 
 		setReceiptSearchId(receipt.id);
@@ -171,7 +166,6 @@ export default function POSTerminalV3() {
 					{
 						product_id: product.product_id,
 						product_name: product.product_name,
-						sku: product.sku,
 						price: product.price,
 						quantity: 1,
 					},

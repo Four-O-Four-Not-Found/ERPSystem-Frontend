@@ -57,7 +57,7 @@ const TransactionDetailView = ({
                 </div>
                 <div>
                   <div className="font-bold text-foreground">{transaction.product?.product_name || `Product #${transaction.product_id}`}</div>
-                  <div className="text-[10px] uppercase tracking-widest opacity-50">{transaction.product?.sku}</div>
+                  <div className="text-[10px] uppercase tracking-widest opacity-50">ID: #{transaction.product?.product_id}</div>
                 </div>
               </div>
               <div className="flex justify-between items-center pt-2 border-t border-border mt-2">
