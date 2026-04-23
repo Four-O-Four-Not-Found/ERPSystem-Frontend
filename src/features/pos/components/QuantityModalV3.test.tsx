@@ -61,4 +61,46 @@ describe("QuantityModalV3", () => {
 		);
 		expect(onClose).not.toHaveBeenCalled();
 	});
+
+	it("falls back to the selected warehouse even when the product has no inventory record", async () => {
+		const user = userEvent.setup();
+		const onConfirm = vi.fn();
+		const onClose = vi.fn();
+
+		render(
+			<QuantityModalV3
+				product={{
+					product_id: "202",
+					product_name: "Fallback Product",
+					category: "General",
+					unit_of_measure: "pc",
+					weight_kg: 1,
+					price: 3500,
+					added_by: "admin",
+					supplier_id: null,
+					status: "approved",
+					is_deleted: false,
+				}}
+				defaultWarehouseId={9}
+				onConfirm={onConfirm}
+				onClose={onClose}
+			/>,
+		);
+
+		const confirmButton = await screen.findByRole("button", {
+			name: /add to order/i,
+		});
+
+		await user.click(confirmButton);
+
+		expect(onConfirm).toHaveBeenCalledWith(
+			expect.objectContaining({
+				product_id: "202",
+				product_name: "Fallback Product",
+			}),
+			1,
+			9,
+			"Warehouse #9",
+		);
+	});
 });

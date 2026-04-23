@@ -33,7 +33,7 @@ export function usePOSPageV3() {
 
     const [amountReceived, setAmountReceived] = useState("");
     const [paymentMethod, setPaymentMethod] = useState<'cash' | 'card' | null>(null);
-    const [selectedWarehouseId, setSelectedWarehouseId] = useState<number | null>(null);
+    const [selectedWarehouseId, setSelectedWarehouseId] = useState<string | null>(null);
 
     const products = productsData?.data || [];
     const inventoryMap = useMemo(() => {
@@ -49,7 +49,7 @@ export function usePOSPageV3() {
 
     useEffect(() => {
         if (!selectedWarehouseId && warehousesData?.length) {
-            setSelectedWarehouseId(warehousesData[0].warehouse_id);
+            setSelectedWarehouseId(String(warehousesData[0].warehouse_id));
         }
     }, [selectedWarehouseId, warehousesData]);
 
@@ -69,7 +69,7 @@ export function usePOSPageV3() {
             const selectedInventory = (inventoryMap.get(productKey) || []).find(
                 (inv: any) =>
                     !selectedWarehouseId ||
-                    Number(inv.warehouse_id) === Number(selectedWarehouseId),
+                    String(inv.warehouse_id) === String(selectedWarehouseId),
             ) || (inventoryMap.get(productKey) || [])[0];
 
             return {
@@ -91,34 +91,50 @@ export function usePOSPageV3() {
                                 is_active: true,
                             },
                         }
-                    : undefined,
+                    : {
+                            inventory_id: "VIRTUAL",
+                            product_id: String(product.product_id),
+                            warehouse_id: String(selectedWarehouseId || "1"),
+                            quantity: 0,
+                            capacity: 100,
+                            location_aisle: "N/A",
+                            stock_minimum: 5,
+                            warehouse: {
+                                warehouse_id: String(selectedWarehouseId || "1"),
+                                warehouse_name: warehousesData?.find(w => w.warehouse_id === selectedWarehouseId)?.warehouse_name || "Default Warehouse",
+                                location_address: "",
+                                manager_id: null,
+                                is_active: true,
+                            },
+                        },
             };
         });
-    }, [products, inventoryMap]);
+    }, [products, inventoryMap, selectedWarehouseId, warehousesData]);
 
     const productStocks = useMemo(() => {
-        const stockMap: Record<number, number> = {};
+        const stockMap: Record<string, number> = {};
         (inventoryHealth || []).forEach((item: any) => {
-            stockMap[item.product_id] = (stockMap[item.product_id] || 0) + item.quantity;
+            const pid = String(item.product_id);
+            stockMap[pid] = (stockMap[pid] || 0) + item.quantity;
         });
         return stockMap;
     }, [inventoryHealth]);
 
     // Handlers
-    const handleAddToCart = (product: Product, quantity: number = 1, warehouseId?: number, warehouseName?: string) => {
+    const handleAddToCart = (product: Product, quantity: number = 1, warehouseId?: string, warehouseName?: string) => {
         const productKey = String(product.product_id);
         const selectedInventory = (inventoryMap.get(productKey) || []).find(
-            (inv: any) => !warehouseId || Number(inv.warehouse_id) === Number(warehouseId),
+            (inv: any) => !warehouseId || String(inv.warehouse_id) === String(warehouseId),
         ) || (inventoryMap.get(productKey) || [])[0];
 
         dispatch(addToCartAction({
             product_id: product.product_id,
-            inventory_id: selectedInventory?.inventory_id,
+            inventory_id: selectedInventory?.inventory_id || "VIRTUAL",
             product_name: product.product_name,
             price: product.price,
             quantity: quantity,
-            warehouse_id: warehouseId || selectedWarehouseId || 1,
-            warehouse_name: warehouseName
+            warehouse_id: warehouseId || selectedWarehouseId || "1",
+            warehouse_name: warehouseName || warehousesData?.find(w => w.warehouse_id === (warehouseId || selectedWarehouseId))?.warehouse_name || "Default Warehouse"
         }));
         toast.success(`Added ${product.product_name}`);
     };
@@ -131,12 +147,11 @@ export function usePOSPageV3() {
 
         try {
             const isDelivery = deliveryData?.order_type === "delivery";
-            const fulfillmentWarehouseId = Number(
-                deliveryData?.warehouse_id || selectedWarehouseId || 1,
+            const fulfillmentWarehouseId = String(
+                deliveryData?.warehouse_id || selectedWarehouseId || "1",
             );
             const orderData: Partial<Order> = {
                 order_type: isDelivery ? "delivery" : "instore",
-                payment_status: "paid",
                 fulfillment_warehouse_id: fulfillmentWarehouseId,
                 cashier_id: cashierId,
                 subtotal,
@@ -147,6 +162,7 @@ export function usePOSPageV3() {
                 created_at: new Date().toISOString(),
                 order_items: cart.map(item => ({
                     product_id: item.product_id,
+                    inventory_id: item.inventory_id,
                     warehouse_id: item.warehouse_id,
                     quantity: item.quantity,
                     unit_price: item.price,
@@ -168,6 +184,7 @@ export function usePOSPageV3() {
                     latitude: deliveryData.latitude,
                     longitude: deliveryData.longitude,
                     delivery_status: "pending",
+                    warehouse_id: fulfillmentWarehouseId
                 };
             }
 
@@ -210,10 +227,10 @@ export function usePOSPageV3() {
         selectedWarehouseId,
         setSelectedWarehouseId,
         handleAddToCart,
-        onUpdateQuantity: (id: number, warehouseId: number, delta: number) => 
-            dispatch(updateCartQuantity({ product_id: id, warehouse_id: warehouseId, delta })),
-        onRemoveItem: (id: number, warehouseId: number) => 
-            dispatch(removeFromCart({ product_id: id, warehouse_id: warehouseId })),
+        onUpdateQuantity: (inventoryId: string, delta: number) => 
+            dispatch(updateCartQuantity({ inventory_id: inventoryId, delta })),
+        onRemoveItem: (inventoryId: string) => 
+            dispatch(removeFromCart({ inventory_id: inventoryId })),
         onClearCart: () => dispatch(clearCart()),
         onSuspendOrder: () => {
             dispatch(suspendOrder());

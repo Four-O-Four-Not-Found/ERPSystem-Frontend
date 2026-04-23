@@ -1,29 +1,3 @@
-import React from 'react';
-import { Minus, Plus, ShoppingBag } from 'lucide-react';
-import * as S from '../pages/POSTerminalV3.styles';
-
-interface CartItem {
-    product_id: number;
-    warehouse_id: number;
-    warehouse_name?: string;
-    product_name: string;
-    price: number;
-    quantity: number;
-}
-
-interface OrderTicketV3Props {
-    items: CartItem[];
-    subtotal: number;
-    tax: number;
-    total: number;
-    onUpdateQuantity: (id: number, warehouseId: number, delta: number) => void;
-    onRemoveItem: (id: number, warehouseId: number) => void;
-}
-
-export const OrderTicketV3: React.FC<OrderTicketV3Props> = ({
-    items,
-    subtotal,
-    tax,
     total,
     onUpdateQuantity,
     onRemoveItem

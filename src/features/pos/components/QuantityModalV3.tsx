@@ -58,7 +58,7 @@ export const QuantityModalV3: React.FC<QuantityModalV3Props> = ({
 
     const handleConfirm = () => {
         const warehouseId = Number(selectedInventory?.warehouse_id || defaultWarehouseId || 0);
-        if (!inputValue || !selectedInventory || !warehouseId) {
+        if (!inputValue || !warehouseId) {
             return;
         }
         onConfirm(

@@ -4,12 +4,12 @@ import { posService } from "../../../core/services/posService";
 import { PaginationParams } from "../../../core/api/types";
 
 interface CartItem {
-	product_id: number;
-	inventory_id: number;
+	product_id: string;
+	inventory_id: string;
 	product_name: string;
 	price: number;
 	quantity: number;
-	warehouse_id: number;
+	warehouse_id: string;
 	warehouse_name?: string;
 }
 
@@ -88,7 +88,7 @@ const posSlice = createSlice({
 		},
 		removeFromCart: (
 			state,
-			action: PayloadAction<{ inventory_id: number }>,
+			action: PayloadAction<{ inventory_id: string }>,
 		) => {
 			state.cart = state.cart.filter(
 				(i) => i.inventory_id !== action.payload.inventory_id,
@@ -96,7 +96,7 @@ const posSlice = createSlice({
 		},
 		updateCartQuantity: (
 			state,
-			action: PayloadAction<{ inventory_id: number; delta: number }>,
+			action: PayloadAction<{ inventory_id: string; delta: number }>,
 		) => {
 			const item = state.cart.find(
 				(i) => i.inventory_id === action.payload.inventory_id,

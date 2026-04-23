@@ -2,18 +2,18 @@
 export type ReportPeriod = "daily" | "weekly" | "monthly" | "yearly";
 
 export interface OrderItem {
-  item_id?: number;
+  item_id?: string;
   order_id?: string;
-  product_id: number;
-  inventory_id: number;
-  warehouse_id: number;
+  product_id: string;
+  inventory_id: string;
+  warehouse_id: string;
   quantity: number;
   unit_price: number;
   line_total?: number;
 }
 
 export interface DeliveryInformation {
-  delivery_info_id?: number;
+  delivery_info_id?: string;
   order_id?: string;
   recipient: string;
   phone: string;
@@ -24,7 +24,7 @@ export interface DeliveryInformation {
   driver?: string;
   preferred_time?: string;
   additional_notes?: string;
-  warehouse_id?: number;
+  warehouse_id?: string;
   latitude?: number;
   longitude?: number;
   delivery_status?: string;
@@ -36,7 +36,7 @@ export interface DeliveryInformation {
 export interface Order {
   order_id?: string;
   order_type: "instore" | "delivery";
-  fulfillment_warehouse_id: number;
+  fulfillment_warehouse_id: string;
   cashier_id: string;
   subtotal: number;
   tax_amount: number;

@@ -23,13 +23,7 @@ export const posApi = baseApi.injectEndpoints({
 							String(order.orderType || "").toLowerCase() === "delivery"
 								? "delivery"
 								: "instore",
-						payment_status: (String(order.paymentStatus || "").toLowerCase() ===
-						"pending"
-							? "pending"
-							: String(order.paymentStatus || "").toLowerCase() === "refunded"
-								? "refunded"
-								: "paid") as Order["payment_status"],
-						fulfillment_warehouse_id: 0,
+						fulfillment_warehouse_id: String(order.fulfillmentWarehouseId ?? ""),
 						cashier_id: String(order.cashierId),
 						subtotal: Number(order.subtotal ?? 0),
 						tax_amount: Number(order.tax ?? 0),
@@ -42,11 +36,11 @@ export const posApi = baseApi.injectEndpoints({
 						is_deleted: !!order.isArchived,
 						order_items: (order.items || []).map(
 							(item: any, index: number) => ({
-								item_id: index,
+								item_id: String(item.id || index),
 								order_id: String(order.id),
-								product_id: item.productId,
-								inventory_id: item.inventoryId,
-								warehouse_id: item.warehouseId,
+								product_id: String(item.productId),
+								inventory_id: String(item.inventoryId),
+								warehouse_id: String(item.warehouseId),
 								quantity: Number(item.quantity ?? 0),
 								unit_price: Number(item.unitPrice ?? 0),
 								line_total: Number(item.totalPrice ?? 0),
@@ -66,7 +60,6 @@ export const posApi = baseApi.injectEndpoints({
 					subtotal: order.subtotal ?? 0,
 					tax: order.tax_amount ?? 0,
 					totalAmount: order.total_amount ?? 0,
-					paymentStatus: String(order.payment_status || "paid"),
 					items: (order.order_items || []).map((item) => ({
 						productId: item.product_id,
 						warehouseId: item.warehouse_id,
@@ -94,7 +87,7 @@ export const posApi = baseApi.injectEndpoints({
 							: String(order.paymentStatus || "").toLowerCase() === "refunded"
 								? "refunded"
 								: "paid",
-					fulfillment_warehouse_id: 0,
+					fulfillment_warehouse_id: String(order.fulfillmentWarehouseId ?? ""),
 					cashier_id: String(order.cashierId ?? ""),
 					cashier_name: order.cashierUsername ?? "Unknown",
 					subtotal: Number(order.subtotal ?? 0),
@@ -107,11 +100,11 @@ export const posApi = baseApi.injectEndpoints({
 					updated_at: order.createdAt,
 					is_deleted: !!order.isArchived,
 					order_items: (order.items || []).map((item: any, index: number) => ({
-						item_id: index,
+						item_id: String(item.id || index),
 						order_id: String(order.id),
-						product_id: item.productId,
-						inventory_id: item.inventoryId,
-						warehouse_id: item.warehouseId,
+						product_id: String(item.productId),
+						inventory_id: String(item.inventoryId),
+						warehouse_id: String(item.warehouseId),
 						quantity: Number(item.quantity ?? 0),
 						unit_price: Number(item.unitPrice ?? 0),
 						line_total: Number(item.totalPrice ?? 0),

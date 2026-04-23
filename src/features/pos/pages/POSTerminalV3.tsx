@@ -318,7 +318,7 @@ export default function POSTerminalV3() {
 				{/* Modals */}
 				<QuantityModalV3
 					product={selectedProduct}
-					defaultWarehouseId={selectedWarehouseId || undefined}
+					defaultWarehouseId={selectedWarehouseId || warehouses[0]?.warehouse_id || undefined}
 					onConfirm={handleQuantityConfirm}
 					onClose={() => setSelectedProduct(null)}
 				/>
