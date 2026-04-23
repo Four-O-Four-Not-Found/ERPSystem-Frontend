@@ -36,7 +36,7 @@ INSERT INTO public."PurchaseOrders" ("Id","RestockRequestId","Status","ActualQua
 VALUES ('{{PURCHASE_ORDER}}','{{RESTOCK}}',0,15,now(),now(),false)
 ON CONFLICT ("Id") DO NOTHING;
 
-INSERT INTO public."Orders" ("Id","OrderType","CashierId","Subtotal","Tax","TotalAmount","ItemIds","CreatedAt","UpdatedAt","IsArchived")
+INSERT INTO public."Orders" ("Id","OrderType","CashierId","Subtotal","Tax","TotalAmount","Items","CreatedAt","UpdatedAt","IsArchived")
 VALUES ('{{ORDER}}',0,'{{CASHIER_1}}',500,60,560,'["{{ORDER_ITEM}}"]',now(),now(),false)
 ON CONFLICT ("Id") DO NOTHING;
 

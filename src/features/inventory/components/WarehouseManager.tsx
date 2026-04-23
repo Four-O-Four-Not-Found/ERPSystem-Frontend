@@ -887,12 +887,21 @@ export default function WarehouseManager({
 										disabled={
 											selectedRestock.status === "received" ||
 											selectedRestock.purchase_order_status === "Received" ||
-											selectedRestock.purchaseOrderStatus === "Received"
+											selectedRestock.purchaseOrderStatus === "Received" ||
+											selectedRestock.purchase_order_status === 2 ||
+											selectedRestock.purchaseOrderStatus === 2 ||
+											selectedRestock.purchase_order_status === "2" ||
+											selectedRestock.purchaseOrderStatus === "2"
 										}
 										className="w-full py-4 text-[10px] font-black uppercase tracking-[0.2em]"
 									>
-										{selectedRestock.purchase_order_status === "Received" ||
-										selectedRestock.purchaseOrderStatus === "Received"
+										{selectedRestock.status === "received" ||
+										selectedRestock.purchase_order_status === "Received" ||
+										selectedRestock.purchaseOrderStatus === "Received" ||
+										selectedRestock.purchase_order_status === 2 ||
+										selectedRestock.purchaseOrderStatus === 2 ||
+										selectedRestock.purchase_order_status === "2" ||
+										selectedRestock.purchaseOrderStatus === "2"
 											? "Already_ Received"
 											: "Mark_ As_ Received"}
 									</B.Button>

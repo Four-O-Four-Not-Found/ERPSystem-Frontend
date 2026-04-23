@@ -34,7 +34,7 @@ export const posApi = baseApi.injectEndpoints({
 						created_at: order.createdAt,
 						updated_at: order.createdAt,
 						is_deleted: !!order.isArchived,
-						order_items: (order.items || []).map(
+						order_items: (order.orderItems || []).map(
 							(item: any, index: number) => ({
 								item_id: String(item.id || index),
 								order_id: String(order.id),
@@ -114,7 +114,7 @@ export const posApi = baseApi.injectEndpoints({
 					created_at: order.createdAt,
 					updated_at: order.createdAt,
 					is_deleted: !!order.isArchived,
-					order_items: (order.items || []).map((item: any, index: number) => ({
+					order_items: (order.orderItems || []).map((item: any, index: number) => ({
 						item_id: String(item.id || index),
 						order_id: String(order.id),
 						product_id: String(item.productId),
