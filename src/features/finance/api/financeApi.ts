@@ -44,12 +44,18 @@ export interface Transaction {
 	total: number;
 	status: string;
 	date: string;
-	orderId?: string;
+	created_at: string;
+	updated_at?: string;
+	order_id?: string;
 	handledBy?: string;
+	handled_by_id: string;
 	amount_given?: number;
 	change_amount?: number;
 	payment_method?: number; // 0: Cash, 1: Card, 2: Online
 	items?: any[];
+	expense_request_id?: string;
+	purchase_order_id?: string;
+	is_archived: boolean;
 }
 
 export enum ExpenseRequestStatus {
@@ -158,34 +164,43 @@ export const financeApi = baseApi.injectEndpoints({
 				const mappedData = rawData.map((transaction: any) => {
 					// Backend Enums: Sale = 0, Refund = 1, Expense = 2
 					const typeValue = Number(transaction.type);
-					const typeLabel =
-						typeValue === 0
-							? "revenue"
-							: typeValue === 1
-								? "refund"
-								: "expense";
+					// Enforce strict type logic based on presence of IDs
+					let typeLabel: "revenue" | "refund" | "expense";
+					if (transaction.orderId && !transaction.purchaseOrderId && !transaction.expenseRequestId) {
+						typeLabel = "revenue";
+					} else if (transaction.purchaseOrderId || transaction.expenseRequestId) {
+						typeLabel = "expense";
+					} else {
+						typeLabel = typeValue === 0 ? "revenue" : typeValue === 1 ? "refund" : "expense";
+					}
 
 					// Backend Enums: Completed = 0, Voided = 1
 					const statusValue = Number(transaction.status);
 					const statusLabel = statusValue === 1 ? "voided" : "completed";
 
 					return {
-						id: String(transaction.id),
+						id: String(transaction.id || transaction.Id || ""),
 						type: typeLabel,
 						description:
 							typeLabel === "expense"
 								? "Operational Expense"
-								: String(transaction.orderId || "N/A"),
-						amount: Number(transaction.amount ?? 0),
-						total: Number(transaction.amount ?? 0),
+								: String(transaction.orderId || transaction.order_id || "N/A"),
+						amount: Number(transaction.amount ?? transaction.Amount ?? 0),
+						total: Number(transaction.amount ?? transaction.Amount ?? 0),
 						status: statusLabel,
-						date: transaction.createdAt,
-						orderId: String(transaction.orderId ?? ""),
-						handledBy: transaction.handledByUsername,
-						amount_given: transaction.amount_given,
-						change_amount: transaction.change_amount,
-						payment_method: transaction.payment_method,
-						items: transaction.items || [],
+						date: transaction.createdAt || transaction.created_at,
+						created_at: transaction.createdAt || transaction.created_at,
+						updated_at: transaction.updatedAt || transaction.updated_at,
+						order_id: transaction.orderId || transaction.order_id,
+						handledBy: transaction.handledByUsername || transaction.handled_by_username,
+						handled_by_id: transaction.handledById || transaction.handled_by_id,
+						amount_given: transaction.amount_given || transaction.AmountGiven,
+						change_amount: transaction.change_amount || transaction.ChangeAmount,
+						payment_method: transaction.payment_method || transaction.PaymentMethod,
+						items: transaction.items || transaction.Items || [],
+						expense_request_id: transaction.expenseRequestId || transaction.expense_request_id,
+						purchase_order_id: transaction.purchaseOrderId || transaction.purchase_order_id,
+						is_archived: !!(transaction.isArchived || transaction.is_archived),
 					};
 				});
 

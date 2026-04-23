@@ -10,6 +10,7 @@ import {
 	LayoutGrid,
 	Wallet,
 	Info,
+	CreditCard,
 } from "lucide-react";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
@@ -37,6 +38,7 @@ import CashFlowGrid from "../components/CashFlowGrid";
 import SalesPage from "./SalesPage";
 import ExpensesPage from "./ExpensesPage";
 import FinanceCharts from "../components/FinanceCharts";
+import ExpenseRequestsPage from "./ExpenseRequestsPage";
 
 // Hooks & API
 import { useFinancePage } from "../hooks/useFinancePage";
@@ -270,6 +272,12 @@ export default function FinancePage() {
 					onCreateExpense={handleCreateExpense}
 				/>
 			),
+		},
+		{
+			id: "requests",
+			label: "Funding Requests",
+			icon: CreditCard,
+			content: <ExpenseRequestsPage />,
 		},
 		{
 			id: "audit",

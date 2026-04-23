@@ -128,36 +128,42 @@ const TransactionDetailView = ({
               <div className="space-y-0">
                 {transaction.items.map((item: any, idx: number) => {
                   return (
-                    <S.ItemRow key={`${item.product_id}-${idx}`}>
-                      <div className="label">
-                        <div className="text-foreground font-bold">
-                          {item.product_name ?? "Unknown product"}
+                    <div key={`${item.product_id}-${idx}`} className="py-4 border-b border-border last:border-0">
+                      <div className="flex flex-col gap-3">
+                        <div className="min-w-0">
+                          <div className="text-foreground font-black uppercase text-[11px] leading-tight mb-1">
+                            {item.product_name ?? "Unknown product"}
+                          </div>
+                          <div className="text-[9px] font-mono font-bold text-muted-foreground opacity-50 lowercase truncate">
+                            id: {item.product_id}
+                          </div>
                         </div>
-                        <div className="text-[10px] opacity-50 lowercase">
-                          id: {item.product_id}
+                        
+                        <div className="flex justify-between items-end">
+                          <div className="flex gap-4">
+                            <div className="flex flex-col">
+                              <span className="text-[8px] font-black uppercase opacity-40 mb-1">Qty</span>
+                              <span className="text-[11px] font-black text-foreground">
+                                {item.quantity}
+                              </span>
+                            </div>
+                            <div className="flex flex-col">
+                              <span className="text-[8px] font-black uppercase opacity-40 mb-1">Price</span>
+                              <span className="text-[11px] font-bold text-muted-foreground">
+                                ₱{(item.unit_price ?? 0).toLocaleString()}
+                              </span>
+                            </div>
+                          </div>
+                          
+                          <div className="flex flex-col items-end">
+                            <span className="text-[8px] font-black uppercase opacity-40 mb-1 text-right">Subtotal</span>
+                            <span className="text-[13px] font-black text-primary">
+                              ₱{(item.total_price ?? 0).toLocaleString()}
+                            </span>
+                          </div>
                         </div>
                       </div>
-                      <div className="flex gap-6 items-center text-right">
-                        <div className="flex flex-col items-end">
-                          <span className="text-[9px] font-black uppercase opacity-40">Qty</span>
-                          <span className="text-xs font-bold text-mutedForeground">
-                            {item.quantity}
-                          </span>
-                        </div>
-                        <div className="flex flex-col items-end">
-                          <span className="text-[9px] font-black uppercase opacity-40">Price</span>
-                          <span className="text-xs font-bold text-mutedForeground">
-                            ₱{(item.unit_price ?? 0).toLocaleString()}
-                          </span>
-                        </div>
-                        <div className="flex flex-col items-end">
-                          <span className="text-[9px] font-black uppercase opacity-40">Total</span>
-                          <span className="value">
-                            ₱{(item.total_price ?? 0).toLocaleString()}
-                          </span>
-                        </div>
-                      </div>
-                    </S.ItemRow>
+                    </div>
                   );
                 })}
               </div>
