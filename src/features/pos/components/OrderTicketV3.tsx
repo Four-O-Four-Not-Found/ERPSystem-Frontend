@@ -1,3 +1,30 @@
+import React from 'react';
+import { Minus, Plus, ShoppingBag } from 'lucide-react';
+import * as S from '../pages/POSTerminalV3.styles';
+
+interface CartItem {
+    product_id: string;
+    inventory_id: string;
+    warehouse_id: string;
+    warehouse_name?: string;
+    product_name: string;
+    price: number;
+    quantity: number;
+}
+
+interface OrderTicketV3Props {
+    items: CartItem[];
+    subtotal: number;
+    tax: number;
+    total: number;
+    onUpdateQuantity: (inventoryId: string, delta: number) => void;
+    onRemoveItem: (inventoryId: string) => void;
+}
+
+export const OrderTicketV3: React.FC<OrderTicketV3Props> = ({
+    items,
+    subtotal,
+    tax,
     total,
     onUpdateQuantity,
     onRemoveItem
@@ -21,7 +48,7 @@
                         </thead>
                         <tbody className="divide-y divide-slate-100">
                             {items.map((item) => (
-                                <tr key={item.product_id} className="group hover:bg-slate-50">
+                                <tr key={item.inventory_id} className="group hover:bg-slate-50">
                                     <td className="py-4">
                                         <div className="line-clamp-1 text-xs font-bold text-slate-950">{item.product_name}</div>
                                         <div className="flex gap-2 text-[10px] font-medium text-slate-500">
@@ -37,14 +64,14 @@
                                     <td className="py-4">
                                         <div className="flex items-center justify-center gap-3">
                                             <button
-                                                onClick={() => onUpdateQuantity(item.product_id, item.warehouse_id, -1)}
+                                                onClick={() => onUpdateQuantity(item.inventory_id, -1)}
                                                 className="flex h-6 w-6 items-center justify-center rounded border border-slate-300 text-slate-600 hover:border-slate-950 hover:text-slate-950"
                                             >
                                                 <Minus size={12} />
                                             </button>
                                             <span className="w-4 text-center text-xs font-bold text-slate-950">{item.quantity}</span>
                                             <button
-                                                onClick={() => onUpdateQuantity(item.product_id, item.warehouse_id, 1)}
+                                                onClick={() => onUpdateQuantity(item.inventory_id, 1)}
                                                 className="flex h-6 w-6 items-center justify-center rounded border border-slate-300 text-slate-600 hover:border-slate-950 hover:text-slate-950"
                                             >
                                                 <Plus size={12} />
@@ -54,7 +81,7 @@
                                     <td className="py-4 text-right">
                                         <div className="text-xs font-bold text-slate-950">PHP {((item.price * item.quantity) / 100).toFixed(2)}</div>
                                         <button
-                                            onClick={() => onRemoveItem(item.product_id, item.warehouse_id)}
+                                            onClick={() => onRemoveItem(item.inventory_id)}
                                             className="text-[10px] font-bold text-slate-500 opacity-0 transition-opacity group-hover:opacity-100 hover:text-black"
                                         >
                                             Void

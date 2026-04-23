@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useMemo, useState } from "react";
 import * as S from "./POSTerminalV3.styles";
 import { SystemStatusHeaderV3 } from "../components/SystemStatusHeaderV3";
@@ -56,7 +58,7 @@ export default function POSTerminalV3() {
 		distance: "",
 		delivery_fee: 0,
 		driver: "",
-		warehouse_id: selectedWarehouseId || 0,
+		warehouse_id: selectedWarehouseId || "1",
 		additional_notes: "",
 	});
 	const [receiptSearchId, setReceiptSearchId] = useState("");
@@ -82,7 +84,7 @@ export default function POSTerminalV3() {
 		setSelectedProduct(product);
 	};
 
-	const handleQuantityConfirm = (product: Product, quantity: number, warehouseId: number, warehouseName: string) => {
+	const handleQuantityConfirm = (product: Product, quantity: number, warehouseId: string, warehouseName: string) => {
 		handleAddToCart(product, quantity, warehouseId, warehouseName);
 		setSelectedProduct(null);
 	};
@@ -277,7 +279,7 @@ export default function POSTerminalV3() {
 					</label>
 					<select
 						value={selectedWarehouseId || ""}
-						onChange={(e) => setSelectedWarehouseId(Number(e.target.value))}
+						onChange={(e) => setSelectedWarehouseId(e.target.value)}
 						className="w-full max-w-sm rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-bold text-slate-900 outline-none focus:border-[#1a4677]"
 					>
 						<option value="">Select warehouse</option>
@@ -318,7 +320,7 @@ export default function POSTerminalV3() {
 				{/* Modals */}
 				<QuantityModalV3
 					product={selectedProduct}
-					defaultWarehouseId={selectedWarehouseId || warehouses[0]?.warehouse_id || undefined}
+					defaultWarehouseId={selectedWarehouseId || (warehouses[0]?.warehouse_id ? String(warehouses[0].warehouse_id) : undefined)}
 					onConfirm={handleQuantityConfirm}
 					onClose={() => setSelectedProduct(null)}
 				/>

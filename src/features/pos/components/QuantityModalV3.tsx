@@ -5,8 +5,8 @@ import { Product } from '../../../core/types/inventory';
 
 interface QuantityModalV3Props {
     product: Product | null;
-    defaultWarehouseId?: number;
-    onConfirm: (product: Product, quantity: number, warehouseId: number, warehouseName: string) => void;
+    defaultWarehouseId?: string;
+    onConfirm: (product: Product, quantity: number, warehouseId: string, warehouseName: string) => void;
     onClose: () => void;
 }
 
@@ -57,7 +57,7 @@ export const QuantityModalV3: React.FC<QuantityModalV3Props> = ({
     };
 
     const handleConfirm = () => {
-        const warehouseId = Number(selectedInventory?.warehouse_id || defaultWarehouseId || 0);
+        const warehouseId = String(selectedInventory?.warehouse_id || defaultWarehouseId || "1");
         if (!inputValue || !warehouseId) {
             return;
         }
