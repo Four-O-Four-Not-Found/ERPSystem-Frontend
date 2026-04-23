@@ -97,6 +97,7 @@ export function usePOSPage() {
 				product_name: product.product_name,
 				price: product.price,
 				quantity: 1,
+				warehouse_id: selectedWarehouseId || 1,
 			}),
 		);
 	};
@@ -251,8 +252,8 @@ export function usePOSPage() {
 		handleSelectOrderType,
 		handleFinalizeOrder,
 		onUpdateQuantity: (id: number, delta: number) =>
-			dispatch(updateCartQuantity({ product_id: id, delta })),
-		onRemoveItem: (id: number) => dispatch(removeFromCart(id)),
+			dispatch(updateCartQuantity({ product_id: id, warehouse_id: selectedWarehouseId || 1, delta })),
+		onRemoveItem: (id: number) => dispatch(removeFromCart({ product_id: id, warehouse_id: selectedWarehouseId || 1 })),
 		onClearCart: () => dispatch(clearCart()),
 		handleVoidReceipt,
 		recentHistory:

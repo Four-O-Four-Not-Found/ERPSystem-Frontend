@@ -1,11 +1,5 @@
 import { useState, useMemo } from "react";
-import { Pencil, Trash2, UserX, UserCog, Search, ArrowUpDown, Plus, MoreVertical } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/app/components/ui/dropdown-menu";
+import { Pencil, Trash2, UserX, UserCog, Search, ArrowUpDown, Plus } from "lucide-react";
 
 import { UsersTableProps } from "./UsersTable.types";
 
@@ -139,13 +133,12 @@ export default function UsersTable({
                   </button>
                 </th>
               ))}
-              <th className="sticky right-0 z-20 bg-slate-50/95 px-5 py-3 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {isLoading ? (
               <tr>
-                <td colSpan={5} className="px-5 py-14 text-center">
+                <td colSpan={4} className="px-5 py-14 text-center">
                   <div className="flex flex-col items-center gap-3">
                     <div className="h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
                     <span className="text-sm font-bold text-slate-400 uppercase tracking-widest">Fetching Staff...</span>
@@ -154,7 +147,7 @@ export default function UsersTable({
               </tr>
             ) : processedUsers.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-5 py-14 text-center text-sm font-bold text-slate-400 uppercase tracking-widest">
+                <td colSpan={4} className="px-5 py-14 text-center text-sm font-bold text-slate-400 uppercase tracking-widest">
                   No personnel found.
                 </td>
               </tr>
@@ -182,52 +175,6 @@ export default function UsersTable({
                       <span className={`inline-flex rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-widest ${isActive ? "bg-emerald-50 text-emerald-600 border border-emerald-100" : "bg-slate-100 text-slate-400 border border-slate-200"}`}>
                         {user.status}
                       </span>
-                    </td>
-                    <td className="sticky right-0 z-10 bg-card px-5 py-3.5">
-                      <div className="flex justify-end">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <button
-                              type="button"
-                              onClick={(e) => e.stopPropagation()}
-                              className="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 transition-colors"
-                              aria-label="Row actions"
-                            >
-                              <MoreVertical size={16} />
-                            </button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="min-w-40">
-                            <DropdownMenuItem
-                              onSelect={(e) => {
-                                e.preventDefault();
-                                onEdit(user);
-                              }}
-                            >
-                              <Pencil className="size-4" />
-                              Edit
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onSelect={(e) => {
-                                e.preventDefault();
-                                onStatusToggle(user);
-                              }}
-                            >
-                              {isActive ? <UserX className="size-4" /> : <UserCog className="size-4" />}
-                              {isActive ? "Deactivate" : "Activate"}
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              variant="destructive"
-                              onSelect={(e) => {
-                                e.preventDefault();
-                                onDelete(user);
-                              }}
-                            >
-                              <Trash2 className="size-4" />
-                              Delete
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
                     </td>
                   </tr>
                 );

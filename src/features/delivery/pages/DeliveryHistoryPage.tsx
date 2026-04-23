@@ -205,7 +205,7 @@ export default function DeliveryHistoryPage() {
 					<div className="rounded-xl border border-black/8 bg-white p-4 shadow-[0_16px_45px_rgba(15,23,42,0.06)] sm:p-4">
 						{selectedDelivery ? (
 							<div className="space-y-5">
-							<div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+								<div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
 									<div>
 										<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
 											Customer Delivery Detail
@@ -329,7 +329,9 @@ export default function DeliveryHistoryPage() {
 																</div>
 																<div className="mt-1 text-xs font-medium text-slate-500">
 																	{product?.category || "Uncategorized"} •{" "}
-																	{product?.sku || "No SKU"}
+																	{product?.product_id
+																		? `ID: #${product.product_id}`
+																		: "No ID"}
 																</div>
 															</div>
 															<div className="grid grid-cols-3 gap-3 text-center sm:min-w-[260px]">

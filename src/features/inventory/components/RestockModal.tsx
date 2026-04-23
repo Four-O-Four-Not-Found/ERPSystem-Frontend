@@ -7,7 +7,7 @@ interface RestockModalProps {
   product: ProductView;
   suppliers: Supplier[];
   onClose: () => void;
-  onSubmit: (data: { supplierId: number; quantity: number; unitCost: number }) => void;
+  onSubmit: (data: { supplierId: number; quantity: number; unitCost: number; notes?: string }) => void;
 }
 
 export default function RestockModal({
@@ -21,6 +21,7 @@ export default function RestockModal({
   );
   const [quantity, setQuantity] = useState<string>("100");
   const [unitCost, setUnitCost] = useState<string>((product.price / 100).toFixed(2));
+  const [notes, setNotes] = useState<string>("");
 
   const totalCost = Number(quantity) * Number(unitCost);
 
@@ -29,9 +30,10 @@ export default function RestockModal({
     if (!selectedSupplierId || !quantity || !unitCost) return;
 
     onSubmit({
-      supplierId: Number(selectedSupplierId),
+      supplierId: selectedSupplierId as any,
       quantity: Number(quantity),
       unitCost: Number(unitCost) * 100, // Convert back to cents
+      notes,
     });
   };
 
@@ -87,7 +89,7 @@ export default function RestockModal({
               <option value="">Choose a supplier...</option>
               {suppliers.map((s) => (
                 <option key={s.supplier_id} value={s.supplier_id}>
-                  {s.supplier_name} ({s.contact_person})
+                  {s.supplier_name}
                 </option>
               ))}
             </select>
@@ -125,6 +127,18 @@ export default function RestockModal({
                 />
               </div>
             </div>
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">
+              Procurement Notes
+            </label>
+            <textarea
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="e.g. Expedited shipping required for production baseline..."
+              className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-400/5 placeholder:text-slate-300 min-h-[80px] resize-none"
+            />
           </div>
 
           <div className="rounded-lg bg-blue-600 p-4 text-white shadow-xl shadow-blue-200/50 border border-blue-500/20">

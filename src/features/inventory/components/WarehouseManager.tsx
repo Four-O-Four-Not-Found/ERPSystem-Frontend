@@ -15,6 +15,7 @@ import { cn } from "../../../app/components/ui/utils";
 import UniversalTableHeader from "../../../app/components/ui/UniversalTableHeader";
 import InventoryTable from "../components/InventoryTable";
 import { DataTable } from "../../../app/components/ui/DataTable";
+import RightDrawer from "../../../app/components/ui/RightDrawer";
 
 interface WarehouseManagerProps {
 	initialSubTab?: string;
@@ -106,6 +107,7 @@ export default function WarehouseManager({
 	const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 	const [warehouseSubTab, setWarehouseSubTab] = useState(initialSubTab);
 	const [isRegistryFilterOpen, setIsRegistryFilterOpen] = useState(false);
+	const [selectedRestock, setSelectedRestock] = useState<any>(null);
 
 	useEffect(() => {
 		setWarehouseSubTab(initialSubTab);
@@ -465,47 +467,7 @@ export default function WarehouseManager({
 														{row.status}
 													</span>
 												),
-											},
-											{
-												header: "Actions",
-												accessorKey: "actions",
-												cell: ({ row }: any) => (
-													<div className="flex items-center gap-2">
-														{isAdmin && row.status === "pending" && (
-															<>
-																<button
-																	onClick={() =>
-																		handleApproveRestock(row.request_id)
-																	}
-																	className="p-1 px-2 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 border border-emerald-500/20 rounded text-[9px] font-black uppercase transition-all"
-																>
-																	Approve
-																</button>
-																<button
-																	onClick={() =>
-																		handleRejectRestock(row.request_id)
-																	}
-																	className="p-1 px-2 bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 border border-rose-500/20 rounded text-[9px] font-black uppercase transition-all"
-																>
-																	Reject
-																</button>
-															</>
-														)}
-														{(isAdmin || isInventoryManager) &&
-															row.status === "approved" && (
-																<button
-																	onClick={() =>
-																		handleDeliverRestock(row.request_id)
-																	}
-																	className="p-1 px-2 bg-blue-500 text-white hover:bg-blue-600 rounded text-[9px] font-black uppercase transition-all shadow-sm"
-																>
-																	Mark Received
-																</button>
-															)}
-													</div>
-												),
-											},
-											{
+											},											{
 												header: "Sync Timestamp",
 												accessorKey: "created_at",
 												sortable: true,
@@ -515,40 +477,10 @@ export default function WarehouseManager({
 													</span>
 												),
 											},
-											{
-												header: "Admin Actions",
-												accessorKey: "actions",
-												cell: ({ row }: any) => (
-													<div className="flex items-center gap-2">
-														{isAdmin && row.status === "pending" && (
-															<>
-																<button
-																	onClick={(e) => {
-																		e.stopPropagation();
-																		handleApproveRestock(row.request_id);
-																	}}
-																	className="h-8 w-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-100/10"
-																	title="Approve Request"
-																>
-																	<Check size={14} />
-																</button>
-																<button
-																	onClick={(e) => {
-																		e.stopPropagation();
-																		handleRejectRestock(row.request_id);
-																	}}
-																	className="h-8 w-8 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-lg shadow-slate-100/10"
-																	title="Decline Request"
-																>
-																	<Plus size={14} className="rotate-45" />
-																</button>
-															</>
-														)}
-													</div>
-												),
-											},
 										]}
+										onRowClick={(row) => setSelectedRestock(row)}
 										renderExpandableRow={(row: any) => (
+
 											<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 p-4">
 												<div className="space-y-2">
 													<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">
@@ -757,6 +689,121 @@ export default function WarehouseManager({
 					</div>
 				)}
 			</div>
+
+			<RightDrawer
+				isOpen={!!selectedRestock}
+				onClose={() => setSelectedRestock(null)}
+				title="Procurement Detail"
+				description="Administrative oversight for resource replenishment."
+			>
+				{selectedRestock && (
+					<div className="space-y-8">
+						<div className="p-6 bg-muted/20 border border-border rounded-2xl flex flex-col items-center text-center">
+							<div className="h-16 w-16 rounded-2xl bg-card border border-border flex items-center justify-center text-primary mb-4 shadow-sm">
+								<Plus size={32} />
+							</div>
+							<h4 className="text-lg font-black text-foreground uppercase tracking-tight">
+								{selectedRestock.product?.product_name || "Refining Resource..."}
+							</h4>
+							<p className="text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground mt-1">
+								Request_ID: #{selectedRestock.request_id?.slice(0, 8)}
+							</p>
+						</div>
+
+						<div className="grid grid-cols-2 gap-4">
+							<div className="p-4 bg-card border border-border rounded-xl">
+								<span className="text-[9px] font-black uppercase tracking-widest text-mutedForeground block mb-1">
+									Target Units
+								</span>
+								<span className="text-sm font-black text-foreground font-mono">
+									{selectedRestock.quantity} UNITS
+								</span>
+							</div>
+							<div className="p-4 bg-card border border-border rounded-xl">
+								<span className="text-[9px] font-black uppercase tracking-widest text-mutedForeground block mb-1">
+									Settlement Value
+								</span>
+								<span className="text-sm font-black text-foreground">
+									₱{selectedRestock.amount?.toLocaleString()}
+								</span>
+							</div>
+						</div>
+
+						<div className="space-y-4">
+							<h5 className="text-[10px] font-black uppercase tracking-widest text-mutedForeground">
+								Logistics Context
+							</h5>
+							<div className="space-y-3">
+								<div className="flex justify-between items-center text-[11px]">
+									<span className="font-bold text-mutedForeground uppercase">Supplier</span>
+									<span className="font-black text-foreground uppercase text-right">
+										{selectedRestock.supplier?.supplier_name}
+									</span>
+								</div>
+								<div className="flex justify-between items-center text-[11px]">
+									<span className="font-bold text-mutedForeground uppercase">Status</span>
+									<span className={cn(
+										"px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-widest",
+										selectedRestock.status === "approved" ? "bg-emerald-500 text-white" :
+										selectedRestock.status === "received" ? "bg-blue-500 text-white" :
+										selectedRestock.status === "rejected" ? "bg-rose-500 text-white" : "bg-amber-500 text-white"
+									)}>
+										{selectedRestock.status}
+									</span>
+								</div>
+							</div>
+						</div>
+
+						<div className="pt-6 border-t border-border flex flex-col gap-3">
+							{isAdmin && selectedRestock.status === "pending" && (
+								<>
+									<B.Button
+										variant="primary"
+										onClick={() => {
+											handleApproveRestock(selectedRestock.request_id);
+											setSelectedRestock(null);
+										}}
+										className="w-full py-4 text-[10px] font-black uppercase tracking-[0.2em]"
+									>
+										Approve_ replenishment
+									</B.Button>
+									<B.Button
+										variant="danger"
+										onClick={() => {
+											handleRejectRestock(selectedRestock.request_id);
+											setSelectedRestock(null);
+										}}
+										className="w-full py-4 text-[10px] font-black uppercase tracking-[0.2em]"
+									>
+										Reject_ Request
+									</B.Button>
+								</>
+							)}
+
+							{(isAdmin || isInventoryManager) && selectedRestock.status === "approved" && (
+								<B.Button
+									variant="primary"
+									onClick={() => {
+										handleDeliverRestock(selectedRestock.request_id);
+										setSelectedRestock(null);
+									}}
+									className="w-full py-4 text-[10px] font-black uppercase tracking-[0.2em]"
+								>
+									Mark_ As_ Received
+								</B.Button>
+							)}
+							
+							<B.Button
+								variant="secondary"
+								onClick={() => setSelectedRestock(null)}
+								className="w-full py-4 text-[10px] font-black uppercase tracking-[0.2em]"
+							>
+								Close_ Panel
+							</B.Button>
+						</div>
+					</div>
+				)}
+			</RightDrawer>
 		</div>
 	);
 }

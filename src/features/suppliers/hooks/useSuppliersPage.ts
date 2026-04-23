@@ -60,6 +60,18 @@ export function useSuppliersPage() {
         setIsSupplierModalOpen(true);
     };
 
+    const openEditModal = (supplier: Supplier) => {
+        setEditingTarget(supplier);
+        setSupplierForm({
+            supplier_name: supplier.supplier_name,
+            contact_person: supplier.contact_person,
+            phone_number: supplier.phone_number,
+            email: supplier.email,
+            status: supplier.status
+        });
+        setIsSupplierModalOpen(true);
+    };
+
     // Set initial selection once data loads
     useMemo(() => {
         if (!selectedSupplierId && suppliers.length > 0) {
@@ -110,6 +122,7 @@ export function useSuppliersPage() {
         supplierForm,
         setSupplierForm,
         handleSaveSupplier,
-        openAddModal
+        openAddModal,
+        openEditModal
     };
 }

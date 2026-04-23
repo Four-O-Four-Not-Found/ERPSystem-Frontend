@@ -267,8 +267,9 @@ export function useInventoryPage() {
 		try {
 			// Sanitize input data
 			const sanitizedData = sanitizeObject(data);
+			const isAdmin = user?.staff_type === "admin";
 
-			toast.info("Submitting Request Order for approval...");
+			toast.info(isAdmin ? "Initiating auto-approved procurement..." : "Submitting Request Order for approval...");
 
 			// Use the new request-approval workflow
 			await createRestockRequest({
@@ -283,7 +284,7 @@ export function useInventoryPage() {
 
 			setIsRestockModalOpen(false);
 			setRestockTarget(null);
-			toast.success("Request Order submitted to Admin!");
+			toast.success(isAdmin ? "Approved & Purchase Order Created!" : "Request Order submitted to Admin!");
 		} catch (err: any) {
 			toast.error(err.message || "Failed to submit Request Order");
 		}

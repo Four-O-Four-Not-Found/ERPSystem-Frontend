@@ -58,23 +58,6 @@ export default function SupplierTable({
         </div>
       )
     },
-    {
-      header: "Operations",
-      accessorKey: "actions",
-      stickyRight: true,
-      cell: ({ row }: { row: Supplier }) => (
-        <button 
-          onClick={(e) => {
-            e.stopPropagation();
-            onViewDetails(row);
-          }}
-          className="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 transition-colors"
-          title="View Profile"
-        >
-          <Eye size={14} />
-        </button>
-      )
-    }
   ];
 
   const rightActions = (

@@ -1,11 +1,6 @@
 import * as React from "react";
 import { motion } from "motion/react";
-import {
-	Search,
-	ArrowUpDown,
-	ChevronLeft,
-	ChevronRight,
-} from "lucide-react";
+import { Search, ArrowUpDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "./utils";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { Alert, AlertTitle, AlertDescription } from "./alert";
@@ -22,10 +17,13 @@ const resolveValue = (row: unknown, accessorKey: keyof unknown | string) => {
 
 	return String(accessorKey)
 		.split(".")
-		.reduce<any>((value, key) => {
-			if (value == null) return undefined;
-			return value[key];
-		}, row as Record<string, any>);
+		.reduce<any>(
+			(value, key) => {
+				if (value == null) return undefined;
+				return value[key];
+			},
+			row as Record<string, any>,
+		);
 };
 
 export interface Column<T> {
@@ -101,7 +99,9 @@ export function DataTable<T>({
 	onSelectAllRows,
 	bulkToolbar,
 }: DataTableProps<T>) {
-	const [expandedRows, setExpandedRows] = React.useState<Set<string | number>>(new Set());
+	const [expandedRows, setExpandedRows] = React.useState<Set<string | number>>(
+		new Set(),
+	);
 
 	const toggleRowExpansion = (id: string | number) => {
 		const newExpandedRows = new Set(expandedRows);
@@ -120,23 +120,30 @@ export function DataTable<T>({
 		sortConfig: internalSortConfig,
 		handleSort: internalHandleSort,
 		handlePageChange,
-		setInternalPageSize
+		setInternalPageSize,
 	} = useDataTable(data, currentPage, pageSize, onPageChange, onPageSizeChange);
 
 	const sortConfig = onSort ? externalSortConfig : internalSortConfig;
 
 	const handleSort = (key: string) => {
 		if (onSort) {
-			const direction = (externalSortConfig?.key === key && externalSortConfig.direction === "asc") ? "desc" : "asc";
+			const direction =
+				externalSortConfig?.key === key &&
+				externalSortConfig.direction === "asc"
+					? "desc"
+					: "asc";
 			onSort(key, direction);
 		} else {
 			internalHandleSort(key);
 		}
 	};
 
-	const showFooter = (currentPage !== undefined) || data.length > 10;
-	const visibleRowIds = paginatedData.map((row, rowIdx) =>
-		onRowIdCallback ? onRowIdCallback(row) : resolveValue(row, rowIdAccessor) || rowIdx,
+	const showFooter = currentPage !== undefined || data.length > 10;
+	const visibleRowIds = paginatedData.map(
+		(row, rowIdx) =>
+			(onRowIdCallback
+				? onRowIdCallback(row)
+				: resolveValue(row, rowIdAccessor) || rowIdx) as string | number,
 	);
 	const allVisibleSelected =
 		enableRowSelection &&
@@ -149,7 +156,11 @@ export function DataTable<T>({
 	return (
 		<S.TableRoot className={className}>
 			{/* Glass Toolbar */}
-			{(bulkToolbar || onSearchChange || leftActions || rightActions || filterActions) && (
+			{(bulkToolbar ||
+				onSearchChange ||
+				leftActions ||
+				rightActions ||
+				filterActions) && (
 				<S.Toolbar>
 					<div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-center">
 						{onSearchChange && (
@@ -170,25 +181,37 @@ export function DataTable<T>({
 						)}
 						{filterActions}
 					</div>
-					<div className="flex flex-wrap items-center gap-3">{rightActions}</div>
+					<div className="flex flex-wrap items-center gap-3">
+						{rightActions}
+					</div>
 				</S.Toolbar>
 			)}
 
 			{/* MacOS Glass Table Body */}
 			<div className="flex-1 overflow-auto custom-scrollbar relative">
-				{enableRowSelection && bulkToolbar && (selectedRowIds?.length ?? 0) > 0 && (
-					<div className="sticky top-0 z-30 border-b border-border bg-muted/30 px-4 py-3">
-						{bulkToolbar}
-					</div>
-				)}
+				{enableRowSelection &&
+					bulkToolbar &&
+					(selectedRowIds?.length ?? 0) > 0 && (
+						<div className="sticky top-0 z-30 border-b border-border bg-muted/30 px-4 py-3">
+							{bulkToolbar}
+						</div>
+					)}
 				<table className="w-full min-w-[800px] border-collapse">
 					<S.StickyHeader>
 						<tr>
 							{enableRowSelection && (
 								<th className="px-4 py-5 text-left w-12">
 									<Checkbox
-										checked={allVisibleSelected ? true : someVisibleSelected ? "indeterminate" : false}
-										onCheckedChange={(checked) => onSelectAllRows?.(checked === true)}
+										checked={
+											allVisibleSelected
+												? true
+												: someVisibleSelected
+													? "indeterminate"
+													: false
+										}
+										onCheckedChange={(checked) =>
+											onSelectAllRows?.(checked === true)
+										}
 										aria-label="Select all rows"
 									/>
 								</th>
@@ -198,9 +221,10 @@ export function DataTable<T>({
 									key={idx}
 									className={cn(
 										"text-left px-6 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground select-none transition-colors",
-										column.sortable && "cursor-pointer hover:bg-primary/5 hover:text-primary",
+										column.sortable &&
+											"cursor-pointer hover:bg-primary/5 hover:text-primary",
 										column.responsiveHidden && "hidden lg:table-cell",
-										column.stickyRight && "sticky right-0 z-20 bg-inherit"
+										column.stickyRight && "sticky right-0 z-20 bg-inherit",
 									)}
 									onClick={() =>
 										column.sortable && handleSort(column.accessorKey.toString())
@@ -213,7 +237,9 @@ export function DataTable<T>({
 												size={12}
 												className={cn(
 													"transition-opacity",
-													sortConfig?.key === column.accessorKey ? "opacity-100 text-primary" : "opacity-30"
+													sortConfig?.key === column.accessorKey
+														? "opacity-100 text-primary"
+														: "opacity-30",
 												)}
 											/>
 										)}
@@ -259,16 +285,21 @@ export function DataTable<T>({
 							</tr>
 						) : (
 							paginatedData.map((row, rowIdx) => {
-								const rowId = onRowIdCallback
-									? onRowIdCallback(row)
-									: resolveValue(row, rowIdAccessor) || rowIdx;
+								const rowId = (
+									onRowIdCallback
+										? onRowIdCallback(row)
+										: resolveValue(row, rowIdAccessor) || rowIdx
+								) as string | number;
 								const isSelected = selectedId === rowId;
 								const isChecked = selectedRowIds?.includes(rowId) ?? false;
 
 								return (
 									<React.Fragment key={rowId}>
 										<MotionTableRow
-											whileTap={{ scale: 0.98, backgroundColor: "rgba(var(--primary-rgb), 0.05)" }}
+											whileTap={{
+												scale: 0.98,
+												backgroundColor: "rgba(var(--primary-rgb), 0.05)",
+											}}
 											onTapStart={() => {
 												const timer = setTimeout(() => {
 													// Trigger Long Press Action
@@ -291,61 +322,71 @@ export function DataTable<T>({
 												onRowClick?.(row);
 											}}
 										>
-										{enableRowSelection && (
-											<td className="px-4">
-												<Checkbox
-													checked={isChecked}
-													onCheckedChange={(checked) => onRowSelectionChange?.(rowId, checked === true)}
-													onClick={(e) => e.stopPropagation()}
-													aria-label="Select row"
-												/>
-											</td>
-										)}
-										{columns.map((column, colIdx) => {
-											const value = resolveValue(row, column.accessorKey);
-											const isNumericOrId =
-												typeof value === "number" ||
-												/id|code|qty|quantity|amount|price|total|balance/i.test(
-													column.accessorKey.toString(),
+											{enableRowSelection && (
+												<td className="px-4">
+													<Checkbox
+														checked={isChecked}
+														onCheckedChange={(checked) =>
+															onRowSelectionChange?.(rowId, checked === true)
+														}
+														onClick={(e) => e.stopPropagation()}
+														aria-label="Select row"
+													/>
+												</td>
+											)}
+											{columns.map((column, colIdx) => {
+												const value = resolveValue(
+													row,
+													column.accessorKey.toLocaleString(),
 												);
+												const isNumericOrId =
+													typeof value === "number" ||
+													/id|code|qty|quantity|amount|price|total|balance/i.test(
+														String(column.accessorKey),
+													);
 
-											return (
-												<td
-													key={colIdx}
-													className={cn(
-														isNumericOrId && "font-mono tabular-nums text-primary/80 font-bold",
-														column.responsiveHidden && "hidden lg:table-cell",
-														column.stickyRight && "sticky right-0 z-10 bg-card"
-													)}
-												>
-													<div
+												return (
+													<td
+														key={colIdx}
 														className={cn(
-															"flex items-center justify-start gap-2",
-															column.stickyRight && "justify-end pr-2",
+															isNumericOrId &&
+																"font-mono tabular-nums text-primary/80 font-bold",
+															column.responsiveHidden && "hidden lg:table-cell",
+															column.stickyRight &&
+																"sticky right-0 z-10 bg-card",
 														)}
 													>
-														{column.cell ? column.cell({ row }) : (
-															<S.TableCellContent>
-																{value}
-															</S.TableCellContent>
-														)}
-													</div>
+														<div
+															className={cn(
+																"flex items-center justify-start gap-2",
+																column.stickyRight && "justify-end pr-2",
+															)}
+														>
+															{column.cell ? (
+																column.cell({ row })
+															) : (
+																<S.TableCellContent>{value}</S.TableCellContent>
+															)}
+														</div>
+													</td>
+												);
+											})}
+										</MotionTableRow>
+										{renderExpandableRow && expandedRows.has(rowId) && (
+											<S.ExpandedRow key={`${rowId}-expanded`}>
+												<td
+													colSpan={columns.length}
+													className="px-8 py-4 bg-muted/20"
+												>
+													{renderExpandableRow(row)}
 												</td>
-											);
-										})}
-									</MotionTableRow>
-									{renderExpandableRow && expandedRows.has(rowId) && (
-										<S.ExpandedRow key={`${rowId}-expanded`}>
-											<td colSpan={columns.length} className="px-8 py-4 bg-muted/20">
-												{renderExpandableRow(row)}
-											</td>
-										</S.ExpandedRow>
-									)}
-								</React.Fragment>
-							);
-						})
-					)}
-				</tbody>
+											</S.ExpandedRow>
+										)}
+									</React.Fragment>
+								);
+							})
+						)}
+					</tbody>
 				</table>
 			</div>
 
@@ -377,7 +418,8 @@ export function DataTable<T>({
 							</select>
 						</div>
 						<div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-							PAGE <span className="text-primary">{activePage}</span> / {totalPages || effectiveTotalPages || 1}
+							PAGE <span className="text-primary">{activePage}</span> /{" "}
+							{totalPages || effectiveTotalPages || 1}
 						</div>
 					</div>
 
@@ -390,16 +432,22 @@ export function DataTable<T>({
 							className="h-10 px-5 gap-2"
 						>
 							<ChevronLeft size={16} />
-							<span className="text-xs font-bold uppercase tracking-widest">Prev</span>
+							<span className="text-xs font-bold uppercase tracking-widest">
+								Prev
+							</span>
 						</B.Button>
 						<B.Button
 							variant="outline"
 							size="sm"
 							onClick={() => handlePageChange(activePage + 1)}
-							disabled={activePage === (totalPages || effectiveTotalPages) || isLoading}
+							disabled={
+								activePage === (totalPages || effectiveTotalPages) || isLoading
+							}
 							className="h-10 px-5 gap-2"
 						>
-							<span className="text-xs font-bold uppercase tracking-widest">Next</span>
+							<span className="text-xs font-bold uppercase tracking-widest">
+								Next
+							</span>
 							<ChevronRight size={16} />
 						</B.Button>
 					</div>

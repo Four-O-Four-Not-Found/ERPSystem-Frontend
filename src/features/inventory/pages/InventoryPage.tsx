@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router";
-import { Box, TrendingUp, Warehouse as WarehouseIcon } from "lucide-react";
+import { Box, ShoppingBag, TrendingUp, Warehouse as WarehouseIcon, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { useInventoryPage } from "../hooks/useInventoryPage";
 import { Warehouse } from "../../../core/types/inventory";
 import { useAuth } from "../../../app/auth";
@@ -356,6 +356,89 @@ export default function GlobalInventoryHub() {
 							<p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mt-2">
 								REGISTRY_ID: #{selectedProduct.product_id}
 							</p>
+						</div>
+
+						{/* Primary Action Suite */}
+						<div className="grid grid-cols-1 gap-4">
+							{(isAdmin || isInventoryManager) && !selectedProduct.is_deleted && (
+								<B.Button
+									variant="primary"
+									onClick={() => {
+										openRestockModal(selectedProduct);
+										setSelectedProduct(null);
+									}}
+									className="w-full py-5 text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-primary/10"
+								>
+									<ShoppingBag size={16} className="mr-3" />
+									Initiate_Restock
+								</B.Button>
+							)}
+							
+							{!selectedProduct.is_deleted && (
+								<B.Button
+									variant="secondary"
+									onClick={() => {
+										openEditModal(selectedProduct);
+										setSelectedProduct(null);
+									}}
+									className="w-full py-5 text-[10px] font-black uppercase tracking-[0.2em]"
+								>
+									<Pencil size={16} className="mr-3" />
+									Modify_Config
+								</B.Button>
+							)}
+
+							{isAdmin && (
+								<B.Button
+									variant={selectedProduct.is_deleted ? "primary" : "danger"}
+									onClick={() => {
+										if (selectedProduct.is_deleted) {
+											handleRestoreProduct(selectedProduct.product_id);
+										} else {
+											handleArchiveProduct(selectedProduct.product_id);
+										}
+										setSelectedProduct(null);
+									}}
+									className="w-full py-5 text-[10px] font-black uppercase tracking-[0.2em]"
+								>
+									{selectedProduct.is_deleted ? (
+										<>
+											<RotateCcw size={16} className="mr-3" />
+											Restore_Resource
+										</>
+									) : (
+										<>
+											<Trash2 size={16} className="mr-3" />
+											Archive_Resource
+										</>
+									)}
+								</B.Button>
+							)}
+						</div>
+
+						{/* Status Intelligence Section */}
+						<div className="space-y-4 pt-4">
+							<h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground">
+								Node Intelligence
+							</h4>
+							<div className="grid grid-cols-2 gap-4">
+								<div className="p-4 bg-muted/20 border border-border rounded-2xl">
+									<span className="text-[9px] font-black text-mutedForeground uppercase tracking-widest block mb-2">
+										Current Capacity
+									</span>
+									<span className="text-sm font-black text-foreground">
+										{selectedProduct.stocks} / {selectedProduct.capacity}
+									</span>
+								</div>
+								<div className="p-4 bg-muted/20 border border-border rounded-2xl">
+									<span className="text-[9px] font-black text-mutedForeground uppercase tracking-widest block mb-2">
+										Valuation
+									</span>
+									<span className="text-sm font-black text-foreground">
+										₱{selectedProduct.price?.toLocaleString()}
+									</span>
+								</div>
+							</div>
 						</div>
 					</div>
 				)}
