@@ -195,7 +195,7 @@ export default function SalesPage() {
                 const method = methods[row.payment_method] || "CASH";
                 return (
                   <Badge
-                    variant={method === "CASH" ? "outline" : "secondary"}
+                    variant={method === "CASH" ? "default" : "secondary"}
                     className="text-[9px] font-black"
                   >
                     {method}

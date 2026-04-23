@@ -32,7 +32,9 @@ export default function PaymentModal({
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-8 sm:py-6">
           <div>
             <h3 className="text-xl font-bold text-slate-900">Payment Process</h3>
-            <p className="mt-1 text-sm font-medium text-slate-500">Collect cash and finalize transaction.</p>
+            <p className="mt-1 text-sm font-medium text-slate-500">
+              {paymentMethod === 0 ? "Collect cash and finalize transaction." : "Verify payment and finalize transaction."}
+            </p>
           </div>
           <button 
             onClick={onClose}
@@ -56,46 +58,73 @@ export default function PaymentModal({
           </div>
 
           <div className="space-y-3 px-2">
-            <label className="text-xs font-black uppercase tracking-[0.15em] text-slate-400">Payment Method</label>
-            <div className="flex gap-2 p-1 bg-slate-50 rounded-2xl border border-slate-100">
-              {["CASH", "CARD", "ONLINE"].map((m, idx) => (
-                <button
-                  key={m}
-                  onClick={() => onMethodChange(idx)}
-                  className={cn(
-                    "flex-1 py-3 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all",
-                    paymentMethod === idx
-                      ? "bg-blue-600 text-white shadow-lg"
-                      : "text-slate-400 hover:text-slate-600"
-                  )}
-                >
-                  {m}
-                </button>
-              ))}
+            <div className="flex justify-between items-center">
+              <label className="text-xs font-black uppercase tracking-[0.15em] text-slate-400">Payment Method</label>
+              <span className="text-[10px] font-bold text-blue-600 uppercase tracking-widest bg-blue-50 px-2 py-0.5 rounded-md">
+                {["CASH", "CARD", "ONLINE"][paymentMethod]} Selected
+              </span>
             </div>
+            
+            {paymentMethod === 0 ? (
+              <div className="flex gap-2 p-1 bg-slate-50 rounded-2xl border border-slate-100">
+                {["CASH", "CARD", "ONLINE"].map((m, idx) => (
+                  <button
+                    key={m}
+                    onClick={() => onMethodChange(idx)}
+                    className={cn(
+                      "flex-1 py-3 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all",
+                      paymentMethod === idx
+                        ? "bg-blue-600 text-white shadow-lg"
+                        : "text-slate-400 hover:text-slate-600"
+                    )}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <button 
+                onClick={() => onMethodChange(0)}
+                className="w-full py-3 text-[10px] font-black uppercase tracking-widest rounded-xl border border-dashed border-slate-200 text-slate-400 hover:bg-slate-50 transition-all"
+              >
+                Change Payment Method
+              </button>
+            )}
           </div>
 
-          <div className="space-y-3 px-2">
-            <label className="text-xs font-black uppercase tracking-[0.15em] text-slate-400">Amount Received</label>
-            <div className="relative">
-                <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg font-black text-slate-300 sm:left-5 sm:text-xl">₱</div>
-                <input 
-                    type="number"
-                    autoFocus
-                    value={amountReceived}
-                    onChange={(e) => onAmountChange(e.target.value)}
-                    placeholder="0.00"
-                    disabled={paymentMethod !== 0}
-                    className="w-full rounded-[1.25rem] border-2 border-slate-100 bg-slate-50 px-9 py-4 text-xl font-black text-slate-900 outline-none transition-all focus:border-blue-400 focus:bg-white focus:ring-8 focus:ring-blue-400/5 placeholder:text-slate-200 sm:rounded-[1.5rem] sm:px-10 sm:py-5 sm:text-2xl"
-                />
-            </div>
-          </div>
+          {paymentMethod === 0 ? (
+            <>
+              <div className="space-y-3 px-2">
+                <label className="text-xs font-black uppercase tracking-[0.15em] text-slate-400">Amount Received</label>
+                <div className="relative">
+                    <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg font-black text-slate-300 sm:left-5 sm:text-xl">₱</div>
+                    <input 
+                        type="number"
+                        autoFocus
+                        value={amountReceived}
+                        onChange={(e) => onAmountChange(e.target.value)}
+                        placeholder="0.00"
+                        className="w-full rounded-[1.25rem] border-2 border-slate-100 bg-slate-50 px-9 py-4 text-xl font-black text-slate-900 outline-none transition-all focus:border-blue-400 focus:bg-white focus:ring-8 focus:ring-blue-400/5 placeholder:text-slate-200 sm:rounded-[1.5rem] sm:px-10 sm:py-5 sm:text-2xl"
+                    />
+                </div>
+              </div>
 
-          {paymentMethod === 0 && (
-            <div className="rounded-[1.25rem] bg-emerald-50 p-4 px-5 sm:rounded-[1.5rem] sm:p-5 sm:px-6">
-              <div className="flex items-center justify-between text-emerald-900">
-                  <span className="text-xs font-black uppercase tracking-[0.1em] opacity-60">Change Due</span>
-                  <span className="text-xl font-black">₱ {(change / 100).toFixed(2)}</span>
+              <div className="rounded-[1.25rem] bg-emerald-50 p-4 px-5 sm:rounded-[1.5rem] sm:p-5 sm:px-6">
+                <div className="flex items-center justify-between text-emerald-900">
+                    <span className="text-xs font-black uppercase tracking-[0.1em] opacity-60">Change Due</span>
+                    <span className="text-xl font-black">₱ {(change / 100).toFixed(2)}</span>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="rounded-[1.5rem] border border-slate-100 bg-slate-50/30 p-6 space-y-4">
+              <div className="flex justify-between items-center">
+                <span className="text-xs font-black uppercase tracking-widest text-slate-400">Tendered</span>
+                <span className="text-lg font-black text-slate-900">PHP 0.00</span>
+              </div>
+              <div className="flex justify-between items-center pt-4 border-t border-slate-100">
+                <span className="text-xs font-black uppercase tracking-widest text-slate-400">Change to Return</span>
+                <span className="text-lg font-black text-slate-400 italic">PHP NaN</span>
               </div>
             </div>
           )}

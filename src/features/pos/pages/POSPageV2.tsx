@@ -63,6 +63,8 @@ export default function POSTerminalV2() {
 		setShowDeliveryForm,
 		amountReceived,
 		setAmountReceived,
+		paymentMethod,
+		setPaymentMethod,
 		paymentError,
 		showVoidModal,
 		setShowVoidModal,

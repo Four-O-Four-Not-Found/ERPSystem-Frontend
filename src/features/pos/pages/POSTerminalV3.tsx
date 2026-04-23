@@ -129,14 +129,26 @@ export default function POSTerminalV3() {
 			);
 
 			if (result) {
-				// Normalize items for printing
+				// Normalize items for printing - Fallback to current cart if result items are empty
+				const itemsToPrint = (result.order_items && result.order_items.length > 0)
+					? result.order_items.map((item: any) => ({
+							product_name: item.product_name || `Product #${item.product_id}`,
+							quantity: item.quantity,
+							price: item.unit_price,
+						}))
+					: cart.map((item: any) => ({
+							product_name: item.product_name,
+							quantity: item.quantity,
+							price: item.price,
+						}));
+
 				const printData = {
 					...result,
-					items: (result.order_items || []).map((item: any) => ({
-						product_name: item.product_name || `Product #${item.product_id}`,
-						quantity: item.quantity,
-						price: item.unit_price,
-					})),
+					items: itemsToPrint,
+					subtotal: result.subtotal || subtotal,
+					tax_amount: result.tax_amount || tax,
+					total_amount: result.total_amount || (total + (pendingOrderType === "delivery" ? deliveryForm.delivery_fee : 0)),
+					delivery_fee: result.delivery_fee || (pendingOrderType === "delivery" ? deliveryForm.delivery_fee : 0),
 					isAutoPrint: true,
 				};
 				executePrint(printData);
@@ -224,12 +236,12 @@ export default function POSTerminalV3() {
 	};
 
 	const executePrint = (data: any) => {
-		const subtotalAmount = data.items.reduce(
+		const subtotalAmount = data.subtotal ?? data.items.reduce(
 			(sum: number, item: any) => sum + item.price * item.quantity,
 			0,
 		);
-		const taxAmount = Math.round(subtotalAmount * (taxPercentage / 100));
-		const totalAmount = subtotalAmount + taxAmount + (data.delivery_fee || 0);
+		const taxAmount = data.tax_amount ?? Math.round(subtotalAmount * (taxPercentage / 100));
+		const totalAmount = data.total_amount ?? (subtotalAmount + taxAmount + (data.delivery_fee || 0));
 
 		const printWindow = window.open("", "_blank", "width=400,height=600");
 		if (!printWindow) {
