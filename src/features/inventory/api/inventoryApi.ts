@@ -334,8 +334,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 				body: {
 					inventoryId:
 						(request as any).inventory_id ??
-						(request as any).inventoryId ??
-						request.product_id,
+						(request as any).inventoryId,
 					supplierId: request.supplier_id || null,
 					requestedQuantity: request.quantity ?? 0,
 					notes: request.notes ?? "",

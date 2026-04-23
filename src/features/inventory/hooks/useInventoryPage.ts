@@ -320,11 +320,9 @@ export function useInventoryPage() {
 				supplier_id: sanitizedData.supplierId,
 				warehouse_id: resolvedWarehouseId || "",
 				quantity: sanitizedData.quantity,
-				amount: sanitizedData.quantity * sanitizedData.unitCost,
 				notes:
 					sanitizedData.notes ||
 					`Request Order for ${restockTarget.product_name}`,
-				requestor_staff_id: user?.staff_id || "manager",
 			}).unwrap();
 
 			setIsRestockModalOpen(false);

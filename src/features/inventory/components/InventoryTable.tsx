@@ -66,17 +66,26 @@ export default function InventoryTable({
 						</span>
 						<div className="mt-2 flex flex-wrap gap-2">
 							{(row.inventory_levels || []).map((level) => (
-								<span
+								<button
+									type="button"
 									key={level.inventory_level_id}
 									className={cn(
-										"rounded-full px-2 py-1 text-[8px] font-black uppercase tracking-[0.14em]",
+										"rounded-full px-2 py-1 text-[8px] font-black uppercase tracking-[0.14em] transition-colors",
 										String(selectedWarehouseId || "") === String(level.warehouse_id)
-											? "bg-emerald-100 text-emerald-700"
-											: "bg-slate-100 text-slate-600",
+											? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
+											: "bg-slate-100 text-slate-600 hover:bg-slate-200",
 									)}
+									onClick={(e) => {
+										e.stopPropagation();
+										onOpenRestockModal({
+											...row,
+											inventory_levels: [level],
+										});
+									}}
 								>
-									Inv #{level.inventory_level_id} {level.warehouse?.warehouse_name ? `| ${level.warehouse.warehouse_name}` : ""}
-								</span>
+									Inv #{level.inventory_level_id}
+									{level.warehouse?.warehouse_name ? ` | ${level.warehouse.warehouse_name}` : ""}
+								</button>
 							))}
 						</div>
 					</div>

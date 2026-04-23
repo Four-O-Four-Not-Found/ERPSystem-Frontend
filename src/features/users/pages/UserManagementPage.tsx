@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
 	User,
 	Shield,
@@ -16,13 +16,27 @@ import { useUsersPage } from "../hooks/useUsersPage";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
-import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
-import { useGetAuditLogsQuery, AuditLog } from "../../audit/api/auditApi";
+import { useGetAuditLogsQuery } from "../../audit/api/auditApi";
 import { DataTable } from "../../../app/components/ui/DataTable";
 import CSVImporter from "../../../app/components/ui/CSVImporter";
 import { useUploadStaffCsvMutation } from "../api/staffApi";
 import { toast } from "sonner";
 import { AlertCircle } from "lucide-react";
+
+type AttendanceEntry = {
+	timestamp: string;
+	activity: "Time In" | "Time Out";
+	staffId: string;
+	source: string;
+};
+
+type AttendanceSummary = {
+	staffId: string;
+	firstTimeIn: string | null;
+	lastTimeOut: string | null;
+	sessionCount: number;
+	currentStatus: "In" | "Out";
+};
 
 export default function UserManagementPage() {
 	const {
@@ -57,13 +71,70 @@ export default function UserManagementPage() {
 		useUploadStaffCsvMutation();
 
 	const [activeTab, setActiveTab] = useState("registry");
-	const [selectedAuditLog, setSelectedAuditLog] = useState<AuditLog | null>(
-		null,
-	);
 
 	const { data: auditLogs, isLoading: auditLoading } = useGetAuditLogsQuery({
 		tableName: "staffs",
 	});
+
+	const attendanceEntries = (auditLogs || [])
+		.filter((log) => {
+			const action = String(log.action || "").toUpperCase();
+			return action === "LOGIN" || action === "LOGOUT";
+		})
+		.map((log) => {
+			const action = String(log.action || "").toUpperCase();
+			return {
+				timestamp: log.created_at,
+				activity: action === "LOGIN" ? "Time In" : "Time Out",
+				staffId: log.performed_by || "SYSTEM",
+				source: log.table_name || "Staff",
+			} satisfies AttendanceEntry;
+		});
+
+	const attendanceSummary = useMemo(() => {
+		const ordered = [...attendanceEntries].sort(
+			(a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
+		);
+
+		const grouped = ordered.reduce<Record<string, AttendanceSummary>>(
+			(acc, entry) => {
+				const current = acc[entry.staffId] ?? {
+					staffId: entry.staffId,
+					firstTimeIn: null,
+					lastTimeOut: null,
+					sessionCount: 0,
+					currentStatus: "Out",
+				};
+
+				if (entry.activity === "Time In") {
+					current.firstTimeIn = current.firstTimeIn ?? entry.timestamp;
+					current.currentStatus = "In";
+					current.sessionCount += 1;
+				} else {
+					current.lastTimeOut = current.lastTimeOut ?? entry.timestamp;
+					current.currentStatus = "Out";
+				}
+
+				acc[entry.staffId] = current;
+				return acc;
+			},
+			{},
+		);
+
+		return Object.values(grouped).sort(
+			(a, b) =>
+				(new Date(b.firstTimeIn ?? b.lastTimeOut ?? 0).getTime() -
+					new Date(a.firstTimeIn ?? a.lastTimeOut ?? 0).getTime()),
+		);
+	}, [attendanceEntries]);
+
+	const latestAttendance = attendanceEntries[0];
+	const timeInCount = attendanceEntries.filter(
+		(entry) => entry.activity === "Time In",
+	).length;
+	const timeOutCount = attendanceEntries.filter(
+		(entry) => entry.activity === "Time Out",
+	).length;
 
 	const handleOpenAddModal = () => {
 		setEditingUserId(null);
@@ -296,54 +367,194 @@ export default function UserManagementPage() {
 		},
 		{
 			id: "audit",
-			label: "Personnel Audit",
+			label: "Time In / Time Out",
 			icon: History,
 			content: (
-				<div className="h-full">
+				<div className="h-full overflow-auto custom-scrollbar p-6 space-y-6">
+					<div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+						<div className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)]">
+							<div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
+								Total Sessions
+							</div>
+							<div className="mt-2 text-2xl font-black tracking-tight text-slate-950">
+								{attendanceEntries.length}
+							</div>
+							<div className="mt-1 text-xs font-medium text-slate-500">
+								All recorded time-in and time-out events
+							</div>
+						</div>
+						<div className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)]">
+							<div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
+								Time In
+							</div>
+							<div className="mt-2 text-2xl font-black tracking-tight text-emerald-600">
+								{timeInCount}
+							</div>
+							<div className="mt-1 text-xs font-medium text-slate-500">
+								Login events captured from the auth log
+							</div>
+						</div>
+						<div className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)]">
+							<div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
+								Time Out
+							</div>
+							<div className="mt-2 text-2xl font-black tracking-tight text-rose-600">
+								{timeOutCount}
+							</div>
+							<div className="mt-1 text-xs font-medium text-slate-500">
+								Logout events captured from the auth log
+							</div>
+						</div>
+						<div className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)]">
+							<div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
+								Latest Event
+							</div>
+							<div className="mt-2 text-lg font-black tracking-tight text-slate-950">
+								{latestAttendance ? latestAttendance.activity : "No events"}
+							</div>
+							<div className="mt-1 text-xs font-medium text-slate-500">
+								{latestAttendance
+									? `${latestAttendance.staffId} at ${new Date(latestAttendance.timestamp).toLocaleString()}`
+									: "Waiting for the first attendance event"}
+							</div>
+						</div>
+					</div>
+
+					<div className="rounded-[1.75rem] border border-slate-200 bg-white shadow-[0_18px_44px_rgba(15,23,42,0.08)]">
+						<div className="flex items-center justify-between gap-4 border-b border-slate-100 px-5 py-4">
+							<div>
+								<h3 className="text-sm font-black uppercase tracking-[0.18em] text-slate-950">
+									Attendance Summary
+								</h3>
+								<p className="mt-1 text-xs text-slate-500">
+									Grouped by staff ID using the latest available login session data.
+								</p>
+							</div>
+							<div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
+								{attendanceSummary.length} staff
+							</div>
+						</div>
+						<DataTable
+							data={attendanceSummary}
+							columns={[
+								{
+									header: "STAFF ID",
+									accessorKey: "staffId",
+									cell: ({ row }: any) => (
+										<span className="font-mono text-[10px] font-black uppercase tracking-tight text-primary">
+											{row.staffId}
+										</span>
+									),
+								},
+								{
+									header: "FIRST TIME IN",
+									accessorKey: "firstTimeIn",
+									cell: ({ row }: any) => (
+										<span className="text-[10px] font-bold uppercase text-mutedForeground">
+											{row.firstTimeIn
+												? new Date(row.firstTimeIn).toLocaleString()
+												: "N/A"}
+										</span>
+									),
+								},
+								{
+									header: "LAST TIME OUT",
+									accessorKey: "lastTimeOut",
+									cell: ({ row }: any) => (
+										<span className="text-[10px] font-bold uppercase text-mutedForeground">
+											{row.lastTimeOut
+												? new Date(row.lastTimeOut).toLocaleString()
+												: "N/A"}
+										</span>
+									),
+								},
+								{
+									header: "SESSIONS",
+									accessorKey: "sessionCount",
+									cell: ({ row }: any) => (
+										<span className="font-black text-slate-950">
+											{row.sessionCount}
+										</span>
+									),
+								},
+								{
+									header: "STATUS",
+									accessorKey: "currentStatus",
+									cell: ({ row }: any) => (
+										<span
+											className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-widest ${
+												row.currentStatus === "In"
+													? "border border-emerald-200 bg-emerald-50 text-emerald-700"
+													: "border border-slate-200 bg-slate-50 text-slate-500"
+											}`}
+										>
+											{row.currentStatus}
+										</span>
+									),
+								},
+							]}
+							className="border-none shadow-none"
+						/>
+					</div>
+
+					<div className="rounded-[1.75rem] border border-slate-200 bg-white shadow-[0_18px_44px_rgba(15,23,42,0.08)]">
+						<div className="flex items-center justify-between gap-4 border-b border-slate-100 px-5 py-4">
+							<div>
+								<h3 className="text-sm font-black uppercase tracking-[0.18em] text-slate-950">
+									Recent Time Events
+								</h3>
+								<p className="mt-1 text-xs text-slate-500">
+									Latest activity stream for quick attendance review.
+								</p>
+							</div>
+							<div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
+								{attendanceEntries.length} entries
+							</div>
+						</div>
 					<DataTable
-						data={auditLogs || []}
+						data={attendanceEntries}
 						isLoading={auditLoading}
 						columns={[
 							{
-								header: "TIMEDATE",
-								accessorKey: "created_at",
+								header: "TIME",
+								accessorKey: "timestamp",
 								cell: ({ row }: any) => (
 									<span className="text-[10px] font-bold uppercase text-mutedForeground">
-										{new Date(row.created_at).toLocaleString()}
+										{new Date(row.timestamp).toLocaleString()}
 									</span>
 								),
 							},
 							{
-								header: "RECORD ID",
-								accessorKey: "record_id",
-								cell: ({ row }: any) => (
-									<span className="font-mono text-[10px] font-black uppercase tracking-tight text-primary">
-										#{row.record_id}
-									</span>
-								),
-							},
-							{
-								header: "ACTION",
-								accessorKey: "action",
+								header: "SESSION",
+								accessorKey: "activity",
 								cell: ({ row }: any) => (
 									<span className="rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-primary">
-										{row.action}
+										{row.activity}
 									</span>
 								),
 							},
 							{
-								header: "PERFORMED_BY",
-								accessorKey: "performed_by",
+								header: "STAFF ID",
+								accessorKey: "staffId",
+								cell: ({ row }: any) => (
+									<span className="font-mono text-[10px] font-black uppercase tracking-tight text-primary">
+										{row.staffId}
+									</span>
+								),
+							},
+							{
+								header: "SOURCE",
+								accessorKey: "source",
 								cell: ({ row }: any) => (
 									<span className="text-[11px] font-black uppercase text-foreground">
-										{row.performed_by}
+										{row.source}
 									</span>
 								),
 							},
 						]}
-						onRowClick={(row) => setSelectedAuditLog(row)}
 						className="border-none shadow-none"
 					/>
+					</div>
 				</div>
 			),
 		},
@@ -526,10 +737,6 @@ export default function UserManagementPage() {
 				}}
 			/>
 
-			<AuditLogDrawer
-				log={selectedAuditLog}
-				onClose={() => setSelectedAuditLog(null)}
-			/>
 		</HubPageLayout>
 	);
 }
