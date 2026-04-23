@@ -18,6 +18,7 @@ import OrderTypeModal from "../components/OrderTypeModal";
 import DeliveryFormModal from "../components/DeliveryFormModal";
 import { useGetDeliveryHotspotsQuery } from "../api/posApi";
 import { useGetStaffQuery } from "../../users/api/staffApi";
+import { useCreateUserLogMutation } from "../../users/api/userLogApi";
 
 export default function POSTerminalV3() {
 	const { user, logout } = useAuth();
@@ -75,6 +76,7 @@ export default function POSTerminalV3() {
 		pageNumber: 1,
 		pageSize: 100,
 	});
+	const [createUserLog] = useCreateUserLogMutation();
 
 	const drivers = useMemo(
 		() =>
@@ -349,6 +351,18 @@ export default function POSTerminalV3() {
 		} catch {}
 	};
 
+	const handleTimeOut = async () => {
+		try {
+			await createUserLog({ type: "time_out" }).unwrap();
+			toast.success("Shift ended. Logging out...");
+			setTimeout(() => logout(), 1000);
+		} catch (err) {
+			console.error("Time out failed:", err);
+			// Still logout as a fallback
+			logout();
+		}
+	};
+
 	return (
 		<DeviceGuard allowed="any">
 			<S.POSLayout>
@@ -358,6 +372,7 @@ export default function POSTerminalV3() {
 					}
 					terminalId="WS-TERM-01"
 					onLogout={() => logout()}
+					onTimeOut={handleTimeOut}
 				/>
 
 				<div className="border-b border-slate-200 bg-white px-8 py-3">
