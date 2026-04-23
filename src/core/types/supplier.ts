@@ -4,7 +4,7 @@ export type SupplierStatus = "active" | "inactive";
 export type PurchaseOrderStatus = "pending" | "received";
 
 export interface Supplier {
-  supplier_id: number;
+  supplier_id: string;
   supplier_name: string;
   contact_person: string;
   phone_number: string;
@@ -18,7 +18,7 @@ export interface Supplier {
 export interface PurchaseOrderItem {
   item_id: number; // Synced with purchase_order_items.item_id
   po_id: string;
-  product_id: number;
+  product_id: string;
   quantity: number;
   unit_cost: number;
   total_cost: number; // Synced with purchase_order_items.total_cost
@@ -32,9 +32,9 @@ export interface PurchaseOrderItem {
 
 export interface PurchaseOrder {
   po_id: string;
-  supplier_id: number;
+  supplier_id: string;
   ordered_by: string;
-  destination_warehouse_id: number;
+  destination_warehouse_id: string;
   status: PurchaseOrderStatus;
   total_amount: number; // Synced with purchase_orders.total_amount
   requested_quantity?: number;

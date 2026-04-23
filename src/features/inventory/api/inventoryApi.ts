@@ -35,39 +35,47 @@ export const inventoryApi = baseApi.injectEndpoints({
 				normalizePaginatedResponse<Product>(
 					(response?.data ?? (Array.isArray(response) ? response : [])).map(
 						(product: any) => ({
-							product_id: product.id,
-							product_name: product.name,
+							product_id: product.product_id || product.id,
+							product_name: product.product_name || product.name,
 							category: product.category,
-							unit_of_measure: product.unitOfMeasure,
-							weight_kg: 0,
+							unit_of_measure: product.unit_of_measure,
+							weight_kg: product.weight_kg ?? 0,
 							price: Number(product.price ?? 0),
-							cost_price: Number(product.costPrice ?? 0),
+							cost_price: Number(product.cost_price ?? 0),
 							description: product.description || "",
-							added_by: "",
-							supplier_id: product.supplierId ?? null,
-							status: product.isArchived ? "archived" : "approved",
-							created_at: product.createdAt,
-							is_deleted: !!product.isArchived,
-							inventory: (product.inventoryId || product.inventory_id) && 
-							          (product.inventoryId !== "00000000-0000-0000-0000-000000000000" && product.inventory_id !== "00000000-0000-0000-0000-000000000000")
-								? {
-										inventory_id: String(
-											product.inventoryId ?? product.inventory_id,
-										),
-										product_id: String(product.id),
-										warehouse_id: String(product.warehouseId),
-										quantity: Number(product.quantity ?? 0),
-										capacity: Number(product.capacity ?? 100),
-										location_aisle: "",
-										stock_minimum: 5,
-										warehouse: {
-											warehouse_id: String(product.warehouseId),
-											warehouse_name:
-												product.warehouseName ||
-												`Warehouse #${product.warehouseId}`,
-										},
-									}
-								: undefined,
+							added_by: product.added_by || "",
+							supplier_id: product.supplier_id ?? null,
+							status:
+								product.is_archived || product.is_deleted
+									? "archived"
+									: "approved",
+							created_at: product.created_at,
+							is_deleted: !!(product.is_archived || product.is_deleted),
+							inventory:
+								(product.inventoryId || product.inventory_id) &&
+								product.inventoryId !==
+									"00000000-0000-0000-0000-000000000000" &&
+								product.inventory_id !== "00000000-0000-0000-0000-000000000000"
+									? {
+											inventory_id: String(
+												product.inventory_id || product.inventoryId,
+											),
+											product_id: String(product.product_id || product.id),
+											warehouse_id: String(
+												product.warehouse_id || product.warehouseId,
+											),
+											quantity: Number(product.quantity ?? 0),
+											capacity: Number(product.capacity ?? 100),
+											location_aisle: "",
+											stock_minimum: 5,
+											warehouse: {
+												warehouse_id: String(product.warehouseId),
+												warehouse_name:
+													product.warehouseName ||
+													`Warehouse #${product.warehouseId}`,
+											},
+										}
+									: undefined,
 						}),
 					),
 				),
@@ -86,15 +94,15 @@ export const inventoryApi = baseApi.injectEndpoints({
 			query: (product: Partial<Product>) => ({
 				url: "products",
 				method: "POST",
-					body: {
-						name: product.product_name,
-						category: product.category,
-						price: product.price ?? 0,
-						cost_price: product.cost_price ?? 0,
-						description: product.description || "",
-						unit_of_measure: product.unit_of_measure || "piece",
-					},
-				}),
+				body: {
+					name: product.product_name,
+					category: product.category,
+					price: product.price ?? 0,
+					cost_price: product.cost_price ?? 0,
+					description: product.description || "",
+					unit_of_measure: product.unit_of_measure || "piece",
+				},
+			}),
 			transformResponse: (response: any) => ({
 				...response,
 				product_id: response.id || response.product_id,
@@ -108,15 +116,15 @@ export const inventoryApi = baseApi.injectEndpoints({
 			query: ({ id, product }: { id: string; product: Partial<Product> }) => ({
 				url: `products/${id}`,
 				method: "PUT",
-					body: {
-						name: product.product_name,
-						category: product.category,
-						price: product.price ?? 0,
-						cost_price: product.cost_price ?? 0,
-						description: product.description || "",
-						unit_of_measure: product.unit_of_measure || "piece",
-					},
-				}),
+				body: {
+					name: product.product_name,
+					category: product.category,
+					price: product.price ?? 0,
+					cost_price: product.cost_price ?? 0,
+					description: product.description || "",
+					unit_of_measure: product.unit_of_measure || "piece",
+				},
+			}),
 			invalidatesTags: (result: any, error: any, { id }: { id: string }) => [
 				{ type: "Inventory", id },
 				{ type: "Inventory", id: "LIST" },
@@ -203,8 +211,8 @@ export const inventoryApi = baseApi.injectEndpoints({
 								created_at: purchaseOrder.createdAt,
 								product: inventory
 									? {
-										product_id: inventory.productId,
-										product_name: inventory.productName,
+											product_id: inventory.productId,
+											product_name: inventory.productName,
 											category: "",
 											unit_of_measure: "piece",
 											weight_kg: 0,
@@ -285,15 +293,24 @@ export const inventoryApi = baseApi.injectEndpoints({
 				normalizePaginatedResponse<RestockRequest>(
 					(response?.data ?? (Array.isArray(response) ? response : [])).map(
 						(request: any) => ({
-							request_id: String(request.id),
-							inventory_id: request.inventoryId,
-							product_id: request.productId,
-							warehouse_id: request.warehouseId,
-							supplier_id: request.supplierId,
-							quantity: Number(request.requestedQuantity ?? 0),
-							amount: 0,
-							notes: "",
-							requested_by: request.requestedByUsername ?? "",
+							request_id: String(request.request_id || request.id),
+							inventory_id: request.inventory_id || request.inventoryId,
+							product_id: request.product_id || request.productId,
+							warehouse_id: request.warehouse_id || request.warehouseId,
+							supplier_id: request.supplier_id || request.supplierId,
+							supplier_name: request.supplier_name || "Unknown Supplier",
+							quantity: Number(
+								request.requested_quantity ?? request.requestedQuantity ?? 0,
+							),
+							amount: Number(
+								(request.requested_quantity ?? request.requestedQuantity ?? 0) *
+									(request.cost_price ?? 0),
+							),
+							notes: request.notes ?? "",
+							requested_by:
+								request.requested_by_username ??
+								request.requestedByName ??
+								"Unknown",
 							status: (String(request.status || "").toLowerCase() ===
 								"approved" ||
 							String(request.status || "").toLowerCase() === "rejected"
@@ -301,29 +318,37 @@ export const inventoryApi = baseApi.injectEndpoints({
 								: "pending") as RestockRequest["status"],
 							admin_reason: null,
 							date_to_deliver: null,
-							requestor_staff_id: request.requestedById?.toString() ?? null,
-							created_at: request.createdAt,
-							updated_at: request.createdAt,
-							is_deleted: !!request.isArchived,
+							requestor_staff_id:
+								(
+									request.requested_by_id || request.requestedById
+								)?.toString() ?? null,
+							created_at: request.created_at || request.createdAt,
+							updated_at: request.created_at || request.createdAt,
+							is_deleted: !!(request.is_archived || request.isArchived),
 							deleted_at: null,
 							deleted_by: null,
-							product: request.productName
-								? {
-										product_id: request.productId,
-										product_name: request.productName,
-										category: "",
-										unit_of_measure: "piece",
-										weight_kg: 0,
-										price: 0,
-										cost_price: 0,
-										description: "",
-										added_by: "",
-										supplier_id: request.supplierId,
-										status: "approved",
-										is_deleted: !!request.isArchived,
-									}
-								: undefined,
-							warehouse_name: request.warehouseName ?? "Unknown Warehouse",
+							product:
+								request.product_name || request.productName
+									? {
+											product_id: request.product_id || request.productId,
+											product_name: request.product_name || request.productName,
+											category: "",
+											unit_of_measure: "piece",
+											weight_kg: 0,
+											price: 0,
+											cost_price: Number(request.cost_price ?? 0),
+											description: request.description ?? "",
+											added_by: "",
+											supplier_id: request.supplier_id || request.supplierId,
+											status: "approved",
+											is_deleted: !!(request.is_archived || request.isArchived),
+										}
+									: undefined,
+							warehouse_name:
+								(request.warehouse_name || request.warehouseName) ??
+								"Unknown Warehouse",
+							cost_price: Number(request.cost_price ?? 0),
+							description: request.description ?? "",
 						}),
 					),
 				),
@@ -337,13 +362,19 @@ export const inventoryApi = baseApi.injectEndpoints({
 				url: "restockrequests",
 				method: "POST",
 				body: {
-					InventoryId:
-						(request as any).inventory_id ??
-						(request as any).inventoryId ??
-						"",
-					SupplierId: request.supplier_id || (request as any).supplierId || "",
-					RequestedQuantity: request.quantity ?? (request as any).requestedQuantity ?? 0,
-					Notes: request.notes ?? "",
+					product_id:
+						(request as any).product_id || (request as any).productId || "",
+					warehouse_id:
+						(request as any).warehouse_id || (request as any).warehouseId || "",
+					inventory_id:
+						(request as any).inventory_id ||
+						(request as any).inventoryId ||
+						"00000000-0000-0000-0000-000000000000",
+					supplier_id:
+						(request as any).supplier_id || (request as any).supplierId || "",
+					requested_quantity:
+						request.quantity ?? (request as any).requestedQuantity ?? 0,
+					notes: request.notes ?? "",
 				},
 			}),
 			invalidatesTags: ["Inventory"],
@@ -436,33 +467,51 @@ export const inventoryApi = baseApi.injectEndpoints({
 					: "inventories",
 			}),
 			transformResponse: (response: any) =>
-				(response?.data ?? response?.items ?? (Array.isArray(response) ? response : []))
+				(
+					response?.data ??
+					response?.items ??
+					(Array.isArray(response) ? response : [])
+				)
 					.filter((item: any) => {
-						const id = item.id ?? item.Id ?? item.inventoryId ?? item.inventory_id ?? item.inventoryLevelId ?? item.inventory_level_id;
-						return id && id !== "00000000-0000-0000-0000-000000000000" && id !== "VIRTUAL";
+						const id =
+							item.id ??
+							item.Id ??
+							item.inventoryId ??
+							item.inventory_id ??
+							item.inventoryLevelId ??
+							item.inventory_level_id;
+						return (
+							id &&
+							id !== "00000000-0000-0000-0000-000000000000" &&
+							id !== "VIRTUAL"
+						);
 					})
-					.map(
-						(item: any) => {
-							const rawId = item.id ?? item.Id ?? item.inventoryId ?? item.inventory_id ?? item.inventoryLevelId ?? item.inventory_level_id;
-							return {
-								inventory_id: String(rawId || ""),
-								product_id: item.productId ?? item.product_id,
-								product_name: item.productName ?? item.product_name,
-								warehouse_id: item.warehouseId ?? item.warehouse_id,
-								warehouse_name: item.warehouseName ?? item.warehouse_name,
-								quantity: Number(item.quantity ?? 0),
-								capacity: Number(item.capacity ?? 0),
-								created_at: item.createdAt ?? item.created_at,
-								is_deleted: !!item.isArchived,
-								health_status:
-									Number(item.quantity ?? 0) <= 0
-										? "out_of_stock"
-										: Number(item.quantity ?? 0) <= 5
-											? "low_stock"
-											: "in_stock",
-							};
-						}
-					),
+					.map((item: any) => {
+						const rawId =
+							item.id ??
+							item.Id ??
+							item.inventoryId ??
+							item.inventory_id ??
+							item.inventoryLevelId ??
+							item.inventory_level_id;
+						return {
+							inventory_id: String(rawId || ""),
+							product_id: item.productId ?? item.product_id,
+							product_name: item.productName ?? item.product_name,
+							warehouse_id: item.warehouseId ?? item.warehouse_id,
+							warehouse_name: item.warehouseName ?? item.warehouse_name,
+							quantity: Number(item.quantity ?? 0),
+							capacity: Number(item.capacity ?? 0),
+							created_at: item.createdAt ?? item.created_at,
+							is_deleted: !!item.isArchived,
+							health_status:
+								Number(item.quantity ?? 0) <= 0
+									? "out_of_stock"
+									: Number(item.quantity ?? 0) <= 5
+										? "low_stock"
+										: "in_stock",
+						};
+					}),
 			providesTags: ["Inventory"],
 		}),
 		getWarehouseValuations: builder.query<any[], string | void>({
@@ -472,7 +521,10 @@ export const inventoryApi = baseApi.injectEndpoints({
 					: "inventories",
 			}),
 			transformResponse: (response: any) => {
-				const items = response?.data ?? response?.items ?? (Array.isArray(response) ? response : []);
+				const items =
+					response?.data ??
+					response?.items ??
+					(Array.isArray(response) ? response : []);
 				const grouped = new Map<string, any>();
 
 				for (const item of items) {

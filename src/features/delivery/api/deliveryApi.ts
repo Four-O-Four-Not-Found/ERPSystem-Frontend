@@ -29,22 +29,22 @@ export const deliveryApi = baseApi.injectEndpoints({
             }),
             transformResponse: (response: any) =>
                 normalizePaginatedResponse(response).data.map((delivery: any) => ({
-                    delivery_info_id: delivery.id,
-                    order_id: String(delivery.orderId),
-                    recipient: `Order #${delivery.orderId}`,
-                    location: delivery.address,
+                    delivery_info_id: delivery.id || delivery.delivery_info_id,
+                    order_id: String(delivery.order_id || delivery.orderId),
+                    recipient: `Order #${delivery.order_id || delivery.orderId}`,
+                    location: delivery.address || delivery.location,
                     phone: '',
                     delivery_status:
-                        String(delivery.status || '').toLowerCase() === 'pending'
+                        String(delivery.status || delivery.delivery_status || '').toLowerCase() === 'pending'
                             ? 'pending'
-                            : String(delivery.status || '').toLowerCase() === 'delivered'
+                            : String(delivery.status || delivery.delivery_status || '').toLowerCase() === 'delivered'
                                 ? 'delivered'
-                                : String(delivery.status || '').toLowerCase() === 'failed'
+                                : String(delivery.status || delivery.delivery_status || '').toLowerCase() === 'failed'
                                     ? 'failed'
                                     : 'in_transit',
                     priority: 'normal',
-                    driver: String(delivery.driverId),
-                    created_at: delivery.createdAt,
+                    driver: String(delivery.driver_id || delivery.driverId || ''),
+                    created_at: delivery.created_at || delivery.createdAt,
                 })),
             providesTags: ['POS', 'Delivery' as any],
         }),
@@ -55,22 +55,22 @@ export const deliveryApi = baseApi.injectEndpoints({
             }),
             transformResponse: (response: any) =>
                 normalizePaginatedResponse(response).data.map((delivery: any) => ({
-                    delivery_info_id: delivery.id,
-                    order_id: String(delivery.orderId),
-                    recipient: `Order #${delivery.orderId}`,
-                    location: delivery.address,
+                    delivery_info_id: delivery.id || delivery.delivery_info_id,
+                    order_id: String(delivery.order_id || delivery.orderId),
+                    recipient: `Order #${delivery.order_id || delivery.orderId}`,
+                    location: delivery.address || delivery.location,
                     phone: '',
                     delivery_status:
-                        String(delivery.status || '').toLowerCase() === 'pending'
+                        String(delivery.status || delivery.delivery_status || '').toLowerCase() === 'pending'
                             ? 'pending'
-                            : String(delivery.status || '').toLowerCase() === 'delivered'
+                            : String(delivery.status || delivery.delivery_status || '').toLowerCase() === 'delivered'
                                 ? 'delivered'
-                                : String(delivery.status || '').toLowerCase() === 'failed'
+                                : String(delivery.status || delivery.delivery_status || '').toLowerCase() === 'failed'
                                     ? 'failed'
                                     : 'in_transit',
                     priority: 'normal',
-                    driver: String(delivery.driverId),
-                    created_at: delivery.createdAt,
+                    driver: String(delivery.driver_id || delivery.driverId || ''),
+                    created_at: delivery.created_at || delivery.createdAt,
                 })),
             providesTags: ['POS', 'Delivery' as any],
         }),
@@ -79,8 +79,8 @@ export const deliveryApi = baseApi.injectEndpoints({
                 const deliveriesResult = await fetchWithBQ('deliveries');
                 const deliveries = normalizePaginatedResponse(deliveriesResult.data as any).data;
                 const delivery = deliveries.find(
-                    (item) => String(item.orderId) === String(order_id),
-                );
+                    (item: any) => String(item.order_id || item.orderId) === String(order_id),
+                ) as any;
 
                 if (!delivery) {
                     return {
@@ -92,7 +92,7 @@ export const deliveryApi = baseApi.injectEndpoints({
                 }
 
                 const updateResult = await fetchWithBQ({
-                    url: `deliveries/${delivery.id}`,
+                    url: `deliveries/${delivery.id || delivery.delivery_info_id}`,
                     method: 'PUT',
                     body: {
                         status:
@@ -103,7 +103,7 @@ export const deliveryApi = baseApi.injectEndpoints({
                                     : status === 'in_transit'
                                         ? 'InTransit'
                                         : 'Pending',
-                        address: delivery.address,
+                        address: delivery.address || delivery.location,
                     },
                 });
 
@@ -125,8 +125,8 @@ export const deliveryApi = baseApi.injectEndpoints({
                 const deliveriesResult = await fetchWithBQ('deliveries');
                 const deliveries = normalizePaginatedResponse(deliveriesResult.data as any).data;
                 const delivery = deliveries.find(
-                    (item) => String(item.orderId) === String(order_id),
-                );
+                    (item: any) => String(item.order_id || item.orderId) === String(order_id),
+                ) as any;
 
                 if (!delivery) {
                     return {
@@ -138,9 +138,9 @@ export const deliveryApi = baseApi.injectEndpoints({
                 }
 
                 const assignResult = await fetchWithBQ({
-                    url: `deliveries/${delivery.id}/assign`,
+                    url: `deliveries/${delivery.id || delivery.delivery_info_id}/assign`,
                     method: 'PUT',
-                    body: { driverId: Number(driver_id) },
+                    body: { driver_id: String(driver_id) },
                 });
 
                 if (assignResult.error) {

@@ -27,8 +27,8 @@ export default function POManifestDrawer({
     const totalRequested = poItems.reduce((acc, item) => acc + (item.quantity || 0), 0);
 
     useEffect(() => {
-        if (selectedPOId) {
-            setActualQuantity(totalRequested);
+        if (selectedPOId && totalRequested > 0) {
+            setActualQuantity((prev) => prev > 0 ? prev : totalRequested);
         }
     }, [selectedPOId, totalRequested]);
 

@@ -39,7 +39,11 @@ export interface Product {
 	inventory?: InventorySource;
 	warehouse_name?: string;
 	supplier_name?: string;
-	availability?: "available" | "out_of_stock" | "unstocked" | "not_in_warehouse";
+	availability?:
+		| "available"
+		| "out_of_stock"
+		| "unstocked"
+		| "not_in_warehouse";
 }
 
 export interface ProductView extends Product {
@@ -91,6 +95,7 @@ export interface RestockRequest {
 	product_id: string;
 	warehouse_id: string;
 	supplier_id: string;
+	supplier_name?: string;
 	quantity: number;
 	amount: number;
 	notes: string;
@@ -106,4 +111,6 @@ export interface RestockRequest {
 	deleted_by: string | null;
 	product?: Product;
 	warehouse_name?: string;
+	cost_price?: number;
+	description?: string;
 }

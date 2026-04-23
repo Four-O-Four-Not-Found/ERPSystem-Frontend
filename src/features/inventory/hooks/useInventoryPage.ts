@@ -418,11 +418,6 @@ export function useInventoryPage() {
 					return sameProduct && sameWarehouse;
 				})?.inventory_id;
 
-			if (!inventoryId) {
-				toast.error("No inventory record is linked to this product yet.");
-				return;
-			}
-
 			toast.info(
 				isAdmin
 					? "Initiating auto-approved procurement..."
@@ -431,9 +426,10 @@ export function useInventoryPage() {
 
 			// Use the request workflow first, then auto-approve for admins
 			const requestResult = await createRestockRequest({
-				inventory_id: inventoryId,
-				supplier_id: sanitizedData.supplierId,
+				product_id: restockTarget.product_id,
 				warehouse_id: resolvedWarehouseId || "",
+				inventory_id: inventoryId || "00000000-0000-0000-0000-000000000000",
+				supplier_id: sanitizedData.supplierId,
 				quantity: sanitizedData.quantity,
 				notes:
 					sanitizedData.notes ||
