@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../app/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../../../app/components/ui/dialog';
 import { Minus, Plus, ShoppingCart } from 'lucide-react';
 import { Product } from '../../../core/types/inventory';
 
@@ -16,16 +16,16 @@ export const QuantityModalV3: React.FC<QuantityModalV3Props> = ({
     onConfirm,
     onClose
 }) => {
-    const [quantity, setQuantity] = useState<number | null>(null);
-    const [inputValue, setInputValue] = useState('');
+    const [quantity, setQuantity] = useState<number>(1);
+    const [inputValue, setInputValue] = useState('1');
     const inputRef = useRef<HTMLInputElement>(null);
 
     const selectedInventory = product?.inventory || null;
 
     useEffect(() => {
         if (!product) return;
-        setQuantity(null);
-        setInputValue('');
+        setQuantity(1);
+        setInputValue('1');
 
         window.setTimeout(() => {
             inputRef.current?.focus();
@@ -58,7 +58,7 @@ export const QuantityModalV3: React.FC<QuantityModalV3Props> = ({
 
     const handleConfirm = () => {
         const warehouseId = Number(selectedInventory?.warehouse_id || defaultWarehouseId || 0);
-        if (quantity === null || !inputValue || !selectedInventory || !warehouseId) {
+        if (!inputValue || !selectedInventory || !warehouseId) {
             return;
         }
         onConfirm(
@@ -79,6 +79,9 @@ export const QuantityModalV3: React.FC<QuantityModalV3Props> = ({
                     <DialogTitle className="text-xl font-bold uppercase tracking-tighter text-slate-950">
                         Set Quantity
                     </DialogTitle>
+                    <DialogDescription className="mt-1 text-xs font-bold uppercase tracking-widest text-slate-500">
+                        Confirm the quantity before adding this item to the order.
+                    </DialogDescription>
                     <p className="mt-1 text-xs font-bold uppercase tracking-widest text-slate-500">
                         {product.product_name}
                     </p>
@@ -151,7 +154,7 @@ export const QuantityModalV3: React.FC<QuantityModalV3Props> = ({
                     </button>
                     <button
                         onClick={handleConfirm}
-                        disabled={quantity === null || !inputValue}
+                        disabled={!inputValue}
                         className="flex-1 rounded-xl bg-black py-4 text-xs font-bold uppercase tracking-widest text-white transition-all hover:bg-[#0b1b33]"
                     >
                         Add to Order

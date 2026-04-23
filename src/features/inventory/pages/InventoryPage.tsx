@@ -31,7 +31,6 @@ export default function GlobalInventoryHub() {
 	const [searchParams] = useSearchParams();
 
 	const {
-		filteredProducts,
 		inventoryRows,
 		searchQuery,
 		setSearchQuery,
@@ -88,11 +87,15 @@ export default function GlobalInventoryHub() {
 	});
 	const getRestockCandidate = (product: any, inventoryRecord?: any) => ({
 		...product,
+		inventory_id: inventoryRecord?.inventory_id
+			? String(inventoryRecord.inventory_id)
+			: product.inventory_id || "",
+		warehouse_id: inventoryRecord?.warehouse_id
+			? String(inventoryRecord.warehouse_id)
+			: product.warehouse_id || product.selected_warehouse_id || "",
 		inventory: inventoryRecord
 			? {
-					inventory_id: String(
-						inventoryRecord.inventory_level_id || inventoryRecord.inventory_id,
-					),
+					inventory_id: String(inventoryRecord.inventory_id),
 					product_id: String(inventoryRecord.product_id || product.product_id),
 					warehouse_id: String(inventoryRecord.warehouse_id),
 					quantity: Number(inventoryRecord.quantity ?? 0),
@@ -323,7 +326,6 @@ export default function GlobalInventoryHub() {
 					onImportCsv={() =>
 						setIsProductImportOpen(true)
 					}
-					filteredProducts={filteredProducts}
 					inventoryRows={inventoryRows}
 					restockRequests={restockRequests}
 					transactions={transactions}

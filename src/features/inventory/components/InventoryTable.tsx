@@ -1,0 +1,206 @@
+import { Package, Pencil, Trash2, ShoppingBag, PlusCircle } from "lucide-react";
+import { ProductStatus } from "../../../core/types/inventory";
+import { InventoryTableProps } from "./InventoryTable.types";
+import { DataTable, Column } from "../../../app/components/ui/DataTable";
+import * as B from "../../../core/styles/BaseComponents.styles";
+import { Badge } from "../../../core/styles/Surfaces.styles";
+import { cn } from "../../../app/components/ui/utils";
+
+const getStatusColor = (quantity: number, capacity: number) => {
+	if (quantity <= 0) return "danger";
+	if (quantity <= Math.max(5, Math.floor((capacity || 100) * 0.2))) return "warning";
+	return "success";
+};
+
+const getStatusLabel = (quantity: number, capacity: number) => {
+	if (quantity <= 0) return "Out of Stock";
+	if (quantity <= Math.max(5, Math.floor((capacity || 100) * 0.2))) return "Low Stock";
+	return "In Stock";
+};
+
+export default function InventoryTable({
+	inventoryRows,
+	selectedWarehouseId,
+	isAdmin,
+	isInventoryManager,
+	onOpenRestockModal,
+	onOpenEditModal,
+	onDeleteProduct,
+	onRestoreProduct,
+	onApproveProduct,
+	onRejectProduct,
+	onSelect,
+	loading,
+}: InventoryTableProps) {
+	const columns: Column<InventoryTableProps["inventoryRows"][number]>[] = [
+		{
+			header: "Inventory Row",
+			accessorKey: "inventory_id",
+			sortable: true,
+			cell: ({ row }) => (
+				<div className="flex items-center gap-4 py-1">
+					<div className="flex h-12 w-12 items-center justify-center rounded-[1.5rem] border bg-primary/10 border-primary/20 shadow-sm">
+						<Package size={22} className="text-primary" />
+					</div>
+					<div>
+						<div className="flex items-center gap-2">
+							<span className="block text-sm font-black text-foreground uppercase tracking-tight leading-none">
+								{row.product_name}
+							</span>
+							{row.is_deleted && <Badge variant="secondary">Archived</Badge>}
+						</div>
+						<span className="mt-1.5 block text-[10px] font-bold uppercase tracking-widest text-mutedForeground">
+							Inv #{row.inventory_id}
+						</span>
+						<span className="mt-0.5 block text-[10px] font-bold uppercase tracking-widest text-mutedForeground">
+							Product #{row.product_id}
+						</span>
+					</div>
+				</div>
+			),
+		},
+		{
+			header: "Warehouse",
+			accessorKey: "warehouse_name",
+			sortable: true,
+			cell: ({ row }) => (
+				<div className="flex flex-col">
+					<span className="text-[11px] font-black uppercase text-foreground">
+						{row.warehouse_name}
+					</span>
+					<span className="text-[9px] font-bold text-mutedForeground font-mono tracking-tight">
+						WH #{row.warehouse_id}
+					</span>
+				</div>
+			),
+		},
+		{
+			header: "Quantity",
+			accessorKey: "quantity",
+			sortable: true,
+			cell: ({ row }) => (
+				<div className={cn("flex flex-col", row.is_deleted && "opacity-40")}>
+					<span className="text-sm font-black text-foreground">
+						{row.quantity}{" "}
+						<span className="text-[10px] font-bold text-mutedForeground uppercase tracking-tighter">
+							{row.unit_of_measure || "Units"}
+						</span>
+					</span>
+					<div className="flex items-center gap-2 mt-1.5">
+						<div className="h-1 w-12 bg-muted rounded-full overflow-hidden">
+							<div
+								className="h-full bg-primary"
+								style={{
+									width: `${Math.min(100, (row.quantity / (row.capacity || 100)) * 100)}%`,
+								}}
+							/>
+						</div>
+						<span className="text-[9px] font-bold text-mutedForeground uppercase tracking-widest">
+							Cap: {row.capacity}
+						</span>
+					</div>
+				</div>
+			),
+		},
+		{
+			header: "Product Info",
+			accessorKey: "price",
+			responsiveHidden: true,
+			cell: ({ row }) => (
+				<div className="flex flex-col gap-1">
+					<span className="text-xs font-black text-foreground">
+						{row.category || "Uncategorized"}
+					</span>
+					<span className="text-[10px] font-bold text-mutedForeground">
+						{row.price ? `PHP ${row.price.toLocaleString()}` : "No price linked"}
+					</span>
+				</div>
+			),
+		},
+		{
+			header: "Audit Hub",
+			accessorKey: "inventory_id",
+			sortable: true,
+			cell: ({ row }) => (
+				<div className="flex flex-col gap-1">
+					<Badge
+						variant={getStatusColor(row.quantity, row.capacity) as any}
+					>
+						{getStatusLabel(row.quantity, row.capacity)}
+					</Badge>
+				</div>
+			),
+		},
+		{
+			header: "Actions",
+			accessorKey: "actions",
+			responsiveHidden: true,
+			cell: ({ row }) => (
+				<div className="flex items-center gap-2">
+					{(isAdmin || isInventoryManager) && !row.is_deleted && (
+						<>
+							<B.Button
+								variant="secondary"
+								className="h-9 px-3 text-[10px]"
+								onClick={(e: any) => {
+									e.stopPropagation();
+									onOpenRestockModal(row);
+								}}
+							>
+								<PlusCircle size={14} className="mr-2" />
+								Restock
+							</B.Button>
+							<B.Button
+								variant="secondary"
+								className="h-9 px-3 text-[10px]"
+								onClick={(e: any) => {
+									e.stopPropagation();
+									onOpenEditModal(row);
+								}}
+							>
+								<Pencil size={14} className="mr-2" />
+								Edit
+							</B.Button>
+							<B.Button
+								variant="danger"
+								className="h-9 px-3 text-[10px]"
+								onClick={(e: any) => {
+									e.stopPropagation();
+									onDeleteProduct(row.product_id);
+								}}
+							>
+								<Trash2 size={14} className="mr-2" />
+								Archive
+							</B.Button>
+						</>
+					)}
+					{row.is_deleted && (
+						<B.Button
+							variant="secondary"
+							className="h-9 px-3 text-[10px]"
+							onClick={(e: any) => {
+								e.stopPropagation();
+								onRestoreProduct(row.product_id);
+							}}
+						>
+							<ShoppingBag size={14} className="mr-2" />
+							Restore
+						</B.Button>
+					)}
+				</div>
+			),
+		},
+	];
+
+	return (
+		<DataTable
+			data={inventoryRows}
+			columns={columns}
+			isLoading={loading}
+			onRowClick={onSelect}
+			searchPlaceholder="Search inventory rows..."
+			className="border-none shadow-none"
+			rowIdAccessor="inventory_id"
+		/>
+	);
+}

@@ -46,9 +46,11 @@ export const inventoryApi = baseApi.injectEndpoints({
 							status: product.isArchived ? "archived" : "approved",
 							created_at: product.createdAt,
 							is_deleted: !!product.isArchived,
-							inventory: product.warehouseId
+							inventory: product.inventoryId ?? product.inventory_id
 								? {
-										inventory_id: String(product.inventoryId ?? product.id),
+										inventory_id: String(
+											product.inventoryId ?? product.inventory_id,
+										),
 										product_id: String(product.id),
 										warehouse_id: String(product.warehouseId),
 										quantity: Number(product.quantity ?? 0),
@@ -328,12 +330,13 @@ export const inventoryApi = baseApi.injectEndpoints({
 				url: "restockrequests",
 				method: "POST",
 				body: {
-					inventoryId:
+					InventoryId:
 						(request as any).inventory_id ??
-						(request as any).inventoryId,
-					supplierId: request.supplier_id || null,
-					requestedQuantity: request.quantity ?? 0,
-					notes: request.notes ?? "",
+						(request as any).inventoryId ??
+						"",
+					SupplierId: request.supplier_id || (request as any).supplierId || "",
+					RequestedQuantity: request.quantity ?? (request as any).requestedQuantity ?? 0,
+					Notes: request.notes ?? "",
 				},
 			}),
 			invalidatesTags: ["Inventory"],
@@ -426,21 +429,25 @@ export const inventoryApi = baseApi.injectEndpoints({
 					: "inventories",
 			}),
 			transformResponse: (response: any) =>
-				(Array.isArray(response) ? response : []).map((item: any) => ({
-					inventory_id: item.id,
-					product_id: item.productId,
-					product_name: item.productName,
-					warehouse_id: item.warehouseId,
-					warehouse_name: item.warehouseName,
-					quantity: Number(item.quantity ?? 0),
-					capacity: Number(item.capacity ?? 0),
-					health_status:
-						Number(item.quantity ?? 0) <= 0
-							? "out_of_stock"
-							: Number(item.quantity ?? 0) <= 5
-								? "low_stock"
-								: "in_stock",
-				})),
+				(response?.data ?? response?.items ?? (Array.isArray(response) ? response : [])).map(
+					(item: any) => ({
+						inventory_id: item.id ?? item.inventoryId ?? item.inventory_id,
+						product_id: item.productId ?? item.product_id,
+						product_name: item.productName ?? item.product_name,
+						warehouse_id: item.warehouseId ?? item.warehouse_id,
+						warehouse_name: item.warehouseName ?? item.warehouse_name,
+						quantity: Number(item.quantity ?? 0),
+						capacity: Number(item.capacity ?? 0),
+						created_at: item.createdAt ?? item.created_at,
+						is_deleted: !!item.isArchived,
+						health_status:
+							Number(item.quantity ?? 0) <= 0
+								? "out_of_stock"
+								: Number(item.quantity ?? 0) <= 5
+									? "low_stock"
+									: "in_stock",
+					}),
+				),
 			providesTags: ["Inventory"],
 		}),
 		getWarehouseValuations: builder.query<any[], string | void>({
@@ -450,7 +457,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 					: "inventories",
 			}),
 			transformResponse: (response: any) => {
-				const items = Array.isArray(response) ? response : [];
+				const items = response?.data ?? response?.items ?? (Array.isArray(response) ? response : []);
 				const grouped = new Map<string, any>();
 
 				for (const item of items) {
