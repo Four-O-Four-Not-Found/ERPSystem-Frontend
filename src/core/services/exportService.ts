@@ -118,14 +118,17 @@ export const exportService = {
 		const tableData = transactions.map((t) => [
 			t.order_id || t.id,
 			t.order_type || t.type,
-			new Date(t.date_time).toLocaleString(),
+			new Date(t.date_time || t.date).toLocaleString(),
+			(["CASH", "CARD", "ONLINE"][t.payment_method] || "CASH"),
+			(t.amount_given || 0).toFixed(2),
+			(t.change_amount || 0).toFixed(2),
 			((t.total_amount || t.total) / 100).toFixed(2),
 			t.is_void ? "Void" : "Active",
 		]);
 
 		autoTable(doc, {
 			startY: 95,
-			head: [["ID", "Type", "Date", "Amount", "Status"]],
+			head: [["ID", "Type", "Date", "Method", "Given", "Change", "Total", "Status"]],
 			body: tableData,
 		});
 

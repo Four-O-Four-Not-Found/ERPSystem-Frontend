@@ -141,6 +141,28 @@ const TransactionDetailView = ({
               </div>
             </div>
 
+            <div className="mt-8 pt-6 border-t border-border/50">
+              <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-4">Payment Settlement</h4>
+              <div className="space-y-4">
+                <div className="flex justify-between items-center text-[10px] uppercase font-bold tracking-tight">
+                  <span className="text-muted-foreground">Payment Method</span>
+                  <span className="text-foreground">
+                    {["CASH", "CARD", "ONLINE"][transaction.payment_method] || "CASH"}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center text-[10px] uppercase font-bold tracking-tight">
+                  <span className="text-muted-foreground">Amount Given</span>
+                  <span className="text-foreground">₱ {(transaction.amount_given ?? 0).toLocaleString()}</span>
+                </div>
+                {transaction.payment_method === 0 && (
+                  <div className="flex justify-between items-center text-[10px] uppercase font-bold tracking-tight">
+                    <span className="text-muted-foreground">Change Given</span>
+                    <span className="text-emerald-600 font-black">₱ {(transaction.change_amount ?? 0).toLocaleString()}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+
             <S.TotalSection>
               <span className="label">Total Amount</span>
               <span className="value">₱ {(transaction.total ?? 0).toLocaleString()}</span>

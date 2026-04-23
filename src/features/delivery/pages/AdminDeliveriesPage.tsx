@@ -16,8 +16,8 @@ import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import { DataTable } from "../../../app/components/ui/DataTable";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { cn } from "../../../app/components/ui/utils";
-
-import { useGetAllDeliveriesQuery } from "../api/deliveryApi";
+import RightDrawer from "../../../app/components/ui/RightDrawer";
+import { useGetAllDeliveriesQuery, DeliveryTicket } from "../api/deliveryApi";
 
 // Real-time Hotspot Configuration - Carcar City Focus
 const BARANGAY_HUBS: Record<
@@ -44,6 +44,8 @@ const BARANGAY_HUBS: Record<
 export default function AdminDeliveriesPage() {
 	const [activeTab, setActiveTab] = useState("fulfillment");
 	const [searchQuery, setSearchQuery] = useState("");
+	const [selectedDelivery, setSelectedDelivery] =
+		useState<DeliveryTicket | null>(null);
 	const { data: deliveriesRaw, isLoading: deliveriesLoading } =
 		useGetAllDeliveriesQuery();
 
@@ -173,21 +175,21 @@ export default function AdminDeliveriesPage() {
 						searchPlaceholder="Filter fulfillment desk..."
 						columns={[
 							{
-								header: "ID",
+								header: "Delivery ID",
 								accessorKey: "delivery_info_id",
 								sortable: true,
 								cell: ({ row }: any) => (
-									<span className="font-black text-mutedForeground">
+									<span className="text-[10px] font-black text-mutedForeground">
 										#{row.delivery_info_id}
 									</span>
 								),
 							},
 							{
-								header: "Recipient",
+								header: "Order ID",
 								accessorKey: "recipient",
 								sortable: true,
 								cell: ({ row }: any) => (
-									<span className="font-bold text-foreground">
+									<span className="text-[11px] font-bold text-foreground">
 										{row.recipient}
 									</span>
 								),
@@ -203,12 +205,17 @@ export default function AdminDeliveriesPage() {
 								),
 							},
 							{
-								header: "Assigned Agent",
+								header: "Assigned Driver",
 								accessorKey: "driver",
 								sortable: true,
+								cell: ({ row }: any) => (
+									<span className="text-[10px] font-bold uppercase text-mutedForeground">
+										{row.driver || "Unassigned"}
+									</span>
+								),
 							},
 							{
-								header: "Logistics Status",
+								header: "Status",
 								accessorKey: "delivery_status",
 								sortable: true,
 								cell: ({ row }: any) => (
@@ -228,24 +235,8 @@ export default function AdminDeliveriesPage() {
 									</span>
 								),
 							},
-							{
-								header: "Priority",
-								accessorKey: "priority",
-								sortable: true,
-								cell: ({ row }: any) => (
-									<span
-										className={cn(
-											"text-[9px] font-black uppercase",
-											row.priority === "express"
-												? "text-rose-500"
-												: "text-mutedForeground",
-										)}
-									>
-										{row.priority}
-									</span>
-								),
-							},
 						]}
+						onRowClick={(row) => setSelectedDelivery(row)}
 						className="border-none shadow-none"
 					/>
 				</div>
@@ -374,10 +365,153 @@ export default function AdminDeliveriesPage() {
 	];
 
 	return (
-		<HubPageLayout
-			tabs={tabs}
-			activeTab={activeTab}
-			onTabChange={setActiveTab}
-		/>
+		<>
+			<HubPageLayout
+				tabs={tabs}
+				activeTab={activeTab}
+				onTabChange={setActiveTab}
+			/>
+			<RightDrawer
+				isOpen={!!selectedDelivery}
+				onClose={() => setSelectedDelivery(null)}
+				title="Delivery Intelligence"
+				description={`Unit Trace: #${selectedDelivery?.delivery_info_id}`}
+			>
+				{selectedDelivery && <DeliveryDetailView delivery={selectedDelivery} />}
+			</RightDrawer>
+		</>
 	);
 }
+
+const DeliveryDetailView = ({ delivery }: { delivery: DeliveryTicket }) => {
+	return (
+		<div className="space-y-8">
+			{/* Status Header */}
+			<div className="rounded-2xl border border-border bg-muted/20 p-6">
+				<div className="flex items-center justify-between mb-4">
+					<span className="text-[10px] font-black uppercase tracking-widest text-mutedForeground">
+						Transaction Lifecycle
+					</span>
+					<span
+						className={cn(
+							"rounded-full border px-3 py-1 text-[9px] font-black uppercase tracking-widest",
+							delivery.delivery_status === "delivered"
+								? "border-emerald-500/20 bg-emerald-500/10 text-emerald-600"
+								: "border-primary/20 bg-primary/10 text-primary",
+						)}
+					>
+						{delivery.delivery_status}
+					</span>
+				</div>
+				<h4 className="text-sm font-black uppercase text-foreground">
+					Order #{delivery.recipient}
+				</h4>
+				<p className="mt-2 text-[10px] font-bold uppercase text-mutedForeground">
+					Scheduled for:{" "}
+					{delivery.scheduled_date
+						? new Date(delivery.scheduled_date).toLocaleDateString()
+						: "Unscheduled"}
+				</p>
+			</div>
+
+			{/* Order Items */}
+			<div className="space-y-4">
+				<h5 className="text-[10px] font-black uppercase tracking-widest text-primary">
+					Manifest_Inventory
+				</h5>
+				<div className="divide-y divide-border rounded-2xl border border-border bg-card overflow-hidden">
+					{delivery.order_items && delivery.order_items.length > 0 ? (
+						delivery.order_items.map((item: any, idx: number) => (
+							<div key={idx} className="flex items-center justify-between p-4">
+								<div className="min-w-0 flex-1">
+									<p className="truncate text-xs font-black uppercase text-foreground">
+										{item.product_name || item.name || "Unknown Item"}
+									</p>
+									<p className="text-[9px] font-bold text-mutedForeground">
+										SKU: {item.sku || item.product_id}
+									</p>
+								</div>
+								<div className="ml-4 text-right">
+									<p className="text-xs font-black text-foreground">
+										x{item.quantity}
+									</p>
+									<p className="text-[9px] font-bold text-primary">
+										₱{Number(item.price || 0).toLocaleString()}
+									</p>
+								</div>
+							</div>
+						))
+					) : (
+						<div className="p-6 text-center italic text-[10px] text-mutedForeground uppercase tracking-widest">
+							No manifest data available for this unit
+						</div>
+					)}
+				</div>
+			</div>
+
+			{/* Delivery Proof */}
+			{(delivery.delivery_status === "delivered" ||
+				(delivery.proofs && delivery.proofs.length > 0)) && (
+				<div className="space-y-4">
+					<h5 className="text-[10px] font-black uppercase tracking-widest text-emerald-600">
+						Verification_Proofs
+					</h5>
+					<div className="grid grid-cols-1 gap-4">
+						{delivery.proofs && delivery.proofs.length > 0 ? (
+							delivery.proofs.map((proof: any, idx: number) => (
+								<div key={idx} className="space-y-2">
+									<div className="aspect-video relative rounded-2xl border border-border bg-muted overflow-hidden">
+										<img
+											src={proof.photo_urls}
+											alt={`Proof ${idx + 1}`}
+											className="h-full w-full object-cover"
+											onError={(e: any) => {
+												e.target.src = "/others/no-image.png";
+											}}
+										/>
+									</div>
+									<div className="flex items-center justify-between px-2">
+										<span className="text-[9px] font-black uppercase text-mutedForeground">
+											Captured: {new Date(proof.created_at).toLocaleString()}
+										</span>
+										<span className="text-[9px] font-black uppercase text-emerald-600">
+											VALIDATED
+										</span>
+									</div>
+									{proof.notes && (
+										<p className="px-2 text-[10px] font-medium text-mutedForeground italic">
+											"{proof.notes}"
+										</p>
+									)}
+								</div>
+							))
+						) : (
+							<div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-8 text-center">
+								<CheckCircle2 className="mx-auto h-8 w-8 text-emerald-500/40 mb-3" />
+								<p className="text-[10px] font-black uppercase tracking-widest text-emerald-600/60">
+									Marked as Delivered
+								</p>
+								<p className="mt-1 text-[9px] font-bold text-mutedForeground uppercase">
+									No visual proof captured for this legacy record
+								</p>
+							</div>
+						)}
+					</div>
+				</div>
+			)}
+
+			<div className="rounded-2xl border border-border bg-slate-50 p-6">
+				<div className="flex items-center gap-3 text-amber-500 mb-2">
+					<AlertCircle size={14} />
+					<span className="text-[10px] font-black uppercase tracking-widest">
+						Logistics Warning
+					</span>
+				</div>
+				<p className="text-[10px] font-medium text-mutedForeground leading-relaxed">
+					Ensure all physical manifests match the digital trace before verifying
+					settlement.
+				</p>
+			</div>
+		</div>
+	);
+};

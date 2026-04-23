@@ -28,7 +28,7 @@ const resolveValue = (row: any, accessorKey: any) => {
 
 export interface Column<T> {
 	header: string;
-	accessorKey: keyof T | string;
+	accessorKey?: keyof T | string;
 	cell?: (info: { row: T }) => React.ReactNode;
 	sortable?: boolean;
 	responsiveHidden?: boolean;
@@ -227,7 +227,7 @@ export function DataTable<T>({
 										column.stickyRight && "sticky right-0 z-20 bg-inherit",
 									)}
 									onClick={() =>
-										column.sortable && handleSort(column.accessorKey.toString())
+										column.sortable && column.accessorKey && handleSort(column.accessorKey.toString())
 									}
 								>
 									<div className="flex items-center gap-2">
@@ -335,10 +335,9 @@ export function DataTable<T>({
 												</td>
 											)}
 											{columns.map((column, colIdx) => {
-												const value = resolveValue(
-													row,
-													column.accessorKey.toLocaleString(),
-												);
+												const value = column.accessorKey 
+													? resolveValue(row, column.accessorKey.toLocaleString())
+													: undefined;
 												const isNumericOrId =
 													typeof value === "number" ||
 													/id|code|qty|quantity|amount|price|total|balance/i.test(

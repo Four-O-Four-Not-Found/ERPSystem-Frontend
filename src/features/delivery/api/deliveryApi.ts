@@ -56,7 +56,7 @@ export const deliveryApi = baseApi.injectEndpoints({
 					id: delivery.id || delivery.delivery_info_id,
 					delivery_info_id: delivery.id || delivery.delivery_info_id,
 					order_id: String(delivery.order_id || delivery.orderId),
-					recipient: `Order #${delivery.order_id || delivery.orderId}`,
+					recipient: `${delivery.order_id || delivery.orderId}`,
 					location: delivery.address || delivery.location,
 					phone: "",
 					delivery_status: (() => {
@@ -107,7 +107,7 @@ export const deliveryApi = baseApi.injectEndpoints({
 					id: delivery.id || delivery.delivery_info_id,
 					delivery_info_id: delivery.id || delivery.delivery_info_id,
 					order_id: String(delivery.order_id || delivery.orderId),
-					recipient: `Order #${delivery.order_id || delivery.orderId}`,
+					recipient: `${delivery.order_id || delivery.orderId}`,
 					location: delivery.address || delivery.location,
 					phone: "",
 					delivery_status: (() => {

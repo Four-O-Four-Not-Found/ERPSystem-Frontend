@@ -95,7 +95,7 @@ const DashboardReports = ({
 						<tbody>
 							{data.map((item) => (
 								<tr key={item.product_id}>
-									<td className="font-mono">#{item.product_id}</td>
+									<td className="font-mono">{item.product_id}</td>
 									<td>{item.name}</td>
 									<td className="text-right font-medium">{item.stock}</td>
 									<td>{item.warehouse}</td>

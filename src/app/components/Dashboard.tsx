@@ -68,7 +68,9 @@ const MetricCard = ({ item }: { item: MetricItem }) => {
 				}
 			}}
 			className={`group relative overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_24px_60px_rgba(15,23,42,0.12)] ${
-				isClickable ? "cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#1e4f85]/30" : ""
+				isClickable
+					? "cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#1e4f85]/30"
+					: ""
 			}`}
 		>
 			<div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0f2747] via-[#1e4f85] to-[#86b6e6]" />
@@ -136,14 +138,18 @@ const Dashboard = () => {
 		isLoading: statsLoading,
 		isError: statsError,
 		error: statsErrorInfo,
-	} = useGetDashboardStatsQuery(user ? { staff_id: user.staff_id, role: user.staff_type } : undefined);
+	} = useGetDashboardStatsQuery(
+		user ? { staff_id: user.staff_id, role: user.staff_type } : undefined,
+	);
 
 	const {
 		data: activity,
 		isLoading: activityLoading,
 		isError: activityError,
 		error: activityErrorInfo,
-	} = useGetRecentActivityQuery(user ? { staff_id: user.staff_id, role: user.staff_type } : undefined);
+	} = useGetRecentActivityQuery(
+		user ? { staff_id: user.staff_id, role: user.staff_type } : undefined,
+	);
 
 	const [activeTab, setActiveTab] = useState("overview");
 	const [selectedAuditLog, setSelectedAuditLog] = useState<AuditLog | null>(
@@ -296,7 +302,9 @@ const Dashboard = () => {
 	const prioritySignals = [
 		{
 			label: "Revenue today",
-			value: stats ? `PHP ${(stats.revenue_today || 0).toLocaleString()}` : "PHP 0",
+			value: stats
+				? `PHP ${(stats.revenue_today || 0).toLocaleString()}`
+				: "PHP 0",
 			icon: TrendingUp,
 		},
 		{
@@ -341,7 +349,9 @@ const Dashboard = () => {
 											Operational control stays readable on every screen.
 										</h2>
 										<p className="max-w-2xl text-sm leading-6 text-slate-200 sm:text-[15px]">
-											Financial exposure, logistics pressure, and warehouse readiness are grouped into a single executive view for {user?.firstname || "admin"}.
+											Financial exposure, logistics pressure, and warehouse
+											readiness are grouped into a single executive view for{" "}
+											{user?.firstname || "admin"}.
 										</p>
 									</div>
 								</div>
@@ -351,7 +361,9 @@ const Dashboard = () => {
 											key={signal.label}
 											role="button"
 											tabIndex={0}
-											onClick={() => handlePrioritySignalNavigation(signal.label)}
+											onClick={() =>
+												handlePrioritySignalNavigation(signal.label)
+											}
 											onKeyDown={(event) => {
 												if (event.key === "Enter" || event.key === " ") {
 													event.preventDefault();
@@ -387,7 +399,9 @@ const Dashboard = () => {
 									</div>
 									<div className="space-y-3">
 										<div className="rounded-2xl bg-slate-50 px-4 py-3">
-											<div className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">Immediate action</div>
+											<div className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">
+												Immediate action
+											</div>
 											<div className="mt-1 text-sm font-bold text-slate-950">
 												{(stats?.pending_restock_requests || 0) > 0
 													? `${stats?.pending_restock_requests || 0} restock requests need review.`
@@ -395,7 +409,9 @@ const Dashboard = () => {
 											</div>
 										</div>
 										<div className="rounded-2xl bg-slate-50 px-4 py-3">
-											<div className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">Inventory risk</div>
+											<div className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">
+												Inventory risk
+											</div>
 											<div className="mt-1 text-sm font-bold text-slate-950">
 												{(stats?.low_stock_items || 0) > 0
 													? `${stats?.low_stock_items || 0} Low stock products require replenishment planning.`
@@ -403,9 +419,12 @@ const Dashboard = () => {
 											</div>
 										</div>
 										<div className="rounded-2xl bg-slate-50 px-4 py-3">
-											<div className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">Cash snapshot</div>
+											<div className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">
+												Cash snapshot
+											</div>
 											<div className="mt-1 text-sm font-bold text-slate-950">
-												PHP {(stats?.cash_balance || 0).toLocaleString()} available against current expense load.
+												PHP {(stats?.cash_balance || 0).toLocaleString()}{" "}
+												available against current expense load.
 											</div>
 										</div>
 									</div>
@@ -417,16 +436,23 @@ const Dashboard = () => {
 									</div>
 									<div className="space-y-3">
 										{recentTransactions.slice(0, 3).map((transaction) => (
-											<div key={transaction.id} className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3">
+											<div
+												key={transaction.id}
+												className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3"
+											>
 												<div className="flex items-start justify-between gap-3">
 													<div>
-														<div className="text-sm font-bold text-slate-950">{transaction.customer}</div>
+														<div className="text-sm font-bold text-slate-950">
+															{transaction.customer}
+														</div>
 														<div className="mt-1 text-[11px] font-medium text-slate-500">
 															{new Date(transaction.time).toLocaleString()}
 														</div>
 													</div>
 													<div className="text-right">
-														<div className="text-sm font-black text-[#0f2747]">PHP {transaction.amount.toLocaleString()}</div>
+														<div className="text-sm font-black text-[#0f2747]">
+															PHP {transaction.amount.toLocaleString()}
+														</div>
 														<div className="mt-1 text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">
 															{transaction.status}
 														</div>
@@ -440,158 +466,173 @@ const Dashboard = () => {
 						)}
 
 						<div className="space-y-6">
-						<S.SectionHeader>Global Operational Status</S.SectionHeader>
+							<S.SectionHeader>Global Operational Status</S.SectionHeader>
 
-						{statsError && (
-							<Alert variant="destructive" className="mb-6">
-								<AlertCircle className="h-4 w-4" />
-								<AlertTitle>Critical Hub Failure</AlertTitle>
-								<AlertDescription>
-									Unable to synchronize with core financial metrics.
-								</AlertDescription>
-							</Alert>
-						)}
+							{statsError && (
+								<Alert variant="destructive" className="mb-6">
+									<AlertCircle className="h-4 w-4" />
+									<AlertTitle>Critical Hub Failure</AlertTitle>
+									<AlertDescription>
+										Unable to synchronize with core financial metrics.
+									</AlertDescription>
+								</Alert>
+							)}
 
-						{statsLoading ? (
-							<div className="space-y-12">
-								{[1, 2, 3].map((section) => (
-									<div key={section} className="space-y-6">
-										<Skeleton className="h-6 w-48" />
-										<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-											{Array.from({ length: 4 }).map((_, i) => (
-												<B.StatCard key={i}>
-													<div className="space-y-4 w-full">
-														<Skeleton className="h-8 w-8 rounded-xl" />
-														<div className="space-y-2">
-															<Skeleton className="h-3 w-2/3" />
-															<Skeleton className="h-6 w-1/2" />
+							{statsLoading ? (
+								<div className="space-y-12">
+									{[1, 2, 3].map((section) => (
+										<div key={section} className="space-y-6">
+											<Skeleton className="h-6 w-48" />
+											<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+												{Array.from({ length: 4 }).map((_, i) => (
+													<B.StatCard key={i}>
+														<div className="space-y-4 w-full">
+															<Skeleton className="h-8 w-8 rounded-xl" />
+															<div className="space-y-2">
+																<Skeleton className="h-3 w-2/3" />
+																<Skeleton className="h-6 w-1/2" />
+															</div>
 														</div>
-													</div>
-												</B.StatCard>
-											))}
-										</div>
-									</div>
-								))}
-							</div>
-						) : (
-							<div className="space-y-12">
-								{/* Finance Section */}
-								<div className="space-y-6">
-									<S.SectionHeader>Institutional Finance</S.SectionHeader>
-									<B.Grid columns={{ default: 1, md: 2, lg: 3 }} gap="1rem">
-										{financeMetrics.map((item, idx) => (
-											<MetricCard key={idx} item={item} />
-										))}
-									</B.Grid>
-								</div>
-
-								{/* Logistics Section */}
-								<div className="space-y-6">
-									<S.SectionHeader>Logistics & Procurement</S.SectionHeader>
-									<B.Grid columns={{ default: 1, md: 2, lg: 4 }} gap="1rem">
-										{logisticsMetrics.map((item, idx) => (
-											<MetricCard key={idx} item={item} />
-										))}
-									</B.Grid>
-								</div>
-
-								{/* Operations Section */}
-								<div className="space-y-6">
-									<S.SectionHeader>
-										Warehouse & Transactional Oversight
-									</S.SectionHeader>
-									<B.Grid columns={{ default: 1, md: 2, lg: 4 }} gap="1rem">
-										{operationMetrics.map((item, idx) => (
-											<MetricCard key={idx} item={item} />
-										))}
-									</B.Grid>
-								</div>
-
-								<div className="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
-									<div className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)] sm:p-6">
-										<div className="mb-4 flex items-center justify-between gap-4">
-											<div>
-												<div className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">
-													Recent transactions
-												</div>
-												<p className="mt-1 text-sm text-slate-600">
-													Quick operational movement without leaving the dashboard.
-												</p>
+													</B.StatCard>
+												))}
 											</div>
-											<B.Badge variant="secondary">{recentTransactions.length} entries</B.Badge>
 										</div>
-										<div className="space-y-3">
-											{recentTransactions.slice(0, 5).map((transaction) => (
-												<div
-													key={transaction.id}
-													className="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
-												>
-													<div>
-														<div className="text-sm font-bold text-slate-950">{transaction.customer}</div>
-														<div className="mt-1 text-[11px] font-medium text-slate-500">
-															{new Date(transaction.time).toLocaleString()}
-														</div>
-													</div>
-													<div className="sm:text-right">
-														<div className="text-sm font-black text-[#0f2747]">
-															PHP {transaction.amount.toLocaleString()}
-														</div>
-														<div className="mt-1 text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">
-															{transaction.status}
-														</div>
-													</div>
-												</div>
+									))}
+								</div>
+							) : (
+								<div className="space-y-12">
+									{/* Finance Section */}
+									<div className="space-y-6">
+										<S.SectionHeader>Institutional Finance</S.SectionHeader>
+										<B.Grid columns={{ default: 1, md: 2, lg: 3 }} gap="1rem">
+											{financeMetrics.map((item, idx) => (
+												<MetricCard key={idx} item={item} />
 											))}
-										</div>
+										</B.Grid>
 									</div>
 
-									<div className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)] sm:p-6">
-										<div className="mb-4 flex items-center justify-between gap-4">
-											<div>
-												<div className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">
-													Inventory pressure
+									{/* Logistics Section */}
+									<div className="space-y-6">
+										<S.SectionHeader>Logistics & Procurement</S.SectionHeader>
+										<B.Grid columns={{ default: 1, md: 2, lg: 4 }} gap="1rem">
+											{logisticsMetrics.map((item, idx) => (
+												<MetricCard key={idx} item={item} />
+											))}
+										</B.Grid>
+									</div>
+
+									{/* Operations Section */}
+									<div className="space-y-6">
+										<S.SectionHeader>
+											Warehouse & Transactional Oversight
+										</S.SectionHeader>
+										<B.Grid columns={{ default: 1, md: 2, lg: 4 }} gap="1rem">
+											{operationMetrics.map((item, idx) => (
+												<MetricCard key={idx} item={item} />
+											))}
+										</B.Grid>
+									</div>
+
+									<div className="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
+										<div className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)] sm:p-6">
+											<div className="mb-4 flex items-center justify-between gap-4">
+												<div>
+													<div className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">
+														Recent transactions
+													</div>
+													<p className="mt-1 text-sm text-slate-600">
+														Quick operational movement without leaving the
+														dashboard.
+													</p>
 												</div>
-												<p className="mt-1 text-sm text-slate-600">
-													Low-stock products surfaced for fast mobile and tablet review.
-												</p>
+												<B.Badge variant="secondary">
+													{recentTransactions.length} entries
+												</B.Badge>
 											</div>
-											<B.Badge variant={lowStockItems.length > 0 ? "warning" : "success"}>
-												{lowStockItems.length > 0 ? "Attention" : "Stable"}
-											</B.Badge>
-										</div>
-										<div className="space-y-3">
-											{lowStockItems.slice(0, 5).map((item) => (
-												<div
-													key={`${item.product_id}-${item.name}`}
-													className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-4"
-												>
-													<div className="flex items-start justify-between gap-4">
+											<div className="space-y-3">
+												{recentTransactions.slice(0, 5).map((transaction) => (
+													<div
+														key={transaction.id}
+														className="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
+													>
 														<div>
-															<div className="text-sm font-bold text-slate-950">{item.name}</div>
-															<div className="mt-1 text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">
-																#{item.product_id} • {item.warehouse}
+															<div className="text-sm font-bold text-slate-950">
+																{transaction.customer}
+															</div>
+															<div className="mt-1 text-[11px] font-medium text-slate-500">
+																{new Date(transaction.time).toLocaleString()}
 															</div>
 														</div>
-														<div className="text-right">
-															<div className="text-sm font-black text-amber-600">{item.stock}</div>
+														<div className="sm:text-right">
+															<div className="text-sm font-black text-[#0f2747]">
+																PHP {transaction.amount.toLocaleString()}
+															</div>
 															<div className="mt-1 text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">
-																Min {item.min}
+																{transaction.status}
 															</div>
 														</div>
 													</div>
+												))}
+											</div>
+										</div>
+
+										<div className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)] sm:p-6">
+											<div className="mb-4 flex items-center justify-between gap-4">
+												<div>
+													<div className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">
+														Inventory pressure
+													</div>
+													<p className="mt-1 text-sm text-slate-600">
+														Low-stock products surfaced for fast mobile and
+														tablet review.
+													</p>
 												</div>
-											))}
-											{lowStockItems.length === 0 && (
-												<div className="rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-4 text-sm font-bold text-emerald-700">
-													No low-stock items are currently breaching the dashboard threshold.
-												</div>
-											)}
+												<B.Badge
+													variant={
+														lowStockItems.length > 0 ? "warning" : "success"
+													}
+												>
+													{lowStockItems.length > 0 ? "Attention" : "Stable"}
+												</B.Badge>
+											</div>
+											<div className="space-y-3">
+												{lowStockItems.slice(0, 5).map((item) => (
+													<div
+														key={`${item.product_id}-${item.name}`}
+														className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-4"
+													>
+														<div className="flex items-start justify-between gap-4">
+															<div>
+																<div className="text-sm font-bold text-slate-950">
+																	{item.name}
+																</div>
+																<div className="mt-1 text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">
+																	{item.product_id} • {item.warehouse}
+																</div>
+															</div>
+															<div className="text-right">
+																<div className="text-sm font-black text-amber-600">
+																	{item.stock}
+																</div>
+																<div className="mt-1 text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">
+																	Min {item.min}
+																</div>
+															</div>
+														</div>
+													</div>
+												))}
+												{lowStockItems.length === 0 && (
+													<div className="rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-4 text-sm font-bold text-emerald-700">
+														No low-stock items are currently breaching the
+														dashboard threshold.
+													</div>
+												)}
+											</div>
 										</div>
 									</div>
 								</div>
-							</div>
-						)}
-					</div>
+							)}
+						</div>
 					</div>
 				</div>
 			),

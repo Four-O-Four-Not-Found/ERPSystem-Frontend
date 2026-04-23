@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
-import { Bell, Clock, Menu } from "lucide-react";
+import { Clock, Menu } from "lucide-react";
 import { useAuth } from "../auth";
 import * as S from "./layout/Header.styles";
 import ThemeToggle from "./ui/ThemeToggle";
-import { useCreateUserLogMutation } from "@/features/users/api/userLogApi";
+import { useCreateUserLogMutation, useGetUserLogStatusQuery } from "@/features/users/api/userLogApi";
+import NotificationPopover from "@/features/notifications/components/NotificationPopover";
 
 interface HeaderProps {
 	title: string;
@@ -23,8 +24,11 @@ const Header = ({
 	onMenuClick,
 }: HeaderProps) => {
 	const [currentTime, setCurrentTime] = useState(new Date());
-	const { user, logout } = useAuth();
+	const { user, logout, isAuthenticated } = useAuth();
 	const [createUserLog] = useCreateUserLogMutation();
+	const { data: status } = useGetUserLogStatusQuery(undefined, {
+		skip: !isAuthenticated || user?.staff_type === "admin",
+	});
 
 	const handleTimeOut = async () => {
 		try {
@@ -45,6 +49,7 @@ const Header = ({
 	if (!user) return null;
 
 	const showThemeToggle = user.staff_type !== "logistics";
+	const isTimedIn = user.staff_type === "admin" || status?.is_timed_in === true;
 
 	const formatTime = (date: Date) => {
 		return date.toLocaleTimeString("en-GB", {
@@ -79,7 +84,7 @@ const Header = ({
 					</span>
 				</div>
 
-				{user.staff_type !== "admin" && (
+				{user.staff_type !== "admin" && isTimedIn && (
 					<button
 						onClick={handleTimeOut}
 						className="flex items-center gap-2 px-3 py-1.5 bg-red-50 text-red-600 rounded-lg border border-red-100 hover:bg-red-100 transition-colors"
@@ -92,15 +97,7 @@ const Header = ({
 
 				<div className="flex items-center gap-2 sm:gap-4">
 					{showThemeToggle && <ThemeToggle />}
-					{showNotifications && (
-						<button className="group relative rounded-xl border border-border bg-white p-2 text-muted-foreground shadow-sm transition-colors hover:border-primary/30 hover:text-primary">
-							<Bell
-								size={18}
-								className="transition-colors group-hover:text-primary"
-							/>
-							<span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-destructive rounded-full border-2 border-white"></span>
-						</button>
-					)}
+					{showNotifications && <NotificationPopover />}
 				</div>
 			</div>
 		</S.Header>

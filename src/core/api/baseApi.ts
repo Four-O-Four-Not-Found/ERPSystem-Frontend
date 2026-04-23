@@ -34,16 +34,18 @@ const rawBaseQuery = fetchBaseQuery({
 		if (endpoint === "login") return headers;
 
 		// DIRECT STORAGE RETRIEVAL (The most robust way)
-		const token = 
+		const token =
 			localStorage.getItem("waresense-access-token") ||
-			(window as any)._waresense_token || 
+			(window as any)._waresense_token ||
 			memoryToken;
 
 		if (token) {
 			console.log(`[API] => ${endpoint}: Attaching Bearer token from storage`);
 			headers.set("Authorization", `Bearer ${token}`);
 		} else {
-			console.error(`[API] !! ${endpoint}: No Token Found in storage or memory`);
+			console.error(
+				`[API] !! ${endpoint}: No Token Found in storage or memory`,
+			);
 		}
 		return headers;
 	},
@@ -67,7 +69,7 @@ export const baseApi = createApi({
 		if (result.error && result.error.status === 401) {
 			const isLoginPage = window.location.pathname === "/login";
 			const isLoginRequest = (args as any)?.url === "auth/login";
-			const isRefreshRequest = (args as any)?.url === "staff/refresh";
+			const isRefreshRequest = (args as any)?.url === "auth/refresh";
 
 			if (!isLoginPage && !isLoginRequest && !isRefreshRequest) {
 				// Prevent infinite loop if refresh itself fails with 401
@@ -79,7 +81,7 @@ export const baseApi = createApi({
 				const refreshToken = localStorage.getItem("waresense-refresh-token");
 				const refreshResult = await rawBaseQuery(
 					{
-						url: "staff/refresh",
+						url: "auth/refresh",
 						method: "POST",
 						body: { refresh_token: refreshToken },
 					},

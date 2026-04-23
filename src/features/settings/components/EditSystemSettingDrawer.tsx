@@ -1,0 +1,150 @@
+import React, { useState, useEffect } from "react";
+import { Settings, Save, AlertCircle, Loader2 } from "lucide-react";
+import * as B from "../../../core/styles/BaseComponents.styles";
+import RightDrawer from "../../../app/components/ui/RightDrawer";
+import { SystemSetting, useUpdateSystemSettingMutation } from "../api/settingsApi";
+
+interface EditSystemSettingDrawerProps {
+	setting: SystemSetting | null;
+	isOpen: boolean;
+	onClose: () => void;
+}
+
+const EditSystemSettingDrawer: React.FC<EditSystemSettingDrawerProps> = ({
+	setting,
+	isOpen,
+	onClose,
+}) => {
+	const [value, setValue] = useState<string>("");
+	const [stringValue, setStringValue] = useState<string>("");
+	const [description, setDescription] = useState<string>("");
+	const [updateSetting, { isLoading }] = useUpdateSystemSettingMutation();
+
+	useEffect(() => {
+		if (setting) {
+			setValue(String(setting.setting_value));
+			setStringValue(setting.string_value || "");
+			setDescription(setting.description || "");
+		}
+	}, [setting]);
+
+	const isStringSetting = (key?: string) => {
+		if (!key) return false;
+		const stringKeys = ["BUSINESS_NAME", "BUSINESS_ADDRESS", "BUSINESS_TIN"];
+		return stringKeys.includes(key);
+	};
+
+	const handleSave = async (e: React.FormEvent) => {
+		e.preventDefault();
+		if (!setting) return;
+
+		try {
+			await updateSetting({
+				key: setting.setting_key,
+				setting: {
+					setting_value: isStringSetting(setting.setting_key) ? 0 : Number(value),
+					string_value: stringValue,
+					description: description,
+				},
+			}).unwrap();
+			onClose();
+		} catch (error) {
+			console.error("Failed to update setting:", error);
+		}
+	};
+
+	return (
+		<RightDrawer
+			isOpen={isOpen}
+			onClose={onClose}
+			title="Edit System Parameter"
+			description={`Configuring: ${setting?.setting_key || "..."}`}
+			footer={
+				<div className="flex gap-3">
+					<B.Button
+						variant="secondary"
+						className="flex-1 h-11"
+						onClick={onClose}
+						disabled={isLoading}
+					>
+						Cancel
+					</B.Button>
+					<B.Button
+						variant="primary"
+						className="flex-[2] h-11 gap-2"
+						onClick={handleSave}
+						disabled={isLoading}
+					>
+						{isLoading ? (
+							<Loader2 className="h-4 w-4 animate-spin" />
+						) : (
+							<Save size={16} />
+						)}
+						Save Changes
+					</B.Button>
+				</div>
+			}
+		>
+			<form onSubmit={handleSave} className="space-y-6">
+				<div className="p-4 bg-primary/[0.03] border border-primary/10 rounded-2xl flex items-start gap-3">
+					<Settings className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+					<div>
+						<p className="text-[10px] font-black text-primary uppercase tracking-widest mb-1">
+							Internal Identifier
+						</p>
+						<p className="text-sm font-mono font-black text-slate-900">
+							{setting?.setting_key}
+						</p>
+					</div>
+				</div>
+
+				<div className="space-y-2">
+					<label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block px-1">
+						{isStringSetting(setting?.setting_key) ? "Text Content" : "Parameter Value"}
+					</label>
+					{isStringSetting(setting?.setting_key) ? (
+						<input
+							type="text"
+							value={stringValue}
+							onChange={(e) => setStringValue(e.target.value)}
+							className="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-sm font-bold focus:border-primary focus:ring-4 focus:ring-primary/5 outline-none transition-all"
+							placeholder="Enter text value..."
+							required
+						/>
+					) : (
+						<input
+							type="number"
+							step="any"
+							value={value}
+							onChange={(e) => setValue(e.target.value)}
+							className="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-sm font-bold focus:border-primary focus:ring-4 focus:ring-primary/5 outline-none transition-all"
+							placeholder="Enter numeric value..."
+							required
+						/>
+					)}
+				</div>
+
+				<div className="space-y-2">
+					<label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block px-1">
+						Implementation Details (Description)
+					</label>
+					<textarea
+						value={description}
+						onChange={(e) => setDescription(e.target.value)}
+						className="w-full min-h-[120px] bg-white border border-slate-200 rounded-xl p-4 text-sm font-medium focus:border-primary focus:ring-4 focus:ring-primary/5 outline-none transition-all resize-none"
+						placeholder="Explain what this parameter controls..."
+					/>
+				</div>
+
+				<div className="flex items-start gap-3 p-4 bg-amber-50/50 border border-amber-100 rounded-2xl">
+					<AlertCircle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+					<p className="text-[10px] font-medium text-amber-800 leading-relaxed">
+						Careful: Changes to global parameters take effect immediately across all system nodes and transactions.
+					</p>
+				</div>
+			</form>
+		</RightDrawer>
+	);
+};
+
+export default EditSystemSettingDrawer;

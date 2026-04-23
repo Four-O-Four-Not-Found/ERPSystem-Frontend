@@ -56,4 +56,7 @@ export interface Order {
 	updated_at?: string;
 	is_deleted?: boolean;
 	cashier_name?: string;
+	amount_given?: number;
+	change_amount?: number;
+	payment_method?: "Cash" | "Card" | "Online";
 }

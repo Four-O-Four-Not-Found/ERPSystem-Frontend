@@ -1,12 +1,15 @@
 import { X, CheckCircle2 } from "lucide-react";
+import { cn } from "../../../app/components/ui/utils";
 
 interface PaymentModalProps {
   orderType: "instore" | "delivery";
   total: number;
   amountReceived: string;
   change: number;
+  paymentMethod: number; // 0: Cash, 1: Card, 2: Online
   error: string;
   onAmountChange: (value: string) => void;
+  onMethodChange: (method: number) => void;
   onConfirm: () => void;
   onClose: () => void;
 }
@@ -16,8 +19,10 @@ export default function PaymentModal({
   total,
   amountReceived,
   change,
+  paymentMethod,
   error,
   onAmountChange,
+  onMethodChange,
   onConfirm,
   onClose,
 }: PaymentModalProps) {
@@ -51,6 +56,26 @@ export default function PaymentModal({
           </div>
 
           <div className="space-y-3 px-2">
+            <label className="text-xs font-black uppercase tracking-[0.15em] text-slate-400">Payment Method</label>
+            <div className="flex gap-2 p-1 bg-slate-50 rounded-2xl border border-slate-100">
+              {["CASH", "CARD", "ONLINE"].map((m, idx) => (
+                <button
+                  key={m}
+                  onClick={() => onMethodChange(idx)}
+                  className={cn(
+                    "flex-1 py-3 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all",
+                    paymentMethod === idx
+                      ? "bg-blue-600 text-white shadow-lg"
+                      : "text-slate-400 hover:text-slate-600"
+                  )}
+                >
+                  {m}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-3 px-2">
             <label className="text-xs font-black uppercase tracking-[0.15em] text-slate-400">Amount Received</label>
             <div className="relative">
                 <div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg font-black text-slate-300 sm:left-5 sm:text-xl">₱</div>
@@ -60,17 +85,20 @@ export default function PaymentModal({
                     value={amountReceived}
                     onChange={(e) => onAmountChange(e.target.value)}
                     placeholder="0.00"
+                    disabled={paymentMethod !== 0}
                     className="w-full rounded-[1.25rem] border-2 border-slate-100 bg-slate-50 px-9 py-4 text-xl font-black text-slate-900 outline-none transition-all focus:border-blue-400 focus:bg-white focus:ring-8 focus:ring-blue-400/5 placeholder:text-slate-200 sm:rounded-[1.5rem] sm:px-10 sm:py-5 sm:text-2xl"
                 />
             </div>
           </div>
 
-          <div className="rounded-[1.25rem] bg-emerald-50 p-4 px-5 sm:rounded-[1.5rem] sm:p-5 sm:px-6">
-            <div className="flex items-center justify-between text-emerald-900">
-                <span className="text-xs font-black uppercase tracking-[0.1em] opacity-60">Change Due</span>
-                <span className="text-xl font-black">₱ {(change / 100).toFixed(2)}</span>
+          {paymentMethod === 0 && (
+            <div className="rounded-[1.25rem] bg-emerald-50 p-4 px-5 sm:rounded-[1.5rem] sm:p-5 sm:px-6">
+              <div className="flex items-center justify-between text-emerald-900">
+                  <span className="text-xs font-black uppercase tracking-[0.1em] opacity-60">Change Due</span>
+                  <span className="text-xl font-black">₱ {(change / 100).toFixed(2)}</span>
+              </div>
             </div>
-          </div>
+          )}
 
           {error && (
             <div className="rounded-2xl bg-red-50 p-4 px-5 text-sm font-bold text-red-600">
@@ -86,7 +114,7 @@ export default function PaymentModal({
               Cancel
             </button>
             <button 
-                disabled={!amountReceived || Number(amountReceived) < total/100}
+                disabled={paymentMethod === 0 && (!amountReceived || Number(amountReceived) < total/100)}
                 onClick={onConfirm}
                 className="flex-[1.5] flex items-center justify-center gap-2 rounded-[1.25rem] bg-blue-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-200 transition-all hover:bg-blue-700 hover:shadow-blue-300 disabled:bg-slate-200 disabled:shadow-none disabled:cursor-not-allowed sm:rounded-[1.5rem] sm:py-4"
             >

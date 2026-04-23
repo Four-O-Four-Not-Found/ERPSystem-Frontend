@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useLocation } from "react-router";
-import { Menu, ChevronLeft, ChevronDown, Eye, LogOut } from "lucide-react";
+import { Menu, ChevronLeft, ChevronDown, Eye, LogOut, Settings } from "lucide-react";
 import { useAuth } from "../auth";
 import { useNavigate } from "react-router";
 import * as S from "./layout/Sidebar.styles";
@@ -109,6 +109,17 @@ const Sidebar = ({
 										onClick={() => setRoleDropdownOpen(false)}
 									/>
 									<S.DropdownMenu $direction="up">
+										{user.staff_type === "admin" && (
+											<S.DropdownItem
+												onClick={() => {
+													navigate("/admin/settings");
+													setRoleDropdownOpen(false);
+												}}
+											>
+												<Settings size={16} />
+												System Settings
+											</S.DropdownItem>
+										)}
 										<S.DropdownItem
 											onClick={() => {
 												navigate("/profile");

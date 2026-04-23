@@ -1,4 +1,5 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { useSearchParams } from "react-router";
 import { LayoutGrid, History, Users, ClipboardList } from "lucide-react";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
@@ -47,7 +48,15 @@ export default function ProcurementPage() {
 		suppliersList,
 	} = useSuppliersPage();
 
-	const [activeTab, setActiveTab] = useState("overview");
+	const [searchParams] = useSearchParams();
+	const [activeTab, setActiveTab] = useState(() => searchParams.get("tab") || "overview");
+	useEffect(() => {
+		const requestedTab = searchParams.get("tab");
+		if (requestedTab) {
+			setActiveTab(requestedTab);
+		}
+	}, [searchParams]);
+
 	const [selectedAuditLog, setSelectedAuditLog] = useState<AuditLog | null>(
 		null,
 	);

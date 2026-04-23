@@ -1,20 +1,33 @@
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../auth";
-import { useGetUserLogStatusQuery, useCreateUserLogMutation } from "../../features/users/api/userLogApi";
+import {
+	useGetUserLogStatusQuery,
+	useCreateUserLogMutation,
+} from "../../features/users/api/userLogApi";
 import { Loader2, LogIn, ShieldAlert } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-export const TimeInGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const TimeInGate: React.FC<{ children: React.ReactNode }> = ({
+	children,
+}) => {
 	const { user, isAuthenticated, isInitialized } = useAuth();
-	const { data: status, isLoading, isError, refetch } = useGetUserLogStatusQuery(undefined, {
+	const {
+		data: status,
+		isLoading,
+		isError,
+		refetch,
+	} = useGetUserLogStatusQuery(undefined, {
 		skip: !isAuthenticated || user?.staff_type === "admin",
 	});
-	const [createUserLog, { isLoading: isLoggingIn }] = useCreateUserLogMutation();
+	const [createUserLog, { isLoading: isLoggingIn }] =
+		useCreateUserLogMutation();
 
 	// If admin, they pass through without check
 	const isAdmin = user?.staff_type === "admin";
-	
+
 	const isTimedIn = isAdmin || status?.is_timed_in === true;
+	const isAutoTimedOut =
+		!isAdmin && !isTimedIn && status?.last_log?.type === "time_in";
 
 	const handleTimeIn = async () => {
 		try {
@@ -31,6 +44,13 @@ export const TimeInGate: React.FC<{ children: React.ReactNode }> = ({ children }
 				<Loader2 className="h-8 w-8 animate-spin text-black" />
 			</div>
 		);
+	}
+
+	if (isError) {
+		console.error(
+			"Shift verification error. Bypassing gate for troubleshooting.",
+		);
+		return <>{children}</>;
 	}
 
 	return (
@@ -53,9 +73,15 @@ export const TimeInGate: React.FC<{ children: React.ReactNode }> = ({ children }
 								<div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10">
 									<LogIn className="h-8 w-8" />
 								</div>
-								<h2 className="text-2xl font-bold tracking-tight">Shift Start Required</h2>
+								<h2 className="text-2xl font-bold tracking-tight">
+									{isAutoTimedOut
+										? "New Day, New Shift"
+										: "Shift Start Required"}
+								</h2>
 								<p className="mt-2 text-sm font-medium text-slate-400">
-									Welcome back, {user?.firstname}! Please log your shift to access the system.
+									{isAutoTimedOut
+										? "Your previous shift has automatically ended. Please log in for today."
+										: `Welcome back, ${user?.firstname}! Please log your shift to access the system.`}
 								</p>
 							</div>
 
@@ -64,8 +90,9 @@ export const TimeInGate: React.FC<{ children: React.ReactNode }> = ({ children }
 									<div className="flex items-start gap-3 rounded-2xl bg-amber-50 p-4 text-amber-800">
 										<ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" />
 										<p className="text-xs font-medium leading-relaxed">
-											System access is restricted until you have officially "Timed In". 
-											Your coordinates and timestamp will be recorded for compliance.
+											System access is restricted until you have officially
+											"Timed In". Your coordinates and timestamp will be
+											recorded for compliance.
 										</p>
 									</div>
 

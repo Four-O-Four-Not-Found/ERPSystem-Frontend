@@ -46,6 +46,7 @@ export function usePOSPage() {
 	const [selectedWarehouseId, setSelectedWarehouseId] = useState<string | null>(
 		null,
 	);
+	const [paymentMethod, setPaymentMethod] = useState<number>(0); // 0: Cash, 1: Card, 2: Online
 
 	const products = productsData?.data || [];
 
@@ -271,6 +272,19 @@ export function usePOSPage() {
 				tax_amount: tax,
 				delivery_fee: deliveryData?.delivery_fee || 0,
 				total_amount: subtotal + tax + (deliveryData?.delivery_fee || 0),
+				amount_given:
+					paymentMethod === 0
+						? Number(amountReceived)
+						: (subtotal + tax + (deliveryData?.delivery_fee || 0)) / 100,
+				change_amount:
+					paymentMethod === 0
+						? Math.max(
+								0,
+								Math.round(Number(amountReceived || "0") * 100) -
+									(subtotal + tax + (deliveryData?.delivery_fee || 0)),
+							) / 100
+						: 0,
+				payment_method: paymentMethod,
 				is_void: false,
 				date_time: new Date().toISOString(),
 				order_items: cart.map((item) => {
@@ -332,6 +346,7 @@ export function usePOSPage() {
 			setShowPaymentModal(false);
 			dispatch(clearCart());
 			setAmountReceived("");
+			setPaymentMethod(0);
 			setPendingOrderType(null);
 			return result;
 		} catch (err: any) {
@@ -360,6 +375,8 @@ export function usePOSPage() {
 		setShowDeliveryForm,
 		amountReceived,
 		setAmountReceived,
+		paymentMethod,
+		setPaymentMethod,
 		paymentError,
 		setPaymentError,
 		showVoidModal,

@@ -151,7 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 			} else if (refreshToken && storedUser) {
 				try {
 					// Attempt bootstrap refresh to restore session
-					const result = await fetch(`${API_BASE_URL}/staff/refresh`, {
+					const result = await fetch(`${API_BASE_URL}/auth/refresh`, {
 						method: "POST",
 						headers: { "Content-Type": "application/json" },
 						body: JSON.stringify({ refresh_token: refreshToken })

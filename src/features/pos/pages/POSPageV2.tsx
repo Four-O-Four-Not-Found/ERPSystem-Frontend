@@ -20,6 +20,7 @@ import { usePOSPage } from "../hooks/usePOSPage";
 import { useAuth } from "../../../app/auth";
 import { useGetDeliveryHotspotsQuery } from "../api/posApi";
 import { useGetStaffQuery } from "../../users/api/staffApi";
+import { useGetSystemSettingsQuery } from "../../settings/api/settingsApi";
 import * as S from "./POSPage.styles";
 import { cn } from "../../../app/components/ui/utils";
 import DeviceGuard from "../../../app/components/layout/DeviceGuard";
@@ -214,106 +215,156 @@ export default function POSTerminalV2() {
 		setInsertQuery("");
 	};
 
+	const { data: systemSettings = [] } = useGetSystemSettingsQuery();
+
 	const executePrint = (data: any) => {
-		const subtotalAmount =
-			data.items?.reduce(
-				(sum: number, item: any) => sum + item.price * item.quantity,
-				0,
-			) ||
-			data.order_items?.reduce(
-				(sum: number, item: any) => sum + item.unit_price * item.quantity,
-				0,
-			) ||
-			data.total_amount;
-
-		const taxAmount = Math.round(subtotalAmount * (taxPercentage / 100));
-		const totalAmount = subtotalAmount + taxAmount + (data.delivery_fee || 0);
-
-		const printWindow = window.open("", "_blank", "width=400,height=600");
+		const printWindow = window.open("", "_blank", "width=600,height=600");
 		if (!printWindow) {
 			toast.error("Unable to open print window");
 			return;
 		}
 
+		// Find relevant settings
+		const busName =
+			systemSettings.find((s) => s.setting_key === "BUSINESS_NAME")
+				?.string_value || "WARESENSE ENTERPRISE";
+		const busAddress =
+			systemSettings.find((s) => s.setting_key === "BUSINESS_ADDRESS")
+				?.string_value || "Brgy. San Jose, Camarines Sur";
+		const busTin =
+			systemSettings.find((s) => s.setting_key === "BUSINESS_TIN")
+				?.string_value || "000-000-000-0000";
+
+		const cashierName = user
+			? `${user.firstname || ""} ${user.lastname || ""}`.trim() || user.staff_id
+			: "SYSTEM";
+
 		const itemsToPrint = data.items || data.order_items || [];
-		const rows = itemsToPrint
-			.map(
-				(item: any) => `
-					<tr>
-						<td style="padding: 4px 0;">${item.product_name || `Product #${item.product_id}`}</td>
-						<td style="text-align:center; padding: 4px 0;">${item.quantity}</td>
-						<td style="text-align:right; padding: 4px 0;">${(((item.price || item.unit_price) * item.quantity) / 100).toFixed(2)}</td>
-					</tr>`,
-			)
-			.join("");
+		const subtotal = itemsToPrint.reduce(
+			(acc: number, item: any) =>
+				acc + item.quantity * (item.price || item.unit_price || 0),
+			0,
+		);
+		const vatAmount = subtotal * (taxPercentage / 100);
+		const total = subtotal; // VAT Inclusive as per PH standard
+
+		const paymentMethods = ["CASH", "CARD", "ONLINE"];
+		const methodLabel = paymentMethods[data.payment_method] || "CASH";
 
 		printWindow.document.write(`
 			<html>
 				<head>
-					<title>Receipt ${data.id || data.order_id}</title>
+					<title>Sales Invoice - ${data.id || data.order_id}</title>
 					<style>
-						@page { size: 80mm auto; margin: 0; }
+						@page { size: auto; margin: 0mm; }
 						body { 
-							width: 72mm; 
-							margin: 0 auto; 
 							font-family: 'Courier New', Courier, monospace; 
-							padding: 4mm 0;
-							color: #000;
-							font-size: 11px;
+							font-size: 12px; 
 							line-height: 1.2;
+							margin: 0;
+							padding: 10px;
+							width: 72mm; /* Standard thermal printable area */
+							background: white;
 						}
-						.center { text-align: center; }
-						.header { margin-bottom: 15px; border-bottom: 1px dashed #000; padding-bottom: 10px; }
-						.header h1 { font-size: 18px; margin: 0 0 5px 0; text-transform: uppercase; }
+						.centered { text-align: center; }
+						.header h2 { margin: 0; font-size: 16px; text-transform: uppercase; }
 						.header p { margin: 2px 0; font-size: 10px; }
-						table { width: 100%; border-collapse: collapse; margin: 10px 0; }
-						th { border-bottom: 1px solid #000; padding: 5px 0; font-size: 10px; text-align: left; }
-						.footer { margin-top: 15px; border-top: 1px dashed #000; padding-top: 10px; font-size: 10px; }
-						.summary { margin-top: 10px; }
-						.summary div { display: flex; justify-content: space-between; margin-bottom: 3px; }
-						.total { font-size: 14px; font-weight: bold; margin-top: 5px; border-top: 1px double #000; padding-top: 5px; }
-						.badge { display: block; margin: 10px auto; padding: 4px; border: 1px solid #000; font-weight: bold; font-size: 10px; }
+						.dashed { border-top: 1px dashed #000; margin: 10px 0; }
+						.metadata { font-size: 11px; margin-bottom: 10px; }
+						.metadata p { margin: 2px 0; }
+						table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+						th { text-align: left; border-bottom: 1px solid #000; font-size: 10px; }
+						td { padding: 4px 0; vertical-align: top; font-size: 11px; }
+						.right { text-align: right; }
+						.totals { margin-top: 5px; }
+						.total-row { display: flex; justify-content: space-between; font-size: 11px; margin: 2px 0; }
+						.grand-total { font-weight: bold; font-size: 13px; border-top: 1px solid #000; padding-top: 5px; margin-top: 5px; }
+						footer { margin-top: 20px; font-size: 10px; }
+						.bir-note { font-size: 9px; margin-top: 10px; color: #333; }
+						.reprint { display: block; margin: 10px auto; padding: 4px; border: 1px solid #000; font-weight: bold; font-size: 10px; text-align: center; }
 					</style>
 				</head>
-				<body>
-					<div class="header center">
-						<h1>WareSense</h1>
-						<p>INVENTORY & POS SYSTEM</p>
-						<p>${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}</p>
-						<p>Receipt No: ${data.id || data.order_id}</p>
-						<p>Cashier: ${data.cashier_id || user?.staff_id || "SYSTEM"}</p>
-						${data.isAutoPrint ? "" : '<div class="badge">REPRINT COPY</div>'}
+				<body onload="window.print(); setTimeout(() => window.close(), 500);">
+					<div class="header centered">
+						<h2>${busName}</h2>
+						<p>${busAddress}</p>
+						<p>VAT Reg TIN: ${busTin}</p>
 					</div>
+
+					<div class="dashed"></div>
+
+					<div class="metadata">
+						<p>Invoice #: ${data.id || data.order_id}</p>
+						<p>Date: ${new Date(data.date_time || Date.now()).toLocaleString()}</p>
+						<p>Cashier: ${cashierName}</p>
+						<p>Order Type: ${(data.order_type || "INSTORE").toUpperCase()}</p>
+						${data.isAutoPrint ? "" : '<div class="reprint">REPRINT COPY</div>'}
+					</div>
+
+					<div class="dashed"></div>
+
 					<table>
 						<thead>
 							<tr>
-								<th style="width: 50%;">ITEM</th>
-								<th style="width: 15%; text-align: center;">QTY</th>
-								<th style="width: 35%; text-align: right;">AMT</th>
+								<th style="width: 15%">QTY</th>
+								<th style="width: 50%">ITEM</th>
+								<th style="width: 35%" class="right">AMT</th>
 							</tr>
 						</thead>
-						<tbody>${rows}</tbody>
+						<tbody>
+							${itemsToPrint
+								.map(
+									(item: any) => `
+								<tr>
+									<td>${item.quantity}</td>
+									<td>${item.product_name || `Product #${item.product_id}`}</td>
+									<td class="right">${((item.quantity * (item.price || item.unit_price || 0)) / 100).toFixed(2)}</td>
+								</tr>
+							`,
+								)
+								.join("")}
+						</tbody>
 					</table>
-					<div class="summary">
-						<div><span>Subtotal</span><span>PHP ${(subtotalAmount / 100).toFixed(2)}</span></div>
-						<div><span>Tax (${taxPercentage}%)</span><span>PHP ${(taxAmount / 100).toFixed(2)}</span></div>
-						${data.delivery_fee ? `<div><span>Delivery Fee</span><span>PHP ${(data.delivery_fee / 100).toFixed(2)}</span></div>` : ""}
-						<div class="total"><span>TOTAL</span><span>PHP ${(totalAmount / 100).toFixed(2)}</span></div>
+
+					<div class="dashed"></div>
+
+					<div class="totals">
+						<div class="total-row">
+							<span>Subtotal (Net of VAT):</span>
+							<span>₱ ${((subtotal - vatAmount) / 100).toFixed(2)}</span>
+						</div>
+						<div class="total-row">
+							<span>${taxPercentage}% VAT:</span>
+							<span>₱ ${(vatAmount / 100).toFixed(2)}</span>
+						</div>
+						<div class="total-row grand-total">
+							<span>TOTAL AMOUNT:</span>
+							<span>₱ ${(total / 100).toFixed(2)}</span>
+						</div>
+						
+						<div style="margin-top: 10px;">
+							<div class="total-row">
+								<span>Amount Received:</span>
+								<span>₱ ${(Number(data.amount_given || 0)).toFixed(2)}</span>
+							</div>
+							<div class="total-row">
+								<span>Change:</span>
+								<span>₱ ${(Number(data.change_amount || 0)).toFixed(2)}</span>
+							</div>
+						</div>
 					</div>
-					<div class="footer center">
-						<p>Thank you for shopping with us!</p>
-						<p>Please keep this receipt for your records.</p>
-					</div>
-					<script>
-						window.onload = function() {
-							window.print();
-						};
-					</script>
+
+					<div class="dashed"></div>
+
+					<footer class="centered">
+						<p>Payment: ${methodLabel}</p>
+						<p style="font-weight: bold; margin: 10px 0;">THANK YOU! PLEASE COME AGAIN</p>
+						<p class="bir-note">THIS DOCUMENT IS NOT VALID FOR CLAIM OF INPUT TAX. THIS SERVES AS YOUR SALES INVOICE.</p>
+					</footer>
 				</body>
 			</html>
 		`);
 		printWindow.document.close();
-		printWindow.focus();
 	};
 
 	const handlePrintReceipt = () => {
@@ -660,6 +711,15 @@ export default function POSTerminalV2() {
 						orderType={pendingOrderType || "instore"}
 						total={subtotal + tax}
 						amountReceived={amountReceived}
+						paymentMethod={paymentMethod}
+						onMethodChange={(method: number) => {
+							setPaymentMethod(method);
+							if (method !== 0) {
+								setAmountReceived(((subtotal + tax) / 100).toString());
+							} else {
+								setAmountReceived("");
+							}
+						}}
 						change={Math.max(
 							0,
 							Math.round(Number(amountReceived || "0") * 100) -

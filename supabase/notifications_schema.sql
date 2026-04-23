@@ -2,6 +2,7 @@
 create table if not exists public.notifications (
   id uuid primary key default gen_random_uuid(),
   target_user_id uuid not null references public.staffs(staff_id) on delete cascade,
+  from_user_id uuid references public.staffs(staff_id) on delete set null,
   message text not null,
   type text not null,
   is_read boolean not null default false,
