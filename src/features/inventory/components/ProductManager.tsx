@@ -45,7 +45,7 @@ export default function ProductManager({
 	});
 
 	return (
-		<div className="space-y-6">
+		<div className="flex h-full min-h-0 flex-col gap-6">
 			{/* Toolbar */}
 			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 				<div className="flex flex-1 items-center gap-4 max-w-2xl">
@@ -99,7 +99,7 @@ export default function ProductManager({
 			</div>
 
 			{/* Main Data Surface */}
-			<S.TableSurface>
+			<S.TableSurface className="min-h-0 flex-1">
 				<ProductTable
 					products={filteredProducts}
 					isAdmin={isAdmin}

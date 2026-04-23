@@ -110,6 +110,9 @@ export const ExportPDFButton = styled.button`
   }
 `;
 export const TableSurface = styled(UnifiedCard)`
+  display: flex;
+  flex: 1;
+  min-height: 0;
   padding: 0;
   overflow: hidden;
   border-radius: 2rem;
