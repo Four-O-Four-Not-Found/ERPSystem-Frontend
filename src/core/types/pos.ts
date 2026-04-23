@@ -15,13 +15,18 @@ export interface OrderItem {
 export interface DeliveryInformation {
   delivery_info_id?: string;
   order_id?: string;
-  recipient: string;
-  phone: string;
-  location: string;
-  total_weight_kg: number;
-  distance_km: number;
-  gas_price_at_time: number;
+  recipient?: string;
+  phone?: string;
+  location?: string;
+  total_weight_kg?: number;
+  distance_km?: number;
+  gas_price_at_time?: number;
   driver?: string;
+  driver_id?: string;
+  address?: string;
+  barangay?: string;
+  purok?: string;
+  status?: number;
   preferred_time?: string;
   additional_notes?: string;
   warehouse_id?: string;
@@ -30,6 +35,7 @@ export interface DeliveryInformation {
   delivery_status?: string;
   created_at?: string;
   updated_at?: string;
+  delivery_fee?: number;
   is_deleted?: boolean;
 }
 

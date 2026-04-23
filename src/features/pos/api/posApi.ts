@@ -1,7 +1,7 @@
 import { baseApi } from "../../../core/api/baseApi";
 import { normalizePaginatedResponse } from "../../../core/api/pagination";
 import { PaginatedResponse, PaginationParams } from "../../../core/api/types";
-import { Order } from "../../../core/types/pos";
+import { Order, DeliveryInformation } from "../../../core/types/pos";
 
 export const posApi = baseApi.injectEndpoints({
 	endpoints: (builder) => ({
@@ -88,6 +88,11 @@ export const posApi = baseApi.injectEndpoints({
 					body,
 				};
 			},
+			transformResponse: (response: any) => ({
+				...response,
+				order_id: String(response.id),
+				id: String(response.id), // Add both for safety
+			}),
 			invalidatesTags: ["POS", "Inventory"],
 		}),
 		getOrderById: builder.query<Order, string>({
@@ -140,6 +145,20 @@ export const posApi = baseApi.injectEndpoints({
 			queryFn: async () => ({ data: [] }),
 			providesTags: ["POS"],
 		}),
+		createDelivery: builder.mutation<any, Partial<DeliveryInformation>>({
+			query: (delivery: Partial<DeliveryInformation>) => ({
+				url: "deliveries",
+				method: "POST",
+				body: {
+					driver_id: delivery.driver_id,
+					order_id: delivery.order_id,
+					address: delivery.address,
+					barangay: delivery.barangay,
+					purok: delivery.purok,
+				},
+			}),
+			invalidatesTags: ["POS"],
+		}),
 	}),
 });
 
@@ -149,4 +168,5 @@ export const {
 	useGetOrderByIdQuery,
 	useVoidTransactionMutation,
 	useGetDeliveryHotspotsQuery,
+	useCreateDeliveryMutation,
 } = posApi;

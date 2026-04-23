@@ -281,7 +281,7 @@ export default function DeliveryBoard() {
 					</Tabs>
 				</div>
 
-					<RightDrawer
+				<RightDrawer
 					isOpen={!!selectedItem}
 					onClose={() => setSelectedItem(null)}
 					title={selectedItem?.id || "Shipment Detail"}
@@ -307,7 +307,7 @@ export default function DeliveryBoard() {
 									<h3 className="text-xs font-black text-slate-900 uppercase tracking-tight truncate max-w-[200px]">
 										{selectedItem.customer}
 									</h3>
-									<a 
+									<a
 										href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(selectedItem.address)}`}
 										target="_blank"
 										rel="noopener noreferrer"
@@ -325,7 +325,7 @@ export default function DeliveryBoard() {
 							</div>
 
 							<div className="flex gap-3">
-								<a 
+								<a
 									href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(selectedItem.address)}`}
 									target="_blank"
 									rel="noopener noreferrer"

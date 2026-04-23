@@ -16,6 +16,7 @@ import {
 	useGetTransactionHistoryQuery,
 	useCreateTransactionMutation,
 	useVoidTransactionMutation,
+	useCreateDeliveryMutation,
 } from "../api/posApi";
 import { useGetInventoryHealthQuery } from "../../inventory/api/inventoryApi";
 import { Product } from "../../../core/types/inventory";
@@ -236,6 +237,7 @@ export function usePOSPageV3() {
 		useCreateTransactionMutation();
 	const [voidTransaction, { isLoading: isVoiding }] =
 		useVoidTransactionMutation();
+	const [createDelivery] = useCreateDeliveryMutation();
 
 	const handleFinalizeOrder = async (cashierId: string, deliveryData?: any) => {
 		if (cart.length === 0) return;
@@ -292,23 +294,37 @@ export function usePOSPageV3() {
 
 			if (isDelivery) {
 				orderData.delivery_information = {
-					recipient: deliveryData.recipient,
-					phone: deliveryData.phone,
-					location: deliveryData.location,
-					total_weight_kg: 10,
-					distance_km: Number(deliveryData.distance || 0),
-					gas_price_at_time: 62.5,
-					driver: deliveryData.driver,
-					additional_notes: deliveryData.additional_notes,
-					preferred_time: deliveryData.preferred_time,
+					driver_id: deliveryData.driver_id,
+					order_id: deliveryData.order_id,
+					address: deliveryData.address,
+					barangay: deliveryData.barangay,
+					purok: deliveryData.purok,
+					delivery_fee: deliveryData.delivery_fee,
+					status: deliveryData.status || 1, // Default to Requested
+					// Additional fields for map/distance if needed by legacy
 					latitude: deliveryData.latitude,
 					longitude: deliveryData.longitude,
-					delivery_status: "pending",
 					warehouse_id: fulfillmentWarehouseId,
+					// Preserve some old fields if backend expects them but they'll be empty/standard
+					recipient: deliveryData.recipient || "N/A",
+					phone: deliveryData.phone || "N/A",
 				};
 			}
 
 			const result = await createTransaction(orderData).unwrap();
+			
+			if (isDelivery && result.order_id) {
+				try {
+					await createDelivery({
+						...orderData.delivery_information,
+						order_id: result.order_id, // Reference the new order id
+					}).unwrap();
+				} catch (deliveryErr) {
+					console.error("Delivery creation failed:", deliveryErr);
+					toast.error("Order created but delivery assignment failed. Please assign manually in Logistics.");
+				}
+			}
+
 			dispatch(setLastTransaction(result));
 			toast.success("Transaction Complete");
 			dispatch(clearCart());

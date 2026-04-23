@@ -52,14 +52,14 @@ export default function POSTerminalV3() {
 	const [pendingOrderType, setPendingOrderType] = useState<"instore" | "delivery">("instore");
 	const [deliveryDateTime, setDeliveryDateTime] = useState<Date | null>(new Date());
 	const [deliveryForm, setDeliveryForm] = useState({
-		recipient: "",
-		phone: "",
-		location: "",
-		distance: "",
+		order_id: "", // uuid
+		status: 1, // Default to Requested
+		address: "",
+		barangay: "",
+		purok: "",
+		driver_id: "",
 		delivery_fee: 0,
-		driver: "",
 		warehouse_id: selectedWarehouseId || "1",
-		additional_notes: "",
 	});
 	const [receiptSearchId, setReceiptSearchId] = useState("");
 	const [receiptError, setReceiptError] = useState("");
@@ -103,6 +103,11 @@ export default function POSTerminalV3() {
 						...deliveryForm,
 						order_type: "delivery",
 						preferred_time: deliveryDateTime?.toISOString(),
+						// Backward compatibility for old labels if needed, or update hook
+						recipient: "Delivery Service", 
+						phone: "N/A",
+						location: deliveryForm.address,
+						driver: deliveryForm.driver_id,
 				  }
 				: { order_type: "instore", warehouse_id: selectedWarehouseId },
 		);

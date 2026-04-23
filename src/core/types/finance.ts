@@ -1,9 +1,11 @@
 export interface DeliveryFee {
-  delivery_fees_id: number;
+  id: string;
   barangay: string;
   purok: string;
   fee: number;
-  updated_at: string;
+  is_archived: boolean;
+  created_at: string;
+  updated_at?: string;
 }
 
 export interface TaxConfiguration {
