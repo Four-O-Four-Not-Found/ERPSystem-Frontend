@@ -49,6 +49,28 @@ export interface Transaction {
 	amount_given?: number;
 	change_amount?: number;
 	payment_method?: number; // 0: Cash, 1: Card, 2: Online
+	items?: any[];
+}
+
+export enum ExpenseRequestStatus {
+	Pending = 0,
+	Approved = 1,
+	Rejected = 2
+}
+
+export interface ExpenseRequest {
+	id: string;
+	title: string;
+	description?: string;
+	amount: number;
+	category: string;
+	requested_by_id: string;
+	requested_by_name: string;
+	approved_by_id?: string;
+	approved_by_name?: string;
+	status: ExpenseRequestStatus;
+	admin_notes?: string;
+	created_at: string;
 }
 
 export const financeApi = baseApi.injectEndpoints({
@@ -129,29 +151,53 @@ export const financeApi = baseApi.injectEndpoints({
 					page_size: pageSize,
 				},
 			}),
-			transformResponse: (response: any) =>
-				normalizePaginatedResponse<Transaction>(
-					(Array.isArray(response) ? response : []).map((transaction: any) => ({
+			transformResponse: (response: any) => {
+				const rawData = Array.isArray(response)
+					? response
+					: (response.Data ?? response.data ?? response.items ?? []);
+				const mappedData = rawData.map((transaction: any) => {
+					// Backend Enums: Sale = 0, Refund = 1, Expense = 2
+					const typeValue = Number(transaction.type);
+					const typeLabel =
+						typeValue === 0
+							? "revenue"
+							: typeValue === 1
+								? "refund"
+								: "expense";
+
+					// Backend Enums: Completed = 0, Voided = 1
+					const statusValue = Number(transaction.status);
+					const statusLabel = statusValue === 1 ? "voided" : "completed";
+
+					return {
 						id: String(transaction.id),
-						type:
-							String(transaction.type || "").toLowerCase() === "sale"
-								? "revenue"
-								: "expense",
+						type: typeLabel,
 						description:
-							String(transaction.type || "").toLowerCase() === "expense"
+							typeLabel === "expense"
 								? "Operational Expense"
-								: `${transaction.orderId}`,
+								: String(transaction.orderId || "N/A"),
 						amount: Number(transaction.amount ?? 0),
 						total: Number(transaction.amount ?? 0),
-						status: String(transaction.status || "").toLowerCase(),
+						status: statusLabel,
 						date: transaction.createdAt,
 						orderId: String(transaction.orderId ?? ""),
 						handledBy: transaction.handledByUsername,
 						amount_given: transaction.amount_given,
 						change_amount: transaction.change_amount,
 						payment_method: transaction.payment_method,
-					})),
-				),
+						items: transaction.items || [],
+					};
+				});
+
+				return normalizePaginatedResponse({
+					...response,
+					data: mappedData,
+					total_records:
+						response.TotalRecords ??
+						response.total_records ??
+						mappedData.length,
+				});
+			},
 			providesTags: ["Finance"],
 		}),
 		getExpenses: builder.query<
@@ -162,16 +208,21 @@ export const financeApi = baseApi.injectEndpoints({
 				url: "expenses",
 				params: params || undefined,
 			}),
-			transformResponse: (response: any) =>
-				(Array.isArray(response) ? response : []).map((expense: any) => ({
+			transformResponse: (response: any) => {
+				const rawData = Array.isArray(response)
+					? response
+					: response.Data ?? response.data ?? response.items ?? [];
+
+				return rawData.map((expense: any) => ({
 					id: String(expense.id),
 					type: "expense",
 					description: expense.description ?? "Operational Expense",
 					amount: Number(expense.amount ?? 0),
 					total: Number(expense.amount ?? 0),
 					status: "approved",
-					date: expense.dateIncurred,
-				})),
+					date: expense.dateIncurred || expense.createdAt,
+				}));
+			},
 			providesTags: ["Finance"],
 		}),
 		createExpense: builder.mutation<Transaction, Partial<Transaction>>({
@@ -257,6 +308,37 @@ export const financeApi = baseApi.injectEndpoints({
 				}),
 			providesTags: ["Finance"],
 		}),
+		getExpenseRequests: builder.query<ExpenseRequest[], void>({
+			query: () => "expenserequests",
+			providesTags: ["Finance"],
+		}),
+		createExpenseRequest: builder.mutation<any, Partial<ExpenseRequest>>({
+			query: (request) => ({
+				url: "expenserequests",
+				method: "POST",
+				body: {
+					title: request.title,
+					description: request.description,
+					amount: request.amount,
+					category: request.category || "Operations",
+				},
+			}),
+			invalidatesTags: ["Finance"],
+		}),
+		updateExpenseRequestStatus: builder.mutation<
+			void,
+			{ id: string; status: ExpenseRequestStatus; admin_notes?: string }
+		>({
+			query: ({ id, status, admin_notes }) => ({
+				url: `expenserequests/${id}/status`,
+				method: "PUT",
+				body: {
+					status,
+					admin_notes,
+				},
+			}),
+			invalidatesTags: ["Finance"],
+		}),
 	}),
 });
 
@@ -270,4 +352,7 @@ export const {
 	useGetAccountsReceivableQuery,
 	useGetAccountsPayableQuery,
 	useGetDeliveryFeesQuery,
+	useGetExpenseRequestsQuery,
+	useCreateExpenseRequestMutation,
+	useUpdateExpenseRequestStatusMutation,
 } = financeApi;

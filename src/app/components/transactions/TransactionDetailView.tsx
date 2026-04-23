@@ -126,15 +126,37 @@ const TransactionDetailView = ({
             <div className="mt-6">
               <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-4">Itemized Receipt</h4>
               <div className="space-y-0">
-                {transaction.items.map((item: any) => {
-                  const product = products.find((p) => p.product_id === item.product_id);
+                {transaction.items.map((item: any, idx: number) => {
                   return (
-                    <S.ItemRow key={`${item.item_id}-${item.product_id}`}>
+                    <S.ItemRow key={`${item.product_id}-${idx}`}>
                       <div className="label">
-                        <div className="text-foreground font-bold">{product?.product_name ?? "Unknown product"}</div>
-                        <div className="text-[10px] opacity-50 lowercase">id: {item.item_id}</div>
+                        <div className="text-foreground font-bold">
+                          {item.product_name ?? "Unknown product"}
+                        </div>
+                        <div className="text-[10px] opacity-50 lowercase">
+                          id: {item.product_id}
+                        </div>
                       </div>
-                      <div className="value">₱ {product ? (product.price ?? 0).toLocaleString() : "-"}</div>
+                      <div className="flex gap-6 items-center text-right">
+                        <div className="flex flex-col items-end">
+                          <span className="text-[9px] font-black uppercase opacity-40">Qty</span>
+                          <span className="text-xs font-bold text-mutedForeground">
+                            {item.quantity}
+                          </span>
+                        </div>
+                        <div className="flex flex-col items-end">
+                          <span className="text-[9px] font-black uppercase opacity-40">Price</span>
+                          <span className="text-xs font-bold text-mutedForeground">
+                            ₱{(item.unit_price ?? 0).toLocaleString()}
+                          </span>
+                        </div>
+                        <div className="flex flex-col items-end">
+                          <span className="text-[9px] font-black uppercase opacity-40">Total</span>
+                          <span className="value">
+                            ₱{(item.total_price ?? 0).toLocaleString()}
+                          </span>
+                        </div>
+                      </div>
                     </S.ItemRow>
                   );
                 })}

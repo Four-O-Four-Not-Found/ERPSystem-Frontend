@@ -124,8 +124,8 @@ export const supplierApi = baseApi.injectEndpoints({
 										quantity: Number(
 											po.requested_quantity ?? po.requestedQuantity,
 										),
-										unit_cost: 0,
-										total_cost: 0,
+										unit_cost: Number(po.unit_cost ?? 0),
+										total_cost: Number(po.total_cost ?? 0),
 										product:
 											po.product_name || po.productName
 												? {
@@ -226,8 +226,8 @@ export const supplierApi = baseApi.injectEndpoints({
 									quantity: Number(
 										po.requested_quantity ?? po.requestedQuantity,
 									),
-									unit_cost: 0,
-									total_cost: 0,
+									unit_cost: Number(po.unit_cost ?? 0),
+									total_cost: Number(po.total_cost ?? 0),
 									product:
 										po.product_name || po.productName
 											? {

@@ -139,11 +139,17 @@ export function usePOSPageV3() {
 	const productStocks = useMemo(() => {
 		const stockMap: Record<string, number> = {};
 		(inventoryHealth || []).forEach((item: any) => {
+			if (
+				selectedWarehouseId &&
+				String(item.warehouse_id) !== String(selectedWarehouseId)
+			) {
+				return;
+			}
 			const pid = String(item.product_id);
 			stockMap[pid] = (stockMap[pid] || 0) + item.quantity;
 		});
 		return stockMap;
-	}, [inventoryHealth]);
+	}, [inventoryHealth, selectedWarehouseId]);
 
 	const findLiveInventoryRecord = (
 		productId: string | number,
@@ -312,7 +318,7 @@ export function usePOSPageV3() {
 			}
 
 			const result = await createTransaction(orderData).unwrap();
-			
+
 			if (isDelivery && result.order_id) {
 				try {
 					await createDelivery({
@@ -323,7 +329,9 @@ export function usePOSPageV3() {
 					}).unwrap();
 				} catch (deliveryErr) {
 					console.error("Delivery creation failed:", deliveryErr);
-					toast.error("Order created but delivery assignment failed. Please assign manually in Logistics.");
+					toast.error(
+						"Order created but delivery assignment failed. Please assign manually in Logistics.",
+					);
 				}
 			}
 

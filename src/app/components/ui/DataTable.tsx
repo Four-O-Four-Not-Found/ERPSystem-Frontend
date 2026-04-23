@@ -66,6 +66,7 @@ export interface DataTableProps<T> {
 	onRowSelectionChange?: (rowId: string | number, selected: boolean) => void;
 	onSelectAllRows?: (selected: boolean) => void;
 	bulkToolbar?: React.ReactNode;
+	dense?: boolean;
 }
 
 export function DataTable<T>({
@@ -98,6 +99,7 @@ export function DataTable<T>({
 	onRowSelectionChange,
 	onSelectAllRows,
 	bulkToolbar,
+	dense = false,
 }: DataTableProps<T>) {
 	const [expandedRows, setExpandedRows] = React.useState<Set<string | number>>(
 		new Set(),
@@ -197,7 +199,7 @@ export function DataTable<T>({
 						</div>
 					)}
 				<table className="w-full min-w-[800px] border-collapse">
-					<S.StickyHeader>
+					<S.StickyHeader $dense={dense}>
 						<tr>
 							{enableRowSelection && (
 								<th className="px-4 py-5 text-left w-12">
@@ -315,6 +317,7 @@ export function DataTable<T>({
 												clearTimeout((window as any).lpTimer);
 											}}
 											$isSelected={isSelected}
+											$dense={dense}
 											onClick={() => {
 												if (renderExpandableRow) {
 													toggleRowExpansion(rowId);
