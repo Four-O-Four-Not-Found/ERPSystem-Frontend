@@ -64,52 +64,56 @@ export function usePOSPageV3() {
     }, [products]);
 
     const enrichedProducts = useMemo(() => {
-        return products.map((product: Product) => {
-            const productKey = String(product.product_id);
-            const selectedInventory = (inventoryMap.get(productKey) || []).find(
-                (inv: any) =>
-                    !selectedWarehouseId ||
-                    String(inv.warehouse_id) === String(selectedWarehouseId),
-            ) || (inventoryMap.get(productKey) || [])[0];
+        const inventoryRecords = Array.from(inventoryMap.values()).flat();
+        const relevantRecords = selectedWarehouseId 
+            ? inventoryRecords.filter(inv => String(inv.warehouse_id) === String(selectedWarehouseId))
+            : inventoryRecords;
+
+        const uniqueByProductId = new Map<string, any>();
+        for (const inv of relevantRecords) {
+            const key = String(inv.product_id);
+            if (!uniqueByProductId.has(key)) {
+                uniqueByProductId.set(key, inv);
+            }
+        }
+
+        return Array.from(uniqueByProductId.values()).map((inv: any) => {
+            const product = products.find((p: Product) => String(p.product_id) === String(inv.product_id));
 
             return {
-                ...product,
-                inventory: selectedInventory
-                    ? {
-                            inventory_id: String(selectedInventory.inventory_id),
-                            product_id: String(selectedInventory.product_id),
-                            warehouse_id: String(selectedInventory.warehouse_id),
-                            quantity: Number(selectedInventory.quantity ?? 0),
-                            capacity: Number(selectedInventory.capacity ?? 0),
-                            location_aisle: selectedInventory.location_aisle || "N/A",
-                            stock_minimum: Number(selectedInventory.stock_minimum ?? 5),
-                            warehouse: {
-                                warehouse_id: String(selectedInventory.warehouse_id),
-                                warehouse_name: selectedInventory.warehouse_name,
-                                location_address: selectedInventory.warehouse_name,
-                                manager_id: null,
-                                is_active: true,
-                            },
-                        }
-                    : {
-                            inventory_id: "VIRTUAL",
-                            product_id: String(product.product_id),
-                            warehouse_id: String(selectedWarehouseId || "1"),
-                            quantity: 0,
-                            capacity: 100,
-                            location_aisle: "N/A",
-                            stock_minimum: 5,
-                            warehouse: {
-                                warehouse_id: String(selectedWarehouseId || "1"),
-                                warehouse_name: warehousesData?.find(w => w.warehouse_id === selectedWarehouseId)?.warehouse_name || "Default Warehouse",
-                                location_address: "",
-                                manager_id: null,
-                                is_active: true,
-                            },
-                        },
-            };
+                ...(product || {
+                    product_id: inv.product_id,
+                    product_name: inv.product_name || `Unknown Product #${inv.product_id}`,
+                    category: "Unknown",
+                    price: 0,
+                    unit_of_measure: "pc",
+                    weight_kg: 0,
+                    added_by: "",
+                    supplier_id: null,
+                    status: "approved" as const,
+                    created_at: inv.created_at || new Date().toISOString(),
+                    is_deleted: false,
+                }),
+                inventory: {
+                    inventory_id: String(inv.inventory_id),
+                    product_id: String(inv.product_id),
+                    warehouse_id: String(inv.warehouse_id),
+                    quantity: Number(inv.quantity ?? 0),
+                    capacity: Number(inv.capacity ?? 0),
+                    location_aisle: inv.location_aisle || "N/A",
+                    stock_minimum: Number(inv.stock_minimum ?? 5),
+                    warehouse: {
+                        warehouse_id: String(inv.warehouse_id),
+                        warehouse_name: inv.warehouse_name,
+                        location_address: inv.warehouse_name,
+                        manager_id: null,
+                        is_active: true,
+                    },
+                },
+                availability: (Number(inv.quantity ?? 0) > 0 ? "available" : "out_of_stock") as Product["availability"]
+            } as Product;
         });
-    }, [products, inventoryMap, selectedWarehouseId, warehousesData]);
+    }, [products, inventoryMap, selectedWarehouseId]);
 
     const productStocks = useMemo(() => {
         const stockMap: Record<string, number> = {};
@@ -120,16 +124,42 @@ export function usePOSPageV3() {
         return stockMap;
     }, [inventoryHealth]);
 
+    const findLiveInventoryRecord = (productId: string | number, warehouseId?: string | number) => {
+        const inventories = inventoryMap.get(String(productId)) || [];
+        return inventories.find(
+            (inv: any) =>
+                (warehouseId ? String(inv.warehouse_id) === String(warehouseId) : true) &&
+                String(inv.inventory_id || "").toLowerCase() !== "00000000-0000-0000-0000-000000000000" &&
+                String(inv.inventory_id || "").toLowerCase() !== "virtual" &&
+                String(inv.inventory_id || "").trim() !== "",
+        );
+    };
+
+    const resolveInventoryId = (productId: string | number, warehouseId?: string | number) => {
+        return findLiveInventoryRecord(productId, warehouseId)?.inventory_id || "";
+    };
+
     // Handlers
     const handleAddToCart = (product: Product, quantity: number = 1, warehouseId?: string, warehouseName?: string) => {
         const productKey = String(product.product_id);
-        const selectedInventory = (inventoryMap.get(productKey) || []).find(
-            (inv: any) => !warehouseId || String(inv.warehouse_id) === String(warehouseId),
-        ) || (inventoryMap.get(productKey) || [])[0];
+        const selectedInventory =
+            findLiveInventoryRecord(productKey, warehouseId) ||
+            findLiveInventoryRecord(productKey, selectedWarehouseId || undefined);
+
+        const isInvalid =
+            !selectedInventory ||
+            !selectedInventory.inventory_id ||
+            selectedInventory.inventory_id === "VIRTUAL" ||
+			selectedInventory.inventory_id === "00000000-0000-0000-0000-000000000000";
+
+        if (isInvalid) {
+            toast.error(`${product.product_name} has no valid inventory record (uninitialized) and cannot be sold.`);
+            return;
+        }
 
         dispatch(addToCartAction({
             product_id: product.product_id,
-            inventory_id: selectedInventory?.inventory_id || "VIRTUAL",
+            inventory_id: String(selectedInventory?.inventory_id || ""),
             product_name: product.product_name,
             price: product.price,
             quantity: quantity,
@@ -142,14 +172,33 @@ export function usePOSPageV3() {
     const [createTransaction, { isLoading: isCreating }] = useCreateTransactionMutation();
     const [voidTransaction, { isLoading: isVoiding }] = useVoidTransactionMutation();
 
-    const handleFinalizeOrder = async (cashierId: string, deliveryData?: any) => {
-        if (cart.length === 0) return;
+	const handleFinalizeOrder = async (cashierId: string, deliveryData?: any) => {
+		if (cart.length === 0) return;
 
         try {
             const isDelivery = deliveryData?.order_type === "delivery";
             const fulfillmentWarehouseId = String(
                 deliveryData?.warehouse_id || selectedWarehouseId || "1",
             );
+            const resolvedOrderItems = cart.map((item) => {
+                const exactInventory = findLiveInventoryRecord(item.product_id, item.warehouse_id);
+                const resolvedInventoryId = exactInventory?.inventory_id || "";
+
+				if (!resolvedInventoryId) {
+					throw new Error(
+						`No live inventory row found for product ${item.product_id} in warehouse ${item.warehouse_id}.`,
+					);
+				}
+
+                return {
+                    product_id: item.product_id,
+                    inventory_id: resolvedInventoryId,
+                    warehouse_id: item.warehouse_id,
+                    quantity: item.quantity,
+                    unit_price: item.price,
+                    total_price: item.price * item.quantity,
+                };
+            });
             const orderData: Partial<Order> = {
                 order_type: isDelivery ? "delivery" : "instore",
                 fulfillment_warehouse_id: fulfillmentWarehouseId,
@@ -160,14 +209,7 @@ export function usePOSPageV3() {
                 total_amount: total + (deliveryData?.delivery_fee || 0),
                 is_void: false,
                 created_at: new Date().toISOString(),
-                order_items: cart.map(item => ({
-                    product_id: item.product_id,
-                    inventory_id: item.inventory_id,
-                    warehouse_id: item.warehouse_id,
-                    quantity: item.quantity,
-                    unit_price: item.price,
-                    total_price: item.price * item.quantity
-                }))
+                order_items: resolvedOrderItems,
             };
 
             if (isDelivery) {

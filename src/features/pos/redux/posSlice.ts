@@ -77,6 +77,15 @@ const posSlice = createSlice({
 	initialState,
 	reducers: {
 		addToCart: (state, action: PayloadAction<CartItem>) => {
+			const item = action.payload;
+			const isInvalidId = !item.inventory_id || 
+                               item.inventory_id === "VIRTUAL" || 
+                               item.inventory_id === "00000000-0000-0000-0000-000000000000";
+
+            if (isInvalidId) {
+                console.error("Attempted to add item with invalid inventory ID:", item.inventory_id);
+                return;
+            }
 			const existing = state.cart.find(
 				(i) => i.inventory_id === action.payload.inventory_id,
 			);

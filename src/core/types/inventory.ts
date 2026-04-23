@@ -37,6 +37,7 @@ export interface Product {
 	inventory?: InventorySource;
 	warehouse_name?: string;
 	supplier_name?: string;
+	availability?: "available" | "out_of_stock" | "unstocked" | "not_in_warehouse";
 }
 
 export interface ProductView extends Product {

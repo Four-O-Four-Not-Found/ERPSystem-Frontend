@@ -75,6 +75,17 @@ export function usePOSPage() {
 		subtotal * ((taxConfiguration?.percentage || 0) / 100),
 	);
 
+	const findLiveInventoryRecord = (productId: string | number, warehouseId?: string | number) => {
+		const inventories = inventoryMap.get(String(productId)) || [];
+		return inventories.find(
+			(inv: any) =>
+				(warehouseId ? String(inv.warehouse_id) === String(warehouseId) : true) &&
+				String(inv.inventory_id || "").toLowerCase() !== "00000000-0000-0000-0000-000000000000" &&
+				String(inv.inventory_id || "").toLowerCase() !== "virtual" &&
+				String(inv.inventory_id || "").trim() !== "",
+		);
+	};
+
 	const filteredProducts = useMemo(() => {
 		return products.filter((p: Product) => {
 			const productName = (p.product_name || "").toLowerCase();
@@ -93,11 +104,7 @@ export function usePOSPage() {
 	const enrichedProducts = useMemo(() => {
 		return filteredProducts.map((product: Product) => {
 			const productKey = String(product.product_id);
-			const selectedInventory = (inventoryMap.get(productKey) || []).find(
-				(inv: any) =>
-					!selectedWarehouseId ||
-					Number(inv.warehouse_id) === Number(selectedWarehouseId),
-			) || (inventoryMap.get(productKey) || [])[0];
+			const selectedInventory = findLiveInventoryRecord(productKey, selectedWarehouseId || undefined);
 
 			return {
 				...product,
@@ -134,9 +141,7 @@ export function usePOSPage() {
 	// Handlers
 	const handleAddToCart = (product: Product) => {
 		const productKey = String(product.product_id);
-		const selectedInventory = (inventoryMap.get(productKey) || []).find(
-			(inv: any) => !selectedWarehouseId || Number(inv.warehouse_id) === Number(selectedWarehouseId),
-		) || (inventoryMap.get(productKey) || [])[0];
+		const selectedInventory = findLiveInventoryRecord(productKey, selectedWarehouseId || undefined);
 		const inventoryId = selectedInventory?.inventory_id;
 		const available = getAvailableStocks(product.product_id);
 		if (available <= 0) {
@@ -162,14 +167,13 @@ export function usePOSPage() {
 	};
 
 	const getAvailableStocks = (productId: number) => {
-		const inventories = inventoryMap.get(String(productId)) || [];
-		const inventory = inventories.find(
-			(inv: any) =>
-				!selectedWarehouseId ||
-				Number(inv.warehouse_id) === Number(selectedWarehouseId),
-		) || inventories[0];
+		const inventory = findLiveInventoryRecord(String(productId), selectedWarehouseId || undefined);
 		const inCart = cart.find((i) => i.product_id === productId)?.quantity || 0;
 		return (inventory?.quantity || 0) - inCart;
+	};
+
+	const resolveInventoryId = (productId: string | number, warehouseId?: string | number) => {
+		return findLiveInventoryRecord(productId, warehouseId)?.inventory_id || "";
 	};
 
 	const handleCheckout = () => {
@@ -227,13 +231,23 @@ export function usePOSPage() {
 				total_amount: subtotal + tax + (deliveryData?.delivery_fee || 0),
 				is_void: false,
 				date_time: new Date().toISOString(),
-				order_items: cart.map((item) => ({
-					product_id: item.product_id,
-					inventory_id: item.inventory_id,
-					warehouse_id: item.warehouse_id,
-					quantity: item.quantity,
-					unit_price: item.price,
-				})),
+				order_items: cart.map((item) => {
+					const resolvedInventoryId = resolveInventoryId(item.product_id, item.warehouse_id);
+
+					if (!resolvedInventoryId) {
+						throw new Error(
+							`No live inventory row found for product ${item.product_id} in warehouse ${item.warehouse_id}.`,
+						);
+					}
+
+					return {
+						product_id: item.product_id,
+						inventory_id: resolvedInventoryId,
+						warehouse_id: item.warehouse_id,
+						quantity: item.quantity,
+						unit_price: item.price,
+					};
+				}),
 			};
 
 			if (pendingOrderType === "delivery" && sanitizedDelivery) {
@@ -312,9 +326,9 @@ export function usePOSPage() {
 		handleCheckout,
 		handleSelectOrderType,
 		handleFinalizeOrder,
-		onUpdateQuantity: (inventoryId: number, delta: number) =>
+		onUpdateQuantity: (inventoryId: string, delta: number) =>
 			dispatch(updateCartQuantity({ inventory_id: inventoryId, delta })),
-		onRemoveItem: (inventoryId: number) =>
+		onRemoveItem: (inventoryId: string) =>
 			dispatch(removeFromCart({ inventory_id: inventoryId })),
 		onClearCart: () => dispatch(clearCart()),
 		handleVoidReceipt,

@@ -53,6 +53,7 @@ type AuthContextValue = {
 };
 
 const AUTH_STORAGE_KEY = "waresense-auth";
+let hasLoggedNoSessionRestore = false;
 
 function clearLocalAuthState() {
 	clearStoredSession();
@@ -170,7 +171,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 					console.error("[Auth] Bootstrap refresh network error:", error);
 				}
 			} else {
-				console.log("[Auth] No session found to restore.");
+				if (!hasLoggedNoSessionRestore) {
+					console.log("[Auth] No session found to restore.");
+					hasLoggedNoSessionRestore = true;
+				}
 			}
 			
 			// Small delay to ensure memoryToken is flushed to baseApi state

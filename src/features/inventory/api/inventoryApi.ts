@@ -46,7 +46,8 @@ export const inventoryApi = baseApi.injectEndpoints({
 							status: product.isArchived ? "archived" : "approved",
 							created_at: product.createdAt,
 							is_deleted: !!product.isArchived,
-							inventory: product.inventoryId ?? product.inventory_id
+							inventory: (product.inventoryId || product.inventory_id) && 
+							          (product.inventoryId !== "00000000-0000-0000-0000-000000000000" && product.inventory_id !== "00000000-0000-0000-0000-000000000000")
 								? {
 										inventory_id: String(
 											product.inventoryId ?? product.inventory_id,
@@ -429,25 +430,33 @@ export const inventoryApi = baseApi.injectEndpoints({
 					: "inventories",
 			}),
 			transformResponse: (response: any) =>
-				(response?.data ?? response?.items ?? (Array.isArray(response) ? response : [])).map(
-					(item: any) => ({
-						inventory_id: item.id ?? item.inventoryId ?? item.inventory_id,
-						product_id: item.productId ?? item.product_id,
-						product_name: item.productName ?? item.product_name,
-						warehouse_id: item.warehouseId ?? item.warehouse_id,
-						warehouse_name: item.warehouseName ?? item.warehouse_name,
-						quantity: Number(item.quantity ?? 0),
-						capacity: Number(item.capacity ?? 0),
-						created_at: item.createdAt ?? item.created_at,
-						is_deleted: !!item.isArchived,
-						health_status:
-							Number(item.quantity ?? 0) <= 0
-								? "out_of_stock"
-								: Number(item.quantity ?? 0) <= 5
-									? "low_stock"
-									: "in_stock",
-					}),
-				),
+				(response?.data ?? response?.items ?? (Array.isArray(response) ? response : []))
+					.filter((item: any) => {
+						const id = item.id ?? item.Id ?? item.inventoryId ?? item.inventory_id ?? item.inventoryLevelId ?? item.inventory_level_id;
+						return id && id !== "00000000-0000-0000-0000-000000000000" && id !== "VIRTUAL";
+					})
+					.map(
+						(item: any) => {
+							const rawId = item.id ?? item.Id ?? item.inventoryId ?? item.inventory_id ?? item.inventoryLevelId ?? item.inventory_level_id;
+							return {
+								inventory_id: String(rawId || ""),
+								product_id: item.productId ?? item.product_id,
+								product_name: item.productName ?? item.product_name,
+								warehouse_id: item.warehouseId ?? item.warehouse_id,
+								warehouse_name: item.warehouseName ?? item.warehouse_name,
+								quantity: Number(item.quantity ?? 0),
+								capacity: Number(item.capacity ?? 0),
+								created_at: item.createdAt ?? item.created_at,
+								is_deleted: !!item.isArchived,
+								health_status:
+									Number(item.quantity ?? 0) <= 0
+										? "out_of_stock"
+										: Number(item.quantity ?? 0) <= 5
+											? "low_stock"
+											: "in_stock",
+							};
+						}
+					),
 			providesTags: ["Inventory"],
 		}),
 		getWarehouseValuations: builder.query<any[], string | void>({

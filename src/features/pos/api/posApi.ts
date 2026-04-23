@@ -60,14 +60,29 @@ export const posApi = baseApi.injectEndpoints({
 					subtotal: order.subtotal ?? 0,
 					tax: order.tax_amount ?? 0,
 					totalAmount: order.total_amount ?? 0,
-					items: (order.order_items || []).map((item) => ({
-						productId: item.product_id,
-						warehouseId: item.warehouse_id,
-						inventoryId: item.inventory_id,
-						quantity: item.quantity,
-						unitPrice: item.unit_price,
-						totalPrice: item.line_total ?? item.unit_price * item.quantity,
-					})),
+					items: (order.order_items || []).map((item) => {
+						const inventoryId = String(item.inventory_id || "").trim();
+						const normalizedInventoryId = inventoryId.toLowerCase();
+
+						if (
+							!inventoryId ||
+							normalizedInventoryId === "virtual" ||
+							normalizedInventoryId === "00000000-0000-0000-0000-000000000000"
+						) {
+							throw new Error(
+								`Invalid inventory id for product ${item.product_id} in warehouse ${item.warehouse_id}.`,
+							);
+						}
+
+						return {
+							productId: item.product_id,
+							warehouseId: item.warehouse_id,
+							inventoryId,
+							quantity: item.quantity,
+							unitPrice: item.unit_price,
+							totalPrice: item.line_total ?? item.unit_price * item.quantity,
+						};
+					}),
 				},
 			}),
 			invalidatesTags: ["POS", "Inventory"],

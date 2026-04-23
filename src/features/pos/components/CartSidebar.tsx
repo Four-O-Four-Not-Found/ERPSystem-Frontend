@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 
 interface CartItem {
   product_id: number;
-  inventory_id?: number;
-  warehouse_id?: number;
+  inventory_id?: string;
+  warehouse_id?: string | number;
   warehouse_name?: string;
   product_name: string;
   price: number;
@@ -17,8 +17,8 @@ interface CartSidebarProps {
   tax: number;
   deliveryFee?: number;
   taxPercentage: number;
-  onUpdateQuantity: (productId: number, delta: number) => void;
-  onRemoveItem: (productId: number) => void;
+  onUpdateQuantity: (inventoryId: string, delta: number) => void;
+  onRemoveItem: (inventoryId: string) => void;
   onClearCart: () => void;
   onCheckout: () => void;
 }
@@ -65,9 +65,9 @@ export default function CartSidebar({
                             <th className="px-5 py-3 text-[9px] font-black uppercase tracking-widest text-mutedForeground text-center w-[10%]"></th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-border/50">
+                        <tbody className="divide-y divide-border/50">
                         {cart.map((item) => (
-                            <tr key={item.product_id} className="hover:bg-muted/50 transition-colors">
+                            <tr key={item.inventory_id || item.product_id} className="hover:bg-muted/50 transition-colors">
                                 <td className="px-5 py-3">
                                     <div className="text-[10px] font-bold text-foreground uppercase truncate max-w-[120px]">{item.product_name}</div>
                                     <div className="text-[8px] font-black text-mutedForeground uppercase tracking-widest">ID: #{item.product_id}</div>
@@ -90,9 +90,9 @@ export default function CartSidebar({
                                 </td>
                                 <td className="px-5 py-3">
                                     <div className="flex items-center justify-center gap-2">
-                                        <button onClick={() => onUpdateQuantity(item.product_id, -1)} className="text-mutedForeground hover:text-foreground active:scale-90"><Minus size={10} /></button>
+                                        <button onClick={() => item.inventory_id && onUpdateQuantity(item.inventory_id, -1)} className="text-mutedForeground hover:text-foreground active:scale-90"><Minus size={10} /></button>
                                         <span className="text-[10px] font-black text-foreground w-4 text-center">{item.quantity}</span>
-                                        <button onClick={() => onUpdateQuantity(item.product_id, 1)} className="text-mutedForeground hover:text-foreground active:scale-90"><Plus size={10} /></button>
+                                        <button onClick={() => item.inventory_id && onUpdateQuantity(item.inventory_id, 1)} className="text-mutedForeground hover:text-foreground active:scale-90"><Plus size={10} /></button>
                                     </div>
                                 </td>
                                 <td className="px-5 py-3 text-right">
@@ -100,7 +100,7 @@ export default function CartSidebar({
                                 </td>
                                 <td className="px-5 py-4 text-center">
                                     <button 
-                                      onClick={() => onRemoveItem(item.product_id)}
+                                      onClick={() => item.inventory_id && onRemoveItem(item.inventory_id)}
                                       className="text-slate-600 hover:text-rose-500 transition-colors"
                                     >
                                       <Trash2 size={16} />

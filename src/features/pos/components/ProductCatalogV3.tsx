@@ -7,7 +7,7 @@ interface ProductCatalogV3Props {
     products: Product[];
     categories: string[];
     onSelectProduct: (product: Product) => void;
-    productStocks?: Record<number, number>;
+    productStocks?: Record<string, number>;
 }
 
 export const ProductCatalogV3: React.FC<ProductCatalogV3Props> = ({
@@ -62,16 +62,20 @@ export const ProductCatalogV3: React.FC<ProductCatalogV3Props> = ({
                 <S.ProductGrid className="custom-scrollbar">
                     {filteredProducts.map((product) => {
                         const stock = productStocks[product.product_id] ?? 0;
-                        const isOutOfStock = stock <= 0;
+                        const availability = product.availability || "available";
+                        const isUnavailable = availability !== "available";
                         const inventory = product.inventory;
                         
                         return (
                             <S.ProductTile 
                                 key={product.product_id} 
-                                onClick={() => !isOutOfStock && onSelectProduct(product)}
-                                disabled={isOutOfStock}
+                                onClick={() => !isUnavailable && onSelectProduct(product)}
+                                disabled={isUnavailable}
                             >
-                                {isOutOfStock && <S.SoldOutBadge>Out of Stock</S.SoldOutBadge>}
+                                {availability === "out_of_stock" && <S.SoldOutBadge>Out of Stock</S.SoldOutBadge>}
+                                {availability === "unstocked" && <S.SoldOutBadge style={{ background: '#64748b' }}>Unstocked</S.SoldOutBadge>}
+                                {availability === "not_in_warehouse" && <S.SoldOutBadge style={{ background: '#f59e0b' }}>Unavailable Here</S.SoldOutBadge>}
+                                
                                 <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">{product.category}</div>
                                 <S.TileName>{product.product_name}</S.TileName>
                                 <S.TilePrice>PHP {(product.price / 100).toFixed(2)}</S.TilePrice>
@@ -79,9 +83,11 @@ export const ProductCatalogV3: React.FC<ProductCatalogV3Props> = ({
                                     <span className="rounded-full bg-slate-100 px-2 py-1 text-slate-600">
                                         {stock} {product.unit_of_measure}
                                     </span>
-                                    <span className="rounded-full bg-emerald-100 px-2 py-1 text-emerald-700">
-                                        {inventory ? `WH #${inventory.warehouse_id}` : "No inventory linked"}
-                                    </span>
+                                    {inventory && (
+                                        <span className="rounded-full bg-emerald-100 px-2 py-1 text-emerald-700">
+                                            WH #{inventory.warehouse_id}
+                                        </span>
+                                    )}
                                 </div>
                             </S.ProductTile>
                         );
