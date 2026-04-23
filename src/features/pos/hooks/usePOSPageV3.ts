@@ -330,8 +330,10 @@ export function usePOSPageV3() {
 			dispatch(clearCart());
 			setAmountReceived("");
 			setPaymentMethod(null);
+			return result;
 		} catch (err: any) {
 			toast.error(err.data?.message || "Transaction failed");
+			throw err;
 		}
 	};
 

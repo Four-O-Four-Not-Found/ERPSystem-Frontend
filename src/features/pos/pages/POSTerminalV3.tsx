@@ -49,8 +49,12 @@ export default function POSTerminalV3() {
 	const [showOrderTypeModal, setShowOrderTypeModal] = useState(false);
 	const [showDeliveryForm, setShowDeliveryForm] = useState(false);
 	const [showHistoryModal, setShowHistoryModal] = useState(false);
-	const [pendingOrderType, setPendingOrderType] = useState<"instore" | "delivery">("instore");
-	const [deliveryDateTime, setDeliveryDateTime] = useState<Date | null>(new Date());
+	const [pendingOrderType, setPendingOrderType] = useState<
+		"instore" | "delivery"
+	>("instore");
+	const [deliveryDateTime, setDeliveryDateTime] = useState<Date | null>(
+		new Date(),
+	);
 	const [deliveryForm, setDeliveryForm] = useState({
 		order_id: "", // uuid
 		status: 1, // Default to Requested
@@ -67,15 +71,22 @@ export default function POSTerminalV3() {
 	const [showInsertSearch, setShowInsertSearch] = useState(false);
 	const [insertQuery, setInsertQuery] = useState("");
 	const { data: hotspotsData } = useGetDeliveryHotspotsQuery();
-	const { data: staffData } = useGetStaffQuery({ pageNumber: 1, pageSize: 100 });
+	const { data: staffData } = useGetStaffQuery({
+		pageNumber: 1,
+		pageSize: 100,
+	});
 
 	const drivers = useMemo(
 		() =>
 			(staffData?.data || [])
-				.filter((s: any) => s.staff_type === "driver" || s.staff_type === "logistics")
+				.filter(
+					(s: any) => s.staff_type === "driver" || s.staff_type === "logistics",
+				)
 				.map((s: any) => ({
 					staff_id: s.staff_id,
-					name: `${s.firstname || s.information?.firstname || ""} ${s.lastname || s.information?.lastname || ""}`.trim() || s.staff_id,
+					name:
+						`${s.firstname || s.information?.firstname || ""} ${s.lastname || s.information?.lastname || ""}`.trim() ||
+						s.staff_id,
 				})),
 		[staffData],
 	);
@@ -84,7 +95,12 @@ export default function POSTerminalV3() {
 		setSelectedProduct(product);
 	};
 
-	const handleQuantityConfirm = (product: Product, quantity: number, warehouseId: string, warehouseName: string) => {
+	const handleQuantityConfirm = (
+		product: Product,
+		quantity: number,
+		warehouseId: string,
+		warehouseName: string,
+	) => {
 		handleAddToCart(product, quantity, warehouseId, warehouseName);
 		setSelectedProduct(null);
 	};
@@ -95,23 +111,41 @@ export default function POSTerminalV3() {
 		}
 	};
 
-	const handlePaymentFinalize = () => {
-		handleFinalizeOrder(
-			user?.staff_id || "SYSTEM",
-			pendingOrderType === "delivery"
-				? {
-						...deliveryForm,
-						order_type: "delivery",
-						preferred_time: deliveryDateTime?.toISOString(),
-						// Backward compatibility for old labels if needed, or update hook
-						recipient: "Delivery Service", 
-						phone: "N/A",
-						location: deliveryForm.address,
-						driver: deliveryForm.driver_id,
-				  }
-				: { order_type: "instore", warehouse_id: selectedWarehouseId },
-		);
-		setShowPaymentModal(false);
+	const handlePaymentFinalize = async () => {
+		try {
+			const result = await handleFinalizeOrder(
+				user?.staff_id || "SYSTEM",
+				pendingOrderType === "delivery"
+					? {
+							...deliveryForm,
+							order_type: "delivery",
+							preferred_time: deliveryDateTime?.toISOString(),
+							recipient: "Delivery Service",
+							phone: "N/A",
+							location: deliveryForm.address,
+							driver: deliveryForm.driver_id,
+						}
+					: { order_type: "instore", warehouse_id: selectedWarehouseId },
+			);
+
+			if (result) {
+				// Normalize items for printing
+				const printData = {
+					...result,
+					items: (result.order_items || []).map((item: any) => ({
+						product_name: item.product_name || `Product #${item.product_id}`,
+						quantity: item.quantity,
+						price: item.unit_price,
+					})),
+					isAutoPrint: true,
+				};
+				executePrint(printData);
+			}
+		} catch (err) {
+			console.error("Order finalization failed:", err);
+		} finally {
+			setShowPaymentModal(false);
+		}
 	};
 
 	const handleOrderTypeSelect = (type: "instore" | "delivery") => {
@@ -157,17 +191,23 @@ export default function POSTerminalV3() {
 	const filteredInsertItems = useMemo(() => {
 		if (!insertQuery) return [];
 		return products
-			.filter((p) => p.product_name.toLowerCase().includes(insertQuery.toLowerCase()))
+			.filter((p) =>
+				p.product_name.toLowerCase().includes(insertQuery.toLowerCase()),
+			)
 			.slice(0, 10);
 	}, [insertQuery, products]);
 
 	const handleInsertItem = (product: Product) => {
 		if (!editReceiptData) return;
-		const existing = editReceiptData.items.find((i: any) => i.product_id === product.product_id);
+		const existing = editReceiptData.items.find(
+			(i: any) => i.product_id === product.product_id,
+		);
 		const nextItems = existing
 			? editReceiptData.items.map((i: any) =>
-					i.product_id === product.product_id ? { ...i, quantity: i.quantity + 1 } : i,
-			  )
+					i.product_id === product.product_id
+						? { ...i, quantity: i.quantity + 1 }
+						: i,
+				)
 			: [
 					...editReceiptData.items,
 					{
@@ -176,39 +216,34 @@ export default function POSTerminalV3() {
 						price: product.price,
 						quantity: 1,
 					},
-			  ];
+				];
 
 		setEditReceiptData({ ...editReceiptData, items: nextItems });
 		setShowInsertSearch(false);
 		setInsertQuery("");
 	};
 
-	const handlePrintReceipt = () => {
-		if (!editReceiptData) {
-			toast.error("Select a receipt first");
-			return;
-		}
-
-		const subtotalAmount = editReceiptData.items.reduce(
+	const executePrint = (data: any) => {
+		const subtotalAmount = data.items.reduce(
 			(sum: number, item: any) => sum + item.price * item.quantity,
 			0,
 		);
 		const taxAmount = Math.round(subtotalAmount * (taxPercentage / 100));
-		const totalAmount = subtotalAmount + taxAmount + (editReceiptData.delivery_fee || 0);
+		const totalAmount = subtotalAmount + taxAmount + (data.delivery_fee || 0);
 
-		const printWindow = window.open("", "_blank", "width=420,height=720");
+		const printWindow = window.open("", "_blank", "width=400,height=600");
 		if (!printWindow) {
 			toast.error("Unable to open print window");
 			return;
 		}
 
-		const rows = editReceiptData.items
+		const rows = data.items
 			.map(
 				(item: any) => `
 					<tr>
-						<td>${item.product_name}</td>
-						<td style="text-align:center;">${item.quantity}</td>
-						<td style="text-align:right;">PHP ${((item.price * item.quantity) / 100).toFixed(2)}</td>
+						<td style="padding: 4px 0;">${item.product_name}</td>
+						<td style="text-align:center; padding: 4px 0;">${item.quantity}</td>
+						<td style="text-align:right; padding: 4px 0;">${((item.price * item.quantity) / 100).toFixed(2)}</td>
 					</tr>`,
 			)
 			.join("");
@@ -216,44 +251,79 @@ export default function POSTerminalV3() {
 		printWindow.document.write(`
 			<html>
 				<head>
-					<title>Void Receipt ${editReceiptData.id}</title>
+					<title>Receipt ${data.id || data.order_id}</title>
 					<style>
-						body { font-family: Arial, sans-serif; padding: 24px; color: #081120; }
-						h1, h2, p { margin: 0; }
-						.header { margin-bottom: 20px; }
-						.badge { display:inline-block; margin-top:8px; padding:6px 10px; background:#081120; color:#fff; font-size:12px; font-weight:700; }
-						table { width: 100%; border-collapse: collapse; margin: 20px 0; }
-						td, th { padding: 8px 0; border-bottom: 1px solid #dbe4ef; font-size: 12px; }
-						.summary div { display:flex; justify-content:space-between; margin-top:8px; font-size:12px; }
-						.total { font-weight:700; font-size:16px; margin-top:12px; }
+						@page { size: 80mm auto; margin: 0; }
+						body { 
+							width: 72mm; 
+							margin: 0 auto; 
+							font-family: 'Courier New', Courier, monospace; 
+							padding: 4mm 0;
+							color: #000;
+							font-size: 11px;
+							line-height: 1.2;
+						}
+						.center { text-align: center; }
+						.header { margin-bottom: 15px; border-bottom: 1px dashed #000; padding-bottom: 10px; }
+						.header h1 { font-size: 18px; margin: 0 0 5px 0; text-transform: uppercase; }
+						.header p { margin: 2px 0; font-size: 10px; }
+						table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+						th { border-bottom: 1px solid #000; padding: 5px 0; font-size: 10px; text-align: left; }
+						.footer { margin-top: 15px; border-top: 1px dashed #000; padding-top: 10px; font-size: 10px; }
+						.summary { margin-top: 10px; }
+						.summary div { display: flex; justify-content: space-between; margin-bottom: 3px; }
+						.total { font-size: 14px; font-weight: bold; margin-top: 5px; border-top: 1px double #000; padding-top: 5px; }
+						.badge { display: block; margin: 10px auto; padding: 4px; border: 1px solid #000; font-weight: bold; font-size: 10px; }
 					</style>
 				</head>
 				<body>
-					<div class="header">
-						<h1>WareSense POS</h1>
-						<p>Receipt No. ${editReceiptData.id}</p>
-						<p>Cashier: ${editReceiptData.cashier_id}</p>
-						<p>Date: ${new Date(editReceiptData.created_at).toLocaleString()}</p>
-						<div class="badge">VOID / REPRINT COPY</div>
+					<div class="header center">
+						<h1>WareSense</h1>
+						<p>INVENTORY & POS SYSTEM</p>
+						<p>${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}</p>
+						<p>Receipt No: ${data.id || data.order_id}</p>
+						<p>Cashier: ${data.cashier_id || user?.staff_id || "SYSTEM"}</p>
+						${data.isAutoPrint ? "" : '<div class="badge">REPRINT COPY</div>'}
 					</div>
 					<table>
 						<thead>
-							<tr><th style="text-align:left;">Item</th><th>Qty</th><th style="text-align:right;">Amount</th></tr>
+							<tr>
+								<th style="width: 50%;">ITEM</th>
+								<th style="width: 15%; text-align: center;">QTY</th>
+								<th style="width: 35%; text-align: right;">AMT</th>
+							</tr>
 						</thead>
 						<tbody>${rows}</tbody>
 					</table>
 					<div class="summary">
 						<div><span>Subtotal</span><span>PHP ${(subtotalAmount / 100).toFixed(2)}</span></div>
-						<div><span>Tax</span><span>PHP ${(taxAmount / 100).toFixed(2)}</span></div>
-						<div><span>Delivery Fee</span><span>PHP ${((editReceiptData.delivery_fee || 0) / 100).toFixed(2)}</span></div>
-						<div class="total"><span>Total</span><span>PHP ${(totalAmount / 100).toFixed(2)}</span></div>
+						<div><span>Tax (${taxPercentage}%)</span><span>PHP ${(taxAmount / 100).toFixed(2)}</span></div>
+						${data.delivery_fee ? `<div><span>Delivery Fee</span><span>PHP ${(data.delivery_fee / 100).toFixed(2)}</span></div>` : ""}
+						<div class="total"><span>TOTAL</span><span>PHP ${(totalAmount / 100).toFixed(2)}</span></div>
 					</div>
+					<div class="footer center">
+						<p>Thank you for shopping with us!</p>
+						<p>Please keep this receipt for your records.</p>
+					</div>
+					<script>
+						window.onload = function() {
+							window.print();
+							// Optional: window.close(); // Automatically close after printing dialog starts
+						};
+					</script>
 				</body>
 			</html>
 		`);
 		printWindow.document.close();
 		printWindow.focus();
-		printWindow.print();
+	};
+
+	const handlePrintReceipt = () => {
+		if (!editReceiptData) {
+			toast.error("Select a receipt first");
+			return;
+		}
+		executePrint(editReceiptData);
 	};
 
 	const handleVoidAndClose = async () => {
@@ -289,7 +359,10 @@ export default function POSTerminalV3() {
 					>
 						<option value="">Select warehouse</option>
 						{warehouses.map((warehouse: any) => (
-							<option key={warehouse.warehouse_id} value={warehouse.warehouse_id}>
+							<option
+								key={warehouse.warehouse_id}
+								value={warehouse.warehouse_id}
+							>
 								{warehouse.warehouse_name}
 							</option>
 						))}
@@ -325,7 +398,12 @@ export default function POSTerminalV3() {
 				{/* Modals */}
 				<QuantityModalV3
 					product={selectedProduct}
-					defaultWarehouseId={selectedWarehouseId || (warehouses[0]?.warehouse_id ? String(warehouses[0].warehouse_id) : undefined)}
+					defaultWarehouseId={
+						selectedWarehouseId ||
+						(warehouses[0]?.warehouse_id
+							? String(warehouses[0].warehouse_id)
+							: undefined)
+					}
 					onConfirm={handleQuantityConfirm}
 					onClose={() => setSelectedProduct(null)}
 				/>
@@ -333,7 +411,12 @@ export default function POSTerminalV3() {
 				<PaymentModalV3
 					isOpen={showPaymentModal}
 					onClose={() => setShowPaymentModal(false)}
-					total={total + (pendingOrderType === "delivery" ? deliveryForm.delivery_fee || 0 : 0)}
+					total={
+						total +
+						(pendingOrderType === "delivery"
+							? deliveryForm.delivery_fee || 0
+							: 0)
+					}
 					onFinalize={handlePaymentFinalize}
 				/>
 

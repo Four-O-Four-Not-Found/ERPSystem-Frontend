@@ -30,6 +30,8 @@ type DriverDeliveryItem = {
 	status: string;
 	rawStatus: string;
 	deliveryDate: Date;
+	latitude?: number;
+	longitude?: number;
 };
 
 type DriverTab = "today" | "next";
@@ -84,6 +86,8 @@ function mapDeliveryToItem(delivery: DeliveryTicket): DriverDeliveryItem {
 		status: formatStatus(delivery.delivery_status),
 		rawStatus: delivery.delivery_status,
 		deliveryDate: getScheduleDate(delivery),
+		latitude: delivery.latitude,
+		longitude: delivery.longitude,
 	};
 }
 
@@ -155,7 +159,8 @@ export default function PendingDeliveriesPage() {
 		};
 	}, [deliveriesRaw, user?.staff_id]);
 
-	const deliveries = activeTab === "today" ? todayDeliveries : nextDayDeliveries;
+	const deliveries =
+		activeTab === "today" ? todayDeliveries : nextDayDeliveries;
 
 	const topMetrics = [
 		{
@@ -201,7 +206,9 @@ export default function PendingDeliveriesPage() {
 	return (
 		<div
 			className="min-h-full bg-[linear-gradient(180deg,#ffffff_0%,#f3f3f3_52%,#fafafa_100%)] px-3 py-4 sm:px-5 sm:py-5 lg:px-6"
-			style={{ fontFamily: '"Poppins", "Inter", ui-sans-serif, system-ui, sans-serif' }}
+			style={{
+				fontFamily: '"Poppins", "Inter", ui-sans-serif, system-ui, sans-serif',
+			}}
 		>
 			<div className="mx-auto max-w-6xl space-y-4">
 				<section className="grid gap-3 md:grid-cols-3">
@@ -323,21 +330,37 @@ export default function PendingDeliveriesPage() {
 											<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
 												<div className="rounded-xl bg-[#f4f4f4] px-3 py-2.5">
 													<div className="flex items-start gap-3">
-														<MapPinned size={16} className="mt-0.5 shrink-0 text-black" />
+														<MapPinned
+															size={16}
+															className="mt-0.5 shrink-0 text-black"
+														/>
 														<div>
 															<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
 																Drop Location
 															</div>
-															<div className="mt-1 text-sm font-semibold text-slate-900">
+															<a
+																href={
+																	delivery.latitude && delivery.longitude
+																		? `https://www.google.com/maps/dir/?api=1&destination=${delivery.latitude},${delivery.longitude}`
+																		: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(delivery.location)}`
+																}
+																target="_blank"
+																rel="noopener noreferrer"
+																className="mt-1 block text-sm font-semibold text-blue-600 hover:text-blue-800 hover:underline transition-colors"
+																title="Open in Google Maps for directions"
+															>
 																{delivery.location}
-															</div>
+															</a>
 														</div>
 													</div>
 												</div>
 
 												<div className="rounded-xl bg-[#f4f4f4] px-3 py-2.5">
 													<div className="flex items-start gap-3">
-														<Clock3 size={16} className="mt-0.5 shrink-0 text-black" />
+														<Clock3
+															size={16}
+															className="mt-0.5 shrink-0 text-black"
+														/>
 														<div>
 															<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
 																Time Window
@@ -351,7 +374,10 @@ export default function PendingDeliveriesPage() {
 
 												<div className="rounded-xl bg-[#f4f4f4] px-3 py-2.5">
 													<div className="flex items-start gap-3">
-														<Phone size={16} className="mt-0.5 shrink-0 text-black" />
+														<Phone
+															size={16}
+															className="mt-0.5 shrink-0 text-black"
+														/>
 														<div>
 															<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
 																Receiver
@@ -365,7 +391,10 @@ export default function PendingDeliveriesPage() {
 
 												<div className="rounded-xl bg-[#f4f4f4] px-3 py-2.5">
 													<div className="flex items-start gap-3">
-														<Truck size={16} className="mt-0.5 shrink-0 text-black" />
+														<Truck
+															size={16}
+															className="mt-0.5 shrink-0 text-black"
+														/>
 														<div>
 															<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
 																Load Metric
@@ -387,14 +416,19 @@ export default function PendingDeliveriesPage() {
 												Actions
 											</div>
 											<div className="mt-2 text-sm font-medium text-slate-500">
-												Update this delivery after confirming the actual route outcome.
+												Update this delivery after confirming the actual route
+												outcome.
 											</div>
 
 											<div className="mt-3 space-y-2">
 												<button
 													type="button"
 													onClick={() =>
-														handleAction(activeTab, delivery.orderId, "Delivered")
+														handleAction(
+															activeTab,
+															delivery.orderId,
+															"Delivered",
+														)
 													}
 													className="flex w-full items-center justify-center gap-2 rounded-xl bg-black px-4 py-2.5 text-sm font-semibold uppercase tracking-[0.14em] text-white"
 												>
@@ -455,7 +489,9 @@ export default function PendingDeliveriesPage() {
 								onClick={() => void confirmAction()}
 								className="flex items-center justify-center gap-2 rounded-xl bg-black px-4 py-2.5 text-sm font-semibold uppercase tracking-[0.14em] text-white disabled:opacity-60"
 							>
-								{isUpdatingStatus && <Loader2 size={16} className="animate-spin" />}
+								{isUpdatingStatus && (
+									<Loader2 size={16} className="animate-spin" />
+								)}
 								Confirm
 							</button>
 						</div>
