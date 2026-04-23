@@ -310,7 +310,12 @@ export const inventoryApi = baseApi.injectEndpoints({
 							requested_by:
 								request.requested_by_username ??
 								request.requestedByName ??
+								request.RequestedByName ??
 								"Unknown",
+							supplier: {
+								supplier_id: String(request.supplier_id || request.supplierId || request.SupplierId || ""),
+								supplier_name: String(request.supplier_name || request.supplierName || request.SupplierName || "Unknown Supplier"),
+							},
 							status: (String(request.status || "").toLowerCase() ===
 								"approved" ||
 							String(request.status || "").toLowerCase() === "rejected"
@@ -327,23 +332,22 @@ export const inventoryApi = baseApi.injectEndpoints({
 							is_deleted: !!(request.is_archived || request.isArchived),
 							deleted_at: null,
 							deleted_by: null,
-							product:
-								request.product_name || request.productName
-									? {
-											product_id: request.product_id || request.productId,
-											product_name: request.product_name || request.productName,
-											category: "",
-											unit_of_measure: "piece",
-											weight_kg: 0,
-											price: 0,
-											cost_price: Number(request.cost_price ?? 0),
-											description: request.description ?? "",
-											added_by: "",
-											supplier_id: request.supplier_id || request.supplierId,
-											status: "approved",
-											is_deleted: !!(request.is_archived || request.isArchived),
-										}
-									: undefined,
+							product: (request.product_name || request.productName || request.ProductName)
+										? {
+												product_id: String(request.product_id || request.productId || request.ProductId || ""),
+												product_name: String(request.product_name || request.productName || request.ProductName || "Unknown Product"),
+												category: String(request.category || request.Category || ""),
+												unit_of_measure: String(request.unit_of_measure || request.unitOfMeasure || request.UnitOfMeasure || "piece"),
+												weight_kg: 0,
+												price: Number(request.price || request.Price || 0),
+												cost_price: Number(request.cost_price || request.costPrice || request.CostPrice || 0),
+												description: String(request.description || request.Description || ""),
+												added_by: "",
+												supplier_id: request.supplier_id || request.supplierId || request.SupplierId || null,
+												status: "approved",
+												is_deleted: false,
+											}
+										: undefined,
 							warehouse_name:
 								(request.warehouse_name || request.warehouseName) ??
 								"Unknown Warehouse",
@@ -496,12 +500,16 @@ export const inventoryApi = baseApi.injectEndpoints({
 							item.inventory_level_id;
 						return {
 							inventory_id: String(rawId || ""),
-							product_id: item.productId ?? item.product_id,
-							product_name: item.productName ?? item.product_name,
-							warehouse_id: item.warehouseId ?? item.warehouse_id,
-							warehouse_name: item.warehouseName ?? item.warehouse_name,
-							quantity: Number(item.quantity ?? 0),
-							capacity: Number(item.capacity ?? 0),
+							product_id: item.productId || item.product_id || item.ProductId || "",
+							product_name: item.productName || item.product_name || item.ProductName || "Unknown Product",
+							warehouse_id: item.warehouseId || item.warehouse_id || item.WarehouseId || "",
+							warehouse_name: item.warehouseName || item.warehouse_name || item.WarehouseName || "Unknown Warehouse",
+							quantity: Number(item.quantity ?? item.Quantity ?? 0),
+							capacity: Number(item.capacity ?? item.Capacity ?? 100),
+							location_aisle: item.locationAisle || item.location_aisle || item.LocationAisle || "Main",
+							stock_minimum: Number(item.stockMinimum ?? item.stock_minimum ?? item.StockMinimum ?? 5),
+							supplier_name: item.supplier_name || item.supplierName || item.SupplierName || "Unknown Supplier",
+							last_updated: item.updated_at || item.updatedAt || item.UpdatedAt || new Date().toISOString(),
 							created_at: item.createdAt ?? item.created_at,
 							is_deleted: !!item.isArchived,
 							health_status:

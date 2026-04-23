@@ -15,7 +15,7 @@ export function useSuppliersPage() {
     const purchaseOrdersData = allPOsData || [];
     const performanceList: any[] = [];
 
-    const [selectedSupplierId, setSelectedSupplierId] = useState<number | null>(null);
+    const [selectedSupplierId, setSelectedSupplierId] = useState<string | null>(null);
     const [searchQuery, setSearchQuery] = useState("");
 
     const [createSupplier] = useCreateSupplierMutation();
@@ -88,7 +88,7 @@ export function useSuppliersPage() {
     }, [searchQuery, suppliers]);
 
     const selectedSupplier = useMemo(() => 
-        suppliers.find((s: Supplier) => s.supplier_id === selectedSupplierId) ?? null
+        suppliers.find((s: Supplier) => String(s.supplier_id) === String(selectedSupplierId)) ?? null
     , [selectedSupplierId, suppliers]);
 
     const selectedPerformance = useMemo(() => 
@@ -96,11 +96,11 @@ export function useSuppliersPage() {
     , [selectedSupplierId, performanceList]);
 
     const linkedProductsCount = useMemo(() => 
-        products.filter((p: any) => p.supplier_id === selectedSupplierId).length
+        products.filter((p: any) => String(p.supplier_id) === String(selectedSupplierId)).length
     , [selectedSupplierId, products]);
 
     const supplierPurchaseOrders = useMemo(() => 
-        purchaseOrdersData.filter((po: any) => po.supplier_id === selectedSupplierId)
+        purchaseOrdersData.filter((po: any) => String(po.supplier_id) === String(selectedSupplierId))
     , [selectedSupplierId, purchaseOrdersData]);
 
     return {
@@ -115,7 +115,7 @@ export function useSuppliersPage() {
         setSelectedSupplierId,
         searchQuery,
         setSearchQuery,
-        getLeadTime: (id: number) => performanceList.find((p: any) => p.supplier_id === id)?.avg_delivery_days ?? 0,
+        getLeadTime: (id: string) => performanceList.find((p: any) => p.supplier_id === id)?.avg_delivery_days ?? 0,
         loading: suppliersLoading || posLoading,
         isSupplierModalOpen,
         setIsSupplierModalOpen,
@@ -123,6 +123,7 @@ export function useSuppliersPage() {
         setSupplierForm,
         handleSaveSupplier,
         openAddModal,
-        openEditModal
+        openEditModal,
+        suppliersList: suppliers, // Pass the raw list for hydration
     };
 }

@@ -44,6 +44,7 @@ export default function ProcurementPage() {
 		handleSaveSupplier,
 		openAddModal,
 		openEditModal,
+		suppliersList,
 	} = useSuppliersPage();
 
 	const [activeTab, setActiveTab] = useState("overview");
@@ -132,12 +133,12 @@ export default function ProcurementPage() {
 				<SupplierTable
 					suppliers={suppliers}
 					selectedId={selectedSupplierId}
-					onSelect={(id: number) => {
+					onSelect={(id: string) => {
 						setSelectedSupplierId(id);
 						setIsDetailDrawerOpen(true);
 					}}
 					onViewDetails={(s: any) => {
-						setSelectedSupplierId(s.supplier_id);
+						setSelectedSupplierId(String(s.supplier_id));
 						setIsDetailDrawerOpen(true);
 					}}
 					searchQuery={searchQuery}
@@ -153,14 +154,24 @@ export default function ProcurementPage() {
 			icon: ClipboardList,
 			content: (
 				<POKanbanBoard
-					orders={allPurchaseOrders.map((o: any) => ({
-						...o,
-						id: o.po_id,
-						supplier_name: o.supplier?.supplier_name || "Unknown Vendor",
-						total_amount: Number(o.total_amount || 0),
-						date: o.created_at || new Date().toISOString(),
-						item_count: (o.order_items || []).length,
-					}))}
+					orders={allPurchaseOrders.map((o: any) => {
+						const sid = o.supplier_id || o.supplierId || o.SupplierId;
+						const supplier = suppliersList.find(
+							(s: any) => String(s.supplier_id) === String(sid),
+						);
+						return {
+							...o,
+							id: o.po_id,
+							supplier_name:
+								supplier?.supplier_name ||
+								o.supplier?.supplier_name ||
+								o.supplier_name ||
+								"Unknown Vendor",
+							total_amount: Number(o.total_amount || 0),
+							date: o.created_at || new Date().toISOString(),
+							item_count: (o.order_items || []).length,
+						};
+					})}
 					onOrderClick={(id) => setSelectedPOId(id)}
 				/>
 			),

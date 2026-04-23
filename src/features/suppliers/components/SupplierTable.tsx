@@ -7,8 +7,8 @@ import * as B from "../../../core/styles/BaseComponents.styles";
 
 interface SupplierTableProps {
   suppliers: Supplier[];
-  selectedId: number | null;
-  onSelect: (id: number) => void;
+  selectedId: string | null;
+  onSelect: (id: string) => void;
   onViewDetails: (supplier: Supplier) => void;
   searchQuery: string;
   onSearchChange: (val: string) => void;

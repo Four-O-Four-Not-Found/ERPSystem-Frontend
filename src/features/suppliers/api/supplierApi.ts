@@ -44,7 +44,7 @@ export const supplierApi = baseApi.injectEndpoints({
 						]
 					: [{ type: "Suppliers", id: "LIST" }],
 		}),
-		getSupplierById: builder.query<Supplier, number>({
+		getSupplierById: builder.query<Supplier, string | number>({
 			query: (id) => `suppliers/${id}`,
 			transformResponse: (supplier: any) => ({
 				supplier_id: String(supplier.id),
@@ -91,61 +91,96 @@ export const supplierApi = baseApi.injectEndpoints({
 					po_id: String(po.po_id || po.id),
 					supplier_id: String((po.supplier_id || po.supplierId) ?? ""),
 					ordered_by: "",
-					destination_warehouse_id: String((po.warehouse_id || po.warehouseId) ?? ""),
+					destination_warehouse_id: String(
+						(po.warehouse_id || po.warehouseId) ?? "",
+					),
 					status: String(po.status || "").toLowerCase() as PurchaseOrderStatus,
 					total_amount: Number(
-						(po.actual_quantity_received ?? po.actualQuantityReceived) ?? 
-						(po.requested_quantity ?? po.requestedQuantity) ?? 0,
+						po.actual_quantity_received ??
+							po.actualQuantityReceived ??
+							po.requested_quantity ??
+							po.requestedQuantity ??
+							0,
 					),
-					requested_quantity: Number((po.requested_quantity ?? po.requestedQuantity) ?? 0),
-					actual_quantity_received: (po.actual_quantity_received ?? po.actualQuantityReceived) ?? null,
+					requested_quantity: Number(
+						po.requested_quantity ?? po.requestedQuantity ?? 0,
+					),
+					actual_quantity_received:
+						po.actual_quantity_received ?? po.actualQuantityReceived ?? null,
 					created_at: po.created_at || po.createdAt,
 					updated_at: po.created_at || po.createdAt,
 					received_at:
 						String(po.status || "").toLowerCase() === "received"
-							? (po.created_at || po.createdAt)
+							? po.created_at || po.createdAt
 							: undefined,
 					is_deleted: !!(po.is_archived || po.isArchived),
-					order_items: (po.requested_quantity || po.requestedQuantity)
-						? [
-								{
-									item_id: 0,
-									po_id: String(po.po_id || po.id),
-									product_id: String((po.product_id || po.productId) ?? ""),
-									quantity: Number(po.requested_quantity ?? po.requestedQuantity),
-									unit_cost: 0, 
-									total_cost: 0,
-									product: (po.product_name || po.productName)
-										? {
-												product_id: String((po.product_id || po.productId) ?? ""),
-												product_name: String(po.product_name || po.productName),
-												category: "",
-												unit_of_measure: "piece",
-												weight_kg: 0,
-												price: 0,
-												cost_price: 0,
-												description: "",
-												added_by: "",
-												supplier_id: null,
-												status: "approved",
-												is_deleted: false,
-											}
-										: undefined,
-								},
-							]
-						: [],
+					order_items:
+						po.requested_quantity || po.requestedQuantity
+							? [
+									{
+										item_id: 0,
+										po_id: String(po.po_id || po.id),
+										product_id: String((po.product_id || po.productId) ?? ""),
+										quantity: Number(
+											po.requested_quantity ?? po.requestedQuantity,
+										),
+										unit_cost: 0,
+										total_cost: 0,
+										product:
+											po.product_name || po.productName
+												? {
+														product_id: String(
+															(po.product_id || po.productId) ?? "",
+														),
+														product_name: String(
+															po.product_name || po.productName,
+														),
+														category: "",
+														unit_of_measure: "piece",
+														weight_kg: 0,
+														price: 0,
+														cost_price: 0,
+														description: "",
+														added_by: "",
+														supplier_id: null,
+														status: "approved",
+														is_deleted: false,
+													}
+												: undefined,
+									},
+								]
+							: [],
 					supplier: {
-						supplier_id: String((po.supplier_id || po.supplierId) ?? ""),
-						supplier_name: String((po.supplier_name || po.supplierName) ?? "Unknown Supplier"),
+						supplier_id: String(
+							po.supplier_id || po.supplierId || po.SupplierId || "",
+						),
+						supplier_name: String(
+							po.supplier_name ||
+								po.supplierName ||
+								po.SupplierName ||
+								"Unknown Supplier",
+						),
 						contact_person: "",
 						phone_number: "",
 						email: "",
 						status: "active",
 					},
 					destination_warehouse: {
-						warehouse_id: String((po.warehouse_id || po.warehouseId) ?? ""),
-						warehouse_name: String((po.warehouse_name || po.warehouseName) ?? "Unknown Warehouse"),
-						location_address: String((po.warehouse_name || po.warehouseName) ?? "Unknown Warehouse"),
+						warehouse_id: String(
+							po.warehouse_id || po.warehouseId || po.WarehouseId || "",
+						),
+						warehouse_name: String(
+							po.warehouse_name ||
+								po.warehouseName ||
+								po.WarehouseName ||
+								"Unknown Warehouse",
+						),
+						location_address: String(
+							po.warehouse_name ||
+								po.warehouseName ||
+								po.WarehouseName ||
+								"Unknown Warehouse",
+						),
 						manager_id: null,
 						is_active: true,
 					},
@@ -158,61 +193,96 @@ export const supplierApi = baseApi.injectEndpoints({
 				po_id: String(po.po_id || po.id),
 				supplier_id: String((po.supplier_id || po.supplierId) ?? ""),
 				ordered_by: "",
-				destination_warehouse_id: String((po.warehouse_id || po.warehouseId) ?? ""),
+				destination_warehouse_id: String(
+					(po.warehouse_id || po.warehouseId) ?? "",
+				),
 				status: String(po.status || "").toLowerCase() as PurchaseOrderStatus,
 				total_amount: Number(
-					(po.actual_quantity_received ?? po.actualQuantityReceived) ?? 
-					(po.requested_quantity ?? po.requestedQuantity) ?? 0,
+					po.actual_quantity_received ??
+						po.actualQuantityReceived ??
+						po.requested_quantity ??
+						po.requestedQuantity ??
+						0,
 				),
-				requested_quantity: Number((po.requested_quantity ?? po.requestedQuantity) ?? 0),
-				actual_quantity_received: (po.actual_quantity_received ?? po.actualQuantityReceived) ?? null,
+				requested_quantity: Number(
+					po.requested_quantity ?? po.requestedQuantity ?? 0,
+				),
+				actual_quantity_received:
+					po.actual_quantity_received ?? po.actualQuantityReceived ?? null,
 				created_at: po.created_at || po.createdAt,
 				updated_at: po.created_at || po.createdAt,
 				received_at:
 					String(po.status || "").toLowerCase() === "received"
-						? (po.created_at || po.createdAt)
+						? po.created_at || po.createdAt
 						: undefined,
 				is_deleted: !!(po.is_archived || po.isArchived),
-				order_items: (po.requested_quantity || po.requestedQuantity)
-					? [
-							{
-								item_id: 0,
-								po_id: String(po.po_id || po.id),
-								product_id: String((po.product_id || po.productId) ?? ""),
-								quantity: Number(po.requested_quantity ?? po.requestedQuantity),
-								unit_cost: 0,
-								total_cost: 0,
-								product: (po.product_name || po.productName)
-									? {
-											product_id: String((po.product_id || po.productId) ?? ""),
-											product_name: String(po.product_name || po.productName),
-											category: "",
-											unit_of_measure: "piece",
-											weight_kg: 0,
-											price: 0,
-											cost_price: 0,
-											description: "",
-											added_by: "",
-											supplier_id: null,
-											status: "approved",
-											is_deleted: false,
-										}
-									: undefined,
-							},
-						]
-					: [],
+				order_items:
+					po.requested_quantity || po.requestedQuantity
+						? [
+								{
+									item_id: 0,
+									po_id: String(po.po_id || po.id),
+									product_id: String((po.product_id || po.productId) ?? ""),
+									quantity: Number(
+										po.requested_quantity ?? po.requestedQuantity,
+									),
+									unit_cost: 0,
+									total_cost: 0,
+									product:
+										po.product_name || po.productName
+											? {
+													product_id: String(
+														(po.product_id || po.productId) ?? "",
+													),
+													product_name: String(
+														po.product_name || po.productName,
+													),
+													category: "",
+													unit_of_measure: "piece",
+													weight_kg: 0,
+													price: 0,
+													cost_price: 0,
+													description: "",
+													added_by: "",
+													supplier_id: null,
+													status: "approved",
+													is_deleted: false,
+												}
+											: undefined,
+								},
+							]
+						: [],
 				supplier: {
-					supplier_id: String((po.supplier_id || po.supplierId) ?? ""),
-					supplier_name: String((po.supplier_name || po.supplierName) ?? "Unknown Supplier"),
+					supplier_id: String(
+						po.supplier_id || po.supplierId || po.SupplierId || "",
+					),
+					supplier_name: String(
+						po.supplier_name ||
+							po.supplierName ||
+							po.SupplierName ||
+							"Unknown Supplier",
+					),
 					contact_person: "",
 					phone_number: "",
 					email: "",
 					status: "active",
 				},
 				destination_warehouse: {
-					warehouse_id: String((po.warehouse_id || po.warehouseId) ?? ""),
-					warehouse_name: String((po.warehouse_name || po.warehouseName) ?? "Unknown Warehouse"),
-					location_address: String((po.warehouse_name || po.warehouseName) ?? "Unknown Warehouse"),
+					warehouse_id: String(
+						po.warehouse_id || po.warehouseId || po.WarehouseId || "",
+					),
+					warehouse_name: String(
+						po.warehouse_name ||
+							po.warehouseName ||
+							po.WarehouseName ||
+							"Unknown Warehouse",
+					),
+					location_address: String(
+						po.warehouse_name ||
+							po.warehouseName ||
+							po.WarehouseName ||
+							"Unknown Warehouse",
+					),
 					manager_id: null,
 					is_active: true,
 				},
@@ -235,13 +305,13 @@ export const supplierApi = baseApi.injectEndpoints({
 		}),
 		updateSupplier: builder.mutation<
 			void,
-			{ id: number; supplier: Partial<Supplier> }
+			{ id: string | number; supplier: Partial<Supplier> }
 		>({
 			query: ({
 				id,
 				supplier,
 			}: {
-				id: number;
+				id: string | number;
 				supplier: Partial<Supplier>;
 			}) => ({
 				url: `suppliers/${id}`,
