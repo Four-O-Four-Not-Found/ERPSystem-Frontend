@@ -75,12 +75,8 @@ export default function AdminInventoryCheckPage() {
 	];
 
 	const floorProducts = products.map((product) => {
-		const totalStocks =
-			product.inventory_levels?.reduce(
-				(sum, level) => sum + level.quantity,
-				0,
-			) || 0;
-		const minimumStock = product.inventory_levels?.[0]?.stock_minimum || 5;
+		const totalStocks = Number(product.inventory?.quantity ?? 0);
+		const minimumStock = Number(product.inventory?.stock_minimum ?? 5);
 		const status: ProductStatus =
 			totalStocks === 0
 				? "out"

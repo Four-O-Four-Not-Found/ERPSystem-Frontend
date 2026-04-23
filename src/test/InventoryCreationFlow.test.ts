@@ -108,7 +108,7 @@ describe("Two-Step Inventory Creation Flow", () => {
 			product_id: 501,
 			product_name: "Updated Mechanical Part",
 			price: 300.0,
-			inventory_levels: [{ inventory_level_id: 901 }],
+			warehouse_id: 1,
 		};
 
 		const updateProductResult = await store.dispatch(

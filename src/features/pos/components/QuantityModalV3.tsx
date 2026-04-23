@@ -18,24 +18,19 @@ export const QuantityModalV3: React.FC<QuantityModalV3Props> = ({
 }) => {
     const [quantity, setQuantity] = useState<number | null>(null);
     const [inputValue, setInputValue] = useState('');
-    const [selectedWarehouseId, setSelectedWarehouseId] = useState<number | null>(null);
     const inputRef = useRef<HTMLInputElement>(null);
 
-    const availableWarehouses = product?.inventory_levels || [];
+    const selectedInventory = product?.inventory || null;
 
     useEffect(() => {
         if (!product) return;
         setQuantity(null);
         setInputValue('');
-        
-        // Auto-select warehouse
-        const defaultWH = availableWarehouses.find(w => w.warehouse_id === defaultWarehouseId) || availableWarehouses[0];
-        setSelectedWarehouseId(defaultWH?.warehouse_id || defaultWarehouseId || 0);
 
         window.setTimeout(() => {
             inputRef.current?.focus();
         }, 0);
-    }, [product, defaultWarehouseId, availableWarehouses]);
+    }, [product, defaultWarehouseId]);
 
     if (!product) return null;
 
@@ -62,22 +57,17 @@ export const QuantityModalV3: React.FC<QuantityModalV3Props> = ({
     };
 
     const handleConfirm = () => {
-        if (quantity === null || !inputValue || !selectedWarehouseId) {
+        const warehouseId = Number(selectedInventory?.warehouse_id || defaultWarehouseId || 0);
+        if (quantity === null || !inputValue || !selectedInventory || !warehouseId) {
             return;
         }
-        const wh = availableWarehouses.find(w => w.warehouse_id === selectedWarehouseId);
         onConfirm(
             product, 
             Math.max(1, quantity), 
-            selectedWarehouseId, 
-            wh?.warehouse?.warehouse_name || `Warehouse #${selectedWarehouseId}`
+            warehouseId, 
+            selectedInventory?.warehouse?.warehouse_name || `Warehouse #${warehouseId}`
         );
     };
-
-    const selectedInventory = availableWarehouses.find(
-        (w) => w.warehouse_id === selectedWarehouseId,
-    );
-    const warehouseCount = availableWarehouses.length;
 
     return (
         <Dialog open={!!product} onOpenChange={onClose}>
@@ -93,13 +83,10 @@ export const QuantityModalV3: React.FC<QuantityModalV3Props> = ({
                         {product.product_name}
                     </p>
                     <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[9px] font-black uppercase tracking-[0.16em]">
-                        <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-600">
-                            {warehouseCount} warehouse{warehouseCount === 1 ? "" : "s"}
-                        </span>
                         {selectedInventory && (
-                            <span className="rounded-full bg-emerald-100 px-3 py-1 text-emerald-700">
-                                Inventory ID #{selectedInventory.inventory_level_id}
-                            </span>
+                    <span className="rounded-full bg-emerald-100 px-3 py-1 text-emerald-700">
+                                Inventory ID #{selectedInventory.inventory_id}
+                    </span>
                         )}
                     </div>
                 </DialogHeader>
@@ -142,29 +129,17 @@ export const QuantityModalV3: React.FC<QuantityModalV3Props> = ({
                         Price Per Unit: PHP {(product.price / 100).toFixed(2)}
                     </p>
 
-                    {availableWarehouses.length > 0 && (
-                        <div className="mt-6 w-full max-w-[240px]">
-                            <label className="mb-2 block text-center text-[10px] font-black uppercase tracking-[0.15em] text-slate-400">
-                                Select Source Warehouse
-                            </label>
-                            <select
-                                value={selectedWarehouseId || ''}
-                                onChange={(e) => setSelectedWarehouseId(Number(e.target.value))}
-                                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-center text-xs font-bold text-slate-900 outline-none focus:border-[#0b1b33]"
-                            >
-                                {availableWarehouses.map((inv) => (
-                                    <option key={inv.warehouse_id} value={inv.warehouse_id}>
-                                        {inv.warehouse?.warehouse_name || `WH #${inv.warehouse_id}`} ({inv.quantity} in stock)
-                                    </option>
-                                ))}
-                            </select>
-                            {selectedInventory && (
-                                <p className="mt-3 text-center text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
-                                    Using inventory #{selectedInventory.inventory_level_id} from {selectedInventory.warehouse?.warehouse_name || `warehouse #${selectedInventory.warehouse_id}`}
-                                </p>
-                            )}
-                        </div>
-                    )}
+                    <div className="mt-6 w-full max-w-[240px] text-center">
+                        {selectedInventory ? (
+                            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                                Using inventory #{selectedInventory.inventory_id} from {selectedInventory.warehouse?.warehouse_name || `warehouse #${selectedInventory.warehouse_id}`}
+                            </p>
+                        ) : (
+                            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-rose-500">
+                                No inventory record linked.
+                            </p>
+                        )}
+                    </div>
                 </div>
 
                 <div className="flex gap-3 bg-[#f7fafe] p-6">

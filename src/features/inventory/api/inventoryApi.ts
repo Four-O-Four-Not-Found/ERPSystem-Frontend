@@ -46,22 +46,23 @@ export const inventoryApi = baseApi.injectEndpoints({
 							status: product.isArchived ? "archived" : "approved",
 							created_at: product.createdAt,
 							is_deleted: !!product.isArchived,
-							inventory_levels: product.warehouseId
-								? [
-										{
-											inventory_level_id: product.id,
-											product_id: product.id,
-											warehouse_id: product.warehouseId,
-											quantity: 0,
-											location_aisle: "",
-											stock_minimum: 5,
-											capacity: product.capacity ?? 100,
-											created_at: product.createdAt,
-											updated_at: product.createdAt,
-											is_deleted: !!product.isArchived,
+							inventory: product.warehouseId
+								? {
+										inventory_id: String(product.inventoryId ?? product.id),
+										product_id: String(product.id),
+										warehouse_id: String(product.warehouseId),
+										quantity: Number(product.quantity ?? 0),
+										capacity: Number(product.capacity ?? 100),
+										location_aisle: "",
+										stock_minimum: 5,
+										warehouse: {
+											warehouse_id: String(product.warehouseId),
+											warehouse_name:
+												product.warehouseName ||
+												`Warehouse #${product.warehouseId}`,
 										},
-									]
-								: [],
+									}
+								: undefined,
 						}),
 					),
 				),
@@ -80,18 +81,15 @@ export const inventoryApi = baseApi.injectEndpoints({
 			query: (product: Partial<Product>) => ({
 				url: "products",
 				method: "POST",
-				body: {
-					name: product.product_name,
-					category: product.category,
-					price: product.price ?? 0,
-					unitOfMeasure: product.unit_of_measure || "piece",
-					warehouseId:
-						product.inventory_levels?.[0]?.warehouse_id ??
-						(product as any).warehouse_id ??
-						"",
-					supplierId: product.supplier_id ?? "",
-				},
-			}),
+					body: {
+						name: product.product_name,
+						category: product.category,
+						price: product.price ?? 0,
+						unitOfMeasure: product.unit_of_measure || "piece",
+						warehouseId: product.inventory?.warehouse_id ?? (product as any).warehouse_id ?? "",
+						supplierId: product.supplier_id ?? "",
+					},
+				}),
 			transformResponse: (response: any) => ({
 				...response,
 				product_id: response.id || response.product_id,
@@ -105,17 +103,15 @@ export const inventoryApi = baseApi.injectEndpoints({
 			query: ({ id, product }: { id: string; product: Partial<Product> }) => ({
 				url: `products/${id}`,
 				method: "PUT",
-				body: {
-					name: product.product_name,
-					category: product.category,
-					price: product.price ?? 0,
-					unitOfMeasure: product.unit_of_measure || "piece",
-					warehouseId:
-						product.inventory_levels?.[0]?.warehouse_id ??
-						(product as any).warehouse_id,
-					supplierId: product.supplier_id,
-				},
-			}),
+					body: {
+						name: product.product_name,
+						category: product.category,
+						price: product.price ?? 0,
+						unitOfMeasure: product.unit_of_measure || "piece",
+						warehouseId: product.inventory?.warehouse_id ?? (product as any).warehouse_id,
+						supplierId: product.supplier_id,
+					},
+				}),
 			invalidatesTags: (result: any, error: any, { id }: { id: string }) => [
 				{ type: "Inventory", id },
 				{ type: "Inventory", id: "LIST" },

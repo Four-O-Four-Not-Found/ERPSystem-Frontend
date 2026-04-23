@@ -37,11 +37,12 @@ export function usePOSPageV3() {
 
     const products = productsData?.data || [];
     const inventoryMap = useMemo(() => {
-        const map = new Map<number, any[]>();
+        const map = new Map<string, any[]>();
         (inventoryHealth || []).forEach((item: any) => {
-            const current = map.get(item.product_id) || [];
+            const key = String(item.product_id);
+            const current = map.get(key) || [];
             current.push(item);
-            map.set(item.product_id, current);
+            map.set(key, current);
         });
         return map;
     }, [inventoryHealth]);
@@ -64,29 +65,33 @@ export function usePOSPageV3() {
 
     const enrichedProducts = useMemo(() => {
         return products.map((product: Product) => {
-            const inventoryLevels = (inventoryMap.get(product.product_id) || []).map((inventory: any) => ({
-                inventory_level_id: inventory.inventory_id,
-                product_id: inventory.product_id,
-                warehouse_id: inventory.warehouse_id,
-                quantity: inventory.quantity,
-                location_aisle: inventory.location_aisle || "N/A",
-                stock_minimum: inventory.stock_minimum || 5,
-                capacity: inventory.capacity,
-                created_at: inventory.created_at,
-                updated_at: inventory.created_at,
-                is_deleted: !!inventory.is_deleted,
-                warehouse: {
-                    warehouse_id: inventory.warehouse_id,
-                    warehouse_name: inventory.warehouse_name,
-                    location_address: inventory.warehouse_name,
-                    manager_id: null,
-                    is_active: true,
-                },
-            }));
+            const productKey = String(product.product_id);
+            const selectedInventory = (inventoryMap.get(productKey) || []).find(
+                (inv: any) =>
+                    !selectedWarehouseId ||
+                    Number(inv.warehouse_id) === Number(selectedWarehouseId),
+            ) || (inventoryMap.get(productKey) || [])[0];
 
             return {
                 ...product,
-                inventory_levels: inventoryLevels,
+                inventory: selectedInventory
+                    ? {
+                            inventory_id: String(selectedInventory.inventory_id),
+                            product_id: String(selectedInventory.product_id),
+                            warehouse_id: String(selectedInventory.warehouse_id),
+                            quantity: Number(selectedInventory.quantity ?? 0),
+                            capacity: Number(selectedInventory.capacity ?? 0),
+                            location_aisle: selectedInventory.location_aisle || "N/A",
+                            stock_minimum: Number(selectedInventory.stock_minimum ?? 5),
+                            warehouse: {
+                                warehouse_id: String(selectedInventory.warehouse_id),
+                                warehouse_name: selectedInventory.warehouse_name,
+                                location_address: selectedInventory.warehouse_name,
+                                manager_id: null,
+                                is_active: true,
+                            },
+                        }
+                    : undefined,
             };
         });
     }, [products, inventoryMap]);
@@ -101,9 +106,10 @@ export function usePOSPageV3() {
 
     // Handlers
     const handleAddToCart = (product: Product, quantity: number = 1, warehouseId?: number, warehouseName?: string) => {
-        const selectedInventory = (inventoryMap.get(product.product_id) || []).find(
+        const productKey = String(product.product_id);
+        const selectedInventory = (inventoryMap.get(productKey) || []).find(
             (inv: any) => !warehouseId || Number(inv.warehouse_id) === Number(warehouseId),
-        ) || (inventoryMap.get(product.product_id) || [])[0];
+        ) || (inventoryMap.get(productKey) || [])[0];
 
         dispatch(addToCartAction({
             product_id: product.product_id,

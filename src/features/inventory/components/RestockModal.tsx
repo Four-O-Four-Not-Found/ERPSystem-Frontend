@@ -1,11 +1,11 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { X, ShoppingBag, Calculator } from "lucide-react";
 import { ProductView } from "../../../core/types/inventory";
 import { Supplier } from "../../../core/types/supplier";
 
 interface RestockModalProps {
 	product: ProductView & {
-		selected_inventory?: {
+		inventory?: {
 			inventory_id: string;
 			product_id: string;
 			warehouse_id: string;
@@ -18,7 +18,6 @@ interface RestockModalProps {
 				warehouse_name: string;
 			};
 		};
-		selected_inventory_level_id?: string;
 		selected_warehouse_id?: string;
 	};
 	suppliers: Supplier[];
@@ -38,62 +37,31 @@ export default function RestockModal({
 	onClose,
 	onSubmit,
 }: RestockModalProps) {
-	const initialInventory =
-		product.selected_inventory ||
-		(product.inventory_levels?.[0]
-			? {
-					inventory_id: String(product.inventory_levels[0].inventory_level_id),
-					product_id: String(product.inventory_levels[0].product_id),
-					warehouse_id: String(product.inventory_levels[0].warehouse_id),
-					quantity: Number(product.inventory_levels[0].quantity ?? 0),
-					capacity: Number(product.inventory_levels[0].capacity ?? 0),
-					location_aisle: product.inventory_levels[0].location_aisle || "",
-					stock_minimum: Number(product.inventory_levels[0].stock_minimum ?? 5),
-					warehouse: product.inventory_levels[0].warehouse
-						? {
-								warehouse_id: String(product.inventory_levels[0].warehouse.warehouse_id),
-								warehouse_name: product.inventory_levels[0].warehouse.warehouse_name,
-							}
-						: undefined,
-				}
-			: undefined);
+	const inventory = product.inventory;
 
 	const [selectedSupplierId, setSelectedSupplierId] = useState<string>(
 		product.supplier_id ? String(product.supplier_id) : "",
-	);
-	const [selectedInventoryId, setSelectedInventoryId] = useState<string>(
-		initialInventory?.inventory_id || "",
 	);
 	const [quantity, setQuantity] = useState<string>("100");
 	const [unitCost, setUnitCost] = useState<string>((product.price / 100).toFixed(2));
 	const [notes, setNotes] = useState<string>("");
 
-	const inventoryOptions =
-		product.inventory_levels?.map((level: any) => ({
-			inventory_id: String(level.inventory_level_id || level.inventory_id),
-			product_id: String(level.product_id || product.product_id),
-			warehouse_id: String(level.warehouse_id),
-			quantity: Number(level.quantity ?? 0),
-			warehouse_name: level.warehouse?.warehouse_name || "",
-		})) || [];
-
-	const selectedInventory =
-		inventoryOptions.find((row) => row.inventory_id === selectedInventoryId) ||
-		initialInventory ||
-		null;
+	useEffect(() => {
+		setSelectedSupplierId(product.supplier_id ? String(product.supplier_id) : "");
+	}, [product.supplier_id]);
 
 	const totalCost = Number(quantity) * Number(unitCost);
 
 	const handleSubmit = (e: React.FormEvent) => {
 		e.preventDefault();
 		if (!selectedSupplierId || !quantity || !unitCost) return;
-		if (!selectedInventory) return;
+		if (!inventory) return;
 
 		onSubmit({
 			supplierId: selectedSupplierId,
 			quantity: Number(quantity),
 			unitCost: Number(unitCost) * 100,
-			warehouseId: selectedInventory.warehouse_id,
+			warehouseId: inventory?.warehouse_id,
 			notes,
 		});
 	};
@@ -132,24 +100,24 @@ export default function RestockModal({
 							<p className="text-[11px] font-bold text-slate-400 mt-0.5">
 								ID: #{product.product_id}
 							</p>
-							{selectedInventory ? (
+							{inventory ? (
 								<div className="mt-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2">
 									<p className="text-[10px] font-black uppercase tracking-[0.16em] text-emerald-700">
 										Selected Inventory Source
 									</p>
 									<p className="mt-1 text-[11px] font-bold text-emerald-700">
-										Inventory: #{selectedInventory.inventory_id}
+										Inventory: #{inventory.inventory_id}
 									</p>
 									<p className="text-[11px] font-bold text-emerald-700">
-										Warehouse: #{selectedInventory.warehouse_id}
-										{selectedInventory.warehouse?.warehouse_name
-											? ` | ${selectedInventory.warehouse.warehouse_name}`
+										Warehouse: #{inventory.warehouse_id}
+										{inventory.warehouse?.warehouse_name
+											? ` | ${inventory.warehouse.warehouse_name}`
 											: ""}
 									</p>
 								</div>
 							) : (
 								<p className="text-[11px] font-bold text-rose-600 mt-0.5">
-									Select a warehouse inventory row first.
+									No inventory record is linked to this product.
 								</p>
 							)}
 						</div>
@@ -190,30 +158,26 @@ export default function RestockModal({
 						</select>
 					</div>
 
-					{inventoryOptions.length > 1 && (
-						<div className="space-y-2">
-							<label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">
-								Select Inventory Row
-							</label>
-							<select
-								value={selectedInventoryId}
-								onChange={(e) => setSelectedInventoryId(e.target.value)}
-								className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-400/5"
-								required
-							>
-								{inventoryOptions.map((level) => (
-									<option key={level.inventory_id} value={level.inventory_id}>
-										{level.warehouse_name || `Warehouse #${level.warehouse_id}`} | Inv #{level.inventory_id} ({level.quantity} in stock)
-									</option>
-								))}
-							</select>
-							{selectedInventory && (
-								<p className="mt-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
-									Using {selectedInventory.quantity} units from this inventory row
-								</p>
-							)}
-						</div>
-					)}
+					<div className="space-y-2">
+						<label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">
+							Inventory Source
+						</label>
+						{inventory ? (
+							<div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700">
+								Inv #{inventory.inventory_id} | WH #{inventory.warehouse_id}
+								{inventory.warehouse?.warehouse_name
+									? ` | ${inventory.warehouse.warehouse_name}`
+									: ""}
+								<span className="mt-1 block text-[10px] font-black uppercase tracking-[0.14em]">
+									Using {inventory.quantity} units from this inventory record
+								</span>
+							</div>
+						) : (
+							<p className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-[11px] font-bold text-rose-600">
+								No inventory record is linked to this product.
+							</p>
+						)}
+					</div>
 
 					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 						<div className="space-y-2">
@@ -291,7 +255,7 @@ export default function RestockModal({
 
 					<button
 						type="submit"
-						disabled={!selectedInventory}
+						disabled={!inventory}
 						className="w-full rounded-lg bg-slate-900 py-4 text-sm font-black text-white shadow-xl shadow-slate-200 transition-all hover:bg-slate-800 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:hover:translate-y-0"
 					>
 						Submit Request Order

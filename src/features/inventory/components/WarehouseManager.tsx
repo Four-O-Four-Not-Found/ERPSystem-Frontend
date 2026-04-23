@@ -31,7 +31,7 @@ interface WarehouseManagerProps {
 	onImportCsv: () => void;
 
 	// Data
-	filteredProducts: any[];
+	inventoryRows: any[];
 	restockRequests: any[];
 	transactions: any[];
 	auditLogs: any[];
@@ -76,7 +76,7 @@ export default function WarehouseManager({
 	onOpenEditNode,
 	onExportReport,
 	onImportCsv,
-	filteredProducts,
+	inventoryRows,
 	restockRequests,
 	transactions,
 	auditLogs,
@@ -358,8 +358,8 @@ export default function WarehouseManager({
 										</div>
 									)}
 									<div className="flex-1 min-h-0 overflow-auto custom-scrollbar">
-									<InventoryTable
-										products={filteredProducts}
+										<InventoryTable
+											inventoryRows={inventoryRows}
 										selectedWarehouseId={selectedWarehouseId}
 										isAdmin={isAdmin}
 										isInventoryManager={isInventoryManager}

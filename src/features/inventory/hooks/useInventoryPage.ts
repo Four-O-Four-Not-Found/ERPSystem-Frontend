@@ -24,6 +24,7 @@ import {
 	ProductStatus,
 	ProductView,
 	InventorySource,
+	InventoryRecord,
 } from "../../../core/types/inventory";
 import { toast } from "sonner";
 import { exportService } from "../../../core/services/exportService";
@@ -141,37 +142,18 @@ export function useInventoryPage() {
 	const filteredProducts = useMemo((): ProductView[] => {
 		const inventoryByProductId = new Map<string, any[]>();
 		for (const item of healthData || []) {
-			const list = inventoryByProductId.get(item.product_id) || [];
+			const productKey = String(item.product_id);
+			const list = inventoryByProductId.get(productKey) || [];
 			list.push(item);
-			inventoryByProductId.set(item.product_id, list);
+			inventoryByProductId.set(productKey, list);
 		}
 
 		return products
 			.map((p) => {
-				const inventoryRecords = inventoryByProductId.get(p.product_id) || [];
-				const inventoryLevels = inventoryRecords.map((record) => ({
-					inventory_level_id: String(record.inventory_id),
-					product_id: String(record.product_id),
-					warehouse_id: String(record.warehouse_id),
-					quantity: Number(record.quantity ?? 0),
-					location_aisle: record.location_aisle || "",
-					stock_minimum: Number(record.stock_minimum ?? 5),
-					capacity: Number(record.capacity ?? 100),
-					created_at: record.created_at || record.createdAt || "",
-					updated_at: record.updated_at || record.updatedAt || "",
-					is_deleted: !!record.is_deleted,
-					warehouse: record.warehouse_id
-						? {
-								warehouse_id: String(record.warehouse_id),
-								warehouse_name: record.warehouse_name || `Warehouse #${record.warehouse_id}`,
-								location_address: record.warehouse_name || "",
-								manager_id: null,
-								is_active: !record.is_deleted,
-							}
-						: undefined,
-				}));
+				const inventoryRecords =
+					inventoryByProductId.get(String(p.product_id)) || [];
 				const inventoryRecord = inventoryRecords[0];
-				const selectedInventory = inventoryRecord
+				const inventory = inventoryRecord
 					? {
 							inventory_id: String(inventoryRecord.inventory_id),
 							product_id: String(inventoryRecord.product_id),
@@ -193,15 +175,15 @@ export function useInventoryPage() {
 								: undefined,
 						}
 					: undefined;
-				const totalStocks =
-					inventoryRecords.reduce((sum, record) => sum + Number(record.quantity ?? 0), 0) ??
-					(p.inventory_levels?.reduce((sum, level) => sum + level.quantity, 0) || 0);
-				const mainLevel = inventoryLevels[0] || p.inventory_levels?.[0];
+				const totalStocks = inventoryRecords.reduce(
+					(sum, record) => sum + Number(record.quantity ?? 0),
+					0,
+				);
+				const mainLevel = inventory;
 
 				return {
 					...p,
-					inventory_levels: inventoryLevels.length > 0 ? inventoryLevels : p.inventory_levels,
-					selected_inventory: selectedInventory,
+					inventory,
 					stocks: totalStocks,
 					capacity: inventoryRecord?.capacity ?? (mainLevel?.capacity || 100),
 					stock_minimum: mainLevel?.stock_minimum || 5,
@@ -222,6 +204,71 @@ export function useInventoryPage() {
 				return m && s;
 			});
 	}, [products, healthData, searchQuery, statusFilter]);
+
+	const inventoryRows = useMemo(() => {
+		const productsById = new Map<string, Product>();
+		for (const product of products) {
+			productsById.set(String(product.product_id), product);
+		}
+
+		return (healthData || [])
+			.map((record: any) => {
+				const product = productsById.get(String(record.product_id));
+				const inventory: InventorySource = {
+					inventory_id: String(record.inventory_id),
+					product_id: String(record.product_id),
+					warehouse_id: String(record.warehouse_id),
+					quantity: Number(record.quantity ?? 0),
+					capacity: Number(record.capacity ?? 0),
+					location_aisle: record.location_aisle || "",
+					stock_minimum: Number(record.stock_minimum ?? 5),
+					warehouse: record.warehouse_id
+						? {
+								warehouse_id: String(record.warehouse_id),
+								warehouse_name:
+									record.warehouse_name || `Warehouse #${record.warehouse_id}`,
+								location_address: record.warehouse_name || "",
+								manager_id: null,
+								is_active: !record.is_deleted,
+							}
+						: undefined,
+				};
+
+				return {
+					inventory_id: String(record.inventory_id),
+					product_id: String(record.product_id),
+					product_name: record.product_name || product?.product_name || "Unknown Product",
+					warehouse_id: String(record.warehouse_id),
+					warehouse_name: record.warehouse_name || `Warehouse #${record.warehouse_id}`,
+					quantity: Number(record.quantity ?? 0),
+					capacity: Number(record.capacity ?? 0),
+					is_deleted: !!record.is_deleted,
+					created_at: record.created_at || record.createdAt || "",
+					category: product?.category,
+					price: Number(product?.price ?? 0),
+					supplier_id: product?.supplier_id ?? null,
+					unit_of_measure: product?.unit_of_measure || "piece",
+					stock_minimum: Number(record.stock_minimum ?? 5),
+					inventory,
+					product: product
+						? {
+								product_id: String(product.product_id),
+								product_name: product.product_name,
+								category: product.category,
+								price: Number(product.price ?? 0),
+								supplier_id: product.supplier_id,
+								unit_of_measure: product.unit_of_measure,
+							}
+						: undefined,
+				};
+			})
+			.filter((row) => {
+				const warehouseMatch =
+					!selectedWarehouseId ||
+					String(row.warehouse_id) === String(selectedWarehouseId);
+				return warehouseMatch;
+			});
+	}, [healthData, products, selectedWarehouseId]);
 
 	const handleSaveProduct = async () => {
 		// 1. Sanitize the form data
@@ -257,9 +304,7 @@ export function useInventoryPage() {
 			capacity: capacityValue,
 			price: priceValue,
 			added_by: user?.staff_id || sanitizedForm.added_by,
-			supplier_id: sanitizedForm.supplier_id
-				? (sanitizedForm.supplier_id)
-				: null,
+			supplier_id: sanitizedForm.supplier_id ? sanitizedForm.supplier_id : null,
 			unit_of_measure: sanitizedForm.unit_of_measure,
 			weight_kg: weightValue,
 			warehouse_id: sanitizedForm.warehouse_id || "",
@@ -285,8 +330,7 @@ export function useInventoryPage() {
 				}).unwrap();
 
 				// Refinement: Update inventory record if it exists
-				const inventoryId =
-					editingTarget.inventory_levels?.[0]?.inventory_level_id;
+				const inventoryId = editingTarget.inventory?.inventory_id;
 				if (inventoryId) {
 					await updateInventory({
 						id: inventoryId,
@@ -341,18 +385,17 @@ export function useInventoryPage() {
 			const isAdmin = user?.staff_type === "admin";
 			const resolvedWarehouseId =
 				sanitizedData.warehouseId ||
-				restockTarget.inventory_levels?.[0]?.warehouse_id ||
+				restockTarget.inventory?.warehouse_id ||
 				selectedWarehouseId ||
 				undefined;
-			const inventoryRecord = (healthData || []).find((entry: any) => {
-				const sameProduct =
-					entry.product_id === restockTarget.product_id;
-				const sameWarehouse =
-					!resolvedWarehouseId ||
-					entry.warehouse_id === resolvedWarehouseId;
-				return sameProduct && sameWarehouse;
-			});
-			const inventoryId = inventoryRecord?.inventory_id;
+			const inventoryId =
+				restockTarget.inventory?.inventory_id ||
+				(healthData || []).find((entry: any) => {
+					const sameProduct = entry.product_id === restockTarget.product_id;
+					const sameWarehouse =
+						!resolvedWarehouseId || entry.warehouse_id === resolvedWarehouseId;
+					return sameProduct && sameWarehouse;
+				})?.inventory_id;
 
 			if (!inventoryId) {
 				toast.error("No inventory record is linked to this product yet.");
@@ -445,22 +488,20 @@ export function useInventoryPage() {
 			supplier_id: p.supplier_id ? String(p.supplier_id) : "",
 			unit_of_measure: p.unit_of_measure || "piece",
 			weight_kg: String(p.weight_kg || 0),
-			warehouse_id: String(p.inventory_levels?.[0]?.warehouse_id || ""),
+			warehouse_id: String(p.inventory?.warehouse_id || ""),
 			stock_status: p.stock_status,
 		});
 		setIsProductModalOpen(true);
 	};
 
 	const openRestockModal = (p: ProductView) => {
-		const selectedLevel = (p as any).selected_inventory || p.inventory_levels?.[0];
+		const selectedLevel = p.inventory;
 		setRestockTarget(
 			selectedLevel
 				? {
 						...p,
-						selected_inventory: {
-							inventory_id: String(
-								selectedLevel.inventory_id || selectedLevel.inventory_level_id,
-							),
+						inventory: {
+							inventory_id: String(selectedLevel.inventory_id),
 							product_id: String(selectedLevel.product_id),
 							warehouse_id: String(selectedLevel.warehouse_id),
 							quantity: Number(selectedLevel.quantity ?? 0),
@@ -469,11 +510,7 @@ export function useInventoryPage() {
 							stock_minimum: Number(selectedLevel.stock_minimum ?? 5),
 							warehouse: selectedLevel.warehouse,
 						},
-						selected_inventory_level_id: String(
-							selectedLevel.inventory_id || selectedLevel.inventory_level_id,
-						),
 						selected_warehouse_id: String(selectedLevel.warehouse_id),
-						inventory_levels: [selectedLevel],
 					}
 				: p,
 		);
@@ -533,6 +570,7 @@ export function useInventoryPage() {
 	return {
 		products,
 		filteredProducts,
+		inventoryRows,
 		history,
 		historyPagination: {
 			page_number: historyData?.page_number || 1,

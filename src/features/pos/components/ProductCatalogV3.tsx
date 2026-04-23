@@ -63,8 +63,7 @@ export const ProductCatalogV3: React.FC<ProductCatalogV3Props> = ({
                     {filteredProducts.map((product) => {
                         const stock = productStocks[product.product_id] ?? 0;
                         const isOutOfStock = stock <= 0;
-                        const warehouseCount = product.inventory_levels?.length || 0;
-                        const hasMultipleWarehouses = warehouseCount > 1;
+                        const inventory = product.inventory;
                         
                         return (
                             <S.ProductTile 
@@ -80,15 +79,9 @@ export const ProductCatalogV3: React.FC<ProductCatalogV3Props> = ({
                                     <span className="rounded-full bg-slate-100 px-2 py-1 text-slate-600">
                                         {stock} {product.unit_of_measure}
                                     </span>
-                                    {hasMultipleWarehouses ? (
-                                        <span className="rounded-full bg-amber-100 px-2 py-1 text-amber-700">
-                                            {warehouseCount} warehouses
-                                        </span>
-                                    ) : (
-                                        <span className="rounded-full bg-emerald-100 px-2 py-1 text-emerald-700">
-                                            Single warehouse
-                                        </span>
-                                    )}
+                                    <span className="rounded-full bg-emerald-100 px-2 py-1 text-emerald-700">
+                                        {inventory ? `WH #${inventory.warehouse_id}` : "No inventory linked"}
+                                    </span>
                                 </div>
                             </S.ProductTile>
                         );

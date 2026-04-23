@@ -237,7 +237,7 @@ describe('Comprehensive business lifecycle flow', () => {
 				price: 250,
 				unit_of_measure: 'piece',
 				supplier_id: (supplierResult.data as any)?.id ?? 0,
-				inventory_levels: [{ warehouse_id: (warehouseResult.data as any)?.id }],
+				warehouse_id: (warehouseResult.data as any)?.id,
 			}),
 		);
 		expect(productResult.data?.product_id).toBe(301);

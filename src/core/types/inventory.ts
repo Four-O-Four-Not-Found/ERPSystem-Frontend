@@ -11,20 +11,6 @@ export interface Warehouse {
 	created_at?: string;
 }
 
-export interface InventoryLevel {
-	inventory_level_id: string;
-	product_id: string;
-	warehouse_id: string;
-	quantity: number;
-	location_aisle: string;
-	stock_minimum: number;
-	capacity: number;
-	created_at: string;
-	updated_at: string;
-	is_deleted: boolean;
-	warehouse?: Warehouse;
-}
-
 export interface InventorySource {
 	inventory_id: string;
 	product_id: string;
@@ -48,7 +34,7 @@ export interface Product {
 	status: "approved" | "archived";
 	created_at?: string;
 	is_deleted: boolean;
-	inventory_levels?: InventoryLevel[];
+	inventory?: InventorySource;
 	warehouse_name?: string;
 	supplier_name?: string;
 }
@@ -61,9 +47,8 @@ export interface ProductView extends Product {
 	status: "approved" | "archived";
 	stock_status: ProductStatus;
 	is_deleted: boolean;
-	selected_inventory_level_id?: string;
+	inventory?: InventorySource;
 	selected_warehouse_id?: string;
-	selected_inventory?: InventorySource;
 }
 
 export interface InventoryHistoryEntry {
