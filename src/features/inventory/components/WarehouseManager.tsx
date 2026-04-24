@@ -634,54 +634,6 @@ export default function WarehouseManager({
 												},
 											]}
 											onRowClick={(row) => setSelectedRestock(row)}
-																		).toLocaleDateString()
-																	: "TBD"}
-															</p>
-														</div>
-														<div>
-															<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">
-																Received Date
-															</p>
-															<p className="text-xs font-bold text-emerald-600 mt-1">
-																{row.received_date
-																	? new Date(row.received_date).toLocaleString()
-																	: "NOT_RECEIVED"}
-															</p>
-														</div>
-														<div>
-															<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">
-																Requestor Identity
-															</p>
-															<p className="text-[10px] font-mono font-bold text-foreground mt-1">
-																{row.requestor_staff_id || "SYSTEM_DAEMON"}
-															</p>
-														</div>
-													</div>
-													<div className="space-y-4">
-														<div>
-															<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">
-																Last Sync Point
-															</p>
-															<p className="text-[10px] font-bold text-mutedForeground mt-1">
-																{row.updated_at
-																	? new Date(row.updated_at).toLocaleString()
-																	: "INITIAL_SYNC"}
-															</p>
-														</div>
-														{row.is_deleted && (
-															<div className="p-2 bg-red-500/10 border border-red-500/20 rounded-lg">
-																<p className="text-[8px] font-black text-red-500 uppercase tracking-widest">
-																	Archived State
-																</p>
-																<p className="text-[10px] font-bold text-red-600 mt-0.5">
-																	By: {row.deleted_by || "System"} at{" "}
-																	{new Date(row.deleted_at).toLocaleString()}
-																</p>
-															</div>
-														)}
-													</div>
-												</div>
-											)}
 											onRowIdCallback={(row) => row.request_id}
 											externalSortConfig={{
 												key: restockSort.sortBy,
@@ -1014,12 +966,7 @@ export default function WarehouseManager({
 								selectedRestock.status === "approved" &&
 								!(
 									selectedRestock.status === "received" ||
-									selectedRestock.purchase_order_status === "Received" ||
-									selectedRestock.purchaseOrderStatus === "Received" ||
-									selectedRestock.purchase_order_status === 2 ||
-									selectedRestock.purchaseOrderStatus === 2 ||
-									selectedRestock.purchase_order_status === "2" ||
-									selectedRestock.purchaseOrderStatus === "2"
+									selectedRestock.purchase_order_status === "received"
 								) && (
 									<B.Button
 										variant="primary"
@@ -1037,12 +984,7 @@ export default function WarehouseManager({
 								selectedRestock.status === "pending" &&
 								!(
 									selectedRestock.status === "received" ||
-									selectedRestock.purchase_order_status === "Received" ||
-									selectedRestock.purchaseOrderStatus === "Received" ||
-									selectedRestock.purchase_order_status === 2 ||
-									selectedRestock.purchaseOrderStatus === 2 ||
-									selectedRestock.purchase_order_status === "2" ||
-									selectedRestock.purchaseOrderStatus === "2"
+									selectedRestock.purchase_order_status === "received"
 								) && (
 									<B.Button
 										variant="secondary"

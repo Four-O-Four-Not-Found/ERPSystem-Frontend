@@ -376,11 +376,23 @@ export const inventoryApi = baseApi.injectEndpoints({
 										"Unknown Supplier",
 								),
 							},
-							status: (String(request.status || "").toLowerCase() ===
-								"approved" ||
-							String(request.status || "").toLowerCase() === "rejected"
-								? String(request.status || "").toLowerCase()
-								: "pending") as RestockRequest["status"],
+							status: (() => {
+								const s =
+									typeof request.status === "number"
+										? request.status
+										: parseInt(String(request.status || "0"));
+								if (
+									s === 1 ||
+									String(request.status).toLowerCase() === "approved"
+								)
+									return "approved";
+								if (
+									s === 2 ||
+									String(request.status).toLowerCase() === "rejected"
+								)
+									return "rejected";
+								return "pending";
+							})() as RestockRequest["status"],
 							admin_reason: null,
 							date_to_deliver: null,
 							requestor_staff_id:
@@ -449,11 +461,21 @@ export const inventoryApi = baseApi.injectEndpoints({
 								request.purchaseOrderId ||
 								request.PurchaseOrderId ||
 								null,
-							purchase_order_status:
-								request.purchase_order_status ||
-								request.purchaseOrderStatus ||
-								request.PurchaseOrderStatus ||
-								null,
+							purchase_order_status: (() => {
+								const s =
+									request.purchase_order_status ??
+									request.purchaseOrderStatus ??
+									request.PurchaseOrderStatus;
+								if (s === undefined || s === null) return null;
+								const n = typeof s === "number" ? s : parseInt(String(s));
+								const statuses: Record<number, string> = {
+									0: "pending",
+									1: "in-transit",
+									2: "received",
+									3: "cancelled",
+								};
+								return statuses[n] || String(s).toLowerCase();
+							})(),
 							scheduled_date: request.scheduled_date || request.scheduledDate,
 							received_date: request.received_date || request.receivedDate,
 						}),
@@ -482,7 +504,10 @@ export const inventoryApi = baseApi.injectEndpoints({
 					requested_quantity:
 						request.quantity ?? (request as any).requestedQuantity ?? 0,
 					notes: request.notes ?? "",
-					scheduled_date: (request as any).scheduled_date || (request as any).scheduledDate || null,
+					scheduled_date:
+						(request as any).scheduled_date ||
+						(request as any).scheduledDate ||
+						null,
 					payment_method: (request as any).payment_method ?? null,
 				},
 			}),
@@ -628,7 +653,8 @@ export const inventoryApi = baseApi.injectEndpoints({
 			{ warehouseId?: string; pageNumber?: number; pageSize?: number } | void
 		>({
 			query: (params) => {
-				const warehouseId = typeof params === "object" ? params?.warehouseId : params;
+				const warehouseId =
+					typeof params === "object" ? params?.warehouseId : params;
 				const pageNumber = typeof params === "object" ? params?.pageNumber : 1;
 				const pageSize = typeof params === "object" ? params?.pageSize : 50;
 
