@@ -129,7 +129,7 @@ export default function UserManagementPage(): React.ReactElement {
 		},
 	];
 
-	const tabs = [
+	const tabs = useMemo(() => [
 		{
 			id: "overview",
 			label: "Overview",
@@ -385,7 +385,7 @@ export default function UserManagementPage(): React.ReactElement {
 			icon: History,
 			content: <UserLogManager />,
 		},
-	];
+	], [stats, onlineUsersCount, users, isLoading, pageNumber, pageSize, totalPages, searchTerm, onStatusToggle, setDeleteTarget, setSelectedUser, setPageNumber, setPageSize, setSearchTerm]);
 
 	const exportPersonnelRegistry = () => {
 		startExport(exportService.exportStaffToPDF, users);
