@@ -3,13 +3,13 @@ import { TrendingUp, Clock, Mail, Phone, Package, ExternalLink } from "lucide-re
 interface SupplierDetailsProps {
   supplier: any;
   performance: any;
-  linkedProductsCount: number;
+  linkedProducts: string[];
 }
 
 export default function SupplierDetails({
   supplier,
   performance,
-  linkedProductsCount,
+  linkedProducts,
 }: SupplierDetailsProps) {
   if (!supplier) return null;
 
@@ -35,34 +35,40 @@ export default function SupplierDetails({
           </button>
         </div>
 
-        <div className="relative z-10 mt-10 grid grid-cols-2 md:grid-cols-4 gap-8">
-          <div className="space-y-1.5 border-l-2 border-slate-100 pl-4">
-            <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
-                <Mail size={12} />
-                Contact Email
+        <div className="relative z-10 mt-10 grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="space-y-4">
+            <div className="space-y-1.5 border-l-2 border-slate-100 pl-4">
+              <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                  <Mail size={12} />
+                  Contact Email
+              </div>
+              <div className="text-sm font-bold text-slate-900 break-all">{supplier.email}</div>
             </div>
-            <div className="text-sm font-bold text-slate-900 break-all">{supplier.email}</div>
-          </div>
-          <div className="space-y-1.5 border-l-2 border-slate-100 pl-4">
-            <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
-                <Phone size={12} />
-                Support Line
+            <div className="space-y-1.5 border-l-2 border-slate-100 pl-4">
+              <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                  <Phone size={12} />
+                  Contact Line
+              </div>
+              <div className="text-sm font-bold text-slate-900">{supplier.phone_number}</div>
             </div>
-            <div className="text-sm font-bold text-slate-900">{supplier.phone_number}</div>
           </div>
-          <div className="space-y-1.5 border-l-2 border-slate-100 pl-4">
-            <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
-                <Package size={12} />
-                Specialization
-            </div>
-            <div className="text-sm font-bold text-slate-900">{supplier.categories}</div>
-          </div>
+
           <div className="space-y-1.5 border-l-2 border-slate-100 pl-4">
             <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
                 <TrendingUp size={12} />
                 Linked Assets
             </div>
-            <div className="text-sm font-bold text-slate-900">{linkedProductsCount} Products</div>
+            <div className="flex flex-wrap gap-2 mt-2">
+              {linkedProducts.length > 0 ? (
+                linkedProducts.map((name: string, idx: number) => (
+                  <span key={idx} className="inline-flex items-center rounded-lg bg-blue-50 px-2.5 py-1 text-[10px] font-black uppercase tracking-tight text-blue-600 border border-blue-100">
+                    {name}
+                  </span>
+                ))
+              ) : (
+                <div className="text-sm font-bold text-slate-400">0 P</div>
+              )}
+            </div>
           </div>
         </div>
         

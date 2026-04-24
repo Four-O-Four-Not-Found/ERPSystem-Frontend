@@ -36,9 +36,9 @@ export default function ProcurementPage() {
 		searchQuery,
 		setSearchQuery,
 		allPurchaseOrders,
-		selectedPerformance,
 		performanceList,
 		linkedProductsCount,
+		linkedProductNames,
 		isSupplierModalOpen,
 		setIsSupplierModalOpen,
 		supplierForm,
@@ -272,8 +272,8 @@ export default function ProcurementPage() {
 			>
 				<SupplierDetails
 					supplier={selectedSupplier}
-					performance={selectedPerformance}
-					linkedProductsCount={linkedProductsCount}
+					performance={null}
+					linkedProducts={linkedProductNames}
 				/>
 			</RightDrawer>
 

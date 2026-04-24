@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { useAppSelector } from "../../../app/store";
-import { useGetProductsQuery } from "../../inventory/api/inventoryApi";
 import { useGetSuppliersQuery, Supplier, useGetPurchaseOrdersQuery, useCreateSupplierMutation, useUpdateSupplierMutation } from "../api/supplierApi";
+import { useGetProductsQuery, useGetRestockRequestsQuery } from "../../inventory/api/inventoryApi";
 import { toast } from "sonner";
 import { sanitizeObject } from "../../../core/utils/sanitization";
 
@@ -9,6 +9,7 @@ export function useSuppliersPage() {
     const { data: suppliersData, isLoading: suppliersLoading } = useGetSuppliersQuery({ pageNumber: 1, pageSize: 50 });
     const { data: productsData } = useGetProductsQuery({ pageNumber: 1, pageSize: 200 });
     const { data: allPOsResponse, isLoading: posLoading } = useGetPurchaseOrdersQuery({ pageNumber: 1, pageSize: 200 });
+    const { data: restockRequestsResponse } = useGetRestockRequestsQuery({ pageNumber: 1, pageSize: 200 });
     
     const suppliers = suppliersData?.data || [];
     const products = productsData?.data || [];
@@ -99,6 +100,16 @@ export function useSuppliersPage() {
         products.filter((p: any) => String(p.supplier_id) === String(selectedSupplierId)).length
     , [selectedSupplierId, products]);
 
+    const linkedProductNames = useMemo(() => {
+        const requests = restockRequestsResponse?.data || [];
+        const approvedProducts = requests
+            .filter((r: any) => String(r.supplier_id) === String(selectedSupplierId) && r.status === "approved")
+            .map((r: any) => r.product?.product_name || "Unknown Product");
+        
+        // Return unique names
+        return Array.from(new Set(approvedProducts));
+    }, [selectedSupplierId, restockRequestsResponse]);
+
     const supplierPurchaseOrders = useMemo(() => 
         purchaseOrdersData.filter((po: any) => String(po.supplier_id) === String(selectedSupplierId))
     , [selectedSupplierId, purchaseOrdersData]);
@@ -109,6 +120,7 @@ export function useSuppliersPage() {
         selectedPerformance,
         performanceList,
         linkedProductsCount,
+        linkedProductNames,
         purchaseOrders: supplierPurchaseOrders,
         allPurchaseOrders: purchaseOrdersData,
         selectedSupplierId,
