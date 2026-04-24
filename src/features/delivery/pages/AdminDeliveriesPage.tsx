@@ -1,17 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from "react";
-import {
-	Truck,
-	Map as MapIcon,
-	Navigation,
-	History,
-	Activity,
-	Clock,
-	MapPin,
-	CheckCircle2,
-	AlertCircle,
-	Download,
-} from "lucide-react";
+import { Truck, Map as MapIcon, Navigation, History, Activity, Clock, MapPin, CheckCircle2, AlertCircle, Download } from "lucide-react";
 import { toast } from "sonner";
+import { useAppSelector } from "../../../app/store";
 import { exportService } from "../../../core/services/exportService";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -56,6 +46,7 @@ export default function AdminDeliveriesPage() {
 		pageNumber: 1,
 		pageSize: 100,
 	});
+	const { users: staffInformation } = useAppSelector((state) => state.users);
 
 	const mapRef = useRef<L.Map | null>(null);
 	const mapContainerRef = useRef<HTMLDivElement>(null);
@@ -88,11 +79,15 @@ export default function AdminDeliveriesPage() {
 		const unique = new Set(
 			activeDeliveries.map((d: any) => d.driver).filter(Boolean),
 		);
-		return Array.from(unique).map((name: any) => ({
-			name,
-			load: activeDeliveries.filter((d: any) => d.driver === name).length,
-		}));
-	}, [activeDeliveries]);
+		return Array.from(unique).map((driverId: any) => {
+			const staff = staffInformation.find((s: any) => s.staff_id === driverId);
+			return {
+				id: driverId,
+				name: staff ? staff.username : (driverId || "Unassigned"),
+				load: activeDeliveries.filter((d: any) => d.driver === driverId).length,
+			};
+		});
+	}, [activeDeliveries, staffInformation]);
 
 	const center = { lat: 10.1052, lng: 123.6397 };
 
@@ -223,11 +218,14 @@ export default function AdminDeliveriesPage() {
 								header: "Assigned Driver",
 								accessorKey: "driver",
 								sortable: true,
-								cell: ({ row }: any) => (
-									<span className="text-[10px] font-bold uppercase text-mutedForeground">
-										{row.driver || "Unassigned"}
-									</span>
-								),
+								cell: ({ row }: any) => {
+									const staff = staffInformation.find((s: any) => s.staff_id === row.driver);
+									return (
+										<span className="text-[10px] font-bold uppercase text-mutedForeground">
+											{staff ? staff.username : (row.driver || "Unassigned")}
+										</span>
+									);
+								},
 							},
 							{
 								header: "Status",

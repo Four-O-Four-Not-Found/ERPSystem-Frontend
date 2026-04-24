@@ -373,7 +373,7 @@ export default function POSTerminalV3() {
 			<S.POSLayout>
 				<SystemStatusHeaderV3
 					cashierName={
-						user ? `${user.firstname} ${user.lastname}` : "Unknown Cashier"
+						user ? user.username : "Unknown Cashier"
 					}
 					terminalId="WS-TERM-01"
 					onLogout={() => logout()}

@@ -66,18 +66,7 @@ export default function InventoryTable({
 				</div>
 			),
 		},
-		{
-			header: "Warehouse",
-			accessorKey: "warehouse_name",
-			sortable: true,
-			cell: ({ row }) => (
-				<div className="flex flex-col">
-					<span className="text-[11px] font-black uppercase text-foreground">
-						{row.warehouse_name}
-					</span>
-				</div>
-			),
-		},
+
 		{
 			header: "Quantity",
 			accessorKey: "quantity",

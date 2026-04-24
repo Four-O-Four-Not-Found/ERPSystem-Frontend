@@ -55,10 +55,10 @@ export default function UsersTable({
 			cell: ({ row }: any) => (
 				<div className="flex flex-col">
 					<span className="font-black text-slate-900 group-hover:text-blue-600 transition-colors">
-						{row.name}
+						{row.username}
 					</span>
 					<span className="font-mono text-[9px] font-black text-slate-400 uppercase tracking-tighter">
-						{row.id}
+						{row.name}
 					</span>
 				</div>
 			),

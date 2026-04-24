@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { X, ShoppingBag, Calculator } from "lucide-react";
+import React, { useEffect, useState, useMemo } from "react";
+import { X, ShoppingBag, Calculator, Search, ChevronDown } from "lucide-react";
 import { ProductView } from "../../../core/types/inventory";
 import { Supplier } from "../../../core/types/supplier";
 
@@ -31,6 +31,7 @@ interface RestockModalProps {
 		targetDate?: string;
 		paymentMethod?: number;
 	}) => void;
+	isAdmin?: boolean;
 }
 
 export default function RestockModal({
@@ -38,6 +39,7 @@ export default function RestockModal({
 	suppliers,
 	onClose,
 	onSubmit,
+	isAdmin,
 }: RestockModalProps) {
 	const inventory = product.inventory;
 
@@ -51,6 +53,25 @@ export default function RestockModal({
 	const [notes, setNotes] = useState<string>("");
 	const [targetDate, setTargetDate] = useState<string>("");
 	const [paymentMethod, setPaymentMethod] = useState<string>("0"); // Default to Cash (0)
+	const [supplierSearch, setSupplierSearch] = useState("");
+	const [showSupplierDropdown, setShowSupplierDropdown] = useState(false);
+
+	const filteredSuppliers = useMemo(() => {
+		if (!supplierSearch) return suppliers;
+		return suppliers.filter((s) =>
+			s.supplier_name.toLowerCase().includes(supplierSearch.toLowerCase()),
+		);
+	}, [supplierSearch, suppliers]);
+
+	const selectedSupplier = suppliers.find(
+		(s) => String(s.supplier_id) === String(selectedSupplierId),
+	);
+
+	useEffect(() => {
+		if (selectedSupplier) {
+			setSupplierSearch(selectedSupplier.supplier_name);
+		}
+	}, [selectedSupplierId, suppliers]);
 
 	useEffect(() => {
 		setSelectedSupplierId(product.supplier_id ? String(product.supplier_id) : "");
@@ -199,19 +220,75 @@ export default function RestockModal({
 								<label className="ml-1 block text-[10px] font-black uppercase tracking-widest text-slate-400">
 									Select Target Supplier
 								</label>
-								<select
-									value={selectedSupplierId}
-									onChange={(e) => setSelectedSupplierId(e.target.value)}
-									className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-400/5"
-									required
-								>
-									<option value="">Choose a supplier...</option>
-									{suppliers.map((s) => (
-										<option key={s.supplier_id} value={s.supplier_id}>
-											{s.supplier_name}
-										</option>
-									))}
-								</select>
+								<div className="relative">
+									<div className="relative">
+										<Search
+											size={14}
+											className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+										/>
+										<input
+											type="text"
+											value={supplierSearch}
+											onChange={(e) => {
+												setSupplierSearch(e.target.value);
+												setShowSupplierDropdown(true);
+											}}
+											onFocus={() => setShowSupplierDropdown(true)}
+											placeholder="Search supplier..."
+											className="w-full rounded-lg border border-slate-200 bg-white pl-9 pr-10 py-2.5 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-400/5"
+										/>
+										<button
+											type="button"
+											onClick={() => setShowSupplierDropdown(!showSupplierDropdown)}
+											className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
+										>
+											<ChevronDown size={16} />
+										</button>
+									</div>
+
+									{showSupplierDropdown && (
+										<>
+											<div 
+												className="fixed inset-0 z-[65]" 
+												onClick={() => setShowSupplierDropdown(false)}
+											/>
+											<div className="absolute top-full left-0 right-0 z-[70] mt-1 max-h-[200px] overflow-auto rounded-xl border border-slate-100 bg-white p-1 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200 custom-scrollbar">
+												{filteredSuppliers.length > 0 ? (
+													filteredSuppliers.map((s) => (
+														<button
+															key={s.supplier_id}
+															type="button"
+															onClick={() => {
+																setSelectedSupplierId(String(s.supplier_id));
+																setSupplierSearch(s.supplier_name);
+																setShowSupplierDropdown(false);
+															}}
+															className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-blue-50 transition-colors"
+														>
+															<div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-600 font-black text-[10px]">
+																{s.supplier_name.charAt(0).toUpperCase()}
+															</div>
+															<div>
+																<p className="text-xs font-bold text-slate-900">
+																	{s.supplier_name}
+																</p>
+																<p className="text-[9px] font-medium text-slate-400 uppercase tracking-wider">
+																	ID: {s.supplier_id}
+																</p>
+															</div>
+														</button>
+													))
+												) : (
+													<div className="px-4 py-3 text-center">
+														<p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+															No suppliers found
+														</p>
+													</div>
+												)}
+											</div>
+										</>
+									)}
+								</div>
 							</div>
 
 							<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -267,7 +344,8 @@ export default function RestockModal({
 									<select
 										value={paymentMethod}
 										onChange={(e) => setPaymentMethod(e.target.value)}
-										className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-400/5"
+										disabled={!isAdmin}
+										className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-400/5 disabled:bg-slate-50 disabled:text-slate-400"
 										required
 									>
 										<option value="0">Cash</option>

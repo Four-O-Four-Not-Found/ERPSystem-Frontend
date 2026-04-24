@@ -394,6 +394,7 @@ export default function InventoryModals({
 					suppliers={suppliers}
 					onClose={() => setIsRestockModalOpen(false)}
 					onSubmit={handleRestock}
+					isAdmin={isAdmin}
 				/>
 			)}
 

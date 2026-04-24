@@ -89,7 +89,7 @@ const TransactionDetailView = ({
               </div>
               <div className="field">
                 <div className="label">handled_by</div>
-                <div className="value">{transaction.handled_by_id}</div>
+                <div className="value uppercase font-black">{transaction.handledBy || transaction.handled_by_id}</div>
               </div>
               <div className="field">
                 <div className="label">status</div>

@@ -88,19 +88,6 @@ export function History({
 	const total = subtotal + tax + (editData?.delivery_fee || 0);
 	const hasChanges = editData ? editData.original_total !== total : false;
 
-	const [showSuggestions, setShowSuggestions] = useState(false);
-
-	const transactionSuggestions = useMemo(() => {
-		if (!searchId || searchId.length < 2) return [];
-		return recentReceipts
-			.filter(
-				(r) =>
-					r.id.toLowerCase().includes(searchId.toLowerCase()) &&
-					r.cashier_id === currentUser?.staff_id,
-			)
-			.slice(0, 5);
-	}, [searchId, recentReceipts, currentUser]);
-
 	const content = (
 		<div
 			className={cn(
@@ -171,65 +158,10 @@ export function History({
 										value={searchId}
 										onChange={(e) => {
 											onSearchChange(e.target.value);
-											setShowSuggestions(true);
 										}}
-										onFocus={() => setShowSuggestions(true)}
-										onBlur={() =>
-											setTimeout(() => setShowSuggestions(false), 200)
-										}
 										placeholder="Transaction ID..."
 										className="w-full h-11 rounded-xl border border-slate-200 bg-white py-2 pl-11 pr-4 text-xs font-bold outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50 transition-all"
 									/>
-									{showSuggestions && transactionSuggestions.length > 0 && (
-										<div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-2xl border border-slate-100 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-											<div className="p-2 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
-												<span className="text-[8px] font-black uppercase tracking-widest text-slate-400">
-													Recent Transactions
-												</span>
-											</div>
-											{transactionSuggestions.map((r) => (
-												<button
-													key={r.id}
-													onClick={() => {
-														onSelectReceipt(r);
-														onSearchChange(r.id);
-														setShowSuggestions(false);
-													}}
-													className="w-full p-3 hover:bg-blue-50 flex items-center justify-between transition-colors text-left border-b border-slate-50 last:border-0 group"
-												>
-													<div className="flex items-center gap-3">
-														<div className="h-8 w-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors">
-															<Clock size={14} />
-														</div>
-														<div className="flex flex-col">
-															<span className="text-xs font-black text-slate-900 uppercase">
-																{r.id}
-															</span>
-															<span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
-																{r.created_at
-																	? new Date(r.created_at).toLocaleDateString(
-																			"en-PH",
-																			{ timeZone: "Asia/Manila" },
-																		)
-																	: "N/A"}
-															</span>
-														</div>
-													</div>
-													<div className="text-right">
-														<div className="text-[10px] font-black text-blue-600">
-															₱
-															{(r.total_amount / 100).toLocaleString(
-																undefined,
-																{
-																	minimumFractionDigits: 2,
-																},
-															)}
-														</div>
-													</div>
-												</button>
-											))}
-										</div>
-									)}
 								</div>
 							</div>
 

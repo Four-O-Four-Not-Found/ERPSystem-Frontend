@@ -95,7 +95,7 @@ const Sidebar = ({
 								<S.Avatar>{getRoleInitial(user.staff_type)}</S.Avatar>
 								<div className="min-w-0 flex-1 text-left">
 									<S.UserName>
-										{`${user.firstname} ${user.lastname}`.trim()}
+										{user.username}
 									</S.UserName>
 									<S.UserRole>{getRoleDisplayName(user.staff_type)}</S.UserRole>
 								</div>

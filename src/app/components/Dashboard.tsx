@@ -638,7 +638,7 @@ const Dashboard = () => {
 								),
 							},
 							{
-								header: "UserId",
+								header: "User",
 								accessorKey: "userId",
 								cell: ({ row }: any) => (
 									<span className="font-mono text-[10px] font-bold text-slate-500">

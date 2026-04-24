@@ -45,7 +45,9 @@ export default function SalesPage() {
 	const [dateFilterMode, setDateFilterMode] = useState<"all" | "custom">("all");
 	const [dateFrom, setDateFrom] = useState("");
 	const [dateTo, setDateTo] = useState("");
-	const [typeFilter, setTypeFilter] = useState<"all" | "order" | "purchase_order" | "expense">("all");
+	const [typeFilter, setTypeFilter] = useState<
+		"all" | "order" | "purchase_order" | "expense"
+	>("all");
 
 	// -- Transactions DATA --
 	const { data: historyData, isLoading: salesLoading } =
@@ -102,9 +104,15 @@ export default function SalesPage() {
 
 		if (typeFilter !== "all") {
 			raw = raw.filter((item) => {
-				if (typeFilter === "order") return item.order_id && item.order_id !== "N/A";
-				if (typeFilter === "purchase_order") return item.purchase_order_id && item.purchase_order_id !== "N/A";
-				if (typeFilter === "expense") return (item.expense_request_id && item.expense_request_id !== "N/A") || item.type === "expense";
+				if (typeFilter === "order")
+					return item.order_id && item.order_id !== "N/A";
+				if (typeFilter === "purchase_order")
+					return item.purchase_order_id && item.purchase_order_id !== "N/A";
+				if (typeFilter === "expense")
+					return (
+						(item.expense_request_id && item.expense_request_id !== "N/A") ||
+						item.type === "expense"
+					);
 				return true;
 			});
 		}
@@ -174,7 +182,8 @@ export default function SalesPage() {
 							accessorKey: "type",
 							cell: ({ row }: any) => {
 								let typeLabel = "TRANSACTION";
-								let variant: "success" | "danger" | "warning" | "info" = "success";
+								let variant: "success" | "danger" | "warning" | "info" =
+									"success";
 
 								if (row.order_id && row.order_id !== "N/A") {
 									typeLabel = "ORDER";
@@ -213,9 +222,11 @@ export default function SalesPage() {
 								const staff = staffInformation.find(
 									(s: any) => s.staff_id === row.handled_by_id,
 								);
-								const name = staff
-									? `${staff.firstname} ${staff.lastname}`.trim()
-									: row.handled_by_id || "SYSTEM";
+								const name =
+									row.handledBy ||
+									(staff
+										? `${staff.firstname} ${staff.lastname}`.trim()
+										: row.handled_by_id || "SYSTEM");
 								return (
 									<div className="flex flex-col">
 										<span className="text-[10px] font-black text-foreground uppercase tracking-tight">

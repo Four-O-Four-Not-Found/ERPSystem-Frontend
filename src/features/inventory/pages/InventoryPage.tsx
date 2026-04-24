@@ -41,8 +41,11 @@ export default function GlobalInventoryHub() {
 
 	const {
 		inventoryRows,
-		searchQuery,
-		setSearchQuery,
+		filteredInventoryRows,
+		inventorySearchQuery,
+		setInventorySearchQuery,
+		warehouseSearchQuery,
+		setWarehouseSearchQuery,
 		statusFilter,
 		setStatusFilter,
 		handleExportPDF,
@@ -183,10 +186,13 @@ export default function GlobalInventoryHub() {
 			const firstName = staff.firstname || staff.information?.firstname || "";
 			const lastName = staff.lastname || staff.information?.lastname || "";
 			const fullName = `${firstName} ${lastName}`.trim();
+			const username = staff.username || staff.login_identifier || "";
 			const staffId = staff.staff_id || staff.id;
 			return {
 				id: staffId,
-				name: fullName ? `${fullName} (ID: ${staffId})` : `Manager ${staffId}`,
+				name: username
+					? `${fullName} (@${username})`
+					: fullName || `Manager ${staffId}`,
 			};
 		});
 
@@ -268,7 +274,12 @@ export default function GlobalInventoryHub() {
 		}
 	};
 
-	const handleApproveRestock = async (id: string, paymentMethod?: number, scheduledDate?: string, adminNotes?: string) => {
+	const handleApproveRestock = async (
+		id: string,
+		paymentMethod?: number,
+		scheduledDate?: string,
+		adminNotes?: string,
+	) => {
 		try {
 			await updateRestockStatus({
 				id,
@@ -373,13 +384,15 @@ export default function GlobalInventoryHub() {
 					}}
 					onExportReport={handleExportPDF}
 					onImportCsv={() => setIsProductImportOpen(true)}
-					inventoryRows={inventoryRows}
+					inventoryRows={filteredInventoryRows}
 					restockRequests={restockRequests}
 					transactions={transactions}
 					loading={loading}
 					restockLoading={restockLoading}
-					searchQuery={searchQuery}
-					setSearchQuery={setSearchQuery}
+					inventorySearchQuery={inventorySearchQuery}
+					setInventorySearchQuery={setInventorySearchQuery}
+					warehouseSearchQuery={warehouseSearchQuery}
+					setWarehouseSearchQuery={setWarehouseSearchQuery}
 					statusFilter={statusFilter}
 					setStatusFilter={setStatusFilter}
 					showArchived={showArchived}
@@ -436,8 +449,8 @@ export default function GlobalInventoryHub() {
 					handleRestoreProduct={handleRestoreProduct}
 					onSelectProduct={setSelectedProduct}
 					loading={loading}
-					searchQuery={searchQuery}
-					setSearchQuery={setSearchQuery}
+					searchQuery={inventorySearchQuery}
+					setSearchQuery={setInventorySearchQuery}
 					statusFilter={statusFilter}
 					setStatusFilter={setStatusFilter}
 					currentPage={productPage}

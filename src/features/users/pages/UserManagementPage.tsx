@@ -85,10 +85,9 @@ export default function UserManagementPage(): React.ReactElement {
 
 	const handleOpenEditModal = (user: any) => {
 		setEditingUserId(user.id);
-		const [firstname, ...lastnameParts] = (user.name || "").split(" ");
 		setFormValues({
-			firstname: firstname || "",
-			lastname: lastnameParts.join(" "),
+			firstname: user.firstname || "",
+			lastname: user.lastname || "",
 			phone: user.phone,
 			email: user.email,
 			username: user.username || "",
@@ -440,7 +439,7 @@ export default function UserManagementPage(): React.ReactElement {
 								{selectedUser.fullname}
 							</h3>
 							<p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mt-2">
-								{selectedUser.id}
+								{selectedUser.username}
 							</p>
 						</div>
 

@@ -66,6 +66,8 @@ export function useUsersPage() {
 		if (!pagedStaff?.data) return [];
 		return pagedStaff.data.map((s: any) => ({
 			id: s.staff_id,
+			firstname: s.firstname || s.information?.firstname || "",
+			lastname: s.lastname || s.information?.lastname || "",
 			name: `${s.firstname || s.information?.firstname || ""} ${s.lastname || s.information?.lastname || ""}`.trim(),
 			fullname:
 				`${s.firstname || s.information?.firstname || ""} ${s.lastname || s.information?.lastname || ""}`.trim(),

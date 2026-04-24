@@ -74,7 +74,8 @@ export function useInventoryPage() {
 	}>({ sortBy: "created_at", sortDirection: "desc" });
 
 	// Search and Filtering State
-	const [searchQuery, setSearchQuery] = useState("");
+	const [inventorySearchQuery, setInventorySearchQuery] = useState("");
+	const [warehouseSearchQuery, setWarehouseSearchQuery] = useState("");
 	const [statusFilter, setStatusFilter] = useState("all");
 	const [startDate, setStartDate] = useState("");
 	const [endDate, setEndDate] = useState("");
@@ -121,7 +122,7 @@ export function useInventoryPage() {
 			includeArchived: showArchived,
 			startDate: startDate || undefined,
 			endDate: endDate || undefined,
-			searchTerm: searchQuery,
+			searchTerm: inventorySearchQuery,
 		} as any);
 
 	const { data: catalogData } = useGetProductsQuery({
@@ -136,7 +137,7 @@ export function useInventoryPage() {
 			warehouseId: warehouseQueryId,
 			startDate: startDate || undefined,
 			endDate: endDate || undefined,
-			searchTerm: searchQuery,
+			searchTerm: inventorySearchQuery,
 		} as any);
 
 	const { data: restockData, isLoading: restockLoading } =
@@ -148,7 +149,7 @@ export function useInventoryPage() {
 			sortOrder: restockSort.sortDirection,
 			startDate: startDate || undefined,
 			endDate: endDate || undefined,
-			searchTerm: searchQuery,
+			searchTerm: inventorySearchQuery,
 		} as any);
 	const { data: warehousesData, isLoading: warehousesLoading } =
 		useGetWarehousesQuery();
@@ -156,7 +157,7 @@ export function useInventoryPage() {
 		warehouseId: warehouseQueryId || undefined,
 		pageNumber: healthPage,
 		pageSize: healthPageSize,
-		searchTerm: searchQuery,
+		searchTerm: inventorySearchQuery,
 	});
 	const { data: valuationsData } = useGetWarehouseValuationsQuery(
 		warehouseQueryId || undefined,
@@ -233,7 +234,7 @@ export function useInventoryPage() {
 					stock_status: stockStatus,
 				};
 			});
-	}, [products, searchQuery, selectedWarehouseId, statusFilter]);
+	}, [products, inventorySearchQuery, selectedWarehouseId, statusFilter]);
 
 	const inventoryRows = useMemo(() => {
 		const productsById = new Map<string, Product>();
@@ -383,9 +384,24 @@ export function useInventoryPage() {
 			const matchesStatus =
 				statusFilter === "all" || row.stock_status === statusFilter;
 
+			// Frontend refinement for quantity and status matching if backend search didn't cover it
+			const term = inventorySearchQuery.toLowerCase().trim();
+			if (term) {
+				const matchesTerm = 
+					row.product_name.toLowerCase().includes(term) ||
+					String(row.quantity).includes(term) ||
+					String(row.stocks).includes(term) ||
+					row.stock_status.replace("_", " ").toLowerCase().includes(term) ||
+					(row.stock_status === "low" && "low stock".includes(term)) ||
+					(row.stock_status === "in_stock" && "in stock".includes(term)) ||
+					(row.stock_status === "out" && "out of stock".includes(term));
+				
+				if (!matchesTerm) return false;
+			}
+
 			return matchesStatus;
 		});
-	}, [inventoryRows, statusFilter]);
+	}, [inventoryRows, statusFilter, inventorySearchQuery]);
 
 	const handleSaveProduct = async () => {
 		// 1. Sanitize the form data
@@ -685,8 +701,10 @@ export function useInventoryPage() {
 		restockRequests: restockData?.data || [],
 		suppliers: suppliersData?.data || [],
 		catalogProducts: catalogData?.data || [],
-		searchQuery,
-		setSearchQuery,
+		inventorySearchQuery,
+		setInventorySearchQuery,
+		warehouseSearchQuery,
+		setWarehouseSearchQuery,
 		statusFilter,
 		setStatusFilter,
 		isProductModalOpen,

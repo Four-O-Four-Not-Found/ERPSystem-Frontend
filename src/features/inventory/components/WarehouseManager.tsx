@@ -40,8 +40,10 @@ interface WarehouseManagerProps {
 	auditLoading: boolean;
 
 	// Filters
-	searchQuery: string;
-	setSearchQuery: (q: string) => void;
+	inventorySearchQuery: string;
+	setInventorySearchQuery: (q: string) => void;
+	warehouseSearchQuery: string;
+	setWarehouseSearchQuery: (q: string) => void;
 	statusFilter: string;
 	setStatusFilter: (s: string) => void;
 	showArchived: boolean;
@@ -57,7 +59,12 @@ interface WarehouseManagerProps {
 	handleRestoreProduct: (id: string) => void;
 	handleApproveProduct: (id: string) => void;
 	handleRejectProduct: (id: string) => void;
-	handleApproveRestock: (id: string, paymentMethod?: number, scheduledDate?: string, adminNotes?: string) => void;
+	handleApproveRestock: (
+		id: string,
+		paymentMethod?: number,
+		scheduledDate?: string,
+		adminNotes?: string,
+	) => void;
 	handleRejectRestock: (id: string, adminNotes?: string) => void;
 	handleDeliverRestock: (request: any) => void;
 	onSelectProduct: (p: any) => void;
@@ -110,8 +117,10 @@ export default function WarehouseManager({
 	loading,
 	restockLoading,
 	auditLoading,
-	searchQuery,
-	setSearchQuery,
+	inventorySearchQuery,
+	setInventorySearchQuery,
+	warehouseSearchQuery,
+	setWarehouseSearchQuery,
 	statusFilter,
 	setStatusFilter,
 	showArchived,
@@ -150,13 +159,17 @@ export default function WarehouseManager({
 	const [warehouseSubTab, setWarehouseSubTab] = useState(initialSubTab);
 	const [isRegistryFilterOpen, setIsRegistryFilterOpen] = useState(false);
 	const [selectedRestock, setSelectedRestock] = useState<any>(null);
-	const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<string>("0");
-	const [selectedScheduledDate, setSelectedScheduledDate] = useState<string>("");
+	const [selectedPaymentMethod, setSelectedPaymentMethod] =
+		useState<string>("0");
+	const [selectedScheduledDate, setSelectedScheduledDate] =
+		useState<string>("");
 	const [adminNotes, setAdminNotes] = useState<string>("");
 
 	useEffect(() => {
 		if (selectedRestock) {
-			setSelectedScheduledDate(selectedRestock.scheduled_date || selectedRestock.target_date || "");
+			setSelectedScheduledDate(
+				selectedRestock.scheduled_date || selectedRestock.target_date || "",
+			);
 			setAdminNotes(selectedRestock.admin_notes || "");
 		}
 	}, [selectedRestock]);
@@ -169,6 +182,15 @@ export default function WarehouseManager({
 		(w) => w.warehouse_id === selectedWarehouseId,
 	);
 	const currentManagerId = user?.staff_id;
+
+	const filteredWarehouses = warehouses.filter((w) => {
+		const term = warehouseSearchQuery.toLowerCase().trim();
+		if (!term) return true;
+		return (
+			w.warehouse_name?.toLowerCase().includes(term) ||
+			w.location_address?.toLowerCase().includes(term)
+		);
+	});
 
 	return (
 		<div
@@ -229,14 +251,14 @@ export default function WarehouseManager({
 								type="text"
 								placeholder="Filter warehouses..."
 								className="w-full h-10 pl-9 pr-4 rounded-xl border border-border bg-background/50 text-[11px] font-bold outline-none focus:border-primary"
-								value={searchQuery}
-								onChange={(e) => setSearchQuery(e.target.value)}
+								value={warehouseSearchQuery}
+								onChange={(e) => setWarehouseSearchQuery(e.target.value)}
 							/>
 						</div>
 					)}
 				</div>
 				<div className="flex-1 overflow-auto p-2.5 space-y-2 custom-scrollbar">
-					{warehouses.map((w) => (
+					{filteredWarehouses.map((w) => (
 						<button
 							key={w.warehouse_id}
 							onClick={() => setSelectedWarehouseId(w.warehouse_id)}
@@ -352,15 +374,15 @@ export default function WarehouseManager({
 								<div className="h-full flex flex-col">
 									<div className="px-6 sm:px-9 py-4 border-b border-border flex items-center justify-between shrink-0">
 										<UniversalTableHeader
-											searchTerm={searchQuery}
-											onSearchChange={setSearchQuery}
+											searchTerm={inventorySearchQuery}
+											onSearchChange={setInventorySearchQuery}
 											onFilterClick={() =>
 												setIsRegistryFilterOpen(!isRegistryFilterOpen)
 											}
 											onExportClick={onExportReport}
 											onImportClick={onImportCsv}
 											onAddClick={() => openAddInventory(selectedWarehouseId!)}
-											searchPlaceholder="Search..."
+											searchPlaceholder="Search product, qty, or status..."
 										/>
 										<div className="flex items-center gap-4 ml-6 pl-6 border-l border-border">
 											<label className="flex items-center gap-2 cursor-pointer group">
@@ -424,7 +446,7 @@ export default function WarehouseManager({
 													variant="secondary"
 													onClick={() => {
 														setStatusFilter("all");
-														setSearchQuery("");
+														setInventorySearchQuery("");
 														setStartDate("");
 														setEndDate("");
 														setIsRegistryFilterOpen(false);
@@ -467,8 +489,8 @@ export default function WarehouseManager({
 								<div className="h-full flex flex-col">
 									<div className="px-6 sm:px-9 py-4 border-b border-border flex items-center justify-between shrink-0">
 										<UniversalTableHeader
-											searchTerm={searchQuery}
-											onSearchChange={setSearchQuery}
+											searchTerm={inventorySearchQuery}
+											onSearchChange={setInventorySearchQuery}
 											onFilterClick={() =>
 												setIsRegistryFilterOpen(!isRegistryFilterOpen)
 											}
@@ -500,7 +522,7 @@ export default function WarehouseManager({
 												<B.Button
 													variant="secondary"
 													onClick={() => {
-														setSearchQuery("");
+														setInventorySearchQuery("");
 														setStartDate("");
 														setEndDate("");
 														setIsRegistryFilterOpen(false);
@@ -542,18 +564,6 @@ export default function WarehouseManager({
 														<span className="text-[10px] font-black text-slate-500 uppercase">
 															{row.supplier?.supplier_name || "N/A"}
 														</span>
-													),
-												},
-												{
-													header: "Warehouse",
-													accessorKey: "warehouse_name",
-													sortable: true,
-													cell: ({ row }: any) => (
-														<div className="flex flex-col">
-															<span className="text-[10px] font-black text-foreground uppercase">
-																{row.warehouse_name || "N/A"}
-															</span>
-														</div>
 													),
 												},
 												{
@@ -661,8 +671,8 @@ export default function WarehouseManager({
 								<div className="h-full flex flex-col">
 									<div className="px-6 sm:px-9 py-4 border-b border-border flex items-center justify-between shrink-0">
 										<UniversalTableHeader
-											searchTerm={searchQuery}
-											onSearchChange={setSearchQuery}
+											searchTerm={inventorySearchQuery}
+											onSearchChange={setInventorySearchQuery}
 											onFilterClick={() =>
 												setIsRegistryFilterOpen(!isRegistryFilterOpen)
 											}
@@ -694,7 +704,7 @@ export default function WarehouseManager({
 												<B.Button
 													variant="secondary"
 													onClick={() => {
-														setSearchQuery("");
+														setInventorySearchQuery("");
 														setStartDate("");
 														setEndDate("");
 														setIsRegistryFilterOpen(false);
@@ -816,7 +826,8 @@ export default function WarehouseManager({
 							{selectedRestock.target_date && (
 								<div className="mt-3 px-3 py-1 bg-blue-500/10 border border-blue-500/20 rounded-full">
 									<p className="text-[9px] font-black uppercase tracking-widest text-blue-600">
-										Target: {new Date(selectedRestock.target_date).toLocaleDateString()}
+										Target:{" "}
+										{new Date(selectedRestock.target_date).toLocaleDateString()}
 									</p>
 								</div>
 							)}
@@ -893,7 +904,9 @@ export default function WarehouseManager({
 											Target Date
 										</span>
 										<span className="font-black text-blue-600 uppercase text-right">
-											{new Date(selectedRestock.target_date).toLocaleDateString()}
+											{new Date(
+												selectedRestock.target_date,
+											).toLocaleDateString()}
 										</span>
 									</div>
 								)}
@@ -1019,7 +1032,10 @@ export default function WarehouseManager({
 										variant="danger"
 										className="flex-1 py-4 text-[10px] font-black uppercase tracking-[0.2em]"
 										onClick={() => {
-											handleRejectRestock(selectedRestock.request_id, adminNotes);
+											handleRejectRestock(
+												selectedRestock.request_id,
+												adminNotes,
+											);
 											setSelectedRestock(null);
 										}}
 									>

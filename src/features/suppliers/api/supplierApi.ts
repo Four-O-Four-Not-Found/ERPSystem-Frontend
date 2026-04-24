@@ -156,7 +156,7 @@ export const supplierApi = baseApi.injectEndpoints({
 							),
 							inventory_id: String(po.inventoryId || po.inventory_id || ""),
 							warehouse_id: whId,
-							total_amount: Number(po.totalCost || po.total_amount || 0),
+							total_amount: Number(po.totalCost || po.total_cost || po.total_amount || 0),
 							requested_quantity: Number(
 								po.requestedQuantity || po.requested_quantity || 0,
 							),
@@ -273,7 +273,7 @@ export const supplierApi = baseApi.injectEndpoints({
 							po.ProductName ||
 							"Unknown Product",
 					),
-					total_amount: Number(po.totalCost || po.total_amount || 0),
+					total_amount: Number(po.totalCost || po.total_cost || po.total_amount || 0),
 					requested_quantity: Number(
 						po.requested_quantity ?? po.requestedQuantity ?? 0,
 					),
@@ -301,7 +301,7 @@ export const supplierApi = baseApi.injectEndpoints({
 											po.requested_quantity ?? po.requestedQuantity ?? 0,
 										),
 										unit_cost: Number(po.unitCost || po.unit_cost || 0),
-										total_cost: Number(po.totalCost || po.total_cost || 0),
+										total_cost: Number(po.totalCost || po.total_cost || po.total_cost || 0),
 										product:
 											po.product_name || po.productName
 												? {
@@ -384,6 +384,18 @@ export const supplierApi = baseApi.injectEndpoints({
 				})),
 			providesTags: ["Suppliers"],
 		}),
+		getSuppliersStats: builder.query<
+			{
+				monthly_purchase_order_spend: number;
+				total_suppliers: number;
+				open_purchase_orders: number;
+				average_delivery_days: number;
+			},
+			void
+		>({
+			query: () => "suppliers/stats",
+			providesTags: ["Suppliers"],
+		}),
 	}),
 });
 
@@ -397,4 +409,5 @@ export const {
 	useCreateSupplierMutation,
 	useUpdateSupplierMutation,
 	useGetSupplierPerformanceQuery,
+	useGetSuppliersStatsQuery,
 } = supplierApi;

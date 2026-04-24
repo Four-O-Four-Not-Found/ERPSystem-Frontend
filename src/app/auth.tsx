@@ -14,8 +14,10 @@ import { API_BASE_URL } from "../core/api/config";
 import { UserRole, roleDefaultRoute, roleAllowedRoutes } from "./authConstants";
 export type { UserRole };
 
-type AuthUser = {
+export type AuthUser = {
 	staff_id: string;
+	username: string;
+	login_identifier: string;
 	staff_type: UserRole;
 	email: string;
 	firstname: string;
@@ -123,6 +125,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 			) {
 				return {
 					staff_id: parsedUser.staff_id,
+					username: parsedUser.username || "",
+					login_identifier: parsedUser.login_identifier || "",
 					staff_type: parsedUser.staff_type,
 					email: parsedUser.email,
 					firstname: parsedUser.firstname,
@@ -316,17 +320,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 			const nextUser: AuthUser = {
 				staff_id: String(
-					response.user_id ?? response.userId ?? response.staff_id ?? decodedId,
+					response.user_id ?? 
+					response.userId ?? 
+					response.UserId ??
+					response.staff_id ?? 
+					decodedId,
 				),
+				username: String(response.username ?? response.Username ?? ""),
+				login_identifier: String(response.login_identifier ?? response.LoginIdentifier ?? ""),
 				staff_type: resolvedRole,
-				email: String(response.email ?? decodedEmail),
+				email: String(response.email ?? response.Email ?? decodedEmail),
 				firstname: String(
 					response.firstname ??
+						response.Firstname ??
+						response.firstName ??
+						response.FirstName ??
 						response.username ??
+						response.Username ??
 						response.unique_name ??
 						decodedName,
 				),
-				lastname: String(response.lastname ?? ""),
+				lastname: String(response.lastname ?? response.Lastname ?? response.lastName ?? response.LastName ?? ""),
 			};
 
 			setMemoryToken(bearerToken);

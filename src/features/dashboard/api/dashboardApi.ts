@@ -30,6 +30,7 @@ export interface DashboardStats {
 	walk_in_revenue_today: number;
 	delivery_revenue_today: number;
 	number_of_online_users: number;
+	monthly_purchase_order_spend: number;
 }
 
 export interface ChartData {
@@ -285,6 +286,11 @@ export const dashboardApi = baseApi.injectEndpoints({
 						number_of_online_users: Number(
 							summary.number_of_online_users ??
 								summary.NumberOfOnlineUsers ??
+								0,
+						),
+						monthly_purchase_order_spend: Number(
+							summary.monthly_purchase_order_spend ??
+								summary.MonthlyPurchaseOrderSpend ??
 								0,
 						),
 					},

@@ -119,9 +119,11 @@ export default function POSTerminalV2() {
 				)
 				.map((s: any) => ({
 					staff_id: s.staff_id,
-					name:
-						`${s.firstname || s.information?.firstname || ""} ${s.lastname || s.information?.lastname || ""}`.trim() ||
-						s.staff_id,
+					name: (() => {
+						const fullName = `${s.firstname || s.information?.firstname || ""} ${s.lastname || s.information?.lastname || ""}`.trim();
+						const username = s.username || s.login_identifier;
+						return username ? `${fullName} (@${username})` : fullName || s.staff_id;
+					})(),
 				})),
 		[staffData],
 	);
@@ -459,7 +461,7 @@ export default function POSTerminalV2() {
 										</span>
 										<span className="text-sm font-black text-slate-900 uppercase tracking-tighter">
 											{user
-												? `${user.firstname} ${user.lastname}`
+												? `${user.firstname} ${user.lastname} (@${user.username || user.login_identifier})`
 												: "Anonymous"}
 										</span>
 									</div>

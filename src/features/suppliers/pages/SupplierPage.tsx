@@ -6,6 +6,7 @@ import { AuditLog } from "../../audit/api/auditApi";
 import {
 	useGetPurchaseOrderByIdQuery,
 	useUpdatePurchaseOrderStatusMutation,
+	useGetSuppliersStatsQuery,
 } from "../api/supplierApi";
 import SupplierTable from "../components/SupplierTable";
 import SupplierOverview from "../components/SupplierOverview";
@@ -20,7 +21,10 @@ import { toast } from "sonner";
 import { exportService } from "../../../core/services/exportService";
 import { Truck, ShoppingCart, Package, Download } from "lucide-react";
 
+import { useAuth } from "../../../app/auth";
+
 export default function ProcurementPage() {
+	const { user } = useAuth();
 	const [selectedPOId, setSelectedPOId] = useState<string | null>(null);
 	const [isDetailDrawerOpen, setIsDetailDrawerOpen] = useState(false);
 	const [poSearchQuery, setPoSearchQuery] = useState("");
@@ -48,6 +52,8 @@ export default function ProcurementPage() {
 		openEditModal,
 		suppliersList,
 	} = useSuppliersPage();
+
+	const { data: stats, isLoading: statsLoading } = useGetSuppliersStatsQuery();
 
 	const [searchParams] = useSearchParams();
 	const [activeTab, setActiveTab] = useState(
@@ -93,70 +99,38 @@ export default function ProcurementPage() {
 	}, [allPurchaseOrders]);
 
 	const vendorSummary = useMemo(() => {
-		const totalSpend = allPurchaseOrders.reduce(
-			(acc: any, po: any) => acc + Number(po.total_amount || 0),
-			0,
-		);
-
-		// 1. Avg Delivery Days for ALL suppliers
-		const receivedPOs = allPurchaseOrders.filter(
-			(po: any) => po.status === "received",
-		);
-		const receivedRestocks = (restockRequests || []).filter(
-			(r: any) => r.received_date,
-		);
-
-		const combinedReceived = [
-			...receivedPOs.map((po) => ({
-				start: po.created_at,
-				end: po.received_date || po.received_at || po.updated_at,
-			})),
-			...receivedRestocks.map((r) => ({
-				start: r.created_at,
-				end: r.received_date,
-			})),
-		];
-
-		let totalDays = 0;
-		combinedReceived.forEach((item) => {
-			const start = new Date(item.start);
-			const end = new Date(item.end as string);
-			totalDays += Math.max(
-				0,
-				Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)),
-			);
-		});
-
-		const avgDelivery =
-			combinedReceived.length > 0 ? totalDays / combinedReceived.length : 0;
-
-		const activePOs = allPurchaseOrders.filter(
-			(po: any) => po.status !== "received",
-		).length;
+		if (statsLoading || !stats) {
+			return [
+				{ metric: "Total Suppliers", value: "...", status: "LOADING" },
+				{ metric: "Monthly PO Spend", value: "...", status: "LOADING" },
+				{ metric: "Open Purchase Orders", value: "...", status: "LOADING" },
+				{ metric: "Average Delivery Days", value: "...", status: "LOADING" },
+			];
+		}
 
 		return [
 			{
 				metric: "Total Suppliers",
-				value: suppliers.length.toString(),
+				value: stats.total_suppliers.toString(),
 				status: "ACTIVE",
 			},
 			{
-				metric: "Purchase Order Spend",
-				value: `₱${totalSpend.toLocaleString()}`,
-				status: "TOTAL",
+				metric: "Monthly PO Spend",
+				value: `₱${stats.monthly_purchase_order_spend.toLocaleString()}`,
+				status: "MONTHLY",
 			},
 			{
 				metric: "Open Purchase Orders",
-				value: activePOs.toString(),
+				value: stats.open_purchase_orders.toString().padStart(2, "0"),
 				status: "OPEN",
 			},
 			{
 				metric: "Average Delivery Days",
-				value: `${avgDelivery.toFixed(1)}d`,
+				value: `${stats.average_delivery_days.toFixed(1)}d`,
 				status: "AVERAGE",
 			},
 		];
-	}, [suppliers, allPurchaseOrders]);
+	}, [stats, statsLoading]);
 
 	const tabs = [
 		{
