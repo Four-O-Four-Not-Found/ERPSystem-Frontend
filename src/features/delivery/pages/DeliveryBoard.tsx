@@ -216,14 +216,14 @@ export default function DeliveryBoard() {
 					title="Logistics Overview"
 					subtitle="Cross-Border Fulfillment Governance"
 					actions={
-						<div className="flex bg-white p-1 rounded-xl gap-1 border border-slate-100 shadow-sm transition-all duration-300">
+						<div className="flex gap-1 rounded-xl border border-slate-100 bg-white p-1 shadow-sm transition-all duration-300 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(22,30,42,0.92)]">
 							<button
 								onClick={() => setActiveView("sales")}
 								className={cn(
 									"flex items-center gap-2 px-3 sm:px-5 py-2 rounded-lg text-[9px] sm:text-[10px] font-black uppercase tracking-widest transition-all",
 									activeView === "sales"
-										? "bg-slate-900 text-white"
-										: "text-slate-400 hover:text-slate-600",
+										? "bg-slate-900 text-white dark:bg-[rgba(120,167,255,0.18)] dark:text-[#e8eef8]"
+										: "text-slate-400 hover:text-slate-600 dark:text-[#8ea2bf] dark:hover:text-[#d5e4ff]",
 								)}
 							>
 								<Package size={14} />
@@ -234,8 +234,8 @@ export default function DeliveryBoard() {
 								className={cn(
 									"flex items-center gap-2 px-3 sm:px-5 py-2 rounded-lg text-[9px] sm:text-[10px] font-black uppercase tracking-widest transition-all",
 									activeView === "procurement"
-										? "bg-slate-900 text-white"
-										: "text-slate-400 hover:text-slate-600",
+										? "bg-slate-900 text-white dark:bg-[rgba(120,167,255,0.18)] dark:text-[#e8eef8]"
+										: "text-slate-400 hover:text-slate-600 dark:text-[#8ea2bf] dark:hover:text-[#d5e4ff]",
 								)}
 							>
 								<Truck size={14} />
@@ -255,15 +255,15 @@ export default function DeliveryBoard() {
 				<div className="mt-4 flex-1 overflow-hidden min-h-0">
 					<Tabs
 						defaultValue="pending"
-						className="h-full flex flex-col bg-white rounded-xl border border-slate-100 overflow-hidden shadow-sm"
+						className="h-full flex flex-col overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(22,30,42,0.92)]"
 					>
-						<div className="p-3 border-b border-slate-50 flex items-center justify-between shrink-0">
-							<TabsList className="bg-slate-50 p-1 rounded-lg">
+						<div className="flex items-center justify-between border-b border-slate-50 p-3 shrink-0 dark:border-[rgba(148,163,184,0.12)]">
+							<TabsList className="rounded-lg bg-slate-50 p-1 dark:bg-[rgba(28,37,50,0.92)]">
 								{STATUS_TABS.map((col) => (
 									<TabsTrigger
 										key={col.id}
 										value={col.id}
-										className="px-4 py-2 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:shadow-sm"
+										className="px-4 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 data-[state=active]:bg-white data-[state=active]:shadow-sm dark:text-[#a6b4c8] dark:data-[state=active]:bg-[rgba(120,167,255,0.16)] dark:data-[state=active]:text-[#e8eef8] dark:data-[state=active]:shadow-none"
 									>
 										<div className="flex items-center gap-2">
 											<col.icon size={12} className={col.color} />
@@ -273,7 +273,7 @@ export default function DeliveryBoard() {
 								))}
 							</TabsList>
 							<div className="flex items-center gap-2 pr-2">
-								<span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+								<span className="text-[10px] font-black uppercase tracking-widest text-slate-400 dark:text-[#8ea2bf]">
 									Active Chain:
 								</span>
 								<span className="text-[10px] font-black text-blue-500 uppercase">
@@ -368,7 +368,7 @@ export default function DeliveryBoard() {
 				>
 					{selectedItem && (
 						<div className="space-y-4">
-							<div className="p-4 bg-slate-50 rounded-lg border border-slate-100 flex items-center gap-3">
+								<div className="flex items-center gap-3 rounded-lg border border-slate-100 bg-slate-50 p-4 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(28,37,50,0.92)]">
 								<div>
 									<h3 className="text-xs font-black text-slate-900 uppercase tracking-tight truncate max-w-[200px]">
 										{selectedItem.customer}
@@ -403,7 +403,7 @@ export default function DeliveryBoard() {
 							</div>
 
 							<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-								<div className="p-3 bg-white border border-slate-100 rounded-lg">
+								<div className="rounded-lg border border-slate-100 bg-white p-3 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(28,37,50,0.92)]">
 									<span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">
 										Distance
 									</span>
@@ -414,7 +414,7 @@ export default function DeliveryBoard() {
 											: "N/A"}
 									</div>
 								</div>
-								<div className="p-3 bg-white border border-slate-100 rounded-lg">
+								<div className="rounded-lg border border-slate-100 bg-white p-3 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(28,37,50,0.92)]">
 									<span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">
 										Gas Market Price
 									</span>
@@ -425,7 +425,7 @@ export default function DeliveryBoard() {
 											: "62.40 PHP/L"}
 									</div>
 								</div>
-								<div className="p-3 bg-white border border-slate-100 rounded-lg">
+								<div className="rounded-lg border border-slate-100 bg-white p-3 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(28,37,50,0.92)]">
 									<span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">
 										Assigned Agent
 									</span>
@@ -434,7 +434,7 @@ export default function DeliveryBoard() {
 										{selectedItem.driver || "Unassigned"}
 									</div>
 								</div>
-								<div className="p-3 bg-white border border-slate-100 rounded-lg">
+								<div className="rounded-lg border border-slate-100 bg-white p-3 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(28,37,50,0.92)]">
 									<span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">
 										Contact Detail
 									</span>
@@ -443,7 +443,7 @@ export default function DeliveryBoard() {
 										{selectedItem.phone || "N/A"}
 									</div>
 								</div>
-								<div className="p-3 bg-white border border-slate-100 rounded-lg col-span-2">
+								<div className="col-span-2 rounded-lg border border-slate-100 bg-white p-3 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(28,37,50,0.92)]">
 									<span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">
 										Preferred Window
 									</span>

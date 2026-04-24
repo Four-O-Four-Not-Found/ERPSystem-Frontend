@@ -1,4 +1,4 @@
-import { Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import styled from "@emotion/styled";
 import { useThemeMode } from "../../../core/context/ThemeContext";
 
@@ -9,15 +9,13 @@ const ToggleButton = styled.button`
 	width: 2.5rem;
 	height: 2.5rem;
 	border-radius: 12px;
-	background: ${(props) =>
-		props.theme.colors.white};
+	background: ${(props) => props.theme.colors.card};
 	border: 1px solid ${(props) => props.theme.colors.border};
-	color: ${(props) =>
-		props.theme.colors.primary};
+	color: ${(props) => props.theme.colors.foreground};
 	cursor: pointer;
 	transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 	backdrop-filter: blur(20px);
-	box-shadow: 0 12px 24px rgba(8, 28, 61, 0.08);
+	box-shadow: ${(props) => props.theme.shadows.sm};
 
 	&:hover {
 		background: ${(props) => props.theme.colors.primary};
@@ -32,15 +30,16 @@ const ToggleButton = styled.button`
 `;
 
 export const ThemeToggle = () => {
-	useThemeMode();
+	const { mode, toggleMode } = useThemeMode();
 
 	return (
 		<ToggleButton
 			type="button"
-			disabled
-			title="Light mode enabled"
+			onClick={toggleMode}
+			title={mode === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+			aria-label={mode === "dark" ? "Switch to light mode" : "Switch to dark mode"}
 		>
-			<Sun size={18} />
+			{mode === "dark" ? <Sun size={18} /> : <Moon size={18} />}
 		</ToggleButton>
 	);
 };

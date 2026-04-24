@@ -56,6 +56,7 @@ let hasLoggedNoSessionRestore = false;
 function clearLocalAuthState() {
 	clearStoredSession();
 	window.localStorage.removeItem(AUTH_STORAGE_KEY);
+	window.dispatchEvent(new Event("auth:changed"));
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -338,6 +339,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 			}
 			setUser(nextUser);
 			window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
+			window.dispatchEvent(new Event("auth:changed"));
 
 			console.log(
 				`Login successful: Session established for ${nextUser.staff_id}`,
@@ -393,6 +395,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 		setUser(null);
 		clearLocalAuthState();
 		window.sessionStorage.clear();
+		window.dispatchEvent(new Event("auth:changed"));
 	};
 
 	const switchRole = (role: UserRole) => {
@@ -407,6 +410,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 		setUser(nextUser);
 		window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
+		window.dispatchEvent(new Event("auth:changed"));
 	};
 
 	const updateUserProfile = (
@@ -424,6 +428,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 		setUser(nextUser);
 		window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextUser));
+		window.dispatchEvent(new Event("auth:changed"));
 	};
 
 	const value = useMemo(

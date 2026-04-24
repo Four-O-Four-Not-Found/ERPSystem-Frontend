@@ -68,7 +68,7 @@ const MetricCard = ({ item }: { item: MetricItem }) => {
 					navigate(item.href);
 				}
 			}}
-			className={`group relative overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_24px_60px_rgba(15,23,42,0.12)] ${
+			className={`group relative overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_24px_60px_rgba(15,23,42,0.12)] dark:border-[rgba(148,163,184,0.2)] dark:bg-[rgba(22,30,42,0.92)] dark:shadow-[0_24px_60px_rgba(3,8,18,0.35)] dark:hover:border-[rgba(120,167,255,0.28)] ${
 				isClickable
 					? "cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#1e4f85]/30"
 					: ""
@@ -77,7 +77,7 @@ const MetricCard = ({ item }: { item: MetricItem }) => {
 			<div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0f2747] via-[#1e4f85] to-[#86b6e6]" />
 			<div className="space-y-4 w-full">
 				<div className="flex items-center justify-between gap-3">
-					<div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 text-[#0f2747] transition-all duration-300 group-hover:scale-105 group-hover:bg-[#eef5fc]">
+					<div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 text-[#0f2747] transition-all duration-300 group-hover:scale-105 group-hover:bg-[#eef5fc] dark:border-[rgba(120,167,255,0.22)] dark:bg-[rgba(120,167,255,0.14)] dark:text-[#d5e4ff] dark:group-hover:bg-[rgba(120,167,255,0.2)]">
 						<Icon size={16} />
 					</div>
 					{item.change && (
@@ -89,7 +89,7 @@ const MetricCard = ({ item }: { item: MetricItem }) => {
 					)}
 				</div>
 				<div className="space-y-1.5">
-					<div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">
+					<div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.18em] text-slate-500 dark:text-[#a6b4c8]">
 						{item.metric}
 						<TooltipProvider>
 							<Tooltip>
@@ -105,7 +105,7 @@ const MetricCard = ({ item }: { item: MetricItem }) => {
 							</Tooltip>
 						</TooltipProvider>
 					</div>
-					<div className="truncate break-all text-2xl font-black tracking-tight text-slate-950 md:text-[1.85rem]">
+					<div className="truncate break-all text-2xl font-black tracking-tight text-slate-950 dark:text-[#e8eef8] md:text-[1.85rem]">
 						{item.value}
 					</div>
 				</div>
@@ -329,7 +329,7 @@ const Dashboard = () => {
 			label: "Overview",
 			icon: LayoutGrid,
 			content: (
-				<div className="h-full overflow-auto custom-scrollbar bg-[linear-gradient(180deg,#f8fbff_0%,#eef4fb_100%)] p-4 sm:p-6 lg:p-8">
+				<div className="h-full overflow-auto custom-scrollbar bg-[linear-gradient(180deg,#f8fbff_0%,#eef4fb_100%)] p-4 dark:bg-[linear-gradient(180deg,#121923_0%,#0f131a_100%)] sm:p-6 lg:p-8">
 					<div className="space-y-6 lg:space-y-8">
 						<section className="relative overflow-hidden rounded-[2rem] border border-[#cfe0f4] bg-[linear-gradient(135deg,#0f2747_0%,#163760_52%,#224d80_100%)] px-5 py-6 text-white shadow-[0_28px_80px_rgba(15,39,71,0.28)] sm:px-7 sm:py-7 lg:px-8">
 							<div className="pointer-events-none absolute right-[-10%] top-[-20%] h-40 w-40 rounded-full bg-white/10 blur-3xl" />
@@ -356,7 +356,7 @@ const Dashboard = () => {
 
 						{isMobile && (
 							<section className="grid gap-4">
-								<div className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)]">
+								<div className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)] dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(22,30,42,0.92)]">
 									<div className="mb-4 flex items-center justify-between">
 										<h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">
 											Admin phone brief
@@ -364,7 +364,7 @@ const Dashboard = () => {
 										<B.Badge variant="primary">Mobile first</B.Badge>
 									</div>
 									<div className="space-y-3">
-										<div className="rounded-2xl bg-slate-50 px-4 py-3">
+										<div className="rounded-2xl bg-slate-50 px-4 py-3 dark:bg-[rgba(28,37,50,0.92)]">
 											<div className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">
 												Immediate action
 											</div>
@@ -374,7 +374,7 @@ const Dashboard = () => {
 													: "No pending approval bottlenecks right now."}
 											</div>
 										</div>
-										<div className="rounded-2xl bg-slate-50 px-4 py-3">
+										<div className="rounded-2xl bg-slate-50 px-4 py-3 dark:bg-[rgba(28,37,50,0.92)]">
 											<div className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">
 												Inventory risk
 											</div>
@@ -384,7 +384,7 @@ const Dashboard = () => {
 													: "No critical low-stock pressure detected."}
 											</div>
 										</div>
-										<div className="rounded-2xl bg-slate-50 px-4 py-3">
+										<div className="rounded-2xl bg-slate-50 px-4 py-3 dark:bg-[rgba(28,37,50,0.92)]">
 											<div className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">
 												Cash snapshot
 											</div>
@@ -396,7 +396,7 @@ const Dashboard = () => {
 									</div>
 								</div>
 
-								<div className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)]">
+								<div className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)] dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(22,30,42,0.92)]">
 									<div className="mb-4 text-xs font-black uppercase tracking-[0.2em] text-slate-500">
 										Latest movement
 									</div>
@@ -404,7 +404,7 @@ const Dashboard = () => {
 										{recentTransactions.slice(0, 3).map((transaction) => (
 											<div
 												key={transaction.id}
-												className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3"
+												className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(28,37,50,0.92)]"
 											>
 												<div className="flex items-start justify-between gap-3">
 													<div>
@@ -498,7 +498,7 @@ const Dashboard = () => {
 									</div>
 
 									<div className="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
-										<div className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)] sm:p-6">
+										<div className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)] dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(22,30,42,0.92)] sm:p-6">
 											<div className="mb-4 flex items-center justify-between gap-4">
 												<div>
 													<div className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">
@@ -517,7 +517,7 @@ const Dashboard = () => {
 												{recentTransactions.slice(0, 5).map((transaction) => (
 													<div
 														key={transaction.id}
-														className="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
+														className="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-4 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(28,37,50,0.92)] sm:flex-row sm:items-center sm:justify-between"
 													>
 														<div>
 															<div className="text-sm font-bold text-slate-950">
@@ -540,7 +540,7 @@ const Dashboard = () => {
 											</div>
 										</div>
 
-										<div className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)] sm:p-6">
+										<div className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)] dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(22,30,42,0.92)] sm:p-6">
 											<div className="mb-4 flex items-center justify-between gap-4">
 												<div>
 													<div className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">
@@ -566,7 +566,7 @@ const Dashboard = () => {
 															item.warehouse ||
 															`${item.product_id}-${item.name}`
 														}
-														className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-4"
+														className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-4 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(28,37,50,0.92)]"
 													>
 														<div className="flex items-start justify-between gap-4">
 															<div>

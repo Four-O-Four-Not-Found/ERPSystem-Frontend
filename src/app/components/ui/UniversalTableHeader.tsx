@@ -24,11 +24,11 @@ const UniversalTableHeader: React.FC<UniversalTableHeaderProps> = ({
   showAdd = true
 }) => {
   return (
-    <S.ActionRow className="sticky top-0 z-30 bg-white/80 backdrop-blur-md pb-2 lg:pb-0 mb-2">
+    <S.ActionRow className="sticky top-0 z-30 mb-2 bg-white/80 pb-2 backdrop-blur-md dark:bg-[rgba(18,26,38,0.82)] lg:pb-0">
       {/* Search Bar */}
       <div className="relative w-full lg:max-w-md">
         <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
-          <Search size={16} className="text-slate-400" />
+          <Search size={16} className="text-slate-400 dark:text-[#8ea2bf]" />
         </div>
         <S.Input
           type="text"
@@ -36,16 +36,16 @@ const UniversalTableHeader: React.FC<UniversalTableHeaderProps> = ({
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={searchPlaceholder}
           style={{ paddingLeft: '2.75rem' }}
-          className="h-10 lg:h-11 shadow-sm lg:shadow-none bg-white"
+          className="h-10 bg-white shadow-sm dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(22,30,42,0.92)] dark:text-[#e8eef8] dark:placeholder:text-[#8ea2bf] lg:h-11 lg:shadow-none"
         />
       </div>
 
       {/* Mobile Actions: Combined Filter/Export */}
       <div className="flex lg:hidden items-center gap-2">
-         <S.IconButton onClick={onFilterClick} className="bg-slate-50 border border-slate-100">
+         <S.IconButton onClick={onFilterClick} className="border border-slate-100 bg-slate-50 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(28,37,50,0.92)] dark:text-[#d5e4ff]">
             <Filter size={18} />
          </S.IconButton>
-         <S.IconButton onClick={onExportClick} className="bg-slate-50 border border-slate-100">
+         <S.IconButton onClick={onExportClick} className="border border-slate-100 bg-slate-50 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(28,37,50,0.92)] dark:text-[#d5e4ff]">
             <Download size={18} />
          </S.IconButton>
       </div>

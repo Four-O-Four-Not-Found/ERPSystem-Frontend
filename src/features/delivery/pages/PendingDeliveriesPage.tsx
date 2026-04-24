@@ -261,7 +261,7 @@ export default function PendingDeliveriesPage() {
 
 	return (
 		<div
-			className="min-h-full bg-[linear-gradient(180deg,#ffffff_0%,#f3f3f3_52%,#fafafa_100%)] px-3 py-4 sm:px-5 sm:py-5 lg:px-6"
+			className="min-h-full bg-[linear-gradient(180deg,#ffffff_0%,#f3f3f3_52%,#fafafa_100%)] px-3 py-4 dark:bg-[linear-gradient(180deg,#121923_0%,#0f131a_100%)] sm:px-5 sm:py-5 lg:px-6"
 			style={{
 				fontFamily: '"Poppins", "Inter", ui-sans-serif, system-ui, sans-serif',
 			}}
@@ -271,7 +271,7 @@ export default function PendingDeliveriesPage() {
 					{topMetrics.map((item) => (
 						<div
 							key={item.label}
-							className="rounded-xl border border-black/8 bg-white px-4 py-3 text-slate-950 shadow-[0_16px_45px_rgba(15,23,42,0.06)]"
+							className="rounded-xl border border-black/8 bg-white px-4 py-3 text-slate-950 shadow-[0_16px_45px_rgba(15,23,42,0.06)] dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(22,30,42,0.92)] dark:text-[#e8eef8]"
 						>
 							<div className="flex items-start justify-between gap-3">
 								<div>
@@ -285,7 +285,7 @@ export default function PendingDeliveriesPage() {
 										{item.desc}
 									</div>
 								</div>
-								<div className="flex h-9 w-9 items-center justify-center rounded-xl bg-black/5 text-black">
+								<div className="flex h-9 w-9 items-center justify-center rounded-xl bg-black/5 text-black dark:bg-[rgba(120,167,255,0.14)] dark:text-[#d5e4ff]">
 									<item.icon size={16} />
 								</div>
 							</div>
@@ -293,8 +293,8 @@ export default function PendingDeliveriesPage() {
 					))}
 				</section>
 
-				<section className="rounded-xl border border-black/8 bg-white shadow-[0_18px_55px_rgba(15,23,42,0.07)]">
-					<div className="border-b border-slate-200 px-4 py-3 sm:px-5">
+				<section className="rounded-xl border border-black/8 bg-white shadow-[0_18px_55px_rgba(15,23,42,0.07)] dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(22,30,42,0.92)]">
+					<div className="border-b border-slate-200 px-4 py-3 dark:border-[rgba(148,163,184,0.14)] sm:px-5">
 						<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 							<div>
 								<h2 className="text-lg font-semibold tracking-tight text-slate-950 sm:text-xl">
@@ -305,14 +305,14 @@ export default function PendingDeliveriesPage() {
 								</p>
 							</div>
 
-							<div className="flex w-full rounded-xl bg-slate-100 p-1 sm:w-auto">
+							<div className="flex w-full rounded-xl bg-slate-100 p-1 dark:bg-[rgba(28,37,50,0.92)] sm:w-auto">
 								<button
 									type="button"
 									onClick={() => setActiveTab("today")}
 									className={`flex-1 rounded-xl px-4 py-2 text-[10px] font-black uppercase tracking-[0.16em] transition sm:min-w-[220px] ${
 										activeTab === "today"
-											? "bg-black text-white shadow-sm"
-											: "text-slate-600"
+											? "bg-black text-white shadow-sm dark:bg-[rgba(120,167,255,0.18)] dark:text-[#e8eef8]"
+											: "text-slate-600 dark:text-[#a6b4c8]"
 									}`}
 								>
 									Delivery Queue Today
@@ -322,8 +322,8 @@ export default function PendingDeliveriesPage() {
 									onClick={() => setActiveTab("next")}
 									className={`flex-1 rounded-xl px-4 py-2 text-[10px] font-black uppercase tracking-[0.16em] transition sm:min-w-[220px] ${
 										activeTab === "next"
-											? "bg-black text-white shadow-sm"
-											: "text-slate-600"
+											? "bg-black text-white shadow-sm dark:bg-[rgba(120,167,255,0.18)] dark:text-[#e8eef8]"
+											: "text-slate-600 dark:text-[#a6b4c8]"
 									}`}
 								>
 									Next Day Delivery
@@ -339,7 +339,7 @@ export default function PendingDeliveriesPage() {
 								<button
 									onClick={() => batchTransit().unwrap()}
 									disabled={isBatching}
-									className="flex w-full items-center justify-center gap-2 rounded-xl bg-black px-4 py-3 text-sm font-bold uppercase tracking-[0.18em] text-white transition hover:bg-slate-900 disabled:opacity-50"
+									className="flex w-full items-center justify-center gap-2 rounded-xl bg-black px-4 py-3 text-sm font-bold uppercase tracking-[0.18em] text-white transition hover:bg-slate-900 disabled:opacity-50 dark:bg-[rgba(120,167,255,0.18)] dark:text-[#e8eef8] dark:hover:bg-[rgba(120,167,255,0.24)]"
 								>
 									{isBatching ? (
 										<Loader2 size={18} className="animate-spin" />
@@ -360,7 +360,7 @@ export default function PendingDeliveriesPage() {
 						)}
 
 						{!isLoading && deliveries.length === 0 && (
-							<div className="rounded-xl border border-black/8 bg-[#fcfcfc] px-5 py-8 text-center shadow-[0_14px_40px_rgba(15,23,42,0.05)]">
+							<div className="rounded-xl border border-black/8 bg-[#fcfcfc] px-5 py-8 text-center shadow-[0_14px_40px_rgba(15,23,42,0.05)] dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(28,37,50,0.92)]">
 								<div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400">
 									No Delivery Records
 								</div>
@@ -378,7 +378,7 @@ export default function PendingDeliveriesPage() {
 							deliveries.map((delivery) => (
 								<article
 									key={delivery.id}
-									className="rounded-xl border border-black/8 bg-[#fcfcfc] p-4 shadow-[0_14px_40px_rgba(15,23,42,0.05)] sm:p-4"
+									className="rounded-xl border border-black/8 bg-[#fcfcfc] p-4 shadow-[0_14px_40px_rgba(15,23,42,0.05)] dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(28,37,50,0.92)] sm:p-4"
 								>
 									<div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
 										<div className="space-y-3">
@@ -495,7 +495,7 @@ export default function PendingDeliveriesPage() {
 											{/* Order Summary Section */}
 											{delivery.orderItems &&
 												delivery.orderItems.length > 0 && (
-													<div className="mt-4 overflow-hidden rounded-xl border border-black/5 bg-white transition hover:border-black/10">
+													<div className="mt-4 overflow-hidden rounded-xl border border-black/5 bg-white transition hover:border-black/10 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(22,30,42,0.92)] dark:hover:border-[rgba(120,167,255,0.2)]">
 														<div className="border-b border-black/5 bg-[#fcfcfc] px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
 															Order Items
 														</div>
@@ -734,8 +734,8 @@ export default function PendingDeliveriesPage() {
 													</div>
 												</div>
 											) : (
-												<div className="w-full rounded-xl border border-slate-200 bg-white p-4">
-													<div className="flex h-9 w-9 items-center justify-center rounded-xl bg-black/5 text-black">
+												<div className="w-full rounded-xl border border-slate-200 bg-white p-4 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(22,30,42,0.92)]">
+													<div className="flex h-9 w-9 items-center justify-center rounded-xl bg-black/5 text-black dark:bg-[rgba(120,167,255,0.14)] dark:text-[#d5e4ff]">
 														<PackageCheck size={18} />
 													</div>
 													<div className="mt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
@@ -757,7 +757,7 @@ export default function PendingDeliveriesPage() {
 																)
 															}
 															disabled={delivery.rawStatus === "delivered"}
-															className="flex w-full items-center justify-center gap-2 rounded-xl border border-black/12 bg-white px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-black transition hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+															className="flex w-full items-center justify-center gap-2 rounded-xl border border-black/12 bg-white px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-black transition hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(28,37,50,0.92)] dark:text-[#e8eef8] dark:hover:bg-[rgba(120,167,255,0.12)]"
 														>
 															<Truck size={14} />
 															In Transit
@@ -772,7 +772,7 @@ export default function PendingDeliveriesPage() {
 																)
 															}
 															disabled={delivery.rawStatus === "delivered"}
-															className="flex w-full items-center justify-center gap-2 rounded-xl border border-black/12 bg-white px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-black transition hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
+															className="flex w-full items-center justify-center gap-2 rounded-xl border border-black/12 bg-white px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-black transition hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(28,37,50,0.92)] dark:text-[#e8eef8] dark:hover:bg-[rgba(120,167,255,0.12)]"
 														>
 															<CalendarRange size={14} />
 															Reschedule
@@ -787,7 +787,7 @@ export default function PendingDeliveriesPage() {
 																)
 															}
 															disabled={delivery.rawStatus === "delivered"}
-															className="flex w-full items-center justify-center gap-2 rounded-xl bg-black px-4 py-2.5 text-sm font-semibold uppercase tracking-[0.14em] text-white disabled:bg-slate-300 disabled:cursor-not-allowed"
+															className="flex w-full items-center justify-center gap-2 rounded-xl bg-black px-4 py-2.5 text-sm font-semibold uppercase tracking-[0.14em] text-white disabled:bg-slate-300 disabled:cursor-not-allowed dark:bg-[rgba(120,167,255,0.18)] dark:text-[#e8eef8] dark:hover:bg-[rgba(120,167,255,0.24)]"
 														>
 															<CheckCircle2 size={16} />
 															Delivered
@@ -802,7 +802,7 @@ export default function PendingDeliveriesPage() {
 																)
 															}
 															disabled={delivery.rawStatus === "delivered"}
-															className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-red-600 disabled:opacity-50 disabled:cursor-not-allowed"
+															className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-red-600 disabled:opacity-50 disabled:cursor-not-allowed dark:border-[rgba(248,113,113,0.28)] dark:bg-[rgba(127,29,29,0.24)] dark:text-[#fda4af]"
 														>
 															<XCircle size={16} />
 															Cancel
