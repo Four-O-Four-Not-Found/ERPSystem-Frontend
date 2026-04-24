@@ -10,9 +10,12 @@ import { sanitizeObject } from "../../../core/utils/sanitization";
 import { useCreateStaffWithEmail } from "./useCreateStaffWithEmail";
 
 export function useUsersPage() {
+	const [pageNumber, setPageNumber] = useState(1);
+	const [pageSize, setPageSize] = useState(10);
+
 	const { data: pagedStaff, isLoading } = useGetStaffQuery({
-		pageNumber: 1,
-		pageSize: 50,
+		pageNumber,
+		pageSize,
 	});
 	const { data: dashboardStats } = useGetDashboardStatsQuery();
 	const {
@@ -192,13 +195,13 @@ export function useUsersPage() {
 
 	const resendWelcomeEmail = async (email: string, credentials: any) => {
 		const result = await resendWelcomeEmailRequest({
-      email,
-      fullName: credentials.name,
-      staffId: credentials.staffId,
-      password: credentials.password,
-      role: credentials.role,
-      loginUrl: ""
-    });
+			email,
+			fullName: credentials.name,
+			staffId: credentials.staffId,
+			password: credentials.password,
+			role: credentials.role,
+			loginUrl: "",
+		});
 
 		if (result.success) {
 			setGeneratedCredentials((current: any) =>
@@ -238,5 +241,10 @@ export function useUsersPage() {
 		emailWarning,
 		isSendingEmail,
 		resendWelcomeEmail,
+		pageNumber,
+		setPageNumber,
+		pageSize,
+		setPageSize,
+		totalPages: pagedStaff?.total_pages || 1,
 	};
 }

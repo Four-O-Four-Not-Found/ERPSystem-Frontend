@@ -113,4 +113,6 @@ export interface RestockRequest {
 	warehouse_name?: string;
 	cost_price?: number;
 	description?: string;
+	scheduled_date?: string | null;
+	received_date?: string | null;
 }

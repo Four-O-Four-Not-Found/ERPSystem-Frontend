@@ -1,13 +1,17 @@
 export interface AuditLog {
-  log_id: string;
-  table_name: string;
-  record_id: string;
-  action: string;
-  old_data: any;
-  new_data: any;
-  performed_by: string;
-  created_at: string;
-  metadata?: any;
+	log_id: string;
+	tableName: string;
+	action: string;
+	userId: string | null;
+	username: string | null;
+	modifiedData: string; // JSON string
+	timestamp: string;
 }
 
-export type AuditAction = "INSERT" | "UPDATE" | "DELETE" | "RESTORE" | "APPROVE" | "REJECT";
+export type AuditAction =
+	| "INSERT"
+	| "UPDATE"
+	| "DELETE"
+	| "RESTORE"
+	| "APPROVE"
+	| "REJECT";

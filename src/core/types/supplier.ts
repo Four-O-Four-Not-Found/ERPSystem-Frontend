@@ -48,6 +48,7 @@ export interface PurchaseOrder {
 	product_name?: string;
 	notes?: string;
 	received_at?: string;
+	received_date?: string | null;
 	created_at: string;
 	updated_at?: string;
 	is_deleted: boolean;

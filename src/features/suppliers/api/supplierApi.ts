@@ -167,6 +167,7 @@ export const supplierApi = baseApi.injectEndpoints({
 								String(po.status || "").toLowerCase() === "received"
 									? po.createdAt || po.created_at
 									: undefined,
+							received_date: po.receivedDate || po.received_date,
 							is_deleted: !!(po.isArchived || po.is_archived),
 							order_items: [
 								{
@@ -280,6 +281,7 @@ export const supplierApi = baseApi.injectEndpoints({
 						po.status === 2
 							? po.created_at || po.createdAt
 							: undefined,
+					received_date: po.receivedDate || po.received_date,
 					is_deleted: !!(po.is_archived || po.isArchived),
 					order_items:
 						po.order_items && po.order_items.length > 0

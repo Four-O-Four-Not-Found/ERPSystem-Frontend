@@ -25,6 +25,7 @@ import { useUploadStaffCsvMutation } from "../api/staffApi";
 import UserLogManager from "../components/UserLogManager";
 import { toast } from "sonner";
 import { exportService } from "../../../core/services/exportService";
+import { cn } from "../../../app/components/ui/utils";
 
 export default function UserManagementPage(): React.ReactElement {
 	const {
@@ -49,6 +50,11 @@ export default function UserManagementPage(): React.ReactElement {
 		onStatusToggle,
 		onArchiveUser,
 		resendWelcomeEmail,
+		pageNumber,
+		setPageNumber,
+		pageSize,
+		setPageSize,
+		totalPages,
 	} = useUsersPage();
 
 	const [selectedUser, setSelectedUser] = useState<any>(null);
@@ -139,7 +145,7 @@ export default function UserManagementPage(): React.ReactElement {
 									<UsersIcon size={20} />
 								</div>
 								<p className="text-[10px] font-black uppercase tracking-widest text-mutedForeground">
-									Total Personnel
+									Total
 								</p>
 								<p className="text-2xl font-black text-foreground mt-1">
 									{stats.total}
@@ -150,7 +156,7 @@ export default function UserManagementPage(): React.ReactElement {
 									<LogIn size={20} />
 								</div>
 								<p className="text-[10px] font-black uppercase tracking-widest text-mutedForeground">
-									Online Now
+									Online
 								</p>
 								<div className="flex items-center gap-2 mt-1">
 									<p className="text-2xl font-black text-emerald-600">
@@ -164,7 +170,7 @@ export default function UserManagementPage(): React.ReactElement {
 									<Shield size={20} />
 								</div>
 								<p className="text-[10px] font-black uppercase tracking-widest text-mutedForeground">
-									Active Status
+									Active
 								</p>
 								<p className="text-2xl font-black text-blue-600 mt-1">
 									{stats.active}
@@ -188,34 +194,46 @@ export default function UserManagementPage(): React.ReactElement {
 							<div className="flex items-center justify-between border-b border-border pb-2">
 								<h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground flex items-center gap-2">
 									<LayoutGrid size={12} />
-									Role & System Breakdown
+									Breakdown
 								</h3>
 							</div>
-							<DataTable
-								data={overviewRows}
-								columns={[
-									{ header: "METRIC", accessorKey: "metric" },
-									{
-										header: "VALUE",
-										accessorKey: "value",
-										cell: ({ row }: any) => (
-											<span className="font-black">{row.value}</span>
-										),
-									},
-									{
-										header: "CONTEXT",
-										accessorKey: "status",
-										cell: ({ row }: any) => (
+							<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+								{overviewRows.map((item, idx) => (
+									<div
+										key={idx}
+										className="bg-card border border-border rounded-2xl p-5 shadow-sm group hover:border-primary/20 transition-all flex flex-col justify-between min-h-[100px]"
+									>
+										<div>
+											<p className="text-[9px] font-black uppercase tracking-widest text-mutedForeground mb-1">
+												{item.metric}
+											</p>
+											<p className="text-xl font-black text-foreground">
+												{item.value}
+											</p>
+										</div>
+										<div className="mt-4 flex items-center gap-2">
+											<div
+												className={cn(
+													"h-1.5 w-1.5 rounded-full",
+													item.status === "Live Sessions"
+														? "bg-emerald-500 animate-pulse"
+														: "bg-primary",
+												)}
+											/>
 											<span
-												className={`text-[10px] font-black uppercase ${row.status === "Live Sessions" ? "text-emerald-500 animate-pulse" : "text-primary"}`}
+												className={cn(
+													"text-[9px] font-black uppercase tracking-wider",
+													item.status === "Live Sessions"
+														? "text-emerald-500"
+														: "text-primary",
+												)}
 											>
-												{row.status}
+												{item.status}
 											</span>
-										),
-									},
-								]}
-								className="border border-border rounded-xl shadow-sm bg-card overflow-hidden"
-							/>
+										</div>
+									</div>
+								))}
+							</div>
 						</div>
 					</div>
 				</div>
@@ -223,7 +241,7 @@ export default function UserManagementPage(): React.ReactElement {
 		},
 		{
 			id: "registry",
-			label: "Registry",
+			label: "Staff",
 			icon: UsersIcon,
 			content: (
 				<div className="h-full flex flex-col overflow-hidden">
@@ -236,113 +254,125 @@ export default function UserManagementPage(): React.ReactElement {
 						onAdd={handleOpenAddModal}
 						onImport={() => setIsImportOpen(true)}
 						onSelect={(user) => setSelectedUser(user)}
+						currentPage={pageNumber}
+						onPageChange={setPageNumber}
+						pageSize={pageSize}
+						onPageSizeChange={setPageSize}
+						totalPages={totalPages}
 					/>
 				</div>
 			),
 		},
 		{
 			id: "governance",
-			label: "Role Stats",
+			label: "Stats",
 			icon: Shield,
 			content: (
 				<div className="h-full flex flex-col bg-background/5">
 					<div className="px-4 py-2 border-b border-border bg-card/50">
 						<h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground flex items-center gap-2">
 							<Shield size={12} />
-							Security & Governance Roles
+							Governance
 						</h3>
 					</div>
 					<div className="flex-1 overflow-auto custom-scrollbar p-4 space-y-8">
 						<div className="space-y-4">
-							<h3 className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 pl-2">
-								Account Status
+							<h3 className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400 pl-2 flex items-center gap-2">
+								<div className="h-1 w-1 rounded-full bg-slate-400" />
+								Metrics
 							</h3>
-							<DataTable
-								data={[
+							<div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+								{[
 									{
-										metric: "Active User Rate",
+										metric: "Active Rate",
 										value: `${stats.total > 0 ? Math.round((stats.active / stats.total) * 100) : 0}%`,
 										status: "ACTIVE",
 									},
 									{
-										metric: "Active Accounts",
+										metric: "Active",
 										value: stats.active,
 										status: "ACTIVE",
 									},
 									{
-										metric: "Total Accounts",
+										metric: "Total",
 										value: stats.total,
 										status: "TOTAL",
 									},
 									{
-										metric: "Inactive Accounts",
+										metric: "Inactive",
 										value: stats.inactive,
 										status: "INACTIVE",
 									},
-								]}
-								columns={[
-									{ header: "PARAMETER", accessorKey: "metric" },
-									{
-										header: "VALUE",
-										accessorKey: "value",
-										cell: ({ row }: any) => (
-											<span className="font-black">{row.value}</span>
-										),
-									},
-									{
-										header: "STATUS",
-										accessorKey: "status",
-										cell: ({ row }: any) => (
-											<span className="text-[10px] font-black uppercase text-primary">
-												{row.status}
-											</span>
-										),
-									},
-								]}
-								className="border border-border rounded-xl shadow-sm bg-card"
-							/>
+								].map((item, idx) => (
+									<div
+										key={idx}
+										className="bg-card border border-border rounded-2xl p-5 shadow-sm group hover:border-primary/20 transition-all"
+									>
+										<p className="text-[9px] font-black uppercase tracking-widest text-mutedForeground mb-1">
+											{item.metric}
+										</p>
+										<p className="text-xl font-black text-foreground">
+											{item.value}
+										</p>
+										<p className="text-[8px] font-black text-primary mt-2 uppercase tracking-tighter">
+											{item.status}
+										</p>
+									</div>
+								))}
+							</div>
 						</div>
 						<div className="space-y-4">
-							<h3 className="text-[9px] font-black uppercase tracking-[0.2em] text-mutedForeground pl-2">
-								Role Breakdown
+							<h3 className="text-[9px] font-black uppercase tracking-[0.2em] text-mutedForeground pl-2 flex items-center gap-2">
+								<div className="h-1 w-1 rounded-full bg-mutedForeground" />
+								Roles
 							</h3>
-							<DataTable
-								data={[
+							<div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+								{[
 									{
 										label: "Admins",
 										value: users.filter((user: any) => user.role === "Admin")
 											.length,
+										icon: Shield,
 									},
 									{
 										label: "Cashiers",
 										value: users.filter((user: any) => user.role === "Cashier")
 											.length,
+										icon: User,
 									},
 									{
-										label: "Inventory Managers",
+										label: "Managers",
 										value: users.filter(
 											(user: any) => user.role === "Inventory Manager",
 										).length,
+										icon: LayoutGrid,
 									},
 									{
-										label: "Logistics Drivers",
+										label: "Logistics",
 										value: users.filter(
 											(user: any) => user.role === "Logistics Driver",
 										).length,
+										icon: History,
 									},
-								]}
-								columns={[
-									{ header: "METRIC", accessorKey: "label" },
-									{
-										header: "CURRENT",
-										accessorKey: "value",
-										cell: ({ row }: any) => (
-											<span className="font-black">{row.value}</span>
-										),
-									},
-								]}
-								className="border border-border rounded-xl shadow-sm bg-card"
-							/>
+								].map((item, idx) => (
+									<div
+										key={idx}
+										className="bg-card border border-border rounded-2xl p-5 shadow-sm group hover:border-primary/20 transition-all flex items-center gap-4"
+									>
+										<div className="h-10 w-10 rounded-xl bg-primary/5 text-primary flex items-center justify-center shrink-0">
+											<item.icon size={18} />
+										</div>
+										<div>
+											<p className="text-[9px] font-black uppercase tracking-widest text-mutedForeground mb-0.5">
+												{item.label}
+											</p>
+											<p className="text-xl font-black text-foreground leading-none">
+												{item.value}
+											</p>
+										</div>
+									</div>
+								))}
+							</div>
 						</div>
 					</div>
 				</div>
@@ -350,7 +380,7 @@ export default function UserManagementPage(): React.ReactElement {
 		},
 		{
 			id: "audit",
-			label: "Timesheet",
+			label: "Logs",
 			icon: History,
 			content: <UserLogManager />,
 		},
@@ -393,7 +423,7 @@ export default function UserManagementPage(): React.ReactElement {
 			<RightDrawer
 				isOpen={!!selectedUser}
 				onClose={() => setSelectedUser(null)}
-				title="Personnel Detail"
+				title="Details"
 				description="Employee context and security overview"
 			>
 				{selectedUser && (
@@ -470,15 +500,15 @@ export default function UserManagementPage(): React.ReactElement {
 								}}
 								className="w-full py-4 text-[10px] font-black uppercase tracking-widest shadow-lg shadow-blue-100"
 							>
-								Edit Personnel
+								Update
 							</B.Button>
 							<div className="flex gap-3">
 								<B.Button
 									variant="outline"
-									onClick={() => toast.info("Auth reset signal sent")}
+									onClick={() => setSelectedUser(null)}
 									className="flex-1 py-3 text-[10px] font-black uppercase"
 								>
-									Reset Auth
+									Close
 								</B.Button>
 								<B.Button
 									variant="danger"

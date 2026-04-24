@@ -10,7 +10,6 @@ import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import { DataTable } from "../../../app/components/ui/DataTable";
 import UniversalTableHeader from "../../../app/components/ui/UniversalTableHeader";
 import { useGetProductsQuery } from "../api/inventoryApi";
-import { useGetAuditLogsQuery } from "../../audit/api/auditApi";
 import { cn, formatTimestamp } from "../../../app/components/ui/utils";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { Button } from "../../../core/styles/Controls.styles";
@@ -38,10 +37,6 @@ export default function AdminInventoryCheckPage() {
 	const { data: productsPaged, isLoading: productsLoading } =
 		useGetProductsQuery({ pageNumber: 1, pageSize: 100 });
 	const products = productsPaged?.data || [];
-
-	const { data: auditLogs, isLoading: auditLoading } = useGetAuditLogsQuery({
-		tableName: "products",
-	});
 
 	// Mock discrepancies for Audit Reconciliation
 	const discrepancies = [
@@ -92,8 +87,9 @@ export default function AdminInventoryCheckPage() {
 	});
 
 	const filteredProducts = floorProducts.filter((product) => {
-		const matchesSearch =
-			product.product_name.toLowerCase().includes(searchQuery.toLowerCase());
+		const matchesSearch = product.product_name
+			.toLowerCase()
+			.includes(searchQuery.toLowerCase());
 		const matchesStatus =
 			statusFilter === "all" || product.status === statusFilter;
 
@@ -232,7 +228,13 @@ export default function AdminInventoryCheckPage() {
 								),
 							},
 							{ header: "Item", accessorKey: "item" },
-							{ header: "ID", accessorKey: "id", cell: ({row}: any) => <span className="font-black text-slate-400">#{row.id}</span> },
+							{
+								header: "ID",
+								accessorKey: "id",
+								cell: ({ row }: any) => (
+									<span className="font-black text-slate-400">#{row.id}</span>
+								),
+							},
 							{
 								header: "Variance",
 								accessorKey: "variance",
@@ -262,74 +264,6 @@ export default function AdminInventoryCheckPage() {
 									>
 										Review
 									</Button>
-								),
-							},
-						]}
-						className="border-none shadow-none"
-					/>
-				</div>
-			),
-		},
-		{
-			id: "logs",
-			label: "System Audit Stream",
-			icon: History,
-			content: (
-				<div className="h-full">
-					<DataTable
-						data={auditLogs || []}
-						isLoading={auditLoading}
-						columns={[
-							{
-								header: "Timestamp",
-								accessorKey: "created_at",
-								cell: ({ row }: any) => (
-									<span className="text-[10px] font-bold text-mutedForeground uppercase tracking-widest">
-										{formatTimestamp(row.created_at)}
-									</span>
-								),
-							},
-							{
-								header: "Operation",
-								accessorKey: "action",
-								cell: ({ row }: any) => (
-									<span
-										className={cn(
-											"px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-widest border",
-											row.action === "UPDATE"
-												? "bg-primary/10 text-primary border-primary/20"
-												: row.action === "LOGIN"
-													? "bg-foreground/10 text-foreground border-foreground/20"
-													: "bg-orange-500/10 text-orange-500 border-orange-500/20",
-										)}
-									>
-										{row.action}
-									</span>
-								),
-							},
-							{
-								header: "Operator ID",
-								accessorKey: "performed_by",
-								cell: ({ row }: any) => (
-									<span className="font-bold text-foreground">
-										{row.performed_by}
-									</span>
-								),
-							},
-							{
-								header: "Target Entity",
-								accessorKey: "table_name",
-								cell: ({ row }: any) => (
-									<span className="text-mutedForeground font-bold uppercase text-[10px]">
-										{row.table_name}
-									</span>
-								),
-							},
-							{
-								header: "Record Reference",
-								accessorKey: "record_id",
-								cell: ({ row }: any) => (
-									<span className="font-mono text-[10px]">#{row.record_id}</span>
 								),
 							},
 						]}

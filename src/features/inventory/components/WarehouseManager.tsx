@@ -183,7 +183,7 @@ export default function WarehouseManager({
 					>
 						{!isSidebarCollapsed && (
 							<h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground">
-								Active Nodes
+								Active Warehouses
 							</h4>
 						)}
 						<button
@@ -217,7 +217,7 @@ export default function WarehouseManager({
 							/>
 							<input
 								type="text"
-								placeholder="Filter nodes..."
+								placeholder="Filter warehouses..."
 								className="w-full h-10 pl-9 pr-4 rounded-xl border border-border bg-background/50 text-[11px] font-bold outline-none focus:border-primary"
 							/>
 						</div>
@@ -276,7 +276,7 @@ export default function WarehouseManager({
 							<WarehouseIcon size={64} strokeWidth={1} />
 						</div>
 						<h3 className="text-xl font-black text-foreground tracking-tight uppercase mb-2">
-							Select Operations Node
+							Select Hub
 						</h3>
 						<p className="text-sm font-medium text-mutedForeground max-w-xs">
 							Access centralized stock control, restock workflows, and
@@ -287,25 +287,29 @@ export default function WarehouseManager({
 					<div className="h-full flex flex-col overflow-hidden">
 						<div className="px-2 sm:px-4 border-b border-border flex flex-wrap items-center justify-between min-h-[2.5rem] h-auto py-1 sm:py-0 bg-card shrink-0">
 							<div className="flex flex-wrap h-full">
-								{["inventory", "request_orders", "movement", "audit"].map(
-									(tab) => (
-										<button
-											key={tab}
-											onClick={() => setWarehouseSubTab(tab)}
-											className={cn(
-												"px-3 h-full text-[9px] font-bold uppercase tracking-widest transition-all relative",
-												warehouseSubTab === tab
-													? "text-primary"
-													: "text-slate-500 hover:text-slate-900",
-											)}
-										>
-											{tab === "request_orders" ? "Restock Requests" : tab}
-											{warehouseSubTab === tab && (
-												<div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-t-full" />
-											)}
-										</button>
-									),
-								)}
+								{["inventory", "request_orders", "movement"].map((tab) => (
+									<button
+										key={tab}
+										onClick={() => setWarehouseSubTab(tab)}
+										className={cn(
+											"px-3 h-full text-[9px] font-bold uppercase tracking-widest transition-all relative",
+											warehouseSubTab === tab
+												? "text-primary"
+												: "text-slate-500 hover:text-slate-900",
+										)}
+									>
+										{tab === "request_orders"
+											? "Restock"
+											: tab === "inventory"
+												? "Stock"
+												: tab === "movement"
+													? "Health"
+													: tab}
+										{warehouseSubTab === tab && (
+											<div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-t-full" />
+										)}
+									</button>
+								))}
 							</div>
 							<div className="flex gap-2 pr-2">
 								{(isAdmin ||
@@ -317,7 +321,7 @@ export default function WarehouseManager({
 										onClick={() => onOpenEditNode(selectedWarehouse)}
 									>
 										<Edit size={14} className="mr-2" />
-										Node Config
+										Config
 									</B.Button>
 								)}
 								<B.Button
@@ -326,7 +330,7 @@ export default function WarehouseManager({
 									onClick={onExportReport}
 								>
 									<Download size={14} className="mr-2" />
-									Sync Report
+									Export
 								</B.Button>
 							</div>
 						</div>
@@ -344,7 +348,7 @@ export default function WarehouseManager({
 											onExportClick={onExportReport}
 											onImportClick={onImportCsv}
 											onAddClick={() => openAddInventory(selectedWarehouseId!)}
-											searchPlaceholder="Filter node resources..."
+											searchPlaceholder="Search..."
 										/>
 										<div className="flex items-center gap-4 ml-6 pl-6 border-l border-border">
 											<label className="flex items-center gap-2 cursor-pointer group">
@@ -604,6 +608,20 @@ export default function WarehouseManager({
 													),
 												},
 												{
+													header: "Scheduled Date",
+													accessorKey: "scheduled_date",
+													sortable: true,
+													cell: ({ row }: any) => (
+														<span className="text-[10px] font-black text-blue-600 uppercase">
+															{row.scheduled_date
+																? new Date(
+																		row.scheduled_date,
+																	).toLocaleDateString()
+																: "TBD"}
+														</span>
+													),
+												},
+												{
 													header: "Sync Timestamp",
 													accessorKey: "created_at",
 													sortable: true,
@@ -637,14 +655,24 @@ export default function WarehouseManager({
 													<div className="space-y-4">
 														<div>
 															<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">
-																Logistics Schedule
+																Scheduled Delivery
 															</p>
-															<p className="text-xs font-bold text-primary mt-1">
-																{row.date_to_deliver
+															<p className="text-xs font-bold text-blue-600 mt-1">
+																{row.scheduled_date
 																	? new Date(
-																			row.date_to_deliver,
-																		).toLocaleString()
+																			row.scheduled_date,
+																		).toLocaleDateString()
 																	: "TBD"}
+															</p>
+														</div>
+														<div>
+															<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">
+																Received Date
+															</p>
+															<p className="text-xs font-bold text-emerald-600 mt-1">
+																{row.received_date
+																	? new Date(row.received_date).toLocaleString()
+																	: "NOT_RECEIVED"}
 															</p>
 														</div>
 														<div>
@@ -823,55 +851,6 @@ export default function WarehouseManager({
 											className="bg-white rounded-2xl shadow-sm border border-slate-100"
 										/>
 									</div>
-								</div>
-							)}
-
-							{warehouseSubTab === "audit" && (
-								<div className="h-full p-6 sm:p-9 bg-background/5 overflow-auto custom-scrollbar">
-									<DataTable
-										data={auditLogs}
-										isLoading={auditLoading}
-										columns={[
-											{
-												header: "TIMEDATE",
-												accessorKey: "created_at",
-												cell: ({ row }: any) => (
-													<span className="text-[10px] font-bold text-slate-500 uppercase">
-														{new Date(row.created_at).toLocaleString()}
-													</span>
-												),
-											},
-											{
-												header: "RECORD ID",
-												accessorKey: "record_id",
-												cell: ({ row }: any) => (
-													<span className="font-mono text-[10px] font-black text-blue-500 uppercase tracking-tight">
-														#{row.record_id}
-													</span>
-												),
-											},
-											{
-												header: "ACTION",
-												accessorKey: "action",
-												cell: ({ row }: any) => (
-													<span className="px-2 py-0.5 rounded bg-slate-900 text-white text-[9px] font-black uppercase tracking-widest">
-														{row.action}
-													</span>
-												),
-											},
-											{
-												header: "PERFORMED_BY",
-												accessorKey: "performed_by",
-												cell: ({ row }: any) => (
-													<span className="text-[11px] font-black text-slate-900 uppercase">
-														{row.performed_by || "SYSTEM_DAEMON"}
-													</span>
-												),
-											},
-										]}
-										onRowClick={onSelectAuditLog}
-										className="bg-white rounded-2xl shadow-sm border border-slate-100"
-									/>
 								</div>
 							)}
 						</div>

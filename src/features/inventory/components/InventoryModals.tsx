@@ -84,11 +84,7 @@ export default function InventoryModals({
 			<RightDrawer
 				isOpen={isProductModalOpen}
 				onClose={() => setIsProductModalOpen(false)}
-				title={
-					productForm.product_id
-						? "Sync Resource Registry"
-						: "Initialize Resource Entry"
-				}
+				title={productForm.product_id ? "Update" : "Add"}
 				description="Register or modify high-priority assets in the global distributed ledger."
 				footer={
 					<div className="flex gap-3">
@@ -97,14 +93,14 @@ export default function InventoryModals({
 							onClick={() => setIsProductModalOpen(false)}
 							className="flex-1"
 						>
-							Abort Sync
+							Close
 						</B.Button>
 						<B.Button
 							variant="primary"
 							onClick={handleSaveProduct}
 							className="flex-1"
 						>
-							Commit Specs
+							{productForm.product_id ? "Update" : "Add"}
 						</B.Button>
 					</div>
 				}
@@ -261,11 +257,7 @@ export default function InventoryModals({
 			<RightDrawer
 				isOpen={isWarehouseModalOpen}
 				onClose={() => setIsWarehouseModalOpen(false)}
-				title={
-					warehouseForm.warehouse_id
-						? "Config Operations Node"
-						: "Initialize New Node"
-				}
+				title={warehouseForm.warehouse_id ? "Update" : "Add"}
 				description="Configure localized warehouse metadata and operational status."
 				footer={
 					<div className="flex gap-3">
@@ -274,14 +266,14 @@ export default function InventoryModals({
 							onClick={() => setIsWarehouseModalOpen(false)}
 							className="flex-1"
 						>
-							Discard
+							Close
 						</B.Button>
 						<B.Button
 							variant="primary"
 							onClick={handleSaveWarehouse}
 							className="flex-1"
 						>
-							Sync Hub
+							{warehouseForm.warehouse_id ? "Update" : "Add"}
 						</B.Button>
 					</div>
 				}
@@ -410,7 +402,7 @@ export default function InventoryModals({
 			<RightDrawer
 				isOpen={isInventoryModalOpen}
 				onClose={() => setIsInventoryModalOpen(false)}
-				title="Add Inventory Stock"
+				title="Add"
 				description="Directly initialize stock for an existing resource at this operations node."
 				footer={
 					<div className="flex gap-3">
@@ -419,14 +411,14 @@ export default function InventoryModals({
 							onClick={() => setIsInventoryModalOpen(false)}
 							className="flex-1"
 						>
-							Cancel
+							Close
 						</B.Button>
 						<B.Button
 							variant="primary"
 							onClick={handleSaveInventory}
 							className="flex-1"
 						>
-							Add Stock
+							Add
 						</B.Button>
 					</div>
 				}

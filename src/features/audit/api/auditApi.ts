@@ -17,45 +17,36 @@ export const auditApi = baseApi.injectEndpoints({
 					table_name: params?.tableName,
 				},
 			}),
-			transformResponse: (response: any) =>
-				normalizePaginatedResponse<AuditLog>(
-					(response?.data ?? []).map(
-						(log: any): AuditLog => ({
-							log_id: String(log.id),
-							table_name: String(log.tableName ?? ""),
-							record_id: "",
-							action: String(log.action ?? ""),
-							performed_by:
-								log.userId != null
-									? String(log.userId)
-									: log.username != null
-										? String(log.username)
-										: "SYSTEM",
-							old_values: null,
-							new_values: log.modifiedData ?? null,
-							created_at: log.timestamp,
-						}),
-					),
-					response,
-				).data,
+			transformResponse: (response: any) => {
+				const transformedLogs = (response?.data ?? []).map(
+					(log: any): AuditLog => ({
+						log_id: String(log.id),
+						tableName: String(log.tableName ?? ""),
+						action: String(log.action ?? ""),
+						userId: log.userId != null ? String(log.userId) : null,
+						username: log.username != null ? String(log.username) : null,
+						modifiedData: String(log.modifiedData ?? "{}"),
+						timestamp: log.timestamp,
+					}),
+				);
+
+				return normalizePaginatedResponse<AuditLog>({
+					...response,
+					data: transformedLogs,
+				}).data;
+			},
 			providesTags: ["Audit"],
 		}),
 		getAuditLogById: builder.query<AuditLog, string>({
 			query: (id) => `auditlogs/${id}`,
 			transformResponse: (match: any): AuditLog => ({
 				log_id: String(match.id),
-				table_name: String(match.tableName ?? ""),
-				record_id: "",
+				tableName: String(match.tableName ?? ""),
 				action: String(match.action ?? ""),
-				performed_by:
-					match.userId != null
-						? String(match.userId)
-						: match.username != null
-							? String(match.username)
-							: "SYSTEM",
-				old_values: null,
-				new_values: match.modifiedData ?? null,
-				created_at: match.timestamp,
+				userId: match.userId != null ? String(match.userId) : null,
+				username: match.username != null ? String(match.username) : null,
+				modifiedData: String(match.modifiedData ?? "{}"),
+				timestamp: match.timestamp,
 			}),
 			providesTags: (result, error, id) => [{ type: "Audit", id }],
 		}),

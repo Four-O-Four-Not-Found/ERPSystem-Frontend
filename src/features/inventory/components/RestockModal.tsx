@@ -28,6 +28,7 @@ interface RestockModalProps {
 		unitCost: number;
 		warehouseId?: string;
 		notes?: string;
+		scheduledDate?: string;
 	}) => void;
 }
 
@@ -47,6 +48,7 @@ export default function RestockModal({
 		(product.price / 100).toFixed(2),
 	);
 	const [notes, setNotes] = useState<string>("");
+	const [scheduledDate, setScheduledDate] = useState<string>("");
 
 	useEffect(() => {
 		setSelectedSupplierId(product.supplier_id ? String(product.supplier_id) : "");
@@ -65,6 +67,7 @@ export default function RestockModal({
 			unitCost: Number(unitCost) * 100,
 			warehouseId: inventory.warehouse_id,
 			notes,
+			scheduledDate: scheduledDate || undefined,
 		});
 	};
 
@@ -240,6 +243,18 @@ export default function RestockModal({
 										/>
 									</div>
 								</div>
+							</div>
+
+							<div className="space-y-2">
+								<label className="ml-1 block text-[10px] font-black uppercase tracking-widest text-slate-400">
+									Scheduled Delivery Date
+								</label>
+								<input
+									type="date"
+									value={scheduledDate}
+									onChange={(e) => setScheduledDate(e.target.value)}
+									className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-400/5"
+								/>
 							</div>
 
 							<div className="space-y-2">

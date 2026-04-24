@@ -348,13 +348,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 			try {
 				await createAuditLog({
 					action: "LOGIN",
-					performed_by: nextUser.staff_id,
-					table_name: "Staff",
-					record_id: nextUser.staff_id,
-					new_data: JSON.stringify({
+					userId: nextUser.staff_id,
+					username: `${nextUser.firstname} ${nextUser.lastname}`.trim(),
+					tableName: "Staff",
+					modifiedData: JSON.stringify({
 						email: nextUser.email,
 						role: nextUser.staff_type,
 					}),
+					timestamp: new Date().toISOString(),
 				}).unwrap();
 			} catch (auditError) {
 				console.warn(
@@ -380,9 +381,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 		if (user) {
 			createAuditLog({
 				action: "LOGOUT",
-				performed_by: user.staff_id,
-				table_name: "Staff",
-				record_id: user.staff_id,
+				userId: user.staff_id,
+				username: `${user.firstname} ${user.lastname}`.trim(),
+				tableName: "Staff",
+				modifiedData: JSON.stringify({
+					email: user.email,
+				}),
+				timestamp: new Date().toISOString(),
 			});
 		}
 		setUser(null);

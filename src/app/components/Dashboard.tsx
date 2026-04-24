@@ -166,8 +166,10 @@ const Dashboard = () => {
 	const financeMetrics = useMemo(
 		() => [
 			{
-				metric: "Operational Revenue",
-				value: stats ? `₱${(stats.revenue_today || 0).toLocaleString()}` : "₱0",
+				metric: "Revenue today",
+				value: stats
+					? `PHP ${(stats.revenue_today || 0).toLocaleString()}`
+					: "PHP 0",
 				change: stats?.revenue_change,
 				icon: DollarSign,
 				description:
@@ -177,8 +179,8 @@ const Dashboard = () => {
 			{
 				metric: "Net Profit (Today)",
 				value: stats
-					? `₱${(stats.net_profit_today || 0).toLocaleString()}`
-					: "₱0",
+					? `PHP ${(stats.net_profit_today || 0).toLocaleString()}`
+					: "PHP 0",
 				change: stats?.profit_change,
 				icon: Wallet,
 				description:
@@ -186,14 +188,18 @@ const Dashboard = () => {
 			},
 			{
 				metric: "Cash on Hand",
-				value: stats ? `₱${(stats.cash_balance || 0).toLocaleString()}` : "₱0",
+				value: stats
+					? `PHP ${(stats.cash_balance || 0).toLocaleString()}`
+					: "PHP 0",
 				icon: Receipt,
 				description:
 					"Total aggregated cash availability across all institutional accounts.",
 			},
 			{
 				metric: "Aggregate Revenue",
-				value: stats ? `₱${(stats.total_revenue || 0).toLocaleString()}` : "₱0",
+				value: stats
+					? `PHP ${(stats.total_revenue || 0).toLocaleString()}`
+					: "PHP 0",
 				icon: LayoutGrid,
 				description:
 					"Cumulative gross revenue recorded across the entire system history.",
@@ -202,8 +208,8 @@ const Dashboard = () => {
 			{
 				metric: "Accounts Receivable",
 				value: stats
-					? `₱${(stats.accounts_receivable || 0).toLocaleString()}`
-					: "₱0",
+					? `PHP ${(stats.accounts_receivable || 0).toLocaleString()}`
+					: "PHP 0",
 				icon: UserIcon,
 				description:
 					"Outstanding institutional credits and pending customer payments.",
@@ -211,8 +217,8 @@ const Dashboard = () => {
 			{
 				metric: "Accounts Payable",
 				value: stats
-					? `₱${(stats.accounts_payable || 0).toLocaleString()}`
-					: "₱0",
+					? `PHP ${(stats.accounts_payable || 0).toLocaleString()}`
+					: "PHP 0",
 				icon: History,
 				description: "Outstanding obligations and pending supplier invoices.",
 			},
@@ -278,8 +284,8 @@ const Dashboard = () => {
 			{
 				metric: "Walk-in Revenue",
 				value: stats
-					? `₱${(stats.walk_in_revenue_today || 0).toLocaleString()}`
-					: "₱0",
+					? `PHP ${(stats.walk_in_revenue_today || 0).toLocaleString()}`
+					: "PHP 0",
 				icon: UserIcon,
 				description:
 					"Total revenue generated from walk-in retail transactions today.",
@@ -287,8 +293,8 @@ const Dashboard = () => {
 			{
 				metric: "Delivery Revenue",
 				value: stats
-					? `₱${(stats.delivery_revenue_today || 0).toLocaleString()}`
-					: "₱0",
+					? `PHP ${(stats.delivery_revenue_today || 0).toLocaleString()}`
+					: "PHP 0",
 				icon: Truck,
 				description:
 					"Total revenue generated from delivery-based orders today.",
@@ -330,7 +336,7 @@ const Dashboard = () => {
 	const tabs = [
 		{
 			id: "overview",
-			label: "System Overview",
+			label: "Overview",
 			icon: LayoutGrid,
 			content: (
 				<div className="h-full overflow-auto custom-scrollbar bg-[linear-gradient(180deg,#f8fbff_0%,#eef4fb_100%)] p-4 sm:p-6 lg:p-8">
@@ -637,7 +643,7 @@ const Dashboard = () => {
 		},
 		{
 			id: "audit",
-			label: "Global Audit Stream",
+			label: "Audit",
 			icon: Terminal,
 			content: (
 				<div className="h-full">
@@ -648,29 +654,53 @@ const Dashboard = () => {
 						errorMessage="The global audit stream is currently disconnected."
 						columns={[
 							{
-								header: "Timestamp",
-								accessorKey: "created_at",
+								header: "TableName",
+								accessorKey: "tableName",
 								cell: ({ row }: any) => (
-									<span>{new Date(row.created_at).toLocaleString()}</span>
-								),
-							},
-							{
-								header: "Domain Hub",
-								accessorKey: "table_name",
-								cell: ({ row }: any) => (
-									<span className="font-black uppercase opacity-60">
-										{row.table_name}
+									<span className="font-black uppercase text-primary/60">
+										{row.tableName}
 									</span>
 								),
 							},
 							{
-								header: "System Action",
+								header: "Action",
 								accessorKey: "action",
 								cell: ({ row }: any) => (
-									<B.Badge variant="info">{row.action}</B.Badge>
+									<B.Badge
+										variant="info"
+										className="font-black uppercase tracking-widest"
+									>
+										{row.action}
+									</B.Badge>
 								),
 							},
-							{ header: "Responsible Staff", accessorKey: "performed_by" },
+							{
+								header: "UserId",
+								accessorKey: "userId",
+								cell: ({ row }: any) => (
+									<span className="font-mono text-[10px] font-bold text-slate-500">
+										{row.username || row.userId || "system"}
+									</span>
+								),
+							},
+							{
+								header: "ModifiedData",
+								accessorKey: "modifiedData",
+								cell: ({ row }: any) => (
+									<div className="max-w-[200px] truncate text-[10px] font-medium text-slate-400 italic">
+										{row.modifiedData || "No change metadata"}
+									</div>
+								),
+							},
+							{
+								header: "Timestamp",
+								accessorKey: "timestamp",
+								cell: ({ row }: any) => (
+									<span className="text-[10px] font-bold text-slate-500">
+										{new Date(row.timestamp).toLocaleString()}
+									</span>
+								),
+							},
 						]}
 						onRowClick={(row: any) => setSelectedAuditLog(row)}
 						className="border-none shadow-none"
@@ -683,7 +713,7 @@ const Dashboard = () => {
 	return (
 		<S.DashboardScope>
 			<HubPageLayout
-				title="Executive Oversight"
+				title="Dashboard"
 				subtitle="Institutional Governance & Logistics Management"
 				tabs={tabs}
 				activeTab={activeTab}

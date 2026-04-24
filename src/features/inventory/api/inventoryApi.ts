@@ -454,6 +454,8 @@ export const inventoryApi = baseApi.injectEndpoints({
 								request.purchaseOrderStatus ||
 								request.PurchaseOrderStatus ||
 								null,
+							scheduled_date: request.scheduled_date || request.scheduledDate,
+							received_date: request.received_date || request.receivedDate,
 						}),
 					),
 				),
@@ -480,6 +482,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 					requested_quantity:
 						request.quantity ?? (request as any).requestedQuantity ?? 0,
 					notes: request.notes ?? "",
+					scheduled_date: (request as any).scheduled_date || (request as any).scheduledDate || null,
 				},
 			}),
 			invalidatesTags: ["Inventory"],

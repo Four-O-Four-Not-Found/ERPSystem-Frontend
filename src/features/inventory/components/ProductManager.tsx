@@ -79,9 +79,9 @@ export default function ProductManager({
 							value={statusFilter}
 							onChange={(e) => setStatusFilter(e.target.value)}
 						>
-							<option value="all">Status: ALL_NODES</option>
-							<option value="approved">Status: ACTIVE</option>
-							<option value="archived">Status: ARCHIVED</option>
+							<option value="all">ALL</option>
+							<option value="approved">ACTIVE</option>
+							<option value="archived">ARCHIVED</option>
 						</select>
 					</div>
 				</div>

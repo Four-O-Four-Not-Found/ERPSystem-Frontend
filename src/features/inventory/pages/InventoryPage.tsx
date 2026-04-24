@@ -1,21 +1,28 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router";
-import { Box, ShoppingBag, TrendingUp, Warehouse as WarehouseIcon, Pencil, RotateCcw, Trash2 } from "lucide-react";
+import {
+	Box,
+	ShoppingBag,
+	TrendingUp,
+	Warehouse as WarehouseIcon,
+	Edit,
+	RotateCcw,
+	Trash2,
+} from "lucide-react";
 import { useInventoryPage } from "../hooks/useInventoryPage";
 import { Warehouse } from "../../../core/types/inventory";
 import { useAuth } from "../../../app/auth";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
-import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
-import { useGetAuditLogsQuery, AuditLog } from "../../audit/api/auditApi";
+import { AuditLog } from "../../audit/api/auditApi";
 import {
 	useUpdateRestockRequestStatusMutation,
 	useUpdatePurchaseOrderStatusMutation,
 	useCreateWarehouseMutation,
 	useUpdateWarehouseMutation,
-    useUpdateProductMutation,
-    useBulkUploadProductsMutation,
+	useUpdateProductMutation,
+	useBulkUploadProductsMutation,
 } from "../api/inventoryApi";
 import { useGetStaffQuery } from "../../users/api/staffApi";
 import { toast } from "sonner";
@@ -167,10 +174,6 @@ export default function GlobalInventoryHub() {
 	const [updateRestockStatus] = useUpdateRestockRequestStatusMutation();
 	const [updatePOStatus] = useUpdatePurchaseOrderStatusMutation();
 
-	const { data: auditLogs, isLoading: auditLoading } = useGetAuditLogsQuery({
-		tableName: "products",
-	});
-
 	const managerOptions = (staffData?.data || [])
 		.filter((staff: any) => {
 			const type = (staff.staff_type || staff.role || "").toLowerCase();
@@ -244,20 +247,25 @@ export default function GlobalInventoryHub() {
 		}
 	};
 
-	const [bulkUpload, { isLoading: isUploadingProducts }] = useBulkUploadProductsMutation();
+	const [bulkUpload, { isLoading: isUploadingProducts }] =
+		useBulkUploadProductsMutation();
 
 	const handleProductCsvUpload = async (file: File) => {
 		try {
-            const result = await bulkUpload(file).unwrap();
-            toast.success(`Success! Processed ${result.processed_count} products across warehouses.`);
-            if (result.error_count > 0) {
-                toast.warning(`${result.error_count} rows had errors. Check the console for details.`);
-                console.warn("Bulk Upload Errors:", result.errors);
-            }
-            setIsProductImportOpen(false);
-        } catch (err: any) {
-            toast.error(err?.data?.message || "Failed to upload CSV");
-        }
+			const result = await bulkUpload(file).unwrap();
+			toast.success(
+				`Success! Processed ${result.processed_count} products across warehouses.`,
+			);
+			if (result.error_count > 0) {
+				toast.warning(
+					`${result.error_count} rows had errors. Check the console for details.`,
+				);
+				console.warn("Bulk Upload Errors:", result.errors);
+			}
+			setIsProductImportOpen(false);
+		} catch (err: any) {
+			toast.error(err?.data?.message || "Failed to upload CSV");
+		}
 	};
 
 	const handleApproveRestock = async (id: string) => {
@@ -289,7 +297,7 @@ export default function GlobalInventoryHub() {
 	const handleDeliverRestock = async (request: any) => {
 		try {
 			const poId = request.purchase_order_id || request.purchaseOrderId;
-			
+
 			if (!poId) {
 				toast.error("No linked Purchase Order found to receive.");
 				return;
@@ -298,9 +306,10 @@ export default function GlobalInventoryHub() {
 			await updatePOStatus({
 				id: poId,
 				status: "received",
-				actual_quantity_received: request.requested_quantity || request.quantity,
+				actual_quantity_received:
+					request.requested_quantity || request.quantity,
 			}).unwrap();
-			
+
 			toast.success("Shipment received and stock updated");
 		} catch (err) {
 			console.error("Failed to confirm delivery", err);
@@ -361,16 +370,12 @@ export default function GlobalInventoryHub() {
 						setIsWarehouseModalOpen(true);
 					}}
 					onExportReport={handleExportPDF}
-					onImportCsv={() =>
-						setIsProductImportOpen(true)
-					}
+					onImportCsv={() => setIsProductImportOpen(true)}
 					inventoryRows={inventoryRows}
 					restockRequests={restockRequests}
 					transactions={transactions}
-					auditLogs={auditLogs || []}
 					loading={loading}
 					restockLoading={restockLoading}
-					auditLoading={auditLoading}
 					searchQuery={searchQuery}
 					setSearchQuery={setSearchQuery}
 					statusFilter={statusFilter}
@@ -408,6 +413,8 @@ export default function GlobalInventoryHub() {
 					endDate={endDate}
 					setEndDate={setEndDate}
 					openAddInventory={openAddInventoryModal}
+					auditLogs={[]}
+					auditLoading={false}
 				/>
 			),
 		},
@@ -447,7 +454,7 @@ export default function GlobalInventoryHub() {
 			<RightDrawer
 				isOpen={!!selectedProduct}
 				onClose={() => setSelectedProduct(null)}
-				title="Resource Telemetry"
+				title="Details"
 				description={`${selectedProduct?.product_name || "Entity"}`}
 			>
 				{selectedProduct && (
@@ -462,13 +469,14 @@ export default function GlobalInventoryHub() {
 							<p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mt-2">
 								REGISTRY_ID: #{selectedProduct.product_id}
 							</p>
-								<div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+							<div className="mt-4 flex flex-wrap items-center justify-center gap-2">
 								{(() => {
 									const inventory = selectedProduct.inventory;
 									if (!inventory) return null;
 									return (
 										<span className="rounded-full bg-slate-100 px-3 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-slate-600">
-											Inv #{inventory.inventory_id} | WH #{inventory.warehouse_id}
+											Inv #{inventory.inventory_id} | WH #
+											{inventory.warehouse_id}
 										</span>
 									);
 								})()}
@@ -477,22 +485,26 @@ export default function GlobalInventoryHub() {
 
 						{/* Primary Action Suite */}
 						<div className="grid grid-cols-1 gap-4">
-							{(isAdmin || isInventoryManager) && !selectedProduct.is_deleted && (
-								<B.Button
-									variant="primary"
-									onClick={() => {
-										openRestockModal(
-											getRestockCandidate(selectedProduct, selectedProduct.inventory),
-										);
-										setSelectedProduct(null);
-									}}
-									className="w-full py-5 text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-primary/10"
-								>
-									<ShoppingBag size={16} className="mr-3" />
-									Initiate_Restock
-								</B.Button>
-							)}
-							
+							{(isAdmin || isInventoryManager) &&
+								!selectedProduct.is_deleted && (
+									<B.Button
+										variant="primary"
+										onClick={() => {
+											openRestockModal(
+												getRestockCandidate(
+													selectedProduct,
+													selectedProduct.inventory,
+												),
+											);
+											setSelectedProduct(null);
+										}}
+										className="w-full py-5 text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-primary/10"
+									>
+										<ShoppingBag size={16} className="mr-3" />
+										Restock
+									</B.Button>
+								)}
+
 							{!selectedProduct.is_deleted && (
 								<B.Button
 									variant="secondary"
@@ -502,8 +514,8 @@ export default function GlobalInventoryHub() {
 									}}
 									className="w-full py-5 text-[10px] font-black uppercase tracking-[0.2em]"
 								>
-									<Pencil size={16} className="mr-3" />
-									Modify_Config
+									<Edit size={16} className="mr-3" />
+									Update
 								</B.Button>
 							)}
 
@@ -592,11 +604,6 @@ export default function GlobalInventoryHub() {
 				inventoryForm={inventoryForm}
 				setInventoryForm={setInventoryForm}
 				handleSaveInventory={handleSaveInventory}
-			/>
-
-			<AuditLogDrawer
-				log={selectedAuditLog}
-				onClose={() => setSelectedAuditLog(null)}
 			/>
 		</HubPageLayout>
 	);

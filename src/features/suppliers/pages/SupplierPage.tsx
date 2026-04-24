@@ -2,10 +2,7 @@ import { useState, useMemo, useEffect } from "react";
 import { useSearchParams } from "react-router";
 import { LayoutGrid, History, Users, ClipboardList } from "lucide-react";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
-import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
-import { DataTable } from "../../../app/components/ui/DataTable";
-import { formatTimestamp } from "../../../app/components/ui/utils";
-import { useGetAuditLogsQuery, AuditLog } from "../../audit/api/auditApi";
+import { AuditLog } from "../../audit/api/auditApi";
 import {
 	useGetPurchaseOrderByIdQuery,
 	useUpdatePurchaseOrderStatusMutation,
@@ -61,10 +58,6 @@ export default function ProcurementPage() {
 		}
 	}, [searchParams]);
 
-	const [selectedAuditLog, setSelectedAuditLog] = useState<AuditLog | null>(
-		null,
-	);
-
 	const [updatePOStatus, { isLoading: isUpdatingPO }] =
 		useUpdatePurchaseOrderStatusMutation();
 
@@ -92,10 +85,6 @@ export default function ProcurementPage() {
 			skip: !selectedPOId,
 		});
 	const poItems = selectedPO?.order_items ?? [];
-
-	const { data: auditLogs, isLoading: auditLoading } = useGetAuditLogsQuery({
-		tableName: "suppliers",
-	});
 
 	const procurementData = useMemo(() => {
 		return allPurchaseOrders || [];
@@ -144,7 +133,7 @@ export default function ProcurementPage() {
 		},
 		{
 			id: "registry",
-			label: "Vendor Registry",
+			label: "Vendors",
 			icon: Users,
 			content: (
 				<div className="h-full space-y-4">
@@ -169,7 +158,7 @@ export default function ProcurementPage() {
 		},
 		{
 			id: "kanban",
-			label: "Purchase Orders",
+			label: "Orders",
 			icon: ClipboardList,
 			content: (
 				<div className="h-full space-y-4">
@@ -183,65 +172,10 @@ export default function ProcurementPage() {
 				</div>
 			),
 		},
-		{
-			id: "audit",
-			label: "Audit Stream",
-			icon: History,
-			content: (
-				<DataTable
-					data={auditLogs || []}
-					isLoading={auditLoading}
-					columns={[
-						{
-							header: "TIMEDATE",
-							accessorKey: "created_at",
-							cell: ({ row }: any) => (
-								<span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-									{formatTimestamp(row.created_at)}
-								</span>
-							),
-						},
-						{
-							header: "RECORD ID",
-							accessorKey: "record_id",
-							cell: ({ row }: any) => (
-								<span className="font-mono text-[10px] font-black text-blue-500 uppercase tracking-tight">
-									#{row.record_id}
-								</span>
-							),
-						},
-						{
-							header: "ACTION",
-							accessorKey: "action",
-							cell: ({ row }: any) => (
-								<span className="px-2 py-0.5 rounded bg-slate-900 text-white text-[9px] font-black uppercase tracking-widest">
-									{row.action}
-								</span>
-							),
-						},
-						{
-							header: "PERFORMED_BY",
-							accessorKey: "performed_by",
-							cell: ({ row }: any) => (
-								<span className="text-[11px] font-black text-slate-900 uppercase">
-									{row.performed_by}
-								</span>
-							),
-						},
-					]}
-					onRowClick={(row: any) => setSelectedAuditLog(row)}
-				/>
-			),
-		},
 	];
 
 	return (
 		<HubPageLayout tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab}>
-			<AuditLogDrawer
-				log={selectedAuditLog}
-				onClose={() => setSelectedAuditLog(null)}
-			/>
-
 			<RightDrawer
 				isOpen={isDetailDrawerOpen && !!selectedSupplier}
 				onClose={() => setIsDetailDrawerOpen(false)}

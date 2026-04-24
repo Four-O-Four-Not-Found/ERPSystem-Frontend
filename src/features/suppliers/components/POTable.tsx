@@ -65,7 +65,17 @@ export const POTable: React.FC<POTableProps> = ({
 			sortable: true,
 			cell: ({ row }: any) => (
 				<span className="text-[11px] font-black text-foreground">
-					{row.actual_quantity_received ?? "NULL"}
+					{row.actual_quantity_received ?? "N/A"}
+				</span>
+			),
+		},
+		{
+			header: "Received Date",
+			accessorKey: "received_date",
+			sortable: true,
+			cell: ({ row }: any) => (
+				<span className="text-[10px] font-black text-emerald-600 uppercase">
+					{row.received_date ? new Date(row.received_date).toLocaleDateString() : "N/A"}
 				</span>
 			),
 		},

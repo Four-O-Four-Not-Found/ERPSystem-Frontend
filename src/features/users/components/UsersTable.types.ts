@@ -5,4 +5,9 @@ export interface UsersTableProps {
   onStatusToggle: (user: any) => void;
   onDelete: (user: any) => void;
   onSelect: (user: any) => void;
+  currentPage?: number;
+  onPageChange?: (page: number) => void;
+  pageSize?: number;
+  onPageSizeChange?: (size: number) => void;
+  totalPages?: number;
 }

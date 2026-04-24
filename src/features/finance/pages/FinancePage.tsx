@@ -16,8 +16,7 @@ import {
 import { toast } from "sonner";
 import { exportService } from "../../../core/services/exportService";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
-import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
-import { useGetAuditLogsQuery, AuditLog } from "../../audit/api/auditApi";
+import { AuditLog } from "../../audit/api/auditApi";
 import * as Tabs from "@radix-ui/react-tabs";
 import { cn, formatTimestamp } from "../../../app/components/ui/utils";
 import ResponsiveHeader from "../../../app/components/ui/ResponsiveHeader";
@@ -67,9 +66,6 @@ export default function FinancePage() {
 	} = useFinancePage();
 
 	const [activeTab, setActiveTab] = useState("overview");
-	const [selectedAuditLog, setSelectedAuditLog] = useState<AuditLog | null>(
-		null,
-	);
 
 	useEffect(() => {
 		const requestedTab = searchParams.get("tab");
@@ -77,10 +73,6 @@ export default function FinancePage() {
 			setActiveTab(requestedTab);
 		}
 	}, [searchParams]);
-
-	const { data: auditLogs, isLoading: auditLoading } = useGetAuditLogsQuery({
-		tableName: "expenses",
-	}); // Or multiple tables if possible
 
 	const fiscalSummary = useMemo(
 		() => [
@@ -126,14 +118,11 @@ export default function FinancePage() {
 							/>
 						))}
 					</div>
-					<ResponsiveHeader 
+					<ResponsiveHeader
 						title="Fiscal Summary"
 						subtitle="Enterprise Liquidity & Liabilities"
 					/>
-					<FinanceCharts 
-						data={revenueExpenseData} 
-						loading={loading} 
-					/>
+					<FinanceCharts data={revenueExpenseData} loading={loading} />
 				</div>
 			),
 		},
@@ -156,52 +145,41 @@ export default function FinancePage() {
 							Export Receivables PDF
 						</B.Button>
 					</div>
-					<div className="flex-1 min-h-0 overflow-hidden">
-						<DataTable
-							data={accountsReceivable}
-							columns={[
-								{
-									header: "INSTITUTIONAL COUNTERPARTY",
-									accessorKey: "customer",
-									cell: ({ row }: any) => (
-										<span className="text-[10px] font-black text-foreground uppercase tracking-tight">
-											{row.customer}
-										</span>
-									),
-								},
-								{
-									header: "SETTLEMENT MATURITY",
-									accessorKey: "due_date",
-									cell: ({ row }: any) => (
-										<span className="text-[10px] font-bold text-mutedForeground uppercase tracking-widest">
-											{row.due_date}
-										</span>
-									),
-								},
-								{
-									header: "PRINCIPAL OWED",
-									accessorKey: "amount",
-									cell: ({ row }: any) => (
-										<span className="text-[10px] font-black text-foreground tracking-tighter">
-											PHP {row.amount.toLocaleString()}
-										</span>
-									),
-								},
-								{
-									header: "FISCAL STATUS",
-									accessorKey: "status",
-									cell: ({ row }: any) => (
+					<div className="flex-1 min-h-0 overflow-auto custom-scrollbar px-6 pb-8">
+						<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+							{accountsReceivable.map((item: any, idx: number) => (
+								<div
+									key={idx}
+									className="bg-card border border-border rounded-2xl p-5 shadow-sm group hover:border-primary/20 transition-all flex flex-col justify-between"
+								>
+									<div className="flex justify-between items-start mb-4">
+										<div className="h-10 w-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
+											<ArrowUpRight size={20} />
+										</div>
 										<Badge
-											variant={row.status === "overdue" ? "danger" : "success"}
+											variant={item.status === "overdue" ? "danger" : "success"}
 											className="text-[9px]"
 										>
-											{row.status}
+											{item.status}
 										</Badge>
-									),
-								},
-							]}
-							className="border-none shadow-none"
-						/>
+									</div>
+									<div>
+										<p className="text-[10px] font-black uppercase tracking-widest text-mutedForeground mb-1">
+											{item.customer}
+										</p>
+										<p className="text-xl font-black text-foreground">
+											PHP {item.amount.toLocaleString()}
+										</p>
+									</div>
+									<div className="mt-4 pt-4 border-t border-border/50 flex items-center justify-between">
+										<span className="text-[9px] font-bold text-mutedForeground uppercase tracking-widest">
+											Maturity: {item.due_date}
+										</span>
+										<div className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+									</div>
+								</div>
+							))}
+						</div>
 					</div>
 				</div>
 			),
@@ -225,61 +203,44 @@ export default function FinancePage() {
 							Export Payables PDF
 						</B.Button>
 					</div>
-					<div className="flex-1 min-h-0 overflow-hidden">
-						<DataTable
-							data={accountsPayable}
-							columns={[
-								{
-									header: "SOURCE",
-									accessorKey: "source",
-									cell: ({ row }: any) => (
-										<span className="text-[10px] font-black text-foreground uppercase tracking-tight">
-											{row.source}
-										</span>
-									),
-								},
-								{
-									header: "PAYMENT DEADLINE",
-									accessorKey: "due_date",
-									cell: ({ row }: any) => (
-										<span className="text-[10px] font-bold text-mutedForeground uppercase tracking-widest">
-											{row.due_date}
-										</span>
-									),
-								},
-								{
-									header: "DETAIL",
-									accessorKey: "description",
-									cell: ({ row }: any) => (
-										<span className="text-[10px] font-bold text-mutedForeground">
-											{row.description}
-										</span>
-									),
-								},
-								{
-									header: "LIABILITY AMOUNT",
-									accessorKey: "amount",
-									cell: ({ row }: any) => (
-										<span className="text-[10px] font-black text-foreground tracking-tighter">
-											PHP {row.amount.toLocaleString()}
-										</span>
-									),
-								},
-								{
-									header: "SETTLEMENT STATE",
-									accessorKey: "status",
-									cell: ({ row }: any) => (
+					<div className="flex-1 min-h-0 overflow-auto custom-scrollbar px-6 pb-8">
+						<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+							{accountsPayable.map((item: any, idx: number) => (
+								<div
+									key={idx}
+									className="bg-card border border-border rounded-2xl p-5 shadow-sm group hover:border-primary/20 transition-all flex flex-col justify-between"
+								>
+									<div className="flex justify-between items-start mb-4">
+										<div className="h-10 w-10 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center">
+											<ArrowDownRight size={20} />
+										</div>
 										<Badge
-											variant={row.status === "overdue" ? "danger" : "success"}
+											variant={item.status === "overdue" ? "danger" : "success"}
 											className="text-[9px]"
 										>
-											{row.status}
+											{item.status}
 										</Badge>
-									),
-								},
-							]}
-							className="border-none shadow-none"
-						/>
+									</div>
+									<div>
+										<p className="text-[10px] font-black uppercase tracking-widest text-mutedForeground mb-1">
+											{item.source}
+										</p>
+										<p className="text-xl font-black text-foreground">
+											PHP {item.amount.toLocaleString()}
+										</p>
+										<p className="text-[10px] font-medium text-mutedForeground mt-2 line-clamp-1">
+											{item.description}
+										</p>
+									</div>
+									<div className="mt-4 pt-4 border-t border-border/50 flex items-center justify-between">
+										<span className="text-[9px] font-bold text-mutedForeground uppercase tracking-widest">
+											Deadline: {item.due_date}
+										</span>
+										<div className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+									</div>
+								</div>
+							))}
+						</div>
 					</div>
 				</div>
 			),
@@ -296,67 +257,13 @@ export default function FinancePage() {
 			icon: CreditCard,
 			content: <ExpenseRequestsPage />,
 		},
-		{
-			id: "audit",
-			label: "Audit Stream",
-			icon: History,
-			content: (
-				<div className="h-full">
-					<DataTable
-						data={auditLogs || []}
-						isLoading={auditLoading}
-						columns={[
-							{
-								header: "TIMEDATE",
-								accessorKey: "created_at",
-								cell: ({ row }: any) => (
-									<span className="text-[10px] font-bold uppercase text-mutedForeground tracking-widest">
-										{formatTimestamp(row.created_at)}
-									</span>
-								),
-							},
-							{
-								header: "RECORD ID",
-								accessorKey: "record_id",
-								cell: ({ row }: any) => (
-									<span className="font-mono text-[10px] font-black uppercase tracking-tight text-primary">
-										#{row.record_id}
-									</span>
-								),
-							},
-							{
-								header: "ACTION",
-								accessorKey: "action",
-								cell: ({ row }: any) => (
-									<span className="rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-primary">
-										{row.action}
-									</span>
-								),
-							},
-							{
-								header: "PERFORMED BY",
-								accessorKey: "performed_by",
-								cell: ({ row }: any) => (
-									<span className="text-[11px] font-black uppercase text-foreground">
-										{row.performed_by}
-									</span>
-								),
-							},
-						]}
-						onRowClick={(row: any) => setSelectedAuditLog(row)}
-						className="border-none shadow-none"
-					/>
-				</div>
-			),
-		},
 	];
 
 	return (
-		<HubPageLayout tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab}>
-			<AuditLogDrawer
-				log={selectedAuditLog}
-				onClose={() => setSelectedAuditLog(null)}
-			/>
-		</HubPageLayout>
+		<HubPageLayout
+			tabs={tabs}
+			activeTab={activeTab}
+			onTabChange={setActiveTab}
+		></HubPageLayout>
 	);
 }

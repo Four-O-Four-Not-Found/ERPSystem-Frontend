@@ -125,6 +125,18 @@ const POManifestDrawer: React.FC<POManifestDrawerProps> = ({
 								"Unknown Warehouse"}
 						</div>
 					</div>
+
+					{purchaseOrder?.received_date && (
+						<div className="space-y-1">
+							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-1">
+								Received Date
+							</label>
+							<div className="text-sm font-black text-emerald-600 flex items-center gap-2">
+								<div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+								{new Date(purchaseOrder.received_date).toLocaleString()}
+							</div>
+						</div>
+					)}
 				</div>
 
 				<h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400">
