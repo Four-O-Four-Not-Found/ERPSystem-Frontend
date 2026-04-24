@@ -24,69 +24,39 @@ export const POTable: React.FC<POTableProps> = ({
 }) => {
 	const columns = [
 		{
-			header: "Voucher ID",
-			accessorKey: "po_id",
+			header: "RestockRequestID",
+			accessorKey: "restock_request_id",
 			sortable: true,
 			cell: ({ row }: any) => (
-				<span className="font-mono text-[10px] font-black uppercase tracking-tight text-primary">
-					#{row.po_id}
+				<span className="font-mono text-[10px] font-bold text-slate-500">
+					{row.restock_request_id || "N/A"}
 				</span>
 			),
 		},
 		{
-			header: "Counterparty",
-			accessorKey: "supplier_name",
-			sortable: true,
-			cell: ({ row }: any) => (
-				<span className="text-[11px] font-black uppercase text-foreground">
-					{row.supplier_name}
-				</span>
-			),
-		},
-		{
-			header: "Manifest Density",
-			accessorKey: "item_count",
-			sortable: true,
-			cell: ({ row }: any) => (
-				<span className="text-[10px] font-bold text-mutedForeground">
-					{row.item_count} ITEMS
-				</span>
-			),
-		},
-		{
-			header: "Valuation",
-			accessorKey: "total_amount",
-			sortable: true,
-			cell: ({ row }: any) => (
-				<span className="text-[11px] font-black text-foreground">
-					₱ {Number(row.total_amount).toLocaleString()}
-				</span>
-			),
-		},
-		{
-			header: "Timeline",
-			accessorKey: "date",
-			sortable: true,
-			cell: ({ row }: any) => (
-				<span className="text-[10px] font-bold uppercase text-mutedForeground">
-					{new Date(row.date).toLocaleDateString()}
-				</span>
-			),
-		},
-		{
-			header: "Pipeline State",
+			header: "Status",
 			accessorKey: "status",
 			sortable: true,
 			cell: ({ row }: any) => (
 				<Badge
 					variant={row.status === "received" ? "success" : "warning"}
 					className={cn(
-						"text-[9px] uppercase tracking-widest",
+						"text-[9px] uppercase tracking-widest px-2 py-0.5",
 						row.status !== "received" && "animate-pulse",
 					)}
 				>
 					{row.status}
 				</Badge>
+			),
+		},
+		{
+			header: "Quantity Received",
+			accessorKey: "actual_quantity_received",
+			sortable: true,
+			cell: ({ row }: any) => (
+				<span className="text-[11px] font-black text-foreground">
+					{row.actual_quantity_received ?? "NULL"}
+				</span>
 			),
 		},
 	];

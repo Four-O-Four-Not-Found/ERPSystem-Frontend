@@ -102,6 +102,37 @@ const POManifestDrawer: React.FC<POManifestDrawerProps> = ({
 			}
 		>
 			<div className="space-y-6">
+				{/* Basic Details Section */}
+				<div className="grid grid-cols-1 gap-4 bg-slate-50/50 rounded-2xl border border-slate-100 p-5 shadow-sm">
+					<div className="space-y-1">
+						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-1">
+							Supplier
+						</label>
+						<div className="text-sm font-black text-slate-900 flex items-center gap-2">
+							<div className="w-2 h-2 rounded-full bg-primary" />
+							{purchaseOrder?.supplier_name || "Unknown Supplier"}
+						</div>
+						<div className="text-[10px] font-bold text-slate-400 ml-4">
+							ID: {purchaseOrder?.supplier_id}
+						</div>
+					</div>
+
+					<div className="space-y-1">
+						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-1">
+							Destination Warehouse
+						</label>
+						<div className="text-sm font-black text-slate-900 flex items-center gap-2">
+							<div className="w-2 h-2 rounded-full bg-emerald-500" />
+							{purchaseOrder?.warehouse_name ||
+								purchaseOrder?.destination_warehouse?.warehouse_name ||
+								"Unknown Warehouse"}
+						</div>
+						<div className="text-[10px] font-bold text-slate-400 ml-4">
+							ID: {purchaseOrder?.warehouse_id}
+						</div>
+					</div>
+				</div>
+
 				<h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400">
 					Order Items
 				</h3>
@@ -168,21 +199,6 @@ const POManifestDrawer: React.FC<POManifestDrawerProps> = ({
 						</table>
 					</div>
 				)}
-				<div className="p-4 bg-blue-50 rounded-xl border border-blue-100 flex items-center justify-between">
-					<span className="text-xs font-black uppercase tracking-widest text-blue-600">
-						Total Pipeline Cost
-					</span>
-					<span className="text-lg font-black text-blue-700">
-						₱
-						{poItems
-							.reduce(
-								(acc: number, i: PurchaseOrderItem) =>
-									acc + Number(i.total_cost || 0),
-								0,
-							)
-							.toLocaleString()}
-					</span>
-				</div>
 			</div>
 		</RightDrawer>
 	);

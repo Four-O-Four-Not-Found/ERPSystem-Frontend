@@ -43,6 +43,9 @@ export interface PurchaseOrder {
 	status_int?: number;
 	inventory_id?: string;
 	warehouse_id?: string;
+	supplier_name?: string;
+	warehouse_name?: string;
+	product_name?: string;
 	notes?: string;
 	received_at?: string;
 	created_at: string;

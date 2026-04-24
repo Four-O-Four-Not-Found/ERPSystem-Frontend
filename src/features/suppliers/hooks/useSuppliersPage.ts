@@ -8,11 +8,11 @@ import { sanitizeObject } from "../../../core/utils/sanitization";
 export function useSuppliersPage() {
     const { data: suppliersData, isLoading: suppliersLoading } = useGetSuppliersQuery({ pageNumber: 1, pageSize: 50 });
     const { data: productsData } = useGetProductsQuery({ pageNumber: 1, pageSize: 200 });
-    const { data: allPOsData, isLoading: posLoading } = useGetPurchaseOrdersQuery();
+    const { data: allPOsResponse, isLoading: posLoading } = useGetPurchaseOrdersQuery({ pageNumber: 1, pageSize: 200 });
     
     const suppliers = suppliersData?.data || [];
     const products = productsData?.data || [];
-    const purchaseOrdersData = allPOsData || [];
+    const purchaseOrdersData = allPOsResponse?.data || [];
     const performanceList: any[] = [];
 
     const [selectedSupplierId, setSelectedSupplierId] = useState<string | null>(null);

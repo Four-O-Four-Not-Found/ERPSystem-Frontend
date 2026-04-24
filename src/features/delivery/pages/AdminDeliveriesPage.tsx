@@ -21,6 +21,17 @@ import * as B from "../../../core/styles/BaseComponents.styles";
 import { cn } from "../../../app/components/ui/utils";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import { useGetAllDeliveriesQuery, DeliveryTicket } from "../api/deliveryApi";
+import {
+	useGetPurchaseOrdersQuery,
+	useGetSuppliersQuery,
+} from "../../suppliers/api/supplierApi";
+import { POTable } from "../../suppliers/components/POTable";
+import { ClipboardList } from "lucide-react";
+import POManifestDrawer from "../../suppliers/components/POManifestDrawer";
+import {
+	useGetPurchaseOrderByIdQuery,
+	useUpdatePurchaseOrderStatusMutation,
+} from "../../suppliers/api/supplierApi";
 
 // Real-time Hotspot Configuration - Carcar City Focus
 const BARANGAY_HUBS: Record<
@@ -51,6 +62,38 @@ export default function AdminDeliveriesPage() {
 		useState<DeliveryTicket | null>(null);
 	const { data: deliveriesRaw, isLoading: deliveriesLoading } =
 		useGetAllDeliveriesQuery();
+	const { data: allPOsResponse, isLoading: posLoading } =
+		useGetPurchaseOrdersQuery({ pageNumber: 1, pageSize: 200 });
+	const { data: suppliersData } = useGetSuppliersQuery({
+		pageNumber: 1,
+		pageSize: 100,
+	});
+
+	const [poSearchQuery, setPoSearchQuery] = useState("");
+	const [selectedPOId, setSelectedPOId] = useState<string | null>(null);
+
+	const { data: selectedPO, isLoading: poLoading } =
+		useGetPurchaseOrderByIdQuery(selectedPOId!, { skip: !selectedPOId });
+
+	const [updatePOStatus, { isLoading: isUpdating }] =
+		useUpdatePurchaseOrderStatusMutation();
+
+	const handleMarkAsReceived = async (id: string, quantity: number) => {
+		try {
+			await updatePOStatus({
+				id,
+				status: "received",
+				actualQuantityReceived: quantity,
+			}).unwrap();
+			toast.success("Purchase order marked as received and inventory updated.");
+		} catch (err: any) {
+			toast.error(err.data?.message || "Failed to update purchase order");
+		}
+	};
+
+	const procurementData = useMemo(() => {
+		return allPOsResponse?.data || [];
+	}, [allPOsResponse]);
 
 	const mapRef = useRef<L.Map | null>(null);
 	const mapContainerRef = useRef<HTMLDivElement>(null);
@@ -165,6 +208,22 @@ export default function AdminDeliveriesPage() {
 
 	const tabs = [
 		{
+			id: "procurement",
+			label: "Purchase Orders",
+			icon: ClipboardList,
+			content: (
+				<div className="h-full bg-background/5 space-y-4">
+					<POTable
+						orders={procurementData}
+						onOrderClick={setSelectedPOId}
+						searchQuery={poSearchQuery}
+						onSearchChange={setPoSearchQuery}
+						isLoading={posLoading}
+					/>
+				</div>
+			),
+		},
+		{
 			id: "fulfillment",
 			label: "Fulfillment Desk",
 			icon: Truck,
@@ -174,7 +233,10 @@ export default function AdminDeliveriesPage() {
 						<B.Button
 							variant="outline"
 							onClick={() => {
-								exportService.exportDeliveriesToPDF(activeDeliveries, "Active Fulfillment Report");
+								exportService.exportDeliveriesToPDF(
+									activeDeliveries,
+									"Active Fulfillment Report",
+								);
 								toast.success("Logistics report exported");
 							}}
 							className="h-10 px-4 text-[10px] font-black uppercase tracking-widest gap-2"
@@ -387,6 +449,18 @@ export default function AdminDeliveriesPage() {
 				activeTab={activeTab}
 				onTabChange={setActiveTab}
 			/>
+			{/* PO Manifest Drawer */}
+			<POManifestDrawer
+				selectedPOId={selectedPOId}
+				purchaseOrder={selectedPO}
+				status={selectedPO?.status || "pending"}
+				onClose={() => setSelectedPOId(null)}
+				poItems={selectedPO?.order_items || []}
+				isLoading={poLoading}
+				onMarkAsReceived={handleMarkAsReceived}
+				isUpdating={isUpdating}
+			/>
+
 			<RightDrawer
 				isOpen={!!selectedDelivery}
 				onClose={() => setSelectedDelivery(null)}

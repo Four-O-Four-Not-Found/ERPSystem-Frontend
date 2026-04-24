@@ -97,30 +97,8 @@ export default function ProcurementPage() {
 	});
 
 	const procurementData = useMemo(() => {
-		return allPurchaseOrders.map((o: any) => {
-			const sid = o.supplier_id || o.supplierId || o.SupplierId;
-			const supplier = suppliersList.find(
-				(s: any) => String(s.supplier_id) === String(sid),
-			);
-			return {
-				...o,
-				id: o.po_id,
-				supplier_name:
-					supplier?.supplier_name ||
-					o.supplier?.supplier_name ||
-					o.supplier_name ||
-					"Unknown Vendor",
-				total_amount: Number(o.total_amount || 0),
-				actual_quantity_received: o.actual_quantity_received,
-				restock_request_id: o.restock_request_id,
-				inventory_id: o.inventory_id,
-				warehouse_id: o.warehouse_id,
-				status_int: o.status_int,
-				date: o.created_at || new Date().toISOString(),
-				item_count: (o.order_items || []).length,
-			};
-		});
-	}, [allPurchaseOrders, suppliersList]);
+		return allPurchaseOrders || [];
+	}, [allPurchaseOrders]);
 
 	const vendorSummary = useMemo(() => {
 		const totalSpend = allPurchaseOrders.reduce(
@@ -189,7 +167,7 @@ export default function ProcurementPage() {
 			),
 		},
 		{
-			id: "procurement",
+			id: "kanban",
 			label: "Purchase Orders",
 			icon: ClipboardList,
 			content: (
