@@ -101,6 +101,8 @@ export interface RestockRequest {
 	notes: string;
 	requested_by: string;
 	status: "pending" | "approved" | "rejected";
+	admin_notes: string | null;
+	target_date: string | null;
 	admin_reason: string | null;
 	date_to_deliver: string | null;
 	requestor_staff_id: string | null;

@@ -58,3 +58,13 @@ export interface PurchaseOrder {
 	supplier?: Supplier;
 	destination_warehouse?: import("./inventory").Warehouse;
 }
+
+export interface SupplierPerformance {
+	supplier_id: string;
+	supplier_name: string;
+	total_orders: number;
+	on_time_count: number;
+	delayed_count: number;
+	early_count: number;
+	performance_percentage: number;
+}

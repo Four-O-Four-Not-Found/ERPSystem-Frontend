@@ -6,9 +6,10 @@ import {
 	PurchaseOrder,
 	PurchaseOrderItem,
 	PurchaseOrderStatus,
+	SupplierPerformance,
 } from "../../../core/types/supplier";
 
-export type { Supplier, PurchaseOrder, PurchaseOrderItem };
+export type { Supplier, PurchaseOrder, PurchaseOrderItem, SupplierPerformance };
 
 export const supplierApi = baseApi.injectEndpoints({
 	endpoints: (builder) => ({
@@ -367,6 +368,20 @@ export const supplierApi = baseApi.injectEndpoints({
 				{ type: "Suppliers", id: "LIST" },
 			],
 		}),
+		getSupplierPerformance: builder.query<SupplierPerformance[], void>({
+			query: () => "suppliers/performance",
+			transformResponse: (response: any) =>
+				(Array.isArray(response) ? response : []).map((s: any) => ({
+					supplier_id: String(s.supplierId),
+					supplier_name: s.supplierName,
+					total_orders: s.totalOrders,
+					on_time_count: s.onTimeCount,
+					delayed_count: s.delayedCount,
+					early_count: s.earlyCount,
+					performance_percentage: s.performancePercentage,
+				})),
+			providesTags: ["Suppliers"],
+		}),
 	}),
 });
 
@@ -379,4 +394,5 @@ export const {
 	useGetPurchaseOrderByIdQuery,
 	useCreateSupplierMutation,
 	useUpdateSupplierMutation,
+	useGetSupplierPerformanceQuery,
 } = supplierApi;

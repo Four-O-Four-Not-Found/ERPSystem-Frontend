@@ -510,7 +510,7 @@ export function useInventoryPage() {
 				await updateRestockStatus({
 					id: newRequestId,
 					status: "approved",
-					admin_reason: sanitizedData.notes || "Auto-approved by admin",
+					admin_notes: sanitizedData.notes || "Auto-approved by admin",
 					payment_method: sanitizedData.paymentMethod,
 				}).unwrap();
 			}
@@ -596,7 +596,7 @@ export function useInventoryPage() {
 		// If a specific warehouse is selected, trust the API filtered result
 		if (selectedWarehouseId) return valuationsData;
 		// Otherwise, filter the global list to only include managed IDs
-		return valuationsData.filter((v) =>
+		return valuationsData.filter((v: any) =>
 			managedWarehouseIds.includes(String(v.warehouse_id)),
 		);
 	}, [

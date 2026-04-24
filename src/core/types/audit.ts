@@ -6,6 +6,9 @@ export interface AuditLog {
 	username: string | null;
 	modifiedData: string; // JSON string
 	timestamp: string;
+	created_at: string;
+	updated_at?: string;
+	is_archived: boolean;
 }
 
 export type AuditAction =

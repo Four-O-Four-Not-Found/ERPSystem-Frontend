@@ -54,7 +54,7 @@ export function usePOSPageV3() {
 			// PH 23:59:59 is UTC 15:59:59 of the same day
 			return new Date(Date.UTC(y, m - 1, d, 15, 59, 59, 999)).toISOString();
 		} else {
-			// PH 00:00:00 is UTC 16:00:00 of the previous day 
+			// PH 00:00:00 is UTC 16:00:00 of the previous day
 			const date = new Date(Date.UTC(y, m - 1, d, 0, 0, 0));
 			date.setUTCHours(date.getUTCHours() - 8);
 			return date.toISOString();
@@ -270,7 +270,7 @@ export function usePOSPageV3() {
 				warehouse_name:
 					warehouseName ||
 					warehousesData?.find(
-						(w) => w.warehouse_id === (warehouseId || selectedWarehouseId),
+						(w: any) => w.warehouse_id === (warehouseId || selectedWarehouseId),
 					)?.warehouse_name ||
 					"Default Warehouse",
 			}),
@@ -432,8 +432,10 @@ export function usePOSPageV3() {
 		handleVoidReceipt,
 		productStocks,
 		loading: inventoryLoading || historyLoading || isCreating || isVoiding,
-		transactions:
-			(historyData?.data || []).map((o: any) => ({ ...o, id: o.order_id })),
+		transactions: (historyData?.data || []).map((o: any) => ({
+			...o,
+			id: o.order_id,
+		})),
 		pagination: {
 			totalCount: historyData?.total_records || 0,
 			pageNumber: historyData?.page_number || 1,

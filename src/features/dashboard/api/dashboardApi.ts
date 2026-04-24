@@ -128,7 +128,6 @@ export const dashboardApi = baseApi.injectEndpoints({
 					: rawProducts;
 				const orders = rawOrders;
 
-
 				// Accounts Payable: Sum of (RequestedQuantity * CostPrice) for POs not yet received
 				const accountsPayable = rawPurchaseOrders
 					.filter((po) => {
@@ -187,27 +186,68 @@ export const dashboardApi = baseApi.injectEndpoints({
 				return {
 					data: {
 						revenue_today:
-							Number(summary.walk_in_revenue_today ?? 0) +
-							Number(summary.delivery_revenue_today ?? 0),
-						orders_today: Number(summary.total_sales ?? 0),
-						low_stock_items: Number(summary.low_stock_inventory_count ?? 0),
+							Number(
+								summary.walk_in_revenue_today ??
+									summary.WalkInRevenueToday ??
+									0,
+							) +
+							Number(
+								summary.delivery_revenue_today ??
+									summary.DeliveryRevenueToday ??
+									0,
+							),
+						orders_today: Number(
+							summary.total_sales ?? summary.TotalSales ?? 0,
+						),
+						low_stock_items: Number(
+							summary.low_stock_inventory_count ??
+								summary.LowStockInventoryCount ??
+								0,
+						),
 						net_profit_today:
-							Number(summary.walk_in_revenue_today ?? 0) +
-							Number(summary.delivery_revenue_today ?? 0),
-						total_revenue: Number(summary.total_revenue ?? 0),
-						total_expenses: Number(summary.total_expenses ?? 0),
-						net_profit: Number(summary.net_profit ?? summary.total_profit_loss ?? 0),
+							Number(
+								summary.walk_in_revenue_today ??
+									summary.WalkInRevenueToday ??
+									0,
+							) +
+							Number(
+								summary.delivery_revenue_today ??
+									summary.DeliveryRevenueToday ??
+									0,
+							),
+						total_revenue: Number(
+							summary.total_revenue ?? summary.TotalRevenue ?? 0,
+						),
+						total_expenses: Number(
+							summary.total_expenses ?? summary.TotalExpenses ?? 0,
+						),
+						net_profit: Number(
+							summary.net_profit ??
+								summary.NetProfit ??
+								summary.total_profit_loss ??
+								summary.TotalProfitLoss ??
+								0,
+						),
 						cash_balance:
-							Number(summary.total_revenue ?? 0) -
-							Number(summary.total_expenses ?? 0),
-						accounts_payable: Number(summary.accounts_payable ?? accountsPayable),
-						profit_loss_percentage: Number(summary.profit_loss_percentage ?? 0),
+							Number(summary.total_revenue ?? summary.TotalRevenue ?? 0) -
+							Number(summary.total_expenses ?? summary.TotalExpenses ?? 0),
+						accounts_payable: Number(
+							summary.accounts_payable ??
+								summary.AccountsPayable ??
+								accountsPayable,
+						),
+						profit_loss_percentage: Number(
+							summary.profit_loss_percentage ??
+								summary.ProfitLossPercentage ??
+								0,
+						),
 						revenue_change: "0%",
 						orders_change: "0%",
 						stock_change: "0%",
 						profit_change: "0%",
 						pending_restock_requests: Number(
 							summary.pending_restock_requests ??
+								summary.PendingRestockRequests ??
 								restockRequests.filter(
 									(request: RestockRequest) =>
 										String(request.status || "").toLowerCase() === "pending",
@@ -215,6 +255,7 @@ export const dashboardApi = baseApi.injectEndpoints({
 						),
 						inbound_purchase_orders: Number(
 							summary.number_of_purchase_orders ??
+								summary.NumberOfPurchaseOrders ??
 								rawPurchaseOrders.filter(
 									(po: any) =>
 										String(po.status || "").toLowerCase() !== "received",
@@ -222,20 +263,30 @@ export const dashboardApi = baseApi.injectEndpoints({
 						),
 						warehouses_count: Number(
 							summary.warehouses_count ??
+								summary.WarehousesCount ??
 								warehouses.filter((warehouse: any) => !warehouse.isArchived)
 									.length,
 						),
 						products_count: Number(
 							summary.products_count ??
+								summary.ProductsCount ??
 								products.filter((product: any) => !product.isArchived).length,
 						),
 						walk_in_revenue_today: Number(
-							summary.walk_in_revenue_today ?? walkInRevenueToday,
+							summary.walk_in_revenue_today ??
+								summary.WalkInRevenueToday ??
+								walkInRevenueToday,
 						),
 						delivery_revenue_today: Number(
-							summary.delivery_revenue_today ?? deliveryRevenueToday,
+							summary.delivery_revenue_today ??
+								summary.DeliveryRevenueToday ??
+								deliveryRevenueToday,
 						),
-						number_of_online_users: Number(summary.number_of_online_users ?? 0),
+						number_of_online_users: Number(
+							summary.number_of_online_users ??
+								summary.NumberOfOnlineUsers ??
+								0,
+						),
 					},
 				};
 			},
@@ -301,10 +352,14 @@ export const dashboardApi = baseApi.injectEndpoints({
 							.map((item: any) => ({
 								inventory_id: item.inventory_id || item.inventoryId,
 								product_id: item.product_id || item.productId,
-								name: item.product_name || item.productName || "Unknown Product",
+								name:
+									item.product_name || item.productName || "Unknown Product",
 								stock: Number(item.quantity ?? 0),
 								min: 5,
-								warehouse: item.warehouse_name || item.warehouseName || "Unknown Warehouse",
+								warehouse:
+									item.warehouse_name ||
+									item.warehouseName ||
+									"Unknown Warehouse",
 							})),
 					},
 				};

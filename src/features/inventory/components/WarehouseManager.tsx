@@ -57,8 +57,8 @@ interface WarehouseManagerProps {
 	handleRestoreProduct: (id: string) => void;
 	handleApproveProduct: (id: string) => void;
 	handleRejectProduct: (id: string) => void;
-	handleApproveRestock: (id: string, paymentMethod?: number) => void;
-	handleRejectRestock: (id: string) => void;
+	handleApproveRestock: (id: string, paymentMethod?: number, scheduledDate?: string, adminNotes?: string) => void;
+	handleRejectRestock: (id: string, adminNotes?: string) => void;
 	handleDeliverRestock: (request: any) => void;
 	onSelectProduct: (p: any) => void;
 	onSelectAuditLog: (l: any) => void;
@@ -151,6 +151,15 @@ export default function WarehouseManager({
 	const [isRegistryFilterOpen, setIsRegistryFilterOpen] = useState(false);
 	const [selectedRestock, setSelectedRestock] = useState<any>(null);
 	const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<string>("0");
+	const [selectedScheduledDate, setSelectedScheduledDate] = useState<string>("");
+	const [adminNotes, setAdminNotes] = useState<string>("");
+
+	useEffect(() => {
+		if (selectedRestock) {
+			setSelectedScheduledDate(selectedRestock.scheduled_date || selectedRestock.target_date || "");
+			setAdminNotes(selectedRestock.admin_notes || "");
+		}
+	}, [selectedRestock]);
 
 	useEffect(() => {
 		setWarehouseSubTab(initialSubTab);
@@ -802,6 +811,13 @@ export default function WarehouseManager({
 							<p className="text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground mt-1">
 								Request_ID: #{selectedRestock.request_id?.slice(0, 8)}
 							</p>
+							{selectedRestock.target_date && (
+								<div className="mt-3 px-3 py-1 bg-blue-500/10 border border-blue-500/20 rounded-full">
+									<p className="text-[9px] font-black uppercase tracking-widest text-blue-600">
+										Target: {new Date(selectedRestock.target_date).toLocaleDateString()}
+									</p>
+								</div>
+							)}
 						</div>
 
 						<div className="grid grid-cols-2 gap-4">
@@ -869,6 +885,16 @@ export default function WarehouseManager({
 										{selectedRestock.product?.product_name ?? "Unknown Product"}
 									</span>
 								</div>
+								{selectedRestock.target_date && (
+									<div className="flex justify-between items-center text-[11px]">
+										<span className="font-bold text-mutedForeground uppercase">
+											Target Date
+										</span>
+										<span className="font-black text-blue-600 uppercase text-right">
+											{new Date(selectedRestock.target_date).toLocaleDateString()}
+										</span>
+									</div>
+								)}
 								<div className="flex justify-between items-center text-[11px]">
 									<span className="font-bold text-mutedForeground uppercase">
 										Inventory ID
@@ -913,6 +939,17 @@ export default function WarehouseManager({
 							</div>
 						</div>
 
+						{selectedRestock.admin_notes && (
+							<div className="p-4 bg-muted/30 border border-border rounded-xl space-y-2">
+								<span className="text-[9px] font-black uppercase tracking-widest text-mutedForeground">
+									Admin Notes
+								</span>
+								<p className="text-xs font-bold text-foreground leading-relaxed">
+									{selectedRestock.admin_notes}
+								</p>
+							</div>
+						)}
+
 						{isAdmin && selectedRestock.status === "pending" && (
 							<div className="space-y-4 pt-6 border-t border-border">
 								<h5 className="text-[10px] font-black uppercase tracking-widest text-mutedForeground">
@@ -933,33 +970,60 @@ export default function WarehouseManager({
 										<option value="2">Online</option>
 									</select>
 								</div>
+								<div className="space-y-2">
+									<label className="ml-1 block text-[10px] font-black uppercase tracking-widest text-slate-400">
+										Scheduled Delivery Date
+									</label>
+									<input
+										type="date"
+										value={selectedScheduledDate}
+										onChange={(e) => setSelectedScheduledDate(e.target.value)}
+										className="w-full h-12 px-4 border border-border rounded-2xl bg-card text-[11px] font-black uppercase outline-none focus:border-primary transition-colors"
+									/>
+								</div>
+								<div className="space-y-2">
+									<label className="ml-1 block text-[10px] font-black uppercase tracking-widest text-slate-400">
+										Admin Notes / Rejection Reason
+									</label>
+									<textarea
+										value={adminNotes}
+										onChange={(e) => setAdminNotes(e.target.value)}
+										placeholder="Add a reason for approval/rejection..."
+										className="w-full h-32 px-4 py-3 border border-border rounded-2xl bg-card text-[11px] font-bold outline-none focus:border-primary transition-colors resize-none"
+									/>
+								</div>
 							</div>
 						)}
 
 						<div className="pt-6 border-t border-border flex flex-col gap-3">
 							{isAdmin && selectedRestock.status === "pending" && (
-								<>
+								<div className="flex gap-3">
 									<B.Button
 										variant="primary"
+										className="flex-1 py-4 text-[10px] font-black uppercase tracking-[0.2em] bg-emerald-600 hover:bg-emerald-700 border-none"
 										onClick={() => {
-											handleApproveRestock(selectedRestock.request_id, Number(selectedPaymentMethod));
+											handleApproveRestock(
+												selectedRestock.request_id,
+												Number(selectedPaymentMethod),
+												selectedScheduledDate,
+												adminNotes,
+											);
 											setSelectedRestock(null);
 										}}
-										className="w-full py-4 text-[10px] font-black uppercase tracking-[0.2em]"
 									>
-										Approve_ replenishment
+										Approve Replenishment
 									</B.Button>
 									<B.Button
 										variant="danger"
+										className="flex-1 py-4 text-[10px] font-black uppercase tracking-[0.2em]"
 										onClick={() => {
-											handleRejectRestock(selectedRestock.request_id);
+											handleRejectRestock(selectedRestock.request_id, adminNotes);
 											setSelectedRestock(null);
 										}}
-										className="w-full py-4 text-[10px] font-black uppercase tracking-[0.2em]"
 									>
-										Reject_ Request
+										Reject Request
 									</B.Button>
-								</>
+								</div>
 							)}
 
 							{(isAdmin || isInventoryManager) &&
@@ -976,25 +1040,7 @@ export default function WarehouseManager({
 										}}
 										className="w-full py-4 text-[10px] font-black uppercase tracking-[0.2em]"
 									>
-										Mark_ As_ Received
-									</B.Button>
-								)}
-
-							{isAdmin &&
-								selectedRestock.status === "pending" &&
-								!(
-									selectedRestock.status === "received" ||
-									selectedRestock.purchase_order_status === "received"
-								) && (
-									<B.Button
-										variant="secondary"
-										onClick={() => {
-											handleApproveRestock(selectedRestock.request_id);
-											setSelectedRestock(null);
-										}}
-										className="w-full py-4 text-[10px] font-black uppercase tracking-[0.2em]"
-									>
-										Admin_ Approve Now
+										Mark As Received
 									</B.Button>
 								)}
 
@@ -1003,7 +1049,7 @@ export default function WarehouseManager({
 								onClick={() => setSelectedRestock(null)}
 								className="w-full py-4 text-[10px] font-black uppercase tracking-[0.2em]"
 							>
-								Close_ Panel
+								Close Panel
 							</B.Button>
 						</div>
 					</div>

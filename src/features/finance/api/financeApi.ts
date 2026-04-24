@@ -10,6 +10,7 @@ export interface FinanceSummary {
 	cash_balance: number;
 	accounts_receivable: number;
 	accounts_payable: number;
+	profit_loss_percentage: number;
 }
 
 export interface Receivable {
@@ -182,7 +183,12 @@ const buildFinanceChartData = (
 	});
 
 	expenses.forEach((expense) => {
-		const bucket = getBucket(expense.date_incurred ?? expense.dateIncurred ?? expense.created_at ?? expense.createdAt);
+		const bucket = getBucket(
+			expense.date_incurred ??
+				expense.dateIncurred ??
+				expense.created_at ??
+				expense.createdAt,
+		);
 		if (!bucket) {
 			return;
 		}
@@ -226,6 +232,7 @@ const buildFinanceSummary = (
 		cash_balance: totalRevenue - totalExpenses,
 		accounts_receivable: 0,
 		accounts_payable: 0,
+		profit_loss_percentage: 0,
 	};
 };
 
@@ -293,14 +300,28 @@ export const financeApi = baseApi.injectEndpoints({
 		getFinanceSummary: builder.query<FinanceSummary, void>({
 			query: () => "dashboard/summary",
 			transformResponse: (response: any) => ({
-				total_revenue: Number(response.totalRevenue ?? 0),
-				total_expenses: Number(response.totalExpenses ?? 0),
-				net_profit: Number(response.netProfit ?? response.totalProfitLoss ?? 0),
+				total_revenue: Number(
+					response.total_revenue ?? response.totalRevenue ?? 0,
+				),
+				total_expenses: Number(
+					response.total_expenses ?? response.totalExpenses ?? 0,
+				),
+				net_profit: Number(
+					response.net_profit ??
+						response.netProfit ??
+						response.total_profit_loss ??
+						0,
+				),
 				cash_balance:
-					Number(response.totalRevenue ?? 0) -
-					Number(response.totalExpenses ?? 0),
+					Number(response.total_revenue ?? response.totalRevenue ?? 0) -
+					Number(response.total_expenses ?? response.totalExpenses ?? 0),
 				accounts_receivable: 0,
-				accounts_payable: Number(response.accountsPayable ?? 0),
+				accounts_payable: Number(
+					response.accounts_payable ?? response.accountsPayable ?? 0,
+				),
+				profit_loss_percentage: Number(
+					response.profit_loss_percentage ?? response.profitLossPercentage ?? 0,
+				),
 			}),
 			providesTags: ["Finance"],
 		}),

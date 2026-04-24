@@ -393,6 +393,8 @@ export const inventoryApi = baseApi.injectEndpoints({
 									return "rejected";
 								return "pending";
 							})() as RestockRequest["status"],
+							admin_notes: request.admin_notes || request.adminNotes || null,
+							target_date: request.target_date || request.targetDate || null,
 							admin_reason: null,
 							date_to_deliver: null,
 							requestor_staff_id:
@@ -508,6 +510,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 						(request as any).scheduled_date ||
 						(request as any).scheduledDate ||
 						null,
+					target_date: (request as any).targetDate || (request as any).target_date || null,
 					payment_method: (request as any).payment_method ?? null,
 				},
 			}),
@@ -518,23 +521,17 @@ export const inventoryApi = baseApi.injectEndpoints({
 			{
 				id: string;
 				status: string;
-				admin_reason?: string;
-				date_to_deliver?: string | null;
+				admin_notes?: string;
 				payment_method?: number | null;
+				scheduled_date?: string | null;
 			}
 		>({
 			query: ({
 				id,
 				status,
-				admin_reason,
-				date_to_deliver,
+				admin_notes,
 				payment_method,
-			}: {
-				id: string;
-				status: string;
-				admin_reason?: string;
-				date_to_deliver?: string | null;
-				payment_method?: number | null;
+				scheduled_date,
 			}) => ({
 				url: `restockrequests/${id}/status`,
 				method: "PUT",
@@ -545,10 +542,11 @@ export const inventoryApi = baseApi.injectEndpoints({
 							: status === "rejected"
 								? "Rejected"
 								: status === "received"
-									? "Approved" // Restock request stays approved when received
+									? "Approved"
 									: "Pending",
-					admin_reason,
+					admin_notes,
 					payment_method,
+					scheduled_date,
 				},
 			}),
 			invalidatesTags: ["Inventory"],
@@ -559,14 +557,16 @@ export const inventoryApi = baseApi.injectEndpoints({
 				id: string;
 				status: string;
 				actual_quantity_received?: number;
+				scheduled_date?: string | null;
 			}
 		>({
-			query: ({ id, status, actual_quantity_received }) => ({
+			query: ({ id, status, actual_quantity_received, scheduled_date }) => ({
 				url: `purchaseorders/${id}/status`,
 				method: "PUT",
 				body: {
 					status: status.toLowerCase() === "received" ? "Received" : "Pending",
 					actual_quantity_received: actual_quantity_received,
+					scheduled_date,
 				},
 			}),
 			invalidatesTags: ["Inventory"],

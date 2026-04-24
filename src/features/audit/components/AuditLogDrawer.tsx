@@ -49,13 +49,15 @@ export default function AuditLogDrawer({ log, onClose }: AuditLogDrawerProps) {
 	};
 
 	const handleExportCSV = () => {
-		const headers = ["log_id", "tableName", "action", "user", "timestamp"];
+		const headers = ["log_id", "tableName", "action", "user", "timestamp", "created_at", "is_archived"];
 		const values = [
 			log.log_id,
 			log.tableName,
 			log.action,
 			log.username || log.userId || "system",
 			log.timestamp,
+			log.created_at,
+			log.is_archived ? "Yes" : "No",
 		];
 		const csvContent =
 			"data:text/csv;charset=utf-8," +
@@ -151,6 +153,42 @@ export default function AuditLogDrawer({ log, onClose }: AuditLogDrawerProps) {
 							{new Date(log.timestamp).toLocaleString()}
 						</span>
 					</div>
+					<div className="p-3 bg-slate-50 border border-slate-100 rounded-xl">
+						<div className="flex items-center gap-2 mb-2">
+							<Terminal size={12} className="text-slate-400" />
+							<span className="text-cq-2xs font-black text-slate-400 uppercase tracking-widest">
+								Log ID
+							</span>
+						</div>
+						<span className="text-[10px] font-mono font-bold text-slate-900 truncate block">
+							#{log.log_id.slice(0, 8)}
+						</span>
+					</div>
+					<div className="p-3 bg-slate-50 border border-slate-100 rounded-xl">
+						<div className="flex items-center gap-2 mb-2">
+							<Clock size={12} className="text-slate-400" />
+							<span className="text-cq-2xs font-black text-slate-400 uppercase tracking-widest">
+								Created At
+							</span>
+						</div>
+						<span className="text-cq-xs font-bold text-slate-900">
+							{new Date(log.created_at).toLocaleString()}
+						</span>
+					</div>
+				</div>
+
+				<div className="flex items-center gap-3 p-4 bg-slate-50 border border-slate-100 rounded-xl">
+					<div className="flex flex-col gap-1 flex-1">
+						<span className="text-cq-2xs font-black text-slate-400 uppercase tracking-widest">
+							Archival Status
+						</span>
+						<span className={`text-cq-xs font-black uppercase ${log.is_archived ? 'text-rose-600' : 'text-emerald-600'}`}>
+							{log.is_archived ? "Archived / Hidden" : "Active / Visible"}
+						</span>
+					</div>
+					<B.Badge variant={log.is_archived ? "danger" : "success"} className="h-6">
+						{log.is_archived ? "ARCHIVED" : "LIVE"}
+					</B.Badge>
 				</div>
 
 				{/* Data Diffs */}

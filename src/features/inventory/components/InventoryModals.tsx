@@ -441,7 +441,10 @@ export default function InventoryModals({
 							className="w-full h-12 px-4 border border-slate-100 rounded-2xl bg-slate-50 text-[11px] font-black uppercase outline-none focus:border-blue-400 transition-colors"
 							value={inventoryForm.productId}
 							onChange={(e) =>
-								setInventoryForm({ ...inventoryForm, productId: e.target.value })
+								setInventoryForm({
+									...inventoryForm,
+									productId: e.target.value,
+								})
 							}
 						>
 							<option value="">-- Choose Product --</option>
@@ -479,6 +482,7 @@ export default function InventoryModals({
 								type="number"
 								placeholder="100"
 								value={inventoryForm.capacity}
+								disabled={!isAdmin}
 								onChange={(e: any) =>
 									setInventoryForm({
 										...inventoryForm,

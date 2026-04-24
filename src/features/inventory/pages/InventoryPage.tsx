@@ -268,13 +268,14 @@ export default function GlobalInventoryHub() {
 		}
 	};
 
-	const handleApproveRestock = async (id: string, paymentMethod?: number) => {
+	const handleApproveRestock = async (id: string, paymentMethod?: number, scheduledDate?: string, adminNotes?: string) => {
 		try {
 			await updateRestockStatus({
 				id,
 				status: "approved",
-				admin_reason: "Approved by Admin",
+				admin_notes: adminNotes || "Approved by Admin",
 				payment_method: paymentMethod,
+				scheduled_date: scheduledDate,
 			}).unwrap();
 			toast.success("Request Order approved");
 		} catch (err) {
@@ -282,12 +283,12 @@ export default function GlobalInventoryHub() {
 		}
 	};
 
-	const handleRejectRestock = async (id: string) => {
+	const handleRejectRestock = async (id: string, adminNotes?: string) => {
 		try {
 			await updateRestockStatus({
 				id,
 				status: "rejected",
-				admin_reason: "Declined by Admin",
+				admin_notes: adminNotes || "Rejected by Admin",
 			}).unwrap();
 			toast.success("Request Order rejected");
 		} catch (err) {
