@@ -10,7 +10,6 @@ export interface FinanceSummary {
 	cash_balance: number;
 	accounts_receivable: number;
 	accounts_payable: number;
-	profit_loss_percentage: number;
 }
 
 export interface Receivable {
@@ -110,17 +109,17 @@ const resolveTransactionKind = (
 ): "revenue" | "refund" | "expense" => {
 	const typeValue = Number(transaction.type);
 	if (
-		(transaction.order_id || transaction.orderId) &&
-		!(transaction.purchase_order_id || transaction.purchaseOrderId) &&
-		!(transaction.expense_request_id || transaction.expenseRequestId)
+		(transaction.orderId || transaction.order_id) &&
+		!(transaction.purchaseOrderId || transaction.purchase_order_id) &&
+		!(transaction.expenseRequestId || transaction.expense_request_id)
 	) {
 		return "revenue";
 	}
 	if (
-		transaction.purchase_order_id ||
 		transaction.purchaseOrderId ||
-		transaction.expense_request_id ||
-		transaction.expenseRequestId
+		transaction.purchase_order_id ||
+		transaction.expenseRequestId ||
+		transaction.expense_request_id
 	) {
 		return "expense";
 	}
@@ -166,11 +165,11 @@ const buildFinanceChartData = (
 	};
 
 	transactions.forEach((transaction) => {
-		const bucket = getBucket(transaction.created_at ?? transaction.createdAt);
+		const bucket = getBucket(transaction.createdAt ?? transaction.created_at);
 		if (!bucket) {
 			return;
 		}
-		const amount = Number(transaction.amount ?? 0);
+		const amount = Number(transaction.amount ?? transaction.Amount ?? 0);
 		const kind = resolveTransactionKind(transaction);
 
 		if (kind === "revenue") {
@@ -206,7 +205,7 @@ const buildFinanceSummary = (
 	expenses: any[],
 ): FinanceSummary => {
 	const totalRevenue = transactions.reduce((acc, transaction) => {
-		const amount = Number(transaction.amount ?? 0);
+		const amount = Number(transaction.amount ?? transaction.Amount ?? 0);
 		const kind = resolveTransactionKind(transaction);
 
 		if (kind === "revenue") {
@@ -232,7 +231,6 @@ const buildFinanceSummary = (
 		cash_balance: totalRevenue - totalExpenses,
 		accounts_receivable: 0,
 		accounts_payable: 0,
-		profit_loss_percentage: 0,
 	};
 };
 
@@ -300,28 +298,14 @@ export const financeApi = baseApi.injectEndpoints({
 		getFinanceSummary: builder.query<FinanceSummary, void>({
 			query: () => "dashboard/summary",
 			transformResponse: (response: any) => ({
-				total_revenue: Number(
-					response.total_revenue ?? response.totalRevenue ?? 0,
-				),
-				total_expenses: Number(
-					response.total_expenses ?? response.totalExpenses ?? 0,
-				),
-				net_profit: Number(
-					response.net_profit ??
-						response.netProfit ??
-						response.total_profit_loss ??
-						0,
-				),
+				total_revenue: Number(response.totalRevenue ?? 0),
+				total_expenses: Number(response.totalExpenses ?? 0),
+				net_profit: Number(response.netProfit ?? response.totalProfitLoss ?? 0),
 				cash_balance:
-					Number(response.total_revenue ?? response.totalRevenue ?? 0) -
-					Number(response.total_expenses ?? response.totalExpenses ?? 0),
+					Number(response.totalRevenue ?? 0) -
+					Number(response.totalExpenses ?? 0),
 				accounts_receivable: 0,
-				accounts_payable: Number(
-					response.accounts_payable ?? response.accountsPayable ?? 0,
-				),
-				profit_loss_percentage: Number(
-					response.profit_loss_percentage ?? response.profitLossPercentage ?? 0,
-				),
+				accounts_payable: Number(response.accountsPayable ?? 0),
 			}),
 			providesTags: ["Finance"],
 		}),
@@ -547,6 +531,50 @@ export const financeApi = baseApi.injectEndpoints({
 			}),
 			invalidatesTags: ["Finance"],
 		}),
+		getAccountsReceivable: builder.query<Receivable[], void>({
+			async queryFn(_arg, _api, _extraOptions, fetchWithBQ) {
+				const ordersResult = await fetchWithBQ("orders");
+
+				if (ordersResult.error) {
+					return { error: ordersResult.error as any };
+				}
+
+				const rawOrders = normalizePaginatedResponse<any>(
+					ordersResult.data as any,
+				).data;
+				const today = new Date();
+
+				const receivables = rawOrders
+					.filter((order) => {
+						const paymentStatus = String(
+							order.payment_status || "",
+						).toLowerCase();
+						return paymentStatus === "pending";
+					})
+					.map((order) => {
+						const createdAt = new Date(
+							order.created_at ?? order.createdAt ?? today,
+						);
+						const dueDate = new Date(createdAt);
+						dueDate.setDate(dueDate.getDate() + 7);
+
+						return {
+							id: String(order.id ?? order.order_id ?? ""),
+							customer:
+								order.customer_name ??
+								order.customer ??
+								order.cashier_name ??
+								`Order ${order.id ?? order.order_id ?? ""}`,
+							amount: Number(order.total_amount ?? 0),
+							due_date: dueDate.toLocaleDateString(),
+							status: dueDate < today ? "overdue" : "pending",
+						};
+					});
+
+				return { data: receivables };
+			},
+			providesTags: ["Finance"],
+		}),
 		getAccountsPayable: builder.query<Payable[], void>({
 			async queryFn(_arg, _api, _extraOptions, fetchWithBQ) {
 				const [poResult, restockResult, productResult] = await Promise.all([
@@ -629,12 +657,17 @@ export const financeApi = baseApi.injectEndpoints({
 				}),
 			providesTags: ["Finance"],
 		}),
-		getExpenseRequests: builder.query<ExpenseRequest[], PaginationParams | void>({
+		getExpenseRequests: builder.query<
+			ExpenseRequest[],
+			PaginationParams | void
+		>({
 			query: (params) => ({
 				url: "expenserequests",
-				params: params ? {
-					searchTerm: params.searchTerm
-				} : undefined
+				params: params
+					? {
+							searchTerm: params.searchTerm,
+						}
+					: undefined,
 			}),
 			providesTags: ["Finance"],
 		}),
@@ -687,7 +720,6 @@ export const {
 	useCreateExpenseMutation,
 	useUpdateExpenseStatusMutation,
 	useGetAccountsPayableQuery,
-	useGetAggregatedFinanceQuery,
 	useGetDeliveryFeesQuery,
 	useGetExpenseRequestsQuery,
 	useCreateExpenseRequestMutation,
