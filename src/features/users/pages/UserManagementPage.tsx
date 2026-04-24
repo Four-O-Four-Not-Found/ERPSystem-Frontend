@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
+import { useSearchParams } from "react-router";
 import {
 	User,
 	Shield,
@@ -7,6 +8,7 @@ import {
 	History,
 	Users as UsersIcon,
 	LayoutGrid,
+	Download,
 } from "lucide-react";
 import UsersTable from "../components/UsersTable";
 import UserFormModal from "../components/UserFormModal";
@@ -16,12 +18,11 @@ import { useUsersPage } from "../hooks/useUsersPage";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
-import { useGetAuditLogsQuery } from "../../audit/api/auditApi";
 import { DataTable } from "../../../app/components/ui/DataTable";
-import CSVImporter from "../../../app/components/ui/CSVImporter";
+import { useGetUserLogHistoryQuery } from "../api/userLogApi";
 import { useUploadStaffCsvMutation } from "../api/staffApi";
 import { toast } from "sonner";
-import { AlertCircle } from "lucide-react";
+import { exportService } from "../../../core/services/exportService";
 
 type AttendanceEntry = {
 	timestamp: string;
@@ -39,7 +40,7 @@ type AttendanceSummary = {
 	currentStatus: "In" | "Out";
 };
 
-export default function UserManagementPage() {
+export default function UserManagementPage(): React.ReactElement {
 	const {
 		users,
 		stats,
@@ -61,34 +62,34 @@ export default function UserManagementPage() {
 		handleSubmit,
 		onStatusToggle,
 		onArchiveUser,
-    emailWarning,
-    isSendingEmail, 
     resendWelcomeEmail,
 	} = useUsersPage();
 
 	const [selectedUser, setSelectedUser] = useState<any>(null);
 	const [isImportOpen, setIsImportOpen] = useState(false);
 	const [attendanceDate, setAttendanceDate] = useState("");
-	const [uploadStaffCsv, { isLoading: isUploadingStaff }] =
-		useUploadStaffCsvMutation();
-
+	const [attendanceSearch, setAttendanceSearch] = useState("");
+	const [summarySearch, setSummarySearch] = useState("");
+  const [searchParams] = useSearchParams();
 	const [activeTab, setActiveTab] = useState("registry");
 
-	const { data: auditLogs, isLoading: auditLoading } = useGetAuditLogsQuery({
-		tableName: "staffs",
-	});
+	const [uploadStaffCsv, { isLoading: isUploadingStaff }] = useUploadStaffCsvMutation();
+	const { data: userLogs, isLoading: userLogsLoading } = useGetUserLogHistoryQuery();
 
-	const attendanceEntries = (auditLogs || [])
-		.filter((log) => {
-			const action = String(log.action || "").toUpperCase();
-			return action === "LOGIN" || action === "LOGOUT";
-		})
+  useEffect(() => {
+		const requestedTab = searchParams.get("tab");
+		if (requestedTab) {
+			setActiveTab(requestedTab);
+		}
+	}, [searchParams]);
+
+	const attendanceEntries = (userLogs || [])
 		.map((log) => {
-			const action = String(log.action || "").toUpperCase();
-			const timestamp = log.created_at;
+			const action = String(log.type || "").toUpperCase();
+			const timestamp = log.timestamp;
 			const hour = new Date(timestamp).getHours();
 			const status =
-				action === "LOGIN"
+				action === "TIME_IN"
 					? hour >= 9
 						? "Late"
 						: "On Time"
@@ -97,19 +98,18 @@ export default function UserManagementPage() {
 						: "N/A";
 			return {
 				timestamp,
-				activity: action === "LOGIN" ? "Time In" : "Time Out",
-				staffId: log.performed_by || "SYSTEM",
-				source: log.table_name || "Staff",
+				activity: action === "TIME_IN" ? "Time In" : "Time Out",
+				staffId: log.username || "SYSTEM",
+				source: "Shift Log",
 				status,
 			} satisfies AttendanceEntry;
 		});
 
-	const filteredAttendanceEntries = attendanceDate
-		? attendanceEntries.filter(
-				(entry) =>
-					new Date(entry.timestamp).toISOString().slice(0, 10) === attendanceDate,
-			)
-		: attendanceEntries;
+	const filteredAttendanceEntries = attendanceEntries.filter((entry) => {
+		const matchesDate = !attendanceDate || new Date(entry.timestamp).toISOString().slice(0, 10) === attendanceDate;
+		const matchesSearch = !attendanceSearch || entry.staffId.toLowerCase().includes(attendanceSearch.toLowerCase());
+		return matchesDate && matchesSearch;
+	});
 
 	const attendanceSummary = useMemo(() => {
 		const ordered = [...filteredAttendanceEntries].sort(
@@ -141,14 +141,15 @@ export default function UserManagementPage() {
 			{},
 		);
 
-		return Object.values(grouped).sort(
-			(a, b) =>
-				(new Date(b.firstTimeIn ?? b.lastTimeOut ?? 0).getTime() -
-					new Date(a.firstTimeIn ?? a.lastTimeOut ?? 0).getTime()),
-		);
-	}, [attendanceEntries]);
+		return Object.values(grouped)
+			.filter(s => !summarySearch || s.staffId.toLowerCase().includes(summarySearch.toLowerCase()))
+			.sort(
+				(a, b) =>
+					(new Date(b.firstTimeIn ?? b.lastTimeOut ?? 0).getTime() -
+						new Date(a.firstTimeIn ?? a.lastTimeOut ?? 0).getTime()),
+			);
+	}, [attendanceEntries, summarySearch]);
 
-	const latestAttendance = attendanceEntries[0];
 	const timeInCount = filteredAttendanceEntries.filter(
 		(entry) => entry.activity === "Time In",
 	).length;
@@ -162,33 +163,14 @@ export default function UserManagementPage() {
 		(entry) => entry.status === "Early Out",
 	).length;
 
-	const exportAttendanceCsv = () => {
-		const headers = [
-			"timestamp",
-			"activity",
-			"staffId",
-			"source",
-			"status",
-		];
-		const rows = filteredAttendanceEntries.map((entry) =>
-			[
-				entry.timestamp,
-				entry.activity,
-				entry.staffId,
-				entry.source,
-				entry.status,
-			].map((value) => `"${String(value).replace(/"/g, '""')}"`).join(","),
-		);
-		const csv = [headers.join(","), ...rows].join("\n");
-		const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-		const url = URL.createObjectURL(blob);
-		const anchor = document.createElement("a");
-		anchor.href = url;
-		anchor.download = `attendance-${attendanceDate || "all"}.csv`;
-		document.body.appendChild(anchor);
-		anchor.click();
-		anchor.remove();
-		URL.revokeObjectURL(url);
+	const exportAttendancePdf = () => {
+		exportService.exportAttendanceToPDF(filteredAttendanceEntries, attendanceDate);
+		toast.success("Attendance report exported");
+	};
+
+	const exportPersonnelRegistry = () => {
+		exportService.exportStaffToPDF(users);
+		toast.success("Personnel registry exported");
 	};
 
 	const handleOpenAddModal = () => {
@@ -248,8 +230,7 @@ export default function UserManagementPage() {
 		},
 		{
 			metric: "Inventory Managers",
-			value: users.filter((user: any) => user.role === "Inventory Manager")
-				.length,
+			value: users.filter((user: any) => user.role === "Inventory Manager").length,
 			status: "Warehouse",
 		},
 	];
@@ -299,7 +280,17 @@ export default function UserManagementPage() {
 			label: "Registry",
 			icon: UsersIcon,
 			content: (
-				<div className="h-full">
+				<div className="h-full space-y-4">
+					<div className="flex justify-end px-6 pt-4">
+						<B.Button
+							variant="outline"
+							onClick={exportPersonnelRegistry}
+							className="h-10 px-4 text-[10px] font-black uppercase tracking-widest gap-2"
+						>
+							<Download size={14} />
+							Export Personnel PDF
+						</B.Button>
+					</div>
 					<UsersTable
 						users={users}
 						isLoading={isLoading}
@@ -410,11 +401,6 @@ export default function UserManagementPage() {
 								]}
 								className="border-none shadow-none"
 							/>
-							<div className="mt-8 p-6 bg-muted/30 border border-border rounded-xl flex items-center gap-4 text-mutedForeground italic text-xs">
-								<LayoutGrid size={16} />
-								Role allocation reflects the current user data returned by the
-								API.
-							</div>
 						</div>
 					</div>
 				</div>
@@ -451,10 +437,11 @@ export default function UserManagementPage() {
 							</B.Button>
 							<B.Button
 								variant="primary"
-								onClick={exportAttendanceCsv}
-								className="h-11 px-4 text-[10px] font-black uppercase tracking-widest"
+								onClick={exportAttendancePdf}
+								className="h-11 px-4 text-[10px] font-black uppercase tracking-widest gap-2"
 							>
-								Export CSV
+								<Download size={14} />
+								Export PDF
 							</B.Button>
 						</div>
 					</div>
@@ -533,10 +520,14 @@ export default function UserManagementPage() {
 						</div>
 						<DataTable
 							data={attendanceSummary}
+							searchQuery={summarySearch}
+							onSearchChange={setSummarySearch}
+							searchPlaceholder="Search staff name..."
 							columns={[
 								{
-									header: "STAFF ID",
+									header: "STAFF",
 									accessorKey: "staffId",
+									sortable: true,
 									cell: ({ row }: any) => (
 										<span className="font-mono text-[10px] font-black uppercase tracking-tight text-primary">
 											{row.staffId}
@@ -544,8 +535,9 @@ export default function UserManagementPage() {
 									),
 								},
 								{
-									header: "FIRST TIME IN",
+									header: "TIME IN",
 									accessorKey: "firstTimeIn",
+									sortable: true,
 									cell: ({ row }: any) => (
 										<span className="text-[10px] font-bold uppercase text-mutedForeground">
 											{row.firstTimeIn
@@ -555,8 +547,9 @@ export default function UserManagementPage() {
 									),
 								},
 								{
-									header: "LAST TIME OUT",
+									header: "TIME OUT",
 									accessorKey: "lastTimeOut",
+									sortable: true,
 									cell: ({ row }: any) => (
 										<span className="text-[10px] font-bold uppercase text-mutedForeground">
 											{row.lastTimeOut
@@ -568,6 +561,7 @@ export default function UserManagementPage() {
 								{
 									header: "SESSIONS",
 									accessorKey: "sessionCount",
+									sortable: true,
 									cell: ({ row }: any) => (
 										<span className="font-black text-slate-950">
 											{row.sessionCount}
@@ -575,24 +569,9 @@ export default function UserManagementPage() {
 									),
 								},
 								{
-									header: "LAST EVENT",
-									accessorKey: "lastEvent",
-									cell: ({ row }: any) => {
-										const source = filteredAttendanceEntries.find(
-											(entry) => entry.staffId === row.staffId,
-										);
-										return (
-											<span className="text-[10px] font-bold uppercase text-mutedForeground">
-												{source
-													? `${source.activity} · ${source.status}`
-													: "N/A"}
-											</span>
-										);
-									},
-								},
-								{
 									header: "STATUS",
 									accessorKey: "currentStatus",
+									sortable: true,
 									cell: ({ row }: any) => (
 										<span
 											className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-widest ${
@@ -624,13 +603,17 @@ export default function UserManagementPage() {
 								{filteredAttendanceEntries.length} entries
 							</div>
 						</div>
-					<DataTable
+						<DataTable
 						data={filteredAttendanceEntries}
-						isLoading={auditLoading}
+						isLoading={userLogsLoading}
+						searchQuery={attendanceSearch}
+						onSearchChange={setAttendanceSearch}
+						searchPlaceholder="Search staff name..."
 						columns={[
 							{
 								header: "TIME",
 								accessorKey: "timestamp",
+								sortable: true,
 								cell: ({ row }: any) => (
 									<span className="text-[10px] font-bold uppercase text-mutedForeground">
 										{new Date(row.timestamp).toLocaleString()}
@@ -640,6 +623,7 @@ export default function UserManagementPage() {
 							{
 								header: "SESSION",
 								accessorKey: "activity",
+								sortable: true,
 								cell: ({ row }: any) => (
 									<span className="rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-primary">
 										{row.activity}
@@ -647,8 +631,9 @@ export default function UserManagementPage() {
 								),
 							},
 							{
-								header: "STAFF ID",
+								header: "STAFF",
 								accessorKey: "staffId",
+								sortable: true,
 								cell: ({ row }: any) => (
 									<span className="font-mono text-[10px] font-black uppercase tracking-tight text-primary">
 										{row.staffId}
@@ -656,17 +641,9 @@ export default function UserManagementPage() {
 								),
 							},
 							{
-								header: "SOURCE",
-								accessorKey: "source",
-								cell: ({ row }: any) => (
-									<span className="text-[11px] font-black uppercase text-foreground">
-										{row.source}
-									</span>
-								),
-							},
-							{
 								header: "STATUS",
 								accessorKey: "status",
+								sortable: true,
 								cell: ({ row }: any) => (
 									<span
 										className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-widest ${
@@ -827,46 +804,7 @@ export default function UserManagementPage() {
 						</div>
 					</div>
 				)}
-
-      {emailWarning && (
-      <div className="fixed bottom-4 right-4 z-50 animate-in slide-in-from-bottom-5 duration-300">
-        <div className="rounded-2xl bg-yellow-50 border border-yellow-200 p-4 max-w-md shadow-xl">
-          <div className="flex gap-3">
-            <AlertCircle className="h-5 w-5 text-yellow-600 flex-shrink-0" />
-            <div>
-              <p className="text-sm font-bold text-yellow-800">Email Warning</p>
-              <p className="text-xs text-yellow-700 mt-1">{emailWarning}</p>
-              <button
-								disabled={isSendingEmail}
-                onClick={() => {
-                  // Option to resend email
-                  const lastCreatedUser = generatedCredentials;
-                  if (lastCreatedUser) {
-                    resendWelcomeEmail(lastCreatedUser.email, lastCreatedUser);
-                  }
-                }}
-                className="mt-3 text-xs font-bold text-yellow-800 underline hover:text-yellow-900 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {isSendingEmail ? "Sending..." : "Try to resend email"}
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    )}
 			</RightDrawer>
-
-			<CSVImporter
-				isOpen={isImportOpen}
-				onClose={() => setIsImportOpen(false)}
-				title="Import Staff Registry"
-				templateUrl="/templates/staff_template.csv"
-				isUploading={isUploadingStaff}
-				onUpload={async (file) => {
-					await uploadStaffCsv(file).unwrap();
-				}}
-			/>
-
 		</HubPageLayout>
 	);
 }

@@ -95,6 +95,12 @@ export const supplierApi = baseApi.injectEndpoints({
 						(po.warehouse_id || po.warehouseId) ?? "",
 					),
 					status: String(po.status || "").toLowerCase() as PurchaseOrderStatus,
+					status_int: Number(po.status || 0),
+					restock_request_id: String(
+						po.restock_request_id || po.restockRequestId || "",
+					),
+					inventory_id: String(po.inventory_id || po.inventoryId || ""),
+					warehouse_id: String(po.warehouse_id || po.warehouseId || ""),
 					total_amount: Number(
 						po.actual_quantity_received ??
 							po.actualQuantityReceived ??
@@ -197,6 +203,12 @@ export const supplierApi = baseApi.injectEndpoints({
 					(po.warehouse_id || po.warehouseId) ?? "",
 				),
 				status: String(po.status || "").toLowerCase() as PurchaseOrderStatus,
+				status_int: Number(po.status || 0),
+				restock_request_id: String(
+					po.restock_request_id || po.restockRequestId || "",
+				),
+				inventory_id: String(po.inventory_id || po.inventoryId || ""),
+				warehouse_id: String(po.warehouse_id || po.warehouseId || ""),
 				total_amount: Number(
 					po.actual_quantity_received ??
 						po.actualQuantityReceived ??

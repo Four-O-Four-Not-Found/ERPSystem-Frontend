@@ -139,7 +139,7 @@ export default function POSTerminalV3() {
 				// Normalize items for printing - Fallback to current cart if result items are empty
 				const itemsToPrint = (result.order_items && result.order_items.length > 0)
 					? result.order_items.map((item: any) => ({
-							product_name: item.product_name || `Product #${item.product_id}`,
+							product_name: item.product_name || "Unknown Product",
 							quantity: item.quantity,
 							price: item.unit_price,
 						}))
@@ -194,7 +194,7 @@ export default function POSTerminalV3() {
 				item.product?.product_name ||
 				item.product_name ||
 				products.find((p: any) => p.product_id === item.product_id)?.product_name ||
-				`Product #${item.product_id}`,
+				"Unknown Product",
 		}));
 
 		setReceiptSearchId(receipt.id);

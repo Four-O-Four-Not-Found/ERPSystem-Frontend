@@ -62,12 +62,6 @@ export default function InventoryTable({
 							</span>
 							{row.is_deleted && <Badge variant="secondary">Archived</Badge>}
 						</div>
-						<span className="mt-1.5 block text-[10px] font-bold uppercase tracking-widest text-mutedForeground">
-							Inv #{row.inventory_id}
-						</span>
-						<span className="mt-0.5 block text-[10px] font-bold uppercase tracking-widest text-mutedForeground">
-							Product #{row.product_id}
-						</span>
 					</div>
 				</div>
 			),
@@ -80,9 +74,6 @@ export default function InventoryTable({
 				<div className="flex flex-col">
 					<span className="text-[11px] font-black uppercase text-foreground">
 						{row.warehouse_name}
-					</span>
-					<span className="text-[9px] font-bold text-mutedForeground font-mono tracking-tight">
-						WH #{row.warehouse_id}
 					</span>
 				</div>
 			),

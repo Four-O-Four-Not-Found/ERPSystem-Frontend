@@ -539,9 +539,6 @@ export default function WarehouseManager({
 														<span className="text-[10px] font-black text-foreground uppercase">
 															{row.warehouse_name || "N/A"}
 														</span>
-														<span className="text-[9px] font-bold text-mutedForeground font-mono tracking-tight">
-															ID: #{row.warehouse_id ?? "N/A"}
-														</span>
 													</div>
 												),
 											},
@@ -553,12 +550,6 @@ export default function WarehouseManager({
 													<div className="flex flex-col">
 														<span className="text-[11px] font-black text-foreground uppercase">
 															{row.product?.product_name || "Syncing..."}
-														</span>
-														<span className="text-[9px] font-bold text-mutedForeground font-mono tracking-tight">
-															ID: #{row.product?.product_id}
-														</span>
-														<span className="text-[9px] font-bold text-mutedForeground font-mono tracking-tight">
-															Inventory: #{row.inventory_id ?? "N/A"}
 														</span>
 													</div>
 												),
@@ -777,9 +768,6 @@ export default function WarehouseManager({
 													<div className="flex flex-col text-slate-900">
 														<span className="text-[11px] font-black uppercase">
 															{row.product?.product_name}
-														</span>
-														<span className="text-[9px] font-bold text-slate-400 font-mono">
-															ID: #{row.product?.product_id}
 														</span>
 													</div>
 												),

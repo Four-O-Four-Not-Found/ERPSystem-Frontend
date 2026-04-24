@@ -52,9 +52,6 @@ export default function ProductTable({
 							</span>
 							{row.status === "archived" && <Badge variant="secondary">Archived</Badge>}
 						</div>
-						<span className="mt-1.5 block text-[10px] font-bold uppercase tracking-widest text-mutedForeground">
-							Resource #{row.product_id}
-						</span>
 					</div>
 				</div>
 			),

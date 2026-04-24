@@ -10,21 +10,22 @@ import {
 	useUpdatePurchaseOrderStatusMutation,
 } from "../api/supplierApi";
 import SupplierTable from "../components/SupplierTable";
-import POKanbanBoard from "../components/POKanbanBoard";
+import SupplierOverview from "../components/SupplierOverview";
+import { POTable } from "../components/POTable";
+import POManifestDrawer from "../components/POManifestDrawer";
+import SupplierModals from "../components/SupplierModals";
 import SupplierDetails from "../components/SupplierDetails";
 import { useSuppliersPage } from "../hooks/useSuppliersPage";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { toast } from "sonner";
-
-// Decoupled Components
-import SupplierOverview from "../components/SupplierOverview";
-import POManifestDrawer from "../components/POManifestDrawer";
-import SupplierModals from "../components/SupplierModals";
+import { exportService } from "../../../core/services/exportService";
+import { Truck, ShoppingCart, Package, Download } from "lucide-react";
 
 export default function ProcurementPage() {
 	const [selectedPOId, setSelectedPOId] = useState<string | null>(null);
 	const [isDetailDrawerOpen, setIsDetailDrawerOpen] = useState(false);
+	const [poSearchQuery, setPoSearchQuery] = useState("");
 
 	const {
 		suppliers,
@@ -49,7 +50,9 @@ export default function ProcurementPage() {
 	} = useSuppliersPage();
 
 	const [searchParams] = useSearchParams();
-	const [activeTab, setActiveTab] = useState(() => searchParams.get("tab") || "overview");
+	const [activeTab, setActiveTab] = useState(
+		() => searchParams.get("tab") || "overview",
+	);
 	useEffect(() => {
 		const requestedTab = searchParams.get("tab");
 		if (requestedTab) {
@@ -92,6 +95,32 @@ export default function ProcurementPage() {
 	const { data: auditLogs, isLoading: auditLoading } = useGetAuditLogsQuery({
 		tableName: "suppliers",
 	});
+
+	const procurementData = useMemo(() => {
+		return allPurchaseOrders.map((o: any) => {
+			const sid = o.supplier_id || o.supplierId || o.SupplierId;
+			const supplier = suppliersList.find(
+				(s: any) => String(s.supplier_id) === String(sid),
+			);
+			return {
+				...o,
+				id: o.po_id,
+				supplier_name:
+					supplier?.supplier_name ||
+					o.supplier?.supplier_name ||
+					o.supplier_name ||
+					"Unknown Vendor",
+				total_amount: Number(o.total_amount || 0),
+				actual_quantity_received: o.actual_quantity_received,
+				restock_request_id: o.restock_request_id,
+				inventory_id: o.inventory_id,
+				warehouse_id: o.warehouse_id,
+				status_int: o.status_int,
+				date: o.created_at || new Date().toISOString(),
+				item_count: (o.order_items || []).length,
+			};
+		});
+	}, [allPurchaseOrders, suppliersList]);
 
 	const vendorSummary = useMemo(() => {
 		const totalSpend = allPurchaseOrders.reduce(
@@ -139,50 +168,40 @@ export default function ProcurementPage() {
 			label: "Vendor Registry",
 			icon: Users,
 			content: (
-				<SupplierTable
-					suppliers={suppliers}
-					selectedId={selectedSupplierId}
-					onSelect={(id: string) => {
-						setSelectedSupplierId(id);
-						setIsDetailDrawerOpen(true);
-					}}
-					onViewDetails={(s: any) => {
-						setSelectedSupplierId(String(s.supplier_id));
-						setIsDetailDrawerOpen(true);
-					}}
-					searchQuery={searchQuery}
-					onSearchChange={setSearchQuery}
-					onOnboardClick={openAddModal}
-					isLoading={false}
-				/>
+				<div className="h-full space-y-4">
+					<SupplierTable
+						suppliers={suppliers}
+						selectedId={selectedSupplierId}
+						onSelect={(id: string) => {
+							setSelectedSupplierId(id);
+							setIsDetailDrawerOpen(true);
+						}}
+						onViewDetails={(s: any) => {
+							setSelectedSupplierId(String(s.supplier_id));
+							setIsDetailDrawerOpen(true);
+						}}
+						searchQuery={searchQuery}
+						onSearchChange={setSearchQuery}
+						onOnboardClick={openAddModal}
+						isLoading={false}
+					/>
+				</div>
 			),
 		},
 		{
-			id: "kanban",
+			id: "procurement",
 			label: "Purchase Orders",
 			icon: ClipboardList,
 			content: (
-				<POKanbanBoard
-					orders={allPurchaseOrders.map((o: any) => {
-						const sid = o.supplier_id || o.supplierId || o.SupplierId;
-						const supplier = suppliersList.find(
-							(s: any) => String(s.supplier_id) === String(sid),
-						);
-						return {
-							...o,
-							id: o.po_id,
-							supplier_name:
-								supplier?.supplier_name ||
-								o.supplier?.supplier_name ||
-								o.supplier_name ||
-								"Unknown Vendor",
-							total_amount: Number(o.total_amount || 0),
-							date: o.created_at || new Date().toISOString(),
-							item_count: (o.order_items || []).length,
-						};
-					})}
-					onOrderClick={(id) => setSelectedPOId(id)}
-				/>
+				<div className="h-full space-y-4">
+					<POTable
+						orders={procurementData}
+						onOrderClick={(id) => setSelectedPOId(id)}
+						searchQuery={poSearchQuery}
+						onSearchChange={setPoSearchQuery}
+						isLoading={false}
+					/>
+				</div>
 			),
 		},
 		{
@@ -290,7 +309,7 @@ export default function ProcurementPage() {
 
 			<POManifestDrawer
 				selectedPOId={selectedPOId}
-				selectedPO={selectedPO ?? null}
+				purchaseOrder={selectedPO ?? null}
 				status={selectedPO?.status || ""}
 				onClose={() => setSelectedPOId(null)}
 				poItems={poItems}

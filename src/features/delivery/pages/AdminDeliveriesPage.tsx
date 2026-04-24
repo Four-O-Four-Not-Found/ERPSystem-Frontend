@@ -9,7 +9,10 @@ import {
 	MapPin,
 	CheckCircle2,
 	AlertCircle,
+	Download,
 } from "lucide-react";
+import { toast } from "sonner";
+import { exportService } from "../../../core/services/exportService";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
@@ -166,7 +169,20 @@ export default function AdminDeliveriesPage() {
 			label: "Fulfillment Desk",
 			icon: Truck,
 			content: (
-				<div className="h-full bg-background/5">
+				<div className="h-full bg-background/5 space-y-4">
+					<div className="flex justify-end px-6 pt-4">
+						<B.Button
+							variant="outline"
+							onClick={() => {
+								exportService.exportDeliveriesToPDF(activeDeliveries, "Active Fulfillment Report");
+								toast.success("Logistics report exported");
+							}}
+							className="h-10 px-4 text-[10px] font-black uppercase tracking-widest gap-2"
+						>
+							<Download size={14} />
+							Export Logistics PDF
+						</B.Button>
+					</div>
 					<DataTable
 						data={activeDeliveries}
 						isLoading={deliveriesLoading}
