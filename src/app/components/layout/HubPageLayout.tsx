@@ -42,7 +42,11 @@ export default function HubPageLayout({
 					<div className="min-w-0 overflow-x-auto no-scrollbar">
 						<TabsList>
 							{tabs.map((tab) => (
-								<TabsTrigger key={tab.id} value={tab.id}>
+								<TabsTrigger
+									key={tab.id}
+									value={tab.id}
+									className="text-[10px] font-black uppercase tracking-[0.2em] px-3 pb-3"
+								>
 									{tab.icon && <tab.icon size={11} strokeWidth={1.5} />}
 									{tab.label}
 								</TabsTrigger>

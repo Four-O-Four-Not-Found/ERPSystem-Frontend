@@ -285,7 +285,7 @@ export default function WarehouseManager({
 					</div>
 				) : (
 					<div className="h-full flex flex-col overflow-hidden">
-						<div className="px-4 sm:px-6 border-b border-border flex items-center justify-between h-12 bg-card shrink-0">
+						<div className="px-4 sm:px-6 border-b border-border flex items-center justify-between h-10 bg-card shrink-0">
 							<div className="flex h-full">
 								{["inventory", "request_orders", "movement", "audit"].map(
 									(tab) => (
@@ -293,7 +293,7 @@ export default function WarehouseManager({
 											key={tab}
 											onClick={() => setWarehouseSubTab(tab)}
 											className={cn(
-												"px-4 h-full text-[10px] font-black uppercase tracking-widest transition-all relative",
+												"px-4 h-full text-[9px] font-black uppercase tracking-widest transition-all relative",
 												warehouseSubTab === tab
 													? "text-primary"
 													: "text-mutedForeground hover:text-foreground",
@@ -343,9 +343,7 @@ export default function WarehouseManager({
 											}
 											onExportClick={onExportReport}
 											onImportClick={onImportCsv}
-											onAddClick={() =>
-												openAddInventory(selectedWarehouseId!)
-											}
+											onAddClick={() => openAddInventory(selectedWarehouseId!)}
 											searchPlaceholder="Filter node resources..."
 										/>
 										<div className="flex items-center gap-4 ml-6 pl-6 border-l border-border">
@@ -499,196 +497,198 @@ export default function WarehouseManager({
 										</div>
 									)}
 									<div className="flex-1 p-6 sm:p-9 bg-background/5 overflow-auto custom-scrollbar">
-									<DataTable
-										data={restockRequests}
-										isLoading={restockLoading}
-										columns={[
-											{
-												header: "Request ID",
-												accessorKey: "request_id",
-												sortable: true,
-												cell: ({ row }: any) => (
-													<button
-														type="button"
-														className="font-mono text-[10px] font-black text-slate-400 tracking-tight hover:text-foreground"
-														onClick={(e) => {
-															e.stopPropagation();
-															setSelectedRestock(row);
-														}}
-													>
-														#{row.request_id?.slice(0, 8) || "N/A"}
-													</button>
-												),
-											},
-											{
-												header: "Supplier",
-												accessorKey: "supplier.supplier_name",
-												sortable: true,
-												cell: ({ row }: any) => (
-													<span className="text-[10px] font-black text-slate-500 uppercase">
-														{row.supplier?.supplier_name || "N/A"}
-													</span>
-												),
-											},
-											{
-												header: "Warehouse",
-												accessorKey: "warehouse_name",
-												sortable: true,
-												cell: ({ row }: any) => (
-													<div className="flex flex-col">
-														<span className="text-[10px] font-black text-foreground uppercase">
-															{row.warehouse_name || "N/A"}
+										<DataTable
+											data={restockRequests}
+											isLoading={restockLoading}
+											columns={[
+												{
+													header: "Request ID",
+													accessorKey: "request_id",
+													sortable: true,
+													cell: ({ row }: any) => (
+														<button
+															type="button"
+															className="font-mono text-[10px] font-black text-slate-400 tracking-tight hover:text-foreground"
+															onClick={(e) => {
+																e.stopPropagation();
+																setSelectedRestock(row);
+															}}
+														>
+															#{row.request_id?.slice(0, 8) || "N/A"}
+														</button>
+													),
+												},
+												{
+													header: "Supplier",
+													accessorKey: "supplier.supplier_name",
+													sortable: true,
+													cell: ({ row }: any) => (
+														<span className="text-[10px] font-black text-slate-500 uppercase">
+															{row.supplier?.supplier_name || "N/A"}
 														</span>
-													</div>
-												),
-											},
-											{
-												header: "Requested Resource",
-												accessorKey: "product.product_name",
-												sortable: true,
-												cell: ({ row }: any) => (
-													<div className="flex flex-col">
-														<span className="text-[11px] font-black text-foreground uppercase">
-															{row.product?.product_name || "Syncing..."}
+													),
+												},
+												{
+													header: "Warehouse",
+													accessorKey: "warehouse_name",
+													sortable: true,
+													cell: ({ row }: any) => (
+														<div className="flex flex-col">
+															<span className="text-[10px] font-black text-foreground uppercase">
+																{row.warehouse_name || "N/A"}
+															</span>
+														</div>
+													),
+												},
+												{
+													header: "Requested Resource",
+													accessorKey: "product.product_name",
+													sortable: true,
+													cell: ({ row }: any) => (
+														<div className="flex flex-col">
+															<span className="text-[11px] font-black text-foreground uppercase">
+																{row.product?.product_name || "Syncing..."}
+															</span>
+														</div>
+													),
+												},
+												{
+													header: "Requested Units",
+													accessorKey: "quantity",
+													sortable: true,
+													cell: ({ row }: any) => (
+														<span className="font-black font-mono">
+															{row.quantity}
 														</span>
-													</div>
-												),
-											},
-											{
-												header: "Requested Units",
-												accessorKey: "quantity",
-												sortable: true,
-												cell: ({ row }: any) => (
-													<span className="font-black font-mono">
-														{row.quantity}
-													</span>
-												),
-											},
-											{
-												header: "Procurement Value",
-												accessorKey: "amount",
-												sortable: true,
-												cell: ({ row }: any) => (
-													<span className="font-black text-foreground">
-														₱{row.amount?.toLocaleString()}
-													</span>
-												),
-											},
-											{
-												header: "Requested By",
-												accessorKey: "requested_by",
-												sortable: true,
-												cell: ({ row }: any) => (
-													<span className="text-[10px] font-black text-foreground uppercase truncate max-w-[100px]">
-														{row.requested_by}
-													</span>
-												),
-											},
-											{
-												header: "Approval State",
-												accessorKey: "status",
-												sortable: true,
-												cell: ({ row }: any) => (
-													<span
-														className={cn(
-															"px-2.5 py-1 text-[9px] font-black uppercase tracking-widest rounded-md border",
-															row.status === "approved"
-																? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
-																: row.status === "received"
-																	? "bg-blue-500/10 text-blue-600 border-blue-500/20"
-																	: row.status === "rejected"
-																		? "bg-rose-500/10 text-rose-600 border-rose-500/20"
-																		: "bg-amber-500/10 text-amber-600 border-amber-500/20",
-														)}
-													>
-														{row.status}
-													</span>
-												),
-											},
-											{
-												header: "Sync Timestamp",
-												accessorKey: "created_at",
-												sortable: true,
-												cell: ({ row }: any) => (
-													<span className="text-[10px] font-bold text-mutedForeground uppercase">
-														{new Date(row.created_at).toLocaleDateString()}
-													</span>
-												),
-											},
-										]}
-										onRowClick={(row) => setSelectedRestock(row)}
-										renderExpandableRow={(row: any) => (
-											<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 p-4">
-												<div className="space-y-2">
-													<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">
-														Operation Notes
-													</p>
-													<p className="text-xs font-medium text-foreground bg-background/50 p-3 rounded-xl border border-border/50">
-														{row.notes || "No operational notes provided."}
-													</p>
-												</div>
-												<div className="space-y-2">
-													<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">
-														Admin Logic
-													</p>
-													<p className="text-xs font-medium text-foreground bg-background/50 p-3 rounded-xl border border-border/50">
-														{row.admin_reason ||
-															"Awaiting administrative review."}
-													</p>
-												</div>
-												<div className="space-y-4">
-													<div>
+													),
+												},
+												{
+													header: "Procurement Value",
+													accessorKey: "amount",
+													sortable: true,
+													cell: ({ row }: any) => (
+														<span className="font-black text-foreground">
+															₱{row.amount?.toLocaleString()}
+														</span>
+													),
+												},
+												{
+													header: "Requested By",
+													accessorKey: "requested_by",
+													sortable: true,
+													cell: ({ row }: any) => (
+														<span className="text-[10px] font-black text-foreground uppercase truncate max-w-[100px]">
+															{row.requested_by}
+														</span>
+													),
+												},
+												{
+													header: "Approval State",
+													accessorKey: "status",
+													sortable: true,
+													cell: ({ row }: any) => (
+														<span
+															className={cn(
+																"px-2.5 py-1 text-[9px] font-black uppercase tracking-widest rounded-md border",
+																row.status === "approved"
+																	? "bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
+																	: row.status === "received"
+																		? "bg-blue-500/10 text-blue-600 border-blue-500/20"
+																		: row.status === "rejected"
+																			? "bg-rose-500/10 text-rose-600 border-rose-500/20"
+																			: "bg-amber-500/10 text-amber-600 border-amber-500/20",
+															)}
+														>
+															{row.status}
+														</span>
+													),
+												},
+												{
+													header: "Sync Timestamp",
+													accessorKey: "created_at",
+													sortable: true,
+													cell: ({ row }: any) => (
+														<span className="text-[10px] font-bold text-mutedForeground uppercase">
+															{new Date(row.created_at).toLocaleDateString()}
+														</span>
+													),
+												},
+											]}
+											onRowClick={(row) => setSelectedRestock(row)}
+											renderExpandableRow={(row: any) => (
+												<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 p-4">
+													<div className="space-y-2">
 														<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">
-															Logistics Schedule
+															Operation Notes
 														</p>
-														<p className="text-xs font-bold text-primary mt-1">
-															{row.date_to_deliver
-																? new Date(row.date_to_deliver).toLocaleString()
-																: "TBD"}
+														<p className="text-xs font-medium text-foreground bg-background/50 p-3 rounded-xl border border-border/50">
+															{row.notes || "No operational notes provided."}
 														</p>
 													</div>
-													<div>
+													<div className="space-y-2">
 														<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">
-															Requestor Identity
+															Admin Logic
 														</p>
-														<p className="text-[10px] font-mono font-bold text-foreground mt-1">
-															{row.requestor_staff_id || "SYSTEM_DAEMON"}
-														</p>
-													</div>
-												</div>
-												<div className="space-y-4">
-													<div>
-														<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">
-															Last Sync Point
-														</p>
-														<p className="text-[10px] font-bold text-mutedForeground mt-1">
-															{row.updated_at
-																? new Date(row.updated_at).toLocaleString()
-																: "INITIAL_SYNC"}
+														<p className="text-xs font-medium text-foreground bg-background/50 p-3 rounded-xl border border-border/50">
+															{row.admin_reason ||
+																"Awaiting administrative review."}
 														</p>
 													</div>
-													{row.is_deleted && (
-														<div className="p-2 bg-red-500/10 border border-red-500/20 rounded-lg">
-															<p className="text-[8px] font-black text-red-500 uppercase tracking-widest">
-																Archived State
+													<div className="space-y-4">
+														<div>
+															<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">
+																Logistics Schedule
 															</p>
-															<p className="text-[10px] font-bold text-red-600 mt-0.5">
-																By: {row.deleted_by || "System"} at{" "}
-																{new Date(row.deleted_at).toLocaleString()}
+															<p className="text-xs font-bold text-primary mt-1">
+																{row.date_to_deliver
+																	? new Date(
+																			row.date_to_deliver,
+																		).toLocaleString()
+																	: "TBD"}
 															</p>
 														</div>
-													)}
+														<div>
+															<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">
+																Requestor Identity
+															</p>
+															<p className="text-[10px] font-mono font-bold text-foreground mt-1">
+																{row.requestor_staff_id || "SYSTEM_DAEMON"}
+															</p>
+														</div>
+													</div>
+													<div className="space-y-4">
+														<div>
+															<p className="text-[9px] font-black text-mutedForeground uppercase tracking-widest">
+																Last Sync Point
+															</p>
+															<p className="text-[10px] font-bold text-mutedForeground mt-1">
+																{row.updated_at
+																	? new Date(row.updated_at).toLocaleString()
+																	: "INITIAL_SYNC"}
+															</p>
+														</div>
+														{row.is_deleted && (
+															<div className="p-2 bg-red-500/10 border border-red-500/20 rounded-lg">
+																<p className="text-[8px] font-black text-red-500 uppercase tracking-widest">
+																	Archived State
+																</p>
+																<p className="text-[10px] font-bold text-red-600 mt-0.5">
+																	By: {row.deleted_by || "System"} at{" "}
+																	{new Date(row.deleted_at).toLocaleString()}
+																</p>
+															</div>
+														)}
+													</div>
 												</div>
-											</div>
-										)}
-										onRowIdCallback={(row) => row.request_id}
-										externalSortConfig={{
-											key: restockSort.sortBy,
-											direction: restockSort.sortDirection,
-										}}
-										onSort={onRestockSort}
-										className="bg-card rounded-2xl shadow-sm border border-border"
-									/>
+											)}
+											onRowIdCallback={(row) => row.request_id}
+											externalSortConfig={{
+												key: restockSort.sortBy,
+												direction: restockSort.sortDirection,
+											}}
+											onSort={onRestockSort}
+											className="bg-card rounded-2xl shadow-sm border border-border"
+										/>
 									</div>
 								</div>
 							)}
@@ -743,85 +743,85 @@ export default function WarehouseManager({
 										</div>
 									)}
 									<div className="flex-1 p-6 sm:p-9 bg-background/5 overflow-auto custom-scrollbar">
-									<DataTable
-										data={transactions}
-										isLoading={loading || restockLoading}
-										currentPage={historyPage}
-										onPageChange={onHistoryPageChange}
-										pageSize={historyPageSize}
-										onPageSizeChange={onHistoryPageSizeChange}
-										totalPages={historyPagination?.total_pages}
-										columns={[
-											{
-												header: "Flux ID",
-												accessorKey: "transaction_id",
-												cell: ({ row }: any) => (
-													<span className="font-mono text-[10px] font-black text-slate-400">
-														#{row.transaction_id}
-													</span>
-												),
-											},
-											{
-												header: "Resource Mapping",
-												accessorKey: "product.product_name",
-												cell: ({ row }: any) => (
-													<div className="flex flex-col text-slate-900">
-														<span className="text-[11px] font-black uppercase">
-															{row.product?.product_name}
+										<DataTable
+											data={transactions}
+											isLoading={loading || restockLoading}
+											currentPage={historyPage}
+											onPageChange={onHistoryPageChange}
+											pageSize={historyPageSize}
+											onPageSizeChange={onHistoryPageSizeChange}
+											totalPages={historyPagination?.total_pages}
+											columns={[
+												{
+													header: "Flux ID",
+													accessorKey: "transaction_id",
+													cell: ({ row }: any) => (
+														<span className="font-mono text-[10px] font-black text-slate-400">
+															#{row.transaction_id}
 														</span>
-													</div>
-												),
-											},
-											{
-												header: "Delta Flux",
-												accessorKey: "transaction_type",
-												cell: ({ row }: any) => (
-													<span
-														className={cn(
-															"px-2 py-0.5 text-[9px] font-black uppercase tracking-widest rounded bg-slate-50 border border-slate-100",
-															row.transaction_type === "restock"
-																? "text-emerald-500"
-																: row.transaction_type === "sale"
-																	? "text-blue-500"
-																	: "text-orange-500",
-														)}
-													>
-														{row.transaction_type}
-													</span>
-												),
-											},
-											{
-												header: "Net Units",
-												accessorKey: "quantity_change",
-												cell: ({ row }: any) => (
-													<span
-														className={cn(
-															"font-mono font-black",
-															row.quantity_change > 0
-																? "text-emerald-500"
-																: "text-rose-500",
-														)}
-													>
-														{row.quantity_change > 0
-															? `+${row.quantity_change}`
-															: row.quantity_change}
-													</span>
-												),
-											},
-											{
-												header: "Sync Timestamp",
-												accessorKey: "created_at",
-												cell: ({ row }: any) => (
-													<span className="text-[10px] font-bold text-slate-400 uppercase">
-														{new Date(
-															row.created_at || row.transaction_date,
-														).toLocaleString()}
-													</span>
-												),
-											},
-										]}
-										className="bg-white rounded-2xl shadow-sm border border-slate-100"
-									/>
+													),
+												},
+												{
+													header: "Resource Mapping",
+													accessorKey: "product.product_name",
+													cell: ({ row }: any) => (
+														<div className="flex flex-col text-slate-900">
+															<span className="text-[11px] font-black uppercase">
+																{row.product?.product_name}
+															</span>
+														</div>
+													),
+												},
+												{
+													header: "Delta Flux",
+													accessorKey: "transaction_type",
+													cell: ({ row }: any) => (
+														<span
+															className={cn(
+																"px-2 py-0.5 text-[9px] font-black uppercase tracking-widest rounded bg-slate-50 border border-slate-100",
+																row.transaction_type === "restock"
+																	? "text-emerald-500"
+																	: row.transaction_type === "sale"
+																		? "text-blue-500"
+																		: "text-orange-500",
+															)}
+														>
+															{row.transaction_type}
+														</span>
+													),
+												},
+												{
+													header: "Net Units",
+													accessorKey: "quantity_change",
+													cell: ({ row }: any) => (
+														<span
+															className={cn(
+																"font-mono font-black",
+																row.quantity_change > 0
+																	? "text-emerald-500"
+																	: "text-rose-500",
+															)}
+														>
+															{row.quantity_change > 0
+																? `+${row.quantity_change}`
+																: row.quantity_change}
+														</span>
+													),
+												},
+												{
+													header: "Sync Timestamp",
+													accessorKey: "created_at",
+													cell: ({ row }: any) => (
+														<span className="text-[10px] font-bold text-slate-400 uppercase">
+															{new Date(
+																row.created_at || row.transaction_date,
+															).toLocaleString()}
+														</span>
+													),
+												},
+											]}
+											className="bg-white rounded-2xl shadow-sm border border-slate-100"
+										/>
 									</div>
 								</div>
 							)}

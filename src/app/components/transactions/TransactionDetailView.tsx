@@ -80,7 +80,7 @@ const TransactionDetailView = ({
           <>
             <S.DetailRow>
               <div className="field">
-                <div className="label">{transaction.type === "delivery" ? "order_delivery_id" : "order_instore_id"}</div>
+                <div className="label">transaction_id</div>
                 <div className="value mono">{transaction.id}</div>
               </div>
               <div className="field">
@@ -88,16 +88,32 @@ const TransactionDetailView = ({
                 <div className="value">{new Date(transaction.created_at).toLocaleString()}</div>
               </div>
               <div className="field">
-                <div className="label">cashier_id</div>
-                <div className="value">{transaction.cashier_id}</div>
+                <div className="label">handled_by</div>
+                <div className="value">{transaction.handled_by_id}</div>
               </div>
               <div className="field">
                 <div className="label">status</div>
-                <div className={transaction.is_void ? "value text-red-600 uppercase" : "value text-emerald-600 uppercase"}>
-                  {transaction.is_void ? "Voided" : "Active"}
+                <div className={transaction.is_void || transaction.status === "voided" ? "value text-red-600 uppercase" : "value text-emerald-600 uppercase"}>
+                  {transaction.is_void || transaction.status === "voided" ? "Voided" : "Active"}
                 </div>
               </div>
             </S.DetailRow>
+
+            {/* Record Identifiers */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 p-4 bg-slate-50 rounded-2xl border border-border/50">
+              <div className="space-y-1">
+                <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">Order ID</span>
+                <div className="font-mono text-[10px] font-black text-foreground uppercase">{transaction.order_id || "N/A"}</div>
+              </div>
+              <div className="space-y-1">
+                <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">Purchase Order ID</span>
+                <div className="font-mono text-[10px] font-black text-foreground uppercase">{transaction.purchase_order_id || "N/A"}</div>
+              </div>
+              <div className="space-y-1">
+                <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">Expense Request ID</span>
+                <div className="font-mono text-[10px] font-black text-foreground uppercase">{transaction.expense_request_id || "N/A"}</div>
+              </div>
+            </div>
 
             {transaction.delivery_information && (
               <S.DeliveryInfo>

@@ -156,7 +156,7 @@ export default function HistoryPage() {
 					<button
 						onClick={() => setActiveTab("overview")}
 						className={cn(
-							"px-6 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all",
+							"px-6 py-2 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all",
 							activeTab === "overview"
 								? "bg-white text-blue-600 shadow-sm"
 								: "text-slate-500 hover:text-slate-900",
@@ -167,7 +167,7 @@ export default function HistoryPage() {
 					<button
 						onClick={() => setActiveTab("transactions")}
 						className={cn(
-							"px-6 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all",
+							"px-6 py-2 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all",
 							activeTab === "transactions"
 								? "bg-white text-blue-600 shadow-sm"
 								: "text-slate-500 hover:text-slate-900",

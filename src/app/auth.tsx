@@ -6,9 +6,7 @@ import {
 	useMemo,
 	useState,
 } from "react";
-import {
-	staffApi,
-} from "../features/users/api/staffApi";
+import { staffApi } from "../features/users/api/staffApi";
 import { auditApi } from "../features/audit/api/auditApi";
 import { clearStoredSession, setMemoryToken } from "../core/api/baseApi";
 import { API_BASE_URL } from "../core/api/config";
@@ -77,7 +75,10 @@ function decodeJwtPayload(token: string): Record<string, unknown> | null {
 		const parts = token.split(".");
 		if (parts.length < 2) return null;
 		const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
-		const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "=");
+		const padded = base64.padEnd(
+			base64.length + ((4 - (base64.length % 4)) % 4),
+			"=",
+		);
 		const decoded = window.atob(padded);
 		return JSON.parse(decoded) as Record<string, unknown>;
 	} catch {
@@ -142,10 +143,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 			const storedAccessToken = window.localStorage.getItem(
 				"waresense-access-token",
 			);
-			const refreshToken = window.localStorage.getItem("waresense-refresh-token");
+			const refreshToken = window.localStorage.getItem(
+				"waresense-refresh-token",
+			);
 			const storedUser = window.localStorage.getItem(AUTH_STORAGE_KEY);
 
-			if (storedUser && storedAccessToken && !isTokenExpired(storedAccessToken)) {
+			if (
+				storedUser &&
+				storedAccessToken &&
+				!isTokenExpired(storedAccessToken)
+			) {
 				setMemoryToken(storedAccessToken);
 				console.log("[Auth] Restored valid access token from local storage.");
 			} else if (refreshToken && storedUser) {
@@ -154,13 +161,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 					const result = await fetch(`${API_BASE_URL}/auth/refresh`, {
 						method: "POST",
 						headers: { "Content-Type": "application/json" },
-						body: JSON.stringify({ refresh_token: refreshToken })
+						body: JSON.stringify({ refresh_token: refreshToken }),
 					});
 
 					if (result.ok) {
-					const data = await result.json();
-					const newToken = data.token ?? data.access_token ?? data.accessToken;
-						
+						const data = await result.json();
+						const newToken =
+							data.token ?? data.access_token ?? data.accessToken;
+
 						if (newToken) {
 							setMemoryToken(newToken);
 							if (data.refresh_token ?? data.refreshToken) {
@@ -179,7 +187,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 								"[Auth] Bootstrap refresh rejected expired session. Clearing stored auth state.",
 							);
 						} else {
-							console.warn("[Auth] Bootstrap refresh failed. Status:", result.status);
+							console.warn(
+								"[Auth] Bootstrap refresh failed. Status:",
+								result.status,
+							);
 						}
 						clearLocalAuthState();
 						setUser(null);
@@ -191,7 +202,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 						setUser(null);
 					}
 				}
-			} else if (storedUser && storedAccessToken && isTokenExpired(storedAccessToken)) {
+			} else if (
+				storedUser &&
+				storedAccessToken &&
+				isTokenExpired(storedAccessToken)
+			) {
 				console.info(
 					"[Auth] Stored access token is expired and no refresh token is available.",
 				);
@@ -203,7 +218,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 					hasLoggedNoSessionRestore = true;
 				}
 			}
-			
+
 			// Small delay to ensure memoryToken is flushed to baseApi state
 			setTimeout(() => setIsInitialized(true), 10);
 		};
@@ -283,8 +298,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 						: normalizedUsername;
 
 			const apiRole =
-				normalizeRole(response.role ?? response.staff_type ?? response.user_role) ??
-				normalizeRole(response.Role);
+				normalizeRole(
+					response.role ?? response.staff_type ?? response.user_role,
+				) ?? normalizeRole(response.Role);
 			const resolvedRole = apiRole ?? decodedRole;
 
 			if (!resolvedRole) {
@@ -299,11 +315,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 			}
 
 			const nextUser: AuthUser = {
-				staff_id: String(response.user_id ?? response.userId ?? response.staff_id ?? decodedId),
+				staff_id: String(
+					response.user_id ?? response.userId ?? response.staff_id ?? decodedId,
+				),
 				staff_type: resolvedRole,
 				email: String(response.email ?? decodedEmail),
-				firstname: String(response.username ?? response.unique_name ?? decodedName),
-				lastname: "",
+				firstname: String(
+					response.firstname ??
+						response.username ??
+						response.unique_name ??
+						decodedName,
+				),
+				lastname: String(response.lastname ?? ""),
 			};
 
 			setMemoryToken(bearerToken);
@@ -320,7 +343,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 				`Login successful: Session established for ${nextUser.staff_id}`,
 			);
 
-			// Fire and forget audit log safely in the background
 			// Wrap in try-catch to ensure that even if audit logging fails (e.g., 401 on legacy token),
 			// the user is NOT kicked out of their successful session.
 			try {
@@ -365,7 +387,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 		}
 		setUser(null);
 		clearLocalAuthState();
-		// Clear any other diagnostic or temporary session items
 		window.sessionStorage.clear();
 	};
 

@@ -413,7 +413,7 @@ export default function POSTerminalV2() {
 						<button
 							onClick={() => setActiveTab("catalog")}
 							className={cn(
-								"flex-1 py-3 flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all",
+								"flex-1 py-3 flex items-center justify-center gap-2 text-[9px] font-black uppercase tracking-widest rounded-lg transition-all",
 								activeTab === "catalog"
 									? "bg-blue-600 text-white shadow-lg"
 									: "text-slate-500 bg-slate-100",
@@ -424,7 +424,7 @@ export default function POSTerminalV2() {
 						<button
 							onClick={() => setActiveTab("cart")}
 							className={cn(
-								"flex-1 py-3 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all flex items-center justify-center gap-2",
+								"flex-1 py-3 text-[9px] font-black uppercase tracking-widest rounded-lg transition-all flex items-center justify-center gap-2",
 								activeTab === "cart"
 									? "bg-blue-600 text-white shadow-lg"
 									: "text-slate-500 bg-slate-100",
@@ -432,7 +432,7 @@ export default function POSTerminalV2() {
 						>
 							<ShoppingCart size={14} /> Checkout
 							{cartItemCount > 0 && (
-								<span className="bg-red-500 text-white px-2 py-0.5 rounded-lg text-[9px]">
+								<span className="bg-red-500 text-white px-2 py-0.5 rounded-lg text-[8px]">
 									{cartItemCount}
 								</span>
 							)}

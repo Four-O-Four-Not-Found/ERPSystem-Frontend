@@ -148,46 +148,10 @@ export default function SalesPage() {
 					data={filteredTransactions}
 					columns={[
 						{
-							header: "ID",
-							accessorKey: "display_id",
-							cell: ({ row }: any) => (
-								<span className="font-mono text-[10px] font-black text-foreground">
-									{row.display_id}
-								</span>
-							),
-						},
-						{
-							header: "ORDER ID",
-							accessorKey: "order_id",
-							cell: ({ row }: any) => (
-								<span className="font-mono text-[9px] font-bold text-mutedForeground">
-									{row.order_id}
-								</span>
-							),
-						},
-						{
-							header: "PURCHASE ORDER ID",
-							accessorKey: "purchase_order_id",
-							cell: ({ row }: any) => (
-								<span className="font-mono text-[9px] font-bold text-mutedForeground">
-									{row.purchase_order_id}
-								</span>
-							),
-						},
-						{
-							header: "EXPENSE REQUEST ID",
-							accessorKey: "expense_request_id",
-							cell: ({ row }: any) => (
-								<span className="font-mono text-[9px] font-bold text-mutedForeground">
-									{row.expense_request_id}
-								</span>
-							),
-						},
-						{
 							header: "AMOUNT",
 							accessorKey: "amount",
 							cell: ({ row }: any) => (
-								<span className="text-[10px] font-black text-primary">
+								<span className="text-[11px] font-black text-primary">
 									₱{(row.amount ?? 0).toLocaleString()}
 								</span>
 							),
@@ -195,20 +159,61 @@ export default function SalesPage() {
 						{
 							header: "TYPE",
 							accessorKey: "type",
-							cell: ({ row }: any) => (
-								<Badge
-									variant={
-										row.type === "expense"
-											? "danger"
-											: row.type === "refund"
-												? "warning"
-												: "success"
-									}
-									className="text-[9px] uppercase tracking-widest font-black"
-								>
-									{row.type}
-								</Badge>
-							),
+							cell: ({ row }: any) => {
+								let typeLabel = "TRANSACTION";
+								let variant: "success" | "danger" | "warning" | "info" = "success";
+
+								if (row.order_id && row.order_id !== "N/A") {
+									typeLabel = "ORDER";
+									variant = "success";
+								} else if (
+									row.purchase_order_id &&
+									row.purchase_order_id !== "N/A"
+								) {
+									typeLabel = "PURCHASE ORDER";
+									variant = "info";
+								} else if (
+									row.expense_request_id &&
+									row.expense_request_id !== "N/A"
+								) {
+									typeLabel = "EXPENSE";
+									variant = "danger";
+								} else if (row.type === "expense") {
+									typeLabel = "EXPENSE";
+									variant = "danger";
+								}
+
+								return (
+									<Badge
+										variant={variant}
+										className="text-[8px] uppercase tracking-widest font-black"
+									>
+										{typeLabel}
+									</Badge>
+								);
+							},
+						},
+						{
+							header: "HANDLED BY",
+							accessorKey: "handled_by_id",
+							cell: ({ row }: any) => {
+								const staff = staffInformation.find(
+									(s: any) => s.staff_id === row.handled_by_id,
+								);
+								const name = staff
+									? `${staff.firstname} ${staff.lastname}`.trim()
+									: row.handled_by_id || "SYSTEM";
+								return (
+									<div className="flex flex-col">
+										<span className="text-[10px] font-black text-foreground uppercase tracking-tight">
+											{name}
+										</span>
+										<span className="text-[8px] font-bold text-mutedForeground opacity-50 uppercase">
+											ID: {row.handled_by_id}
+										</span>
+									</div>
+								);
+							},
 						},
 						{
 							header: "STATUS",
@@ -216,53 +221,24 @@ export default function SalesPage() {
 							cell: ({ row }: any) => (
 								<Badge
 									variant={row.status === "voided" ? "secondary" : "success"}
-									className="text-[9px] uppercase tracking-widest font-black"
+									className="text-[8px] uppercase tracking-widest font-black"
 								>
 									{row.status}
 								</Badge>
 							),
 						},
 						{
-							header: "HANDLED BY ID",
-							accessorKey: "handled_by_id",
-							cell: ({ row }: any) => (
-								<span className="font-mono text-[9px] font-bold text-mutedForeground">
-									{row.handled_by_id}
-								</span>
-							),
-						},
-						{
-							header: "CREATED AT",
+							header: "TIMEDATE",
 							accessorKey: "created_at",
 							cell: ({ row }: any) => (
-								<span className="text-[9px] font-bold text-mutedForeground uppercase">
+								<span className="text-[9px] font-bold text-mutedForeground uppercase tracking-tighter">
 									{row.created_at
-										? new Date(row.created_at).toLocaleString()
+										? new Date(row.created_at).toLocaleString([], {
+												dateStyle: "short",
+												timeStyle: "short",
+											})
 										: "N/A"}
 								</span>
-							),
-						},
-						{
-							header: "UPDATED AT",
-							accessorKey: "updated_at",
-							cell: ({ row }: any) => (
-								<span className="text-[9px] font-bold text-mutedForeground uppercase">
-									{row.updated_at && row.updated_at !== "N/A"
-										? new Date(row.updated_at).toLocaleString()
-										: "N/A"}
-								</span>
-							),
-						},
-						{
-							header: "ARCHIVED",
-							accessorKey: "is_archived",
-							cell: ({ row }: any) => (
-								<Badge
-									variant={row.is_archived ? "warning" : "default"}
-									className="text-[8px] uppercase"
-								>
-									{row.is_archived ? "YES" : "NO"}
-								</Badge>
 							),
 						},
 					]}

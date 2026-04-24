@@ -1,241 +1,242 @@
-import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
 import {
-  useGetStaffQuery,
-  useToggleStaffStatusMutation,
-  useUpdateStaffMutation,
-} from '../api/staffApi';
-import { useGetDashboardStatsQuery } from '../../dashboard/api/dashboardApi';
-import { sanitizeObject } from '../../../core/utils/sanitization';
-import { useCreateStaffWithEmail } from './useCreateStaffWithEmail';
+	useGetStaffQuery,
+	useToggleStaffStatusMutation,
+	useUpdateStaffMutation,
+} from "../api/staffApi";
+import { useGetDashboardStatsQuery } from "../../dashboard/api/dashboardApi";
+import { sanitizeObject } from "../../../core/utils/sanitization";
+import { useCreateStaffWithEmail } from "./useCreateStaffWithEmail";
 
 export function useUsersPage() {
-  const { data: pagedStaff, isLoading } = useGetStaffQuery({
-    pageNumber: 1,
-    pageSize: 50,
-  });
-  const { data: dashboardStats } = useGetDashboardStatsQuery();
-  const {
-    createStaffWithEmail,
-    resendWelcomeEmail: resendWelcomeEmailRequest,
-    isCreating,
-    isSendingEmail,
-  } = useCreateStaffWithEmail();
-  const [updateStaff, { isLoading: isUpdating }] = useUpdateStaffMutation();
-  const [toggleStatus] = useToggleStaffStatusMutation();
+	const { data: pagedStaff, isLoading } = useGetStaffQuery({
+		pageNumber: 1,
+		pageSize: 50,
+	});
+	const { data: dashboardStats } = useGetDashboardStatsQuery();
+	const {
+		createStaffWithEmail,
+		resendWelcomeEmail: resendWelcomeEmailRequest,
+		isCreating,
+		isSendingEmail,
+	} = useCreateStaffWithEmail();
+	const [updateStaff, { isLoading: isUpdating }] = useUpdateStaffMutation();
+	const [toggleStatus] = useToggleStaffStatusMutation();
 
-  const normalizePhoneNumber = (value: string) => {
-    let digits = (value || '').replace(/\D/g, '');
-    if (digits.startsWith('09') && digits.length === 11) {
-      digits = `63${digits.substring(1)}`;
-    }
-    return digits ? `+${digits}` : '';
-  };
+	const normalizePhoneNumber = (value: string) => {
+		let digits = (value || "").replace(/\D/g, "");
+		if (digits.startsWith("09") && digits.length === 11) {
+			digits = `63${digits.substring(1)}`;
+		}
+		return digits ? `+${digits}` : "";
+	};
 
-  const formatPhoneForDisplay = (value: string) => {
-    if (!value) return '';
-    const clean = value.replace(/\D/g, '');
-    if (clean.length === 12 && clean.startsWith('63')) {
-      return `+63 ${clean.substring(2, 5)} ${clean.substring(5, 8)} ${clean.substring(8)}`;
-    }
-    return value;
-  };
+	const formatPhoneForDisplay = (value: string) => {
+		if (!value) return "";
+		const clean = value.replace(/\D/g, "");
+		if (clean.length === 12 && clean.startsWith("63")) {
+			return `+63 ${clean.substring(2, 5)} ${clean.substring(5, 8)} ${clean.substring(8)}`;
+		}
+		return value;
+	};
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingUserId, setEditingUserId] = useState<string | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<any>(null);
-  const [formValues, setFormValues] = useState({
-    firstname: '',
-    lastname: '',
-    phone: '',
-    email: '',
-    username: '',
-    password: '',
-    role: 'cashier' as any,
-  });
-  const [errors, setErrors] = useState<any>({});
-  const [generatedCredentials, setGeneratedCredentials] = useState<any>(null);
-  const [emailWarning, setEmailWarning] = useState<string | null>(null);
+	const [isModalOpen, setIsModalOpen] = useState(false);
+	const [editingUserId, setEditingUserId] = useState<string | null>(null);
+	const [deleteTarget, setDeleteTarget] = useState<any>(null);
+	const [formValues, setFormValues] = useState({
+		firstname: "",
+		lastname: "",
+		phone: "",
+		email: "",
+		username: "",
+		password: "",
+		role: "cashier" as any,
+	});
+	const [errors, setErrors] = useState<any>({});
+	const [generatedCredentials, setGeneratedCredentials] = useState<any>(null);
+	const [emailWarning, setEmailWarning] = useState<string | null>(null);
 
-  const users = useMemo(() => {
-    if (!pagedStaff?.data) return [];
-    return pagedStaff.data.map((s: any) => ({
-      id: s.staff_id,
-      name: `${s.firstname || s.information?.firstname || ''} ${s.lastname || s.information?.lastname || ''}`.trim(),
-      fullname: `${s.firstname || s.information?.firstname || ''} ${s.lastname || s.information?.lastname || ''}`.trim(),
-      email: s.email,
-      username: s.username || s.login_identifier || '',
-      phone: formatPhoneForDisplay(
-        s.phone_number || s.information?.phone_number || '',
-      ),
-      role:
-        s.staff_type === 'inventory_manager'
-          ? 'Inventory Manager'
-          : s.staff_type === 'admin'
-            ? 'Admin'
-            : s.staff_type === 'driver' || s.staff_type === 'logistics'
-              ? 'Logistics Driver'
-              : 'Cashier',
-      status: s.status
-        ? s.status.charAt(0).toUpperCase() + s.status.slice(1)
-        : 'Unknown',
-      roleKey: s.staff_type,
-    }));
-  }, [pagedStaff]);
+	const users = useMemo(() => {
+		if (!pagedStaff?.data) return [];
+		return pagedStaff.data.map((s: any) => ({
+			id: s.staff_id,
+			name: `${s.firstname || s.information?.firstname || ""} ${s.lastname || s.information?.lastname || ""}`.trim(),
+			fullname:
+				`${s.firstname || s.information?.firstname || ""} ${s.lastname || s.information?.lastname || ""}`.trim(),
+			email: s.email,
+			username: s.username || s.login_identifier || "",
+			phone: formatPhoneForDisplay(
+				s.phone_number || s.information?.phone_number || "",
+			),
+			role:
+				s.staff_type === "inventory_manager"
+					? "Inventory Manager"
+					: s.staff_type === "admin"
+						? "Admin"
+						: s.staff_type === "driver" || s.staff_type === "logistics"
+							? "Logistics Driver"
+							: "Cashier",
+			status: s.status
+				? s.status.charAt(0).toUpperCase() + s.status.slice(1)
+				: "Unknown",
+			roleKey: s.staff_type,
+		}));
+	}, [pagedStaff]);
 
-  const stats = useMemo(() => {
-    const active = users.filter((u: any) => u.status === 'Active').length;
-    return {
-      total: users.length,
-      active,
-      inactive: users.length - active,
-    };
-  }, [users]);
+	const stats = useMemo(() => {
+		const active = users.filter((u: any) => u.status === "Active").length;
+		return {
+			total: users.length,
+			active,
+			inactive: users.length - active,
+		};
+	}, [users]);
 
-  const handleFieldChange = (field: string, value: string) => {
-    setFormValues((prev) => ({ ...prev, [field]: value }));
-    setErrors((prev: any) => ({ ...prev, [field]: undefined }));
-  };
+	const handleFieldChange = (field: string, value: string) => {
+		setFormValues((prev) => ({ ...prev, [field]: value }));
+		setErrors((prev: any) => ({ ...prev, [field]: undefined }));
+	};
 
-  const generateTemporaryPassword = () => 'Waresense2026!';
+	const generateTemporaryPassword = () => "Waresense2026!";
 
-  const formatApiError = (err: any) => {
-    const validationErrors = err?.data?.errors as
-      | Record<string, string[]>
-      | undefined;
-    if (validationErrors) {
-      const firstMessage = Object.values(validationErrors).flat()[0];
-      if (firstMessage) return firstMessage;
-    }
-    return err?.data?.message || err?.message || 'Failed to save user';
-  };
+	const formatApiError = (err: any) => {
+		const validationErrors = err?.data?.errors as
+			| Record<string, string[]>
+			| undefined;
+		if (validationErrors) {
+			const firstMessage = Object.values(validationErrors).flat()[0];
+			if (firstMessage) return firstMessage;
+		}
+		return err?.data?.message || err?.message || "Failed to save user";
+	};
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      const sanitizedForm = sanitizeObject(formValues);
-      const normalizedPhone = normalizePhoneNumber(sanitizedForm.phone);
+	const handleSubmit = async (e: React.FormEvent) => {
+		e.preventDefault();
+		try {
+			const sanitizedForm = sanitizeObject(formValues);
+			const normalizedPhone = normalizePhoneNumber(sanitizedForm.phone);
 
-      const staffPayload: any = {
-        username: sanitizedForm.username || sanitizedForm.email?.split('@')[0],
-        email: sanitizedForm.email,
-        password: sanitizedForm.password || generateTemporaryPassword(),
-        staff_type: sanitizedForm.role,
-        information: {
-          firstname: sanitizedForm.firstname,
-          lastname: sanitizedForm.lastname,
-          phone_number: normalizedPhone,
-        },
-      };
+			const staffPayload: any = {
+				username: sanitizedForm.username || sanitizedForm.email?.split("@")[0],
+				firstname: sanitizedForm.firstname,
+				lastname: sanitizedForm.lastname,
+				email: sanitizedForm.email,
+				password: sanitizedForm.password || generateTemporaryPassword(),
+				staff_type: sanitizedForm.role,
+				information: {
+					phone_number: normalizedPhone,
+				},
+			};
 
-      if (editingUserId) {
-        await updateStaff({ id: editingUserId, staff: staffPayload }).unwrap();
-        toast.success('User updated successfully');
-      } else {
-        const created = await createStaffWithEmail(staffPayload);
-        const name = `${formValues.firstname} ${formValues.lastname}`.trim();
-        setGeneratedCredentials({
-          staffId: created.staff.staff_id || 'Assigned by API',
-          name,
-          email: formValues.email,
-          username: sanitizedForm.username || sanitizedForm.email?.split('@')[0],
-          password: staffPayload.password,
-          role:
-            formValues.role === 'inventory_manager'
-              ? 'Inventory Manager'
-              : formValues.role === 'admin'
-                ? 'Admin'
-                : formValues.role === 'logistics'
-                  ? 'Logistics Driver'
-                  : 'Cashier',
-          emailSent: created.emailSent,
-        });
+			if (editingUserId) {
+				await updateStaff({ id: editingUserId, staff: staffPayload }).unwrap();
+				toast.success("User updated successfully");
+			} else {
+				const created = await createStaffWithEmail(staffPayload);
+				const name = `${formValues.firstname} ${formValues.lastname}`.trim();
+				setGeneratedCredentials({
+					staffId: created.staff.staff_id || "Assigned by API",
+					name,
+					email: formValues.email,
+					username:
+						sanitizedForm.username || sanitizedForm.email?.split("@")[0],
+					password: staffPayload.password,
+					role:
+						formValues.role === "inventory_manager"
+							? "Inventory Manager"
+							: formValues.role === "admin"
+								? "Admin"
+								: formValues.role === "logistics"
+									? "Logistics Driver"
+									: "Cashier",
+					emailSent: created.emailSent,
+				});
 
-        if (created.emailSent) {
-          setEmailWarning(null);
-          toast.success('User created and welcome email sent');
-        } else {
-          const warning =
-            created.emailError ||
-            'User was created, but the welcome email could not be sent.';
-          setEmailWarning(warning);
-          toast.warning(warning);
-        }
-      }
+				if (created.emailSent) {
+					setEmailWarning(null);
+					toast.success("User created and welcome email sent");
+				} else {
+					const warning =
+						created.emailError ||
+						"User was created, but the welcome email could not be sent.";
+					setEmailWarning(warning);
+					toast.warning(warning);
+				}
+			}
 
-      setIsModalOpen(false);
-      setEditingUserId(null);
-    } catch (err: any) {
-      toast.error(formatApiError(err));
-    }
-  };
+			setIsModalOpen(false);
+			setEditingUserId(null);
+		} catch (err: any) {
+			toast.error(formatApiError(err));
+		}
+	};
 
-  const onStatusToggle = async (user: any) => {
-    try {
-      await toggleStatus({ id: user.id }).unwrap();
-      toast.success(`Status updated for ${user.name}`);
-    } catch {
-      toast.error('Failed to update status');
-    }
-  };
+	const onStatusToggle = async (user: any) => {
+		try {
+			await toggleStatus({ id: user.id }).unwrap();
+			toast.success(`Status updated for ${user.name}`);
+		} catch {
+			toast.error("Failed to update status");
+		}
+	};
 
-  const onArchiveUser = async (userId: string) => {
-    try {
-      await toggleStatus({ id: userId, status: 'inactive' }).unwrap();
-      toast.success('User archived successfully');
-    } catch {
-      toast.error('Failed to archive user');
-    }
-  };
+	const onArchiveUser = async (userId: string) => {
+		try {
+			await toggleStatus({ id: userId, status: "inactive" }).unwrap();
+			toast.success("User archived successfully");
+		} catch {
+			toast.error("Failed to archive user");
+		}
+	};
 
-  const resendWelcomeEmail = async (email: string, credentials: any) => {
-    const result = await resendWelcomeEmailRequest({
+	const resendWelcomeEmail = async (email: string, credentials: any) => {
+		const result = await resendWelcomeEmailRequest({
       email,
       fullName: credentials.name,
       staffId: credentials.staffId,
       password: credentials.password,
       role: credentials.role,
+      loginUrl: ""
     });
 
-    if (result.success) {
-      setGeneratedCredentials((current: any) =>
-        current ? { ...current, emailSent: true } : current,
-      );
-      setEmailWarning(null);
-      toast.success(`Welcome email sent to ${email}`);
-      return;
-    }
+		if (result.success) {
+			setGeneratedCredentials((current: any) =>
+				current ? { ...current, emailSent: true } : current,
+			);
+			setEmailWarning(null);
+			toast.success(`Welcome email sent to ${email}`);
+			return;
+		}
 
-    setEmailWarning(
-      result.error || 'Failed to resend welcome email',
-    );
-    toast.error(result.error || 'Failed to resend welcome email');
-  };
+		setEmailWarning(result.error || "Failed to resend welcome email");
+		toast.error(result.error || "Failed to resend welcome email");
+	};
 
-  return {
-    users,
-    stats,
-    onlineUsersCount: dashboardStats?.number_of_online_users ?? 0,
-    isLoading,
-    isSaving: isCreating || isUpdating || isSendingEmail,
-    isModalOpen,
-    setIsModalOpen,
-    isEditing: !!editingUserId,
-    editingUserId,
-    setEditingUserId,
-    deleteTarget,
-    setDeleteTarget,
-    formValues,
-    setFormValues,
-    errors,
-    generatedCredentials,
-    setGeneratedCredentials,
-    handleFieldChange,
-    handleSubmit,
-    onStatusToggle,
-    onArchiveUser,
-    emailWarning,
-    isSendingEmail,
-    resendWelcomeEmail,
-  };
+	return {
+		users,
+		stats,
+		onlineUsersCount: dashboardStats?.number_of_online_users ?? 0,
+		isLoading,
+		isSaving: isCreating || isUpdating || isSendingEmail,
+		isModalOpen,
+		setIsModalOpen,
+		isEditing: !!editingUserId,
+		editingUserId,
+		setEditingUserId,
+		deleteTarget,
+		setDeleteTarget,
+		formValues,
+		setFormValues,
+		errors,
+		generatedCredentials,
+		setGeneratedCredentials,
+		handleFieldChange,
+		handleSubmit,
+		onStatusToggle,
+		onArchiveUser,
+		emailWarning,
+		isSendingEmail,
+		resendWelcomeEmail,
+	};
 }
