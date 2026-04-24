@@ -79,6 +79,215 @@ export interface ExpenseRequest {
 	created_at: string;
 }
 
+export interface FinanceRangeParams {
+	startDate?: string;
+	endDate?: string;
+}
+
+export interface FinanceOverviewSnapshot {
+	summary: FinanceSummary;
+	chart: FinanceChartEntry[];
+}
+
+const FINANCE_OVERVIEW_PAGE_SIZE = 1000;
+
+const getCollectionItems = (response: any): any[] =>
+	Array.isArray(response)
+		? response
+		: (response?.Data ?? response?.data ?? response?.items ?? []);
+
+const getTotalRecords = (response: any, fallbackCount: number): number =>
+	Number(
+		response?.TotalRecords ??
+			response?.total_records ??
+			response?.totalRecords ??
+			fallbackCount,
+	);
+
+const resolveTransactionKind = (
+	transaction: any,
+): "revenue" | "refund" | "expense" => {
+	const typeValue = Number(transaction.type);
+	if (
+		(transaction.orderId || transaction.order_id) &&
+		!(transaction.purchaseOrderId || transaction.purchase_order_id) &&
+		!(transaction.expenseRequestId || transaction.expense_request_id)
+	) {
+		return "revenue";
+	}
+	if (
+		transaction.purchaseOrderId ||
+		transaction.purchase_order_id ||
+		transaction.expenseRequestId ||
+		transaction.expense_request_id
+	) {
+		return "expense";
+	}
+	if (typeValue === 1) return "refund";
+	if (typeValue === 2) return "expense";
+	return "revenue";
+};
+
+const buildFinanceChartData = (
+	transactions: any[],
+	expenses: any[],
+): FinanceChartEntry[] => {
+	const buckets = new Map<
+		string,
+		FinanceChartEntry & { sortKey: number }
+	>();
+
+	const getBucket = (dateValue?: string) => {
+		const date = new Date(dateValue ?? "");
+		if (Number.isNaN(date.getTime())) {
+			return null;
+		}
+
+		const bucketKey = [
+			date.getFullYear(),
+			String(date.getMonth() + 1).padStart(2, "0"),
+			String(date.getDate()).padStart(2, "0"),
+		].join("-");
+		const label = date.toLocaleDateString("en-US", {
+			month: "short",
+			day: "2-digit",
+		});
+		const current = buckets.get(bucketKey) ?? {
+			month: label,
+			revenue: 0,
+			expenses: 0,
+			profit: 0,
+			sortKey: new Date(
+				date.getFullYear(),
+				date.getMonth(),
+				date.getDate(),
+			).getTime(),
+		};
+		buckets.set(bucketKey, current);
+		return current;
+	};
+
+	transactions.forEach((transaction) => {
+		const bucket = getBucket(transaction.createdAt ?? transaction.created_at);
+		if (!bucket) {
+			return;
+		}
+		const amount = Number(transaction.amount ?? transaction.Amount ?? 0);
+		const kind = resolveTransactionKind(transaction);
+
+		if (kind === "revenue") {
+			bucket.revenue += amount;
+		} else if (kind === "refund") {
+			bucket.revenue -= amount;
+		}
+
+		bucket.profit = bucket.revenue - bucket.expenses;
+	});
+
+	expenses.forEach((expense) => {
+		const bucket = getBucket(expense.dateIncurred ?? expense.createdAt);
+		if (!bucket) {
+			return;
+		}
+		bucket.expenses += Number(expense.amount ?? 0);
+		bucket.profit = bucket.revenue - bucket.expenses;
+	});
+
+	return Array.from(buckets.values())
+		.sort((a, b) => a.sortKey - b.sortKey)
+		.map(({ sortKey: _sortKey, ...entry }) => entry);
+};
+
+const buildFinanceSummary = (transactions: any[], expenses: any[]): FinanceSummary => {
+	const totalRevenue = transactions.reduce((acc, transaction) => {
+		const amount = Number(transaction.amount ?? transaction.Amount ?? 0);
+		const kind = resolveTransactionKind(transaction);
+
+		if (kind === "revenue") {
+			return acc + amount;
+		}
+
+		if (kind === "refund") {
+			return acc - amount;
+		}
+
+		return acc;
+	}, 0);
+
+	const totalExpenses = expenses.reduce(
+		(acc, expense) => acc + Number(expense.amount ?? 0),
+		0,
+	);
+
+	return {
+		total_revenue: totalRevenue,
+		total_expenses: totalExpenses,
+		net_profit: totalRevenue - totalExpenses,
+		cash_balance: totalRevenue - totalExpenses,
+		accounts_receivable: 0,
+		accounts_payable: 0,
+	};
+};
+
+const fetchAllTransactions = async (
+	fetchWithBQ: any,
+	params?: FinanceRangeParams,
+) => {
+	const firstTransactionsResult = await fetchWithBQ({
+		url: "transactions",
+		params: {
+			page_number: 1,
+			page_size: FINANCE_OVERVIEW_PAGE_SIZE,
+			...(params || {}),
+		},
+	});
+
+	if (firstTransactionsResult.error) {
+		return { error: firstTransactionsResult.error as any };
+	}
+
+	const firstTransactionPage = getCollectionItems(firstTransactionsResult.data);
+	const totalTransactionRecords = getTotalRecords(
+		firstTransactionsResult.data,
+		firstTransactionPage.length,
+	);
+	const totalTransactionPages = Math.max(
+		1,
+		Math.ceil(totalTransactionRecords / FINANCE_OVERVIEW_PAGE_SIZE),
+	);
+	const remainingTransactionPages =
+		totalTransactionPages > 1
+			? await Promise.all(
+					Array.from({ length: totalTransactionPages - 1 }, (_, index) =>
+						fetchWithBQ({
+							url: "transactions",
+							params: {
+								page_number: index + 2,
+								page_size: FINANCE_OVERVIEW_PAGE_SIZE,
+								...(params || {}),
+							},
+						}),
+					),
+			  )
+			: [];
+
+	const failedTransactionPage = remainingTransactionPages.find(
+		(result: any) => result.error,
+	);
+	if (failedTransactionPage?.error) {
+		return { error: failedTransactionPage.error as any };
+	}
+
+	return {
+		data: [
+			...firstTransactionPage,
+			...remainingTransactionPages.flatMap((result: any) =>
+				getCollectionItems(result.data),
+			),
+		],
+	};
+};
+
 export const financeApi = baseApi.injectEndpoints({
 	endpoints: (builder) => ({
 		getFinanceSummary: builder.query<FinanceSummary, void>({
@@ -95,53 +304,66 @@ export const financeApi = baseApi.injectEndpoints({
 			}),
 			providesTags: ["Finance"],
 		}),
-		getRevenueExpenseReport: builder.query<FinanceChartEntry[], void>({
-			async queryFn(_arg, _api, _extraOptions, fetchWithBQ) {
-				const [transactionsResult, expensesResult] = await Promise.all([
-					fetchWithBQ("transactions"),
-					fetchWithBQ("expenses"),
-				]);
-
-				const transactions = Array.isArray(transactionsResult.data)
-					? (transactionsResult.data as any[])
-					: [];
-				const expenses = Array.isArray(expensesResult.data)
-					? (expensesResult.data as any[])
-					: [];
-				const buckets = new Map<string, FinanceChartEntry>();
-
-				const getBucket = (dateValue?: string) => {
-					const date = new Date(dateValue ?? Date.now());
-					const month = date.toLocaleString("en-US", {
-						month: "short",
-						year: "2-digit",
-					});
-					const current = buckets.get(month) ?? {
-						month,
-						revenue: 0,
-						expenses: 0,
-						profit: 0,
-					};
-					buckets.set(month, current);
-					return current;
-				};
-
-				transactions.forEach((transaction) => {
-					const bucket = getBucket(transaction.createdAt);
-					bucket.revenue += Number(transaction.amount ?? 0);
-					bucket.profit = bucket.revenue - bucket.expenses;
+		getRevenueExpenseReport: builder.query<
+			FinanceChartEntry[],
+			FinanceRangeParams | void
+		>({
+			async queryFn(arg, _api, _extraOptions, fetchWithBQ) {
+				const transactionsResult = await fetchAllTransactions(
+					fetchWithBQ,
+					arg || undefined,
+				);
+				const expensesResult = await fetchWithBQ({
+					url: "expenses",
+					params: arg || undefined,
 				});
 
-				expenses.forEach((expense) => {
-					const bucket = getBucket(expense.dateIncurred ?? expense.createdAt);
-					bucket.expenses += Number(expense.amount ?? 0);
-					bucket.profit = bucket.revenue - bucket.expenses;
-				});
+				if ("error" in transactionsResult) {
+					return { error: transactionsResult.error as any };
+				}
+
+				if (expensesResult.error) {
+					return { error: expensesResult.error as any };
+				}
 
 				return {
-					data: Array.from(buckets.values()).sort((a, b) =>
-						a.month.localeCompare(b.month),
+					data: buildFinanceChartData(
+						transactionsResult.data,
+						getCollectionItems(expensesResult.data),
 					),
+				};
+			},
+			providesTags: ["Finance"],
+		}),
+		getFinanceOverviewSnapshot: builder.query<
+			FinanceOverviewSnapshot,
+			FinanceRangeParams | void
+		>({
+			async queryFn(arg, _api, _extraOptions, fetchWithBQ) {
+				const transactionsResult = await fetchAllTransactions(
+					fetchWithBQ,
+					arg || undefined,
+				);
+				const expensesResult = await fetchWithBQ({
+					url: "expenses",
+					params: arg || undefined,
+				});
+
+				if ("error" in transactionsResult) {
+					return { error: transactionsResult.error as any };
+				}
+
+				if (expensesResult.error) {
+					return { error: expensesResult.error as any };
+				}
+
+				const expenses = getCollectionItems(expensesResult.data);
+
+				return {
+					data: {
+						summary: buildFinanceSummary(transactionsResult.data, expenses),
+						chart: buildFinanceChartData(transactionsResult.data, expenses),
+					},
 				};
 			},
 			providesTags: ["Finance"],
@@ -292,9 +514,11 @@ export const financeApi = baseApi.injectEndpoints({
 		getAccountsPayable: builder.query<Payable[], void>({
 			async queryFn(_arg, _api, _extraOptions, fetchWithBQ) {
 				const expensesResult = await fetchWithBQ("expenses");
-				const expenses = Array.isArray(expensesResult.data)
-					? (expensesResult.data as any[])
-					: [];
+				if (expensesResult.error) {
+					return { error: expensesResult.error as any };
+				}
+
+				const expenses = getCollectionItems(expensesResult.data);
 
 				return {
 					data: expenses.map((expense) => ({
@@ -377,6 +601,7 @@ export const financeApi = baseApi.injectEndpoints({
 export const {
 	useGetFinanceSummaryQuery,
 	useGetRevenueExpenseReportQuery,
+	useGetFinanceOverviewSnapshotQuery,
 	useGetTransactionsQuery,
 	useGetExpensesQuery,
 	useCreateExpenseMutation,
