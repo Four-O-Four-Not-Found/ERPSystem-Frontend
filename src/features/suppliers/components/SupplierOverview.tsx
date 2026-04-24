@@ -8,7 +8,7 @@ export default function SupplierOverview({
 	vendorSummary,
 }: SupplierOverviewProps) {
 	return (
-		<div className="p-5 overflow-auto h-full custom-scrollbar bg-slate-50/20">
+		<div className="h-full overflow-auto custom-scrollbar bg-slate-50/20 p-5 dark:bg-[#121a25]">
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 				{vendorSummary.map((item, idx) => (
 					<div

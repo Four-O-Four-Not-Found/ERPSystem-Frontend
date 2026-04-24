@@ -160,7 +160,7 @@ export const RoleButton = styled.button`
 
 export const UserName = styled.div`
 	font-size: 0.875rem;
-	font-weight: 600;
+	font-weight: 700;
 	letter-spacing: -0.02em;
 	color: ${(props) => props.theme.colors.foreground};
 	overflow: hidden;

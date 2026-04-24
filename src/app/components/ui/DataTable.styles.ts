@@ -5,7 +5,10 @@ export const TableRoot = styled.div`
 	flex-direction: column;
 	height: 100%;
 	width: 100%;
-	background-color: ${(props) => props.theme.colors.card};
+	background-color: ${(props) =>
+		props.theme.mode === "dark"
+			? "rgba(18, 30, 48, 0.94)"
+			: props.theme.colors.card};
 	backdrop-filter: blur(20px);
 	-webkit-backdrop-filter: blur(20px);
 	overflow: hidden;
@@ -41,7 +44,7 @@ export const StickyHeader = styled.thead<{ $dense?: boolean }>`
 	z-index: 10;
 	background-color: ${(props) =>
 		props.theme.mode === "dark"
-			? "rgba(13, 23, 42, 0.84)"
+			? "rgba(15, 26, 42, 0.96)"
 			: "rgba(255, 255, 255, 0.88)"};
 	backdrop-filter: blur(12px);
 	border-bottom: 1px solid ${(props) => props.theme.colors.border};
@@ -64,7 +67,7 @@ export const TableRow = styled.tr<{ $isSelected?: boolean; $dense?: boolean }>`
 	&:hover {
 		background-color: ${(props) =>
 			props.theme.mode === "dark"
-				? "rgba(255, 255, 255, 0.02)"
+				? "rgba(120, 167, 255, 0.04)"
 				: "rgba(8, 28, 61, 0.02)"};
 	}
 
@@ -82,7 +85,7 @@ export const ExpandedRow = styled.tr`
 	border-bottom: 1px solid ${(props) => props.theme.colors.border};
 	background-color: ${(props) =>
 		props.theme.mode === "dark"
-			? "rgba(255, 255, 255, 0.01)"
+			? "rgba(15, 26, 42, 0.88)"
 			: "rgba(0, 0, 0, 0.01)"};
 	animation: fadeIn 0.3s ease-out;
 

@@ -331,12 +331,12 @@ const Dashboard = () => {
 			content: (
 				<div className="h-full overflow-auto custom-scrollbar bg-[linear-gradient(180deg,#f8fbff_0%,#eef4fb_100%)] p-4 dark:bg-[linear-gradient(180deg,#121923_0%,#0f131a_100%)] sm:p-6 lg:p-8">
 					<div className="space-y-6 lg:space-y-8">
-						<section className="relative overflow-hidden rounded-[2rem] border border-[#cfe0f4] bg-[linear-gradient(135deg,#0f2747_0%,#163760_52%,#224d80_100%)] px-5 py-6 text-white shadow-[0_28px_80px_rgba(15,39,71,0.28)] sm:px-7 sm:py-7 lg:px-8">
-							<div className="pointer-events-none absolute right-[-10%] top-[-20%] h-40 w-40 rounded-full bg-white/10 blur-3xl" />
-							<div className="pointer-events-none absolute bottom-[-15%] left-[8%] h-28 w-28 rounded-full bg-[#8ec5ff]/20 blur-2xl" />
+						<section className="relative overflow-hidden rounded-[2rem] border border-[#cfe0f4] bg-[linear-gradient(135deg,#0f2747_0%,#163760_52%,#224d80_100%)] px-5 py-6 text-white shadow-[0_28px_80px_rgba(15,39,71,0.28)] dark:border-[rgba(104,124,153,0.18)] dark:bg-[#121a25] dark:shadow-[0_24px_60px_rgba(3,8,18,0.35)] sm:px-7 sm:py-7 lg:px-8">
+							<div className="pointer-events-none absolute right-[-10%] top-[-20%] h-40 w-40 rounded-full bg-white/10 blur-3xl dark:bg-white/5" />
+							<div className="pointer-events-none absolute bottom-[-15%] left-[8%] h-28 w-28 rounded-full bg-[#8ec5ff]/20 blur-2xl dark:bg-[rgba(26,36,51,0.6)]" />
 							<div className="relative z-10 grid gap-5 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
 								<div className="space-y-4">
-									<div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-white/88">
+									<div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-[rgba(9,20,38,0.42)] px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-white">
 										<ShieldCheck size={12} />
 										Admin command summary
 									</div>
@@ -416,7 +416,7 @@ const Dashboard = () => {
 														</div>
 													</div>
 													<div className="text-right">
-														<div className="text-sm font-black text-[#0f2747]">
+														<div className="text-sm font-black text-[#0f2747] dark:text-white">
 															PHP {transaction.amount.toLocaleString()}
 														</div>
 														<div className="mt-1 text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">
@@ -528,7 +528,7 @@ const Dashboard = () => {
 															</div>
 														</div>
 														<div className="sm:text-right">
-															<div className="text-sm font-black text-[#0f2747]">
+															<div className="text-sm font-black text-[#0f2747] dark:text-white">
 																PHP {transaction.amount.toLocaleString()}
 															</div>
 															<div className="mt-1 text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">
