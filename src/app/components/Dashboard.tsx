@@ -466,8 +466,6 @@ const Dashboard = () => {
 						)}
 
 						<div className="space-y-6">
-							<S.SectionHeader>Global Operational Status</S.SectionHeader>
-
 							{statsError && (
 								<Alert variant="destructive" className="mb-6">
 									<AlertCircle className="h-4 w-4" />
@@ -690,20 +688,6 @@ const Dashboard = () => {
 				tabs={tabs}
 				activeTab={activeTab}
 				onTabChange={setActiveTab}
-				rightActions={
-					<div className="flex items-center gap-3">
-						<B.Badge
-							variant="primary"
-							className="gap-2 px-4 py-2 border-[#081C3D]/10 bg-[#081C3D]/5 text-[#081C3D]"
-						>
-							<div className="h-2 w-2 rounded-full bg-[#081C3D] animate-pulse" />
-							SYSTEM LINK ACTIVE
-						</B.Badge>
-						<B.IconButton onClick={() => setIsMessagesOpen(true)}>
-							<Bell size={18} />
-						</B.IconButton>
-					</div>
-				}
 			>
 				<MessageDrawer
 					isOpen={isMessagesOpen}
