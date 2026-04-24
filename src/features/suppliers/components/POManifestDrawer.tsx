@@ -70,14 +70,14 @@ const POManifestDrawer: React.FC<POManifestDrawerProps> = ({
 									}
 									className="!border-emerald-600 !bg-emerald-600 !hover:bg-emerald-700"
 								>
-									{isUpdating ? "Processing..." : "Mark Received"}
+									{isUpdating ? "Processing..." : "Update"}
 								</B.Button>
 							</div>
 						</div>
 					)}
 					<div className="flex gap-3">
 						<B.Button variant="outline" onClick={onClose} className="flex-1">
-							Close Manifest
+							Close
 						</B.Button>
 						<B.Button
 							variant="primary"

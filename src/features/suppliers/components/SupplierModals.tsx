@@ -22,7 +22,7 @@ export default function SupplierModals({
 			isOpen={isSupplierModalOpen}
 			onClose={() => setIsSupplierModalOpen(false)}
 			title={
-				supplierForm.supplier_id ? "Edit Vendor Profile" : "Register Vendor"
+				supplierForm.supplier_id ? "Update" : "Add"
 			}
 			description="Configure strategic vendor operational details."
 			footer={
@@ -32,14 +32,14 @@ export default function SupplierModals({
 						onClick={() => setIsSupplierModalOpen(false)}
 						className="flex-1"
 					>
-						Cancel
+						Close
 					</B.Button>
 					<B.Button
 						variant="primary"
 						onClick={handleSaveSupplier}
 						className="flex-1"
 					>
-						Confirm Configuration
+						{supplierForm.supplier_id ? "Update" : "Add"}
 					</B.Button>
 				</div>
 			}

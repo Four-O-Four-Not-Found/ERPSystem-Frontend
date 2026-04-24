@@ -29,7 +29,7 @@ export default function UserFormModal({
       <div className="relative w-full max-w-xl overflow-hidden rounded-[2rem] border border-white/60 bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-8 sm:py-6">
           <div>
-            <h2 className="text-xl font-black text-slate-900">{isEditing ? "Modify Personnel" : "Onboard New Staff"}</h2>
+            <h2 className="text-xl font-black text-slate-900">{isEditing ? "Update" : "Add"}</h2>
             <p className="mt-0.5 text-sm font-medium text-slate-500">
                 {isEditing ? "Update credentials and access levels." : "Provision a new secure account."}
             </p>
@@ -158,7 +158,7 @@ export default function UserFormModal({
                 onClick={onClose} 
                 className="rounded-2xl border border-slate-200 px-6 py-3.5 text-sm font-bold text-slate-400 hover:bg-slate-50 hover:text-slate-600 transition-colors sm:px-8 sm:py-4"
             >
-                Cancel
+                Close
             </button>
             <button 
                 type="submit" 
@@ -166,7 +166,7 @@ export default function UserFormModal({
                 className="inline-flex items-center justify-center gap-2 rounded-2xl bg-blue-600 px-8 py-3.5 text-sm font-black text-white shadow-lg shadow-blue-200 transition-all hover:bg-blue-700 hover:shadow-blue-300 disabled:opacity-50 disabled:cursor-not-allowed sm:px-10 sm:py-4"
             >
                 {isSaving ? <LoaderCircle size={20} className="animate-spin" /> : null}
-                {isEditing ? "Update Personnel" : "Dispatch Account"}
+                {isEditing ? "Update" : "Add"}
             </button>
           </div>
         </form>

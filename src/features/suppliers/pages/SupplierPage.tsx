@@ -193,14 +193,14 @@ export default function ProcurementPage() {
 							}}
 							className="flex-1 text-[11px] font-black uppercase tracking-widest"
 						>
-							Edit Vendor Profile
+							Update
 						</B.Button>
 						<B.Button
 							variant="secondary"
 							onClick={() => setIsDetailDrawerOpen(false)}
 							className="flex-1 text-[11px] font-black uppercase tracking-widest"
 						>
-							Close Profile
+							Close
 						</B.Button>
 					</div>
 				}

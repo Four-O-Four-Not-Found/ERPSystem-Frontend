@@ -1,4 +1,10 @@
-import React, { useMemo, useRef, useState, useCallback, useEffect } from "react";
+import React, {
+	useMemo,
+	useRef,
+	useState,
+	useCallback,
+	useEffect,
+} from "react";
 import {
 	Camera,
 	RefreshCw,
@@ -124,7 +130,9 @@ export const DeliveryProofModal: React.FC<DeliveryProofModalProps> = ({
 		if (!file) return;
 
 		if (!isSupportedImageFile(file)) {
-			toast.error("Please upload a valid image file (JPG, JPEG, PNG, GIF, or WEBP).");
+			toast.error(
+				"Please upload a valid image file (JPG, JPEG, PNG, GIF, or WEBP).",
+			);
 			event.target.value = "";
 			return;
 		}
@@ -199,28 +207,28 @@ export const DeliveryProofModal: React.FC<DeliveryProofModalProps> = ({
 					</button>
 				</div>
 
-					<div className="p-6">
-						<div className="mb-4 flex flex-wrap gap-2">
-							<button
-								type="button"
-								onClick={openFilePicker}
-								className="rounded-full border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-50"
-							>
-								Upload image
-							</button>
-							<input
-								ref={fileInputRef}
-								type="file"
-								accept="image/*,.jpg,.jpeg,.png,.gif,.webp"
-								className="hidden"
-								onChange={handleFileSelected}
-							/>
-							<div className="text-xs font-medium text-slate-500">
-								Accepted: JPG, JPEG, PNG, GIF, WEBP
-							</div>
+				<div className="p-6">
+					<div className="mb-4 flex flex-wrap gap-2">
+						<button
+							type="button"
+							onClick={openFilePicker}
+							className="rounded-full border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-50"
+						>
+							Add
+						</button>
+						<input
+							ref={fileInputRef}
+							type="file"
+							accept="image/*,.jpg,.jpeg,.png,.gif,.webp"
+							className="hidden"
+							onChange={handleFileSelected}
+						/>
+						<div className="text-xs font-medium text-slate-500">
+							Accepted: JPG, JPEG, PNG, GIF, WEBP
 						</div>
+					</div>
 
-						<div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-slate-100 border-2 border-dashed border-slate-200">
+					<div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-slate-100 border-2 border-dashed border-slate-200">
 						{!previewUrl ? (
 							<>
 								<video
@@ -289,11 +297,15 @@ export const DeliveryProofModal: React.FC<DeliveryProofModalProps> = ({
 								onClick={onCancel}
 								className="flex-1 rounded-2xl border border-slate-200 py-3.5 text-sm font-bold text-slate-600 hover:bg-slate-50 transition-colors"
 							>
-								Cancel
+								Close
 							</button>
 							<button
 								onClick={handleConfirm}
-								disabled={(!capturedImage && !selectedFile) || isUploading || isSubmitting}
+								disabled={
+									(!capturedImage && !selectedFile) ||
+									isUploading ||
+									isSubmitting
+								}
 								className="flex-[2] flex items-center justify-center gap-2 rounded-2xl bg-black py-3.5 text-sm font-bold text-white shadow-lg active:scale-[0.98] disabled:opacity-50 transition-all"
 							>
 								{isUploading || isSubmitting ? (
@@ -301,7 +313,7 @@ export const DeliveryProofModal: React.FC<DeliveryProofModalProps> = ({
 								) : (
 									<>
 										<Check size={18} />
-										<span>Confirm Delivery</span>
+										<span>Add</span>
 									</>
 								)}
 							</button>

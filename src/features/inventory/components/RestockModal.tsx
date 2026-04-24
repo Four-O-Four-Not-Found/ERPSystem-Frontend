@@ -274,7 +274,7 @@ export default function RestockModal({
 								disabled={!inventory}
 								className="w-full rounded-lg bg-slate-900 py-3 text-sm font-black text-white shadow-lg shadow-slate-200 transition-all hover:-translate-y-0.5 hover:bg-slate-800 active:translate-y-0 disabled:opacity-50 disabled:hover:translate-y-0"
 							>
-								Submit Request Order
+								Add
 							</button>
 						</div>
 					</div>

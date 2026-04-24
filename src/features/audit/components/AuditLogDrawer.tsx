@@ -118,6 +118,13 @@ export default function AuditLogDrawer({ log, onClose }: AuditLogDrawerProps) {
 					>
 						<FileType size={14} /> CSV
 					</B.Button>
+					<B.Button
+						variant="outline"
+						onClick={onClose}
+						className="flex-1 py-3 text-cq-2xs font-black uppercase tracking-widest"
+					>
+						Close
+					</B.Button>
 				</div>
 
 				{/* Metadata Grid */}
