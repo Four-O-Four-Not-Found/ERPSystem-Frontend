@@ -36,6 +36,14 @@ export const posApi = baseApi.injectEndpoints({
 						tax_amount: Number(order.tax ?? 0),
 						delivery_fee: Number(order.delivery_fee ?? 0),
 						total_amount: Number(order.total_amount ?? 0),
+						status:
+							Number(order.status) === 1
+								? "voided"
+								: Number(order.status) === 2
+									? "refunded"
+									: Number(order.status) === 3
+										? "exchange"
+										: "completed",
 						is_void: !!order.is_archived,
 						date_time: order.created_at,
 						created_at: order.created_at,
@@ -150,10 +158,14 @@ export const posApi = baseApi.injectEndpoints({
 				}) as any,
 			providesTags: (result, error, id) => [{ type: "POS", id }],
 		}),
-		voidTransaction: builder.mutation<void, string>({
-			query: (id: string) => ({
-				url: `transactions/${id}/void`,
+		voidTransaction: builder.mutation<
+			void,
+			{ id: string; isExchange?: boolean }
+		>({
+			query: ({ id, isExchange }) => ({
+				url: `orders/${id}/void`,
 				method: "PUT",
+				params: { isExchange: !!isExchange },
 			}),
 			invalidatesTags: ["POS", "Inventory", "Finance"],
 		}),

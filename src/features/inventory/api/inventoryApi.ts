@@ -183,142 +183,50 @@ export const inventoryApi = baseApi.injectEndpoints({
 				endDate?: string;
 			}
 		>({
-			async queryFn(
-				{
-					warehouseId,
-					pageNumber,
-					pageSize,
-					startDate,
-					endDate,
-				}: PaginationParams & {
-					warehouseId?: string;
-					startDate?: string;
-					endDate?: string;
+			query: ({
+				warehouseId,
+				pageNumber,
+				pageSize,
+				startDate,
+				endDate,
+			}: PaginationParams & {
+				warehouseId?: string;
+				startDate?: string;
+				endDate?: string;
+			}) => ({
+				url: "inventories/logs",
+				params: {
+					...(warehouseId && { warehouse_id: warehouseId }),
+					page_number: pageNumber,
+					page_size: pageSize,
+					...(startDate && { startDate }),
+					...(endDate && { endDate }),
 				},
-				_api,
-				_extraOptions,
-				fetchWithBQ,
-			) {
-				const [transactionsResult, purchaseOrdersResult, inventoriesResult] =
-					await Promise.all([
-						fetchWithBQ({
-							url: "transactions",
-							params: { startDate, endDate },
-						}),
-						fetchWithBQ({
-							url: "purchaseorders",
-							params: { startDate, endDate },
-						}),
-						fetchWithBQ(
-							warehouseId
-								? `inventories/warehouse/${warehouseId}`
-								: "inventories",
-						),
-					]);
-
-				const transactions = Array.isArray(transactionsResult.data)
-					? (transactionsResult.data as any[])
-					: [];
-				const purchaseOrders = Array.isArray(purchaseOrdersResult.data)
-					? (purchaseOrdersResult.data as any[])
-					: [];
-				const inventories = Array.isArray(inventoriesResult.data)
-					? (inventoriesResult.data as any[])
-					: [];
-				const inventoryByProductName = new Map(
-					inventories.map((inventory) => [inventory.productName, inventory]),
-				);
-
-				const entries: InventoryHistoryEntry[] = [
-					...transactions.map((transaction) => ({
-						transaction_id: transaction.id,
-						product_id: "",
-						warehouse_id: "",
-						transaction_type: "sale",
-						quantity_change: -1,
-						reference_id: `ORDER-${transaction.orderId ?? transaction.id}`,
-						transaction_date: transaction.createdAt,
-						created_at: transaction.createdAt,
-						order_id: String(transaction.orderId ?? ""),
-						order_type: String(transaction.type || "").toLowerCase(),
-						is_deleted: !!transaction.isArchived,
+			}),
+			transformResponse: (response: any) =>
+				normalizePaginatedResponse<InventoryHistoryEntry>({
+					...response,
+					data: (response.data || []).map((m: any) => ({
+						transaction_id: m.transaction_id,
+						product_id: m.product_id,
+						inventory_id: m.inventory_id,
+						warehouse_id: m.warehouse_id,
+						transaction_type: m.transaction_type,
+						quantity_change: Number(m.quantity_change || 0),
+						reference_id: m.reference_id,
+						transaction_date: m.created_at,
+						created_at: m.created_at,
+						product: {
+							product_name: m.product_name,
+						} as any,
+						warehouse: {
+							warehouse_name: m.warehouse_name,
+						} as any,
 					})),
-					...purchaseOrders
-						.filter(
-							(purchaseOrder) =>
-								String(purchaseOrder.status || "").toLowerCase() === "received",
-						)
-						.map((purchaseOrder) => {
-							const inventory = inventoryByProductName.get(
-								purchaseOrder.productName,
-							);
-							return {
-								transaction_id: purchaseOrder.id,
-								product_id: inventory?.productId ?? "",
-								warehouse_id: inventory?.warehouseId ?? "",
-								transaction_type: "restock",
-								quantity_change: Number(
-									purchaseOrder.actualQuantityReceived ?? 0,
-								),
-								reference_id: `PO-${purchaseOrder.id}`,
-								transaction_date: purchaseOrder.createdAt,
-								created_at: purchaseOrder.createdAt,
-								product: inventory
-									? {
-											product_id: inventory.productId,
-											product_name: inventory.productName,
-											category: "",
-											unit_of_measure: "piece",
-											weight_kg: 0,
-											price: 0,
-											cost_price: 0,
-											description: "",
-											added_by: "",
-											supplier_id: null,
-											status: "approved" as const,
-											is_deleted: false,
-										}
-									: undefined,
-								warehouse: inventory
-									? {
-											warehouse_id: inventory.warehouseId,
-											warehouse_name: inventory.warehouseName,
-											location_address: inventory.warehouseName,
-											manager_id: null,
-											is_active: true,
-										}
-									: undefined,
-								is_deleted: !!purchaseOrder.isArchived,
-							};
-						}),
-				]
-					.filter(
-						(entry) =>
-							!warehouseId ||
-							entry.warehouse_id === warehouseId ||
-							entry.warehouse_id === "0",
-					)
-					.sort(
-						(a, b) =>
-							new Date(b.created_at).getTime() -
-							new Date(a.created_at).getTime(),
-					);
-
-				const start = (pageNumber - 1) * pageSize;
-				const data = entries.slice(start, start + pageSize);
-
-				return {
-					data: {
-						data,
-						page_number: pageNumber,
-						page_size: pageSize,
-						total_records: entries.length,
-						total_pages: Math.max(1, Math.ceil(entries.length / pageSize)),
-					},
-				};
-			},
+				}),
 			providesTags: ["Inventory"],
 		}),
+
 		getRestockRequests: builder.query<
 			PaginatedResponse<RestockRequest>,
 			PaginationParams & {
@@ -513,7 +421,8 @@ export const inventoryApi = baseApi.injectEndpoints({
 						(request as any).scheduled_date ||
 						(request as any).scheduledDate ||
 						null,
-					target_date: (request as any).targetDate || (request as any).target_date || null,
+					target_date:
+						(request as any).targetDate || (request as any).target_date || null,
 					payment_method: (request as any).payment_method ?? null,
 				},
 			}),
@@ -529,13 +438,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 				scheduled_date?: string | null;
 			}
 		>({
-			query: ({
-				id,
-				status,
-				admin_notes,
-				payment_method,
-				scheduled_date,
-			}) => ({
+			query: ({ id, status, admin_notes, payment_method, scheduled_date }) => ({
 				url: `restockrequests/${id}/status`,
 				method: "PUT",
 				body: {
@@ -577,11 +480,13 @@ export const inventoryApi = baseApi.injectEndpoints({
 		getWarehouses: builder.query<Warehouse[], PaginationParams | void>({
 			query: (params) => ({
 				url: "warehouses",
-				params: params ? {
-					page_number: params.pageNumber,
-					page_size: params.pageSize,
-					searchTerm: params.searchTerm
-				} : undefined
+				params: params
+					? {
+							page_number: params.pageNumber,
+							page_size: params.pageSize,
+							searchTerm: params.searchTerm,
+						}
+					: undefined,
 			}),
 			transformResponse: (response: any) => {
 				const rawData =
@@ -660,7 +565,12 @@ export const inventoryApi = baseApi.injectEndpoints({
 		}),
 		getInventoryHealth: builder.query<
 			PaginatedResponse<any>,
-			{ warehouseId?: string; pageNumber?: number; pageSize?: number; searchTerm?: string } | void
+			{
+				warehouseId?: string;
+				pageNumber?: number;
+				pageSize?: number;
+				searchTerm?: string;
+			} | void
 		>({
 			query: (params) => {
 				const warehouseId =

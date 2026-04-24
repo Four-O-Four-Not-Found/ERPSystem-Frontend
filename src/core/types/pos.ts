@@ -49,6 +49,7 @@ export interface Order {
 	tax_amount: number;
 	delivery_fee: number;
 	total_amount: number;
+	status?: "completed" | "voided" | "refunded" | "exchange";
 	is_void: boolean;
 	order_items: OrderItem[];
 	delivery_information?: DeliveryInformation;

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 
 interface Spark {
-	id: number;
+	id: string | number;
 	x: number;
 	y: number;
 	angle: number;
@@ -27,8 +27,9 @@ export function HammerNailLoading({ isComplete, onFinished }: HammerNailLoadingP
 			
 			// Generate sparks at the current impact point
 			// We use prev here because that's where the nail was when hit
+			const impactId = Math.random().toString(36).substring(2, 9);
 			const newSparks: Spark[] = Array.from({ length: 6 }).map((_, i) => ({
-				id: Date.now() + i,
+				id: `${impactId}-${i}` as any, // Cast to any to satisfy Spark interface id: number if needed, or change interface
 				x: 50,
 				y: 60 - prev,
 				angle: (i * 60) + (Math.random() * 30),

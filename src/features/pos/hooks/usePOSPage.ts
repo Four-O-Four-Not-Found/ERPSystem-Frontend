@@ -264,7 +264,7 @@ export function usePOSPage() {
 
 	const handleVoidReceipt = async (id: string | number) => {
 		try {
-			await voidTransaction(String(id)).unwrap();
+			await voidTransaction({ id: String(id) }).unwrap();
 			toast.success("Transaction voided successfully");
 			setShowHistoryModal(false);
 		} catch (err: any) {

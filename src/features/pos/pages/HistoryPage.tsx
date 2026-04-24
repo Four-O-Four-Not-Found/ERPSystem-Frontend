@@ -14,12 +14,15 @@ import {
 import { History } from "../components/History";
 import { usePOSPageV3 } from "../hooks/usePOSPageV3";
 import { useAuth } from "../../../app/auth";
+import { useGetProductsQuery } from "../../inventory/api/inventoryApi";
 import { useNavigate } from "react-router";
 import { cn } from "../../../app/components/ui/utils";
 import { toast } from "sonner";
 import { exportService } from "../../../core/services/exportService";
 import { useExportWithSigner } from "../../../core/hooks/useExportWithSigner";
 import ExportSignerModal from "../../../core/components/ExportSignerModal";
+import { useCreateTransactionMutation } from "../api/posApi";
+import { useGetInventoryHealthQuery } from "../../inventory/api/inventoryApi";
 
 export default function HistoryPage() {
 	const navigate = useNavigate();
@@ -33,7 +36,20 @@ export default function HistoryPage() {
 		loading,
 		pagination,
 	} = usePOSPageV3();
-	const { isSignerModalOpen, setIsSignerModalOpen, startExport, confirmSigner } = useExportWithSigner();
+
+	const { data: productsData } = useGetProductsQuery({
+		pageNumber: 1,
+		pageSize: 1000,
+	});
+	const products = productsData?.data || [];
+	const {
+		isSignerModalOpen,
+		setIsSignerModalOpen,
+		startExport,
+		confirmSigner,
+	} = useExportWithSigner();
+	const [createTransaction] = useCreateTransactionMutation();
+	const { data: inventoryHealth } = useGetInventoryHealthQuery();
 	const [isExiting, setIsExiting] = useState(false);
 
 	const [activeTab, setActiveTab] = useState<"overview" | "transactions">(
@@ -99,6 +115,7 @@ export default function HistoryPage() {
 			...receipt,
 			original_total: receipt.total_amount,
 			items: (receipt.order_items || []).map((item: any) => ({
+				inventory_id: item.inventory_id,
 				product_id: item.product_id,
 				product_name:
 					item.product_name || item.product?.product_name || "Unknown Product",
@@ -399,9 +416,168 @@ export default function HistoryPage() {
 							}
 							insertQuery={insertQuery}
 							onInsertQueryChange={setInsertQuery}
-							filteredInsertItems={[]} // Would need product lookup
-							onInsertItem={() => {}}
-							onVoid={() => handleVoidReceipt(editData.id)}
+							filteredInsertItems={
+								insertQuery
+									? products.filter((p: any) => {
+											const matches =
+												p.product_name
+													.toLowerCase()
+													.includes(insertQuery.toLowerCase()) ||
+												p.product_id
+													.toLowerCase()
+													.includes(insertQuery.toLowerCase());
+
+											if (!matches || !editData) return false;
+
+											// Check if product is in the current warehouse with stock > 0
+											const warehouseId =
+												editData.fulfillment_warehouse_id || "1";
+											const healthRows = inventoryHealth?.data || [];
+											const stock = healthRows.find(
+												(inv: any) =>
+													String(inv.product_id) === String(p.product_id) &&
+													String(inv.warehouse_id) === String(warehouseId),
+											);
+
+											return stock && stock.quantity > 0;
+										})
+									: []
+							}
+							onInsertItem={(product) => {
+								if (!editData) return;
+
+								// Resolve inventory_id for the product in the transaction's warehouse
+								const warehouseId = editData.fulfillment_warehouse_id || "1";
+								const healthRows = inventoryHealth?.data || [];
+								const inventoryRecord = healthRows.find(
+									(inv: any) =>
+										String(inv.product_id) === String(product.product_id) &&
+										String(inv.warehouse_id) === String(warehouseId),
+								);
+
+								if (!inventoryRecord) {
+									toast.error(
+										`No inventory found for ${product.product_name} in the current warehouse.`,
+									);
+									return;
+								}
+
+								const existing = editData.items.find(
+									(i: any) => i.product_id === product.product_id,
+								);
+								if (existing) {
+									setEditData({
+										...editData,
+										items: editData.items.map((i: any) =>
+											i.product_id === product.product_id
+												? { ...i, quantity: i.quantity + 1 }
+												: i,
+										),
+									});
+								} else {
+									setEditData({
+										...editData,
+										items: [
+											...editData.items,
+											{
+												inventory_id: inventoryRecord.inventory_id,
+												product_id: product.product_id,
+												product_name: product.product_name,
+												price: product.selling_price || product.price || 0,
+												quantity: 1,
+											},
+										],
+									});
+								}
+								setShowInsertSearch(false);
+								setInsertQuery("");
+							}}
+							onVoid={async () => {
+								if (!editData) return;
+
+								// 7-day policy check
+								const txDate = new Date(
+									editData.created_at || editData.date_time,
+								);
+								const now = new Date();
+								const diffDays = Math.ceil(
+									Math.abs(now.getTime() - txDate.getTime()) /
+										(1000 * 60 * 60 * 24),
+								);
+
+								if (diffDays > 7) {
+									toast.error(
+										"Transaction exceeds 7-day refund/exchange policy.",
+									);
+									return;
+								}
+
+								try {
+									const subtotal = editData.items.reduce(
+										(sum: number, i: any) => sum + i.price * i.quantity,
+										0,
+									);
+									const tax = Math.round(subtotal * (taxPercentage / 100));
+									const total = subtotal + tax + (editData.delivery_fee || 0);
+									const hasChanges = editData.original_total !== total;
+									const isRefund = editData.items.length === 0;
+
+									// 1. Close Modal first to prevent UI overlap
+									const transactionId = editData.id;
+									const warehouseId = editData.fulfillment_warehouse_id;
+									const orderType = editData.order_type;
+									const deliveryFee = editData.delivery_fee;
+									const items = editData.items;
+
+									setEditData(null);
+
+									// 2. Execute Void (Archiving + Replenishment)
+									await handleVoidReceipt(
+										transactionId,
+										hasChanges && !isRefund,
+									);
+
+									// 3. Handle replacement if necessary
+									if (isRefund) {
+										toast.success(
+											`Transaction #${transactionId} Refunded. Items archived and inventory replenished.`,
+										);
+									} else if (hasChanges) {
+										// CREATE a new replacement order for Exchange
+										const newOrderData = {
+											order_type: orderType || "instore",
+											fulfillment_warehouse_id: warehouseId || "1",
+											cashier_id: user?.staff_id || "SYSTEM",
+											subtotal,
+											tax_amount: tax,
+											delivery_fee: deliveryFee || 0,
+											total_amount: total,
+											order_items: items.map((item: any) => ({
+												inventory_id: item.inventory_id,
+												product_id: item.product_id,
+												quantity: item.quantity,
+												unit_price: item.price,
+												total_price: item.price * item.quantity,
+											})),
+										};
+
+										await createTransaction(newOrderData).unwrap();
+										toast.success(
+											`Exchange completed for #${transactionId}. New transaction created.`,
+										);
+									} else {
+										toast.success(
+											`Transaction #${transactionId} has been Voided.`,
+										);
+									}
+								} catch (err: any) {
+									console.error("Void flow failed:", err);
+									toast.error(
+										err.data?.message ||
+											"Failed to complete transaction adjustment.",
+									);
+								}
+							}}
 							onPrint={() => {}}
 							onExport={handleExport} // Current filtered view
 							onImport={() => {}}

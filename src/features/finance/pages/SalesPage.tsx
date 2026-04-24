@@ -61,7 +61,7 @@ export default function SalesPage() {
 			startDate:
 				dateFilterMode === "custom" ? dateFrom || undefined : undefined,
 			endDate: dateFilterMode === "custom" ? dateTo || undefined : undefined,
-			sortBy: "created_at",
+			sortBy: "updated_at",
 			sortOrder: "desc",
 		} as any);
 	const { data: allTransactionsData, isLoading: allTransactionsLoading } =
@@ -102,7 +102,7 @@ export default function SalesPage() {
 			created_at: item.created_at || item.date,
 			updated_at: item.updated_at || "N/A",
 			is_archived: item.is_archived,
-			is_deleted: item.status === "voided",
+			is_deleted: item.status === "voided" || item.status === "refunded",
 		}));
 
 		if (typeFilter !== "all") {
@@ -155,7 +155,7 @@ export default function SalesPage() {
 
 		try {
 			if (!selectedTransactionId) return;
-			await voidTransaction(selectedTransactionId).unwrap();
+			await voidTransaction({ id: selectedTransactionId }).unwrap();
 			toast.success("Transaction voided and items restocked.");
 			setIsVoiding(false);
 			setVoidReason("");
@@ -247,7 +247,13 @@ export default function SalesPage() {
 							accessorKey: "status",
 							cell: ({ row }: any) => (
 								<Badge
-									variant={row.status === "voided" ? "secondary" : "success"}
+									variant={
+										row.status === "voided"
+											? "secondary"
+											: row.status === "refunded"
+												? "warning"
+												: "success"
+									}
 									className="text-[8px] uppercase tracking-widest font-black"
 								>
 									{row.status}

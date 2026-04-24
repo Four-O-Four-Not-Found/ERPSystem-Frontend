@@ -434,7 +434,12 @@ export const financeApi = baseApi.injectEndpoints({
 
 					// Backend Enums: Completed = 0, Voided = 1
 					const statusValue = Number(transaction.status);
-					const statusLabel = statusValue === 1 ? "voided" : "completed";
+					const statusLabel =
+						statusValue === 1
+							? "voided"
+							: statusValue === 2
+								? "refunded"
+								: "completed";
 
 					return {
 						id: String(transaction.id || transaction.Id || ""),

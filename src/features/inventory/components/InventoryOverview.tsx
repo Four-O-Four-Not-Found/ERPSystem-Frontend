@@ -1,5 +1,5 @@
-import { useMemo } from "react";
-import { Box, TrendingUp, Warehouse as WarehouseIcon } from "lucide-react";
+import { Box, TrendingUp, Warehouse as WarehouseIcon, Plus } from "lucide-react";
+import * as B from "../../../core/styles/BaseComponents.styles";
 import { Button } from "../../../core/styles/Controls.styles";
 import {
 	StatCard,
@@ -86,9 +86,13 @@ export default function InventoryOverview({
 				subtitle="Stock value and item counts by warehouse"
 				actions={
 					isAdmin && (
-						<Button variant="primary" onClick={onOpenAddWarehouse} size="sm">
-							Add Warehouse
-						</Button>
+						<B.IconButton 
+							onClick={onOpenAddWarehouse} 
+							title="Add Warehouse"
+							className="bg-primary text-white hover:bg-primary/90 rounded-xl"
+						>
+							<Plus size={20} />
+						</B.IconButton>
 					)
 				}
 			/>

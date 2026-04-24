@@ -386,12 +386,10 @@ export function usePOSPageV3() {
 		}
 	};
 
-	const handleVoidReceipt = async (id: string | number) => {
+	const handleVoidReceipt = async (id: string | number, isExchange: boolean = false) => {
 		try {
-			await voidTransaction(String(id)).unwrap();
-			toast.success("Transaction voided successfully");
+			await voidTransaction({ id: String(id), isExchange }).unwrap();
 		} catch (err: any) {
-			toast.error(err.data?.message || "Failed to void transaction");
 			throw err;
 		}
 	};

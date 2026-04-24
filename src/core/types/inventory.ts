@@ -61,6 +61,7 @@ export interface ProductView extends Product {
 export interface InventoryHistoryEntry {
 	transaction_id: string;
 	product_id: string;
+	inventory_id?: string;
 	warehouse_id: string;
 	transaction_type: string; // sale, restock, void_return, manual_adjustment, transfer_out, transfer_in
 	quantity_change: number;
