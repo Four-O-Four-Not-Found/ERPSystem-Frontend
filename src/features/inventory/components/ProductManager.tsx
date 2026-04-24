@@ -46,13 +46,7 @@ export default function ProductManager({
 	onPageSizeChange,
 	totalPages,
 }: ProductManagerProps) {
-	const filteredProducts = products.filter((p) => {
-		const matchesSearch = p.product_name
-			?.toLowerCase()
-			.includes(searchQuery.toLowerCase());
-		const matchesStatus = statusFilter === "all" || p.status === statusFilter;
-		return matchesSearch && matchesStatus;
-	});
+	const filteredProducts = products;
 
 	return (
 		<div className="flex h-full min-h-0 flex-col gap-6">

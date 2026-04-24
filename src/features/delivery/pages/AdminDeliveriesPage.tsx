@@ -51,7 +51,7 @@ export default function AdminDeliveriesPage() {
 	const [selectedDelivery, setSelectedDelivery] =
 		useState<DeliveryTicket | null>(null);
 	const { data: deliveriesRaw, isLoading: deliveriesLoading } =
-		useGetAllDeliveriesQuery();
+		useGetAllDeliveriesQuery({ searchTerm: searchQuery });
 	const { data: suppliersData } = useGetSuppliersQuery({
 		pageNumber: 1,
 		pageSize: 100,
@@ -60,16 +60,7 @@ export default function AdminDeliveriesPage() {
 	const mapRef = useRef<L.Map | null>(null);
 	const mapContainerRef = useRef<HTMLDivElement>(null);
 
-	const activeDeliveries = useMemo(() => {
-		const raw = deliveriesRaw || [];
-		if (!searchQuery) return raw;
-		return raw.filter(
-			(d: any) =>
-				d.recipient.toLowerCase().includes(searchQuery.toLowerCase()) ||
-				d.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
-				d.delivery_info_id.toString().includes(searchQuery),
-		);
-	}, [deliveriesRaw, searchQuery]);
+	const activeDeliveries = deliveriesRaw || [];
 
 	// Dynamic Hotspot Aggregator - Refined
 	const hotspots = useMemo(() => {

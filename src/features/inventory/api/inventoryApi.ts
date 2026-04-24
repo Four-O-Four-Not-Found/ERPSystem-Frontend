@@ -32,6 +32,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 				endDate,
 				sortBy,
 				sortOrder,
+				searchTerm,
 			}: any) => ({
 				url: "products",
 				params: {
@@ -44,6 +45,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 					endDate,
 					sortBy,
 					sortOrder,
+					searchTerm,
 				},
 			}),
 			transformResponse: (response: any) =>
@@ -337,6 +339,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 					sortOrder: params.sortOrder,
 					startDate: params.startDate,
 					endDate: params.endDate,
+					searchTerm: params.searchTerm,
 				},
 			}),
 			transformResponse: (response: any) =>
@@ -571,8 +574,15 @@ export const inventoryApi = baseApi.injectEndpoints({
 			}),
 			invalidatesTags: ["Inventory"],
 		}),
-		getWarehouses: builder.query<Warehouse[], void>({
-			query: () => "warehouses",
+		getWarehouses: builder.query<Warehouse[], PaginationParams | void>({
+			query: (params) => ({
+				url: "warehouses",
+				params: params ? {
+					page_number: params.pageNumber,
+					page_size: params.pageSize,
+					searchTerm: params.searchTerm
+				} : undefined
+			}),
 			transformResponse: (response: any) => {
 				const rawData =
 					response?.data ?? (Array.isArray(response) ? response : []);
@@ -650,7 +660,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 		}),
 		getInventoryHealth: builder.query<
 			PaginatedResponse<any>,
-			{ warehouseId?: string; pageNumber?: number; pageSize?: number } | void
+			{ warehouseId?: string; pageNumber?: number; pageSize?: number; searchTerm?: string } | void
 		>({
 			query: (params) => {
 				const warehouseId =
@@ -665,6 +675,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 					params: {
 						page_number: pageNumber,
 						page_size: pageSize,
+						searchTerm: (params as any)?.searchTerm,
 					},
 				};
 			},

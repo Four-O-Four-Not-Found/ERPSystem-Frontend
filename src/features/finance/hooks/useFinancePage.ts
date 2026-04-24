@@ -15,6 +15,7 @@ import {
 interface FinancePageOptions {
 	page?: number;
 	pageSize?: number;
+	searchTerm?: string;
 	overviewFilter?: {
 		startDate?: string;
 		endDate?: string;
@@ -24,12 +25,17 @@ interface FinancePageOptions {
 export function useFinancePage(options: FinancePageOptions = {}) {
 	const page = options.page ?? 1;
 	const pageSize = options.pageSize ?? 20;
+	const searchTerm = options.searchTerm;
 	const overviewFilter = options.overviewFilter;
 
 	const { data: overviewSnapshot, isLoading: overviewLoading } =
 		useGetFinanceOverviewSnapshotQuery(overviewFilter);
 	const { data: transactionsData, isLoading: transactionsLoading } =
-		useGetTransactionsQuery({ pageNumber: page, pageSize: pageSize });
+		useGetTransactionsQuery({ 
+			pageNumber: page, 
+			pageSize: pageSize,
+			searchQuery: searchTerm 
+		});
 	const { data: expensesData, isLoading: expensesLoading } =
 		useGetExpensesQuery();
 	const { data: accountsPayableData, isLoading: apLoading } =

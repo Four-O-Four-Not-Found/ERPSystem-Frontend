@@ -21,9 +21,13 @@ import * as B from "../../../core/styles/BaseComponents.styles";
 export default function DeliveryHistoryPage() {
 	const { user } = useAuth();
 	const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+	const [searchQuery, setSearchQuery] = useState("");
 
 	const { data: rawDeliveries, isLoading: historyLoading } =
-		useGetAllDeliveriesQuery({ driver: user?.staff_id || "" });
+		useGetAllDeliveriesQuery({ 
+			driver: user?.staff_id || "",
+			searchTerm: searchQuery 
+		});
 	const { data: productsData } = useGetProductsQuery({
 		pageNumber: 1,
 		pageSize: 500,
@@ -143,13 +147,21 @@ export default function DeliveryHistoryPage() {
 									<Download size={14} />
 									Export PDF
 								</B.Button>
-								<div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-black/5 text-black">
-									<ReceiptText size={20} />
-								</div>
 							</div>
 						</div>
 
-						<div className="mt-4 space-y-2.5">
+						<div className="mt-6 space-y-4">
+							<div className="relative">
+								<input
+									type="text"
+									placeholder="Search history (Recipient, ID, Location)..."
+									value={searchQuery}
+									onChange={(e) => setSearchQuery(e.target.value)}
+									className="w-full h-11 px-4 rounded-xl border border-black/8 bg-[#fcfcfc] text-[11px] font-black uppercase tracking-widest text-slate-600 outline-none focus:border-black transition-all"
+								/>
+							</div>
+
+							<div className="space-y-2.5">
 							{historyLoading && (
 								<div className="rounded-xl bg-[#f4f4f4] px-4 py-4 text-center text-sm font-medium text-slate-500">
 									Loading delivery history...
@@ -218,8 +230,9 @@ export default function DeliveryHistoryPage() {
 							})}
 						</div>
 					</div>
+				</div>
 
-					<div className="rounded-xl border border-black/8 bg-white p-4 shadow-[0_16px_45px_rgba(15,23,42,0.06)] sm:p-4">
+				<div className="rounded-xl border border-black/8 bg-white p-4 shadow-[0_16px_45px_rgba(15,23,42,0.06)] sm:p-4">
 						{selectedDelivery ? (
 							<div className="space-y-5">
 								<div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">

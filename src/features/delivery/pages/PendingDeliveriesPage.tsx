@@ -116,7 +116,7 @@ export default function PendingDeliveriesPage() {
 	const { user } = useAuth();
 	const [activeTab, setActiveTab] = useState<DriverTab>("today");
 
-	const { data: deliveriesRaw = [], isLoading } = useGetAllDeliveriesQuery();
+	const { data: deliveriesRaw = [], isLoading } = useGetAllDeliveriesQuery({});
 
 	const [submitProof, { isLoading: isSubmittingProof }] =
 		useSubmitDeliveryProofMutation();

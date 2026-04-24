@@ -6,7 +6,12 @@ import { toast } from "sonner";
 import { sanitizeObject } from "../../../core/utils/sanitization";
 
 export function useSuppliersPage() {
-    const { data: suppliersData, isLoading: suppliersLoading } = useGetSuppliersQuery({ pageNumber: 1, pageSize: 50 });
+    const [searchQuery, setSearchQuery] = useState("");
+    const { data: suppliersData, isLoading: suppliersLoading } = useGetSuppliersQuery({ 
+        pageNumber: 1, 
+        pageSize: 50,
+        searchTerm: searchQuery 
+    });
     const { data: productsData } = useGetProductsQuery({ pageNumber: 1, pageSize: 200 });
     const { data: allPOsResponse, isLoading: posLoading } = useGetPurchaseOrdersQuery({ pageNumber: 1, pageSize: 200 });
     const { data: restockRequestsResponse } = useGetRestockRequestsQuery({ pageNumber: 1, pageSize: 200 });
@@ -81,7 +86,6 @@ export function useSuppliersPage() {
     }, [suppliers, purchaseOrdersData, restockRequestsResponse]);
 
     const [selectedSupplierId, setSelectedSupplierId] = useState<string | null>(null);
-    const [searchQuery, setSearchQuery] = useState("");
 
     const [createSupplier] = useCreateSupplierMutation();
     const [updateSupplier] = useUpdateSupplierMutation();
@@ -144,13 +148,7 @@ export function useSuppliersPage() {
         }
     }, [suppliers, selectedSupplierId]);
 
-    const filteredSuppliers = useMemo(() => {
-        return suppliers.filter((s: Supplier) => {
-            const name = (s.supplier_name || "").toLowerCase();
-            const search = (searchQuery || "").toLowerCase();
-            return name.includes(search) || String(s.supplier_id).includes(search);
-        });
-    }, [searchQuery, suppliers]);
+    const filteredSuppliers = suppliers;
 
     const selectedSupplier = useMemo(() => 
         suppliers.find((s: Supplier) => String(s.supplier_id) === String(selectedSupplierId)) ?? null

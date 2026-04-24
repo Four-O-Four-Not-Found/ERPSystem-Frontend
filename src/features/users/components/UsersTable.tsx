@@ -29,8 +29,9 @@ export default function UsersTable({
 	pageSize,
 	onPageSizeChange,
 	totalPages,
+	searchTerm,
+	onSearchChange,
 }: UsersTableProps & { onAdd: () => void; onImport: () => void }) {
-	const [searchTerm, setSearchTerm] = useState("");
 	const [roleFilter, setRoleFilter] = useState("all");
 
 	const processedUsers = useMemo(() => {
@@ -109,7 +110,7 @@ export default function UsersTable({
 			columns={columns}
 			isLoading={isLoading}
 			searchQuery={searchTerm}
-			onSearchChange={setSearchTerm}
+			onSearchChange={onSearchChange}
 			searchPlaceholder="Search..."
 			onRowClick={onSelect}
 			currentPage={currentPage}
@@ -138,7 +139,7 @@ export default function UsersTable({
 						variant="secondary"
 						size="sm"
 						onClick={() => {
-							setSearchTerm("");
+							onSearchChange?.("");
 							setRoleFilter("all");
 						}}
 						className="h-9 w-9 p-0"

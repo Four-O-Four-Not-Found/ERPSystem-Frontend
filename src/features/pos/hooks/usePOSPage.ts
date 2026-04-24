@@ -39,10 +39,14 @@ export function usePOSPage() {
 		orderType: "",
 		pageNumber: 1,
 		pageSize: 100,
+		searchTerm: "",
 	});
 
 	const { data: historyData, isLoading: historyLoading } =
-		useGetTransactionHistoryQuery(filters);
+		useGetTransactionHistoryQuery({
+			...filters,
+			searchQuery: filters.searchTerm
+		});
 	const { cart, loading: posLoading } = useAppSelector((state) => state.pos);
 	const { taxConfiguration } = useAppSelector((state) => state.finance);
 

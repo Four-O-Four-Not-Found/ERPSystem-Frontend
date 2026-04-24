@@ -121,6 +121,7 @@ export function useInventoryPage() {
 			includeArchived: showArchived,
 			startDate: startDate || undefined,
 			endDate: endDate || undefined,
+			searchTerm: searchQuery,
 		} as any);
 
 	const { data: catalogData } = useGetProductsQuery({
@@ -135,6 +136,7 @@ export function useInventoryPage() {
 			warehouseId: warehouseQueryId,
 			startDate: startDate || undefined,
 			endDate: endDate || undefined,
+			searchTerm: searchQuery,
 		} as any);
 
 	const { data: restockData, isLoading: restockLoading } =
@@ -146,6 +148,7 @@ export function useInventoryPage() {
 			sortOrder: restockSort.sortDirection,
 			startDate: startDate || undefined,
 			endDate: endDate || undefined,
+			searchTerm: searchQuery,
 		} as any);
 	const { data: warehousesData, isLoading: warehousesLoading } =
 		useGetWarehousesQuery();
@@ -153,6 +156,7 @@ export function useInventoryPage() {
 		warehouseId: warehouseQueryId || undefined,
 		pageNumber: healthPage,
 		pageSize: healthPageSize,
+		searchTerm: searchQuery,
 	});
 	const { data: valuationsData } = useGetWarehouseValuationsQuery(
 		warehouseQueryId || undefined,
@@ -203,9 +207,6 @@ export function useInventoryPage() {
 	const filteredProducts = useMemo((): ProductView[] => {
 		return products
 			.filter((product) => {
-				const matchesSearch = product.product_name
-					.toLowerCase()
-					.includes(searchQuery.toLowerCase());
 				const matchesWarehouse =
 					!selectedWarehouseId ||
 					selectedWarehouseId === "00000000-0000-0000-0000-000000000000" ||
@@ -214,7 +215,7 @@ export function useInventoryPage() {
 				const matchesStatus =
 					statusFilter === "all" || product.status === statusFilter;
 
-				return matchesSearch && matchesWarehouse && matchesStatus;
+				return matchesWarehouse && matchesStatus;
 			})
 			.map((product) => {
 				const stocks = Number(product.inventory?.quantity ?? 0);
@@ -379,23 +380,12 @@ export function useInventoryPage() {
 
 	const filteredInventoryRows = useMemo(() => {
 		return inventoryRows.filter((row) => {
-			const matchesSearch =
-				!searchQuery ||
-				String(row.product_name || "")
-					.toLowerCase()
-					.includes(searchQuery.toLowerCase()) ||
-				String(row.product_id || "")
-					.toLowerCase()
-					.includes(searchQuery.toLowerCase()) ||
-				String(row.inventory_id || "")
-					.toLowerCase()
-					.includes(searchQuery.toLowerCase());
 			const matchesStatus =
 				statusFilter === "all" || row.stock_status === statusFilter;
 
-			return matchesSearch && matchesStatus;
+			return matchesStatus;
 		});
-	}, [inventoryRows, searchQuery, statusFilter]);
+	}, [inventoryRows, statusFilter]);
 
 	const handleSaveProduct = async () => {
 		// 1. Sanitize the form data

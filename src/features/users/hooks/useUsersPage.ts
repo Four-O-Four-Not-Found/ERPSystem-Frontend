@@ -12,10 +12,12 @@ import { useCreateStaffWithEmail } from "./useCreateStaffWithEmail";
 export function useUsersPage() {
 	const [pageNumber, setPageNumber] = useState(1);
 	const [pageSize, setPageSize] = useState(10);
+	const [searchTerm, setSearchTerm] = useState("");
 
 	const { data: pagedStaff, isLoading } = useGetStaffQuery({
 		pageNumber,
 		pageSize,
+		searchTerm,
 	});
 	const { data: dashboardStats } = useGetDashboardStatsQuery();
 	const {
@@ -246,5 +248,7 @@ export function useUsersPage() {
 		pageSize,
 		setPageSize,
 		totalPages: pagedStaff?.total_pages || 1,
+		searchTerm,
+		setSearchTerm,
 	};
 }

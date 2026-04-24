@@ -55,7 +55,11 @@ export default function ExpensesPage({
 
 	// -- DATA --
 	const { expenses: expenseTransactions, loading: financeLoading } =
-		useFinancePage({ page: ledgerPage, pageSize: ledgerSize });
+		useFinancePage({ 
+			page: ledgerPage, 
+			pageSize: ledgerSize,
+			searchTerm: searchQuery 
+		});
 
 	const { purchaseOrders } = useSuppliersPage();
 	const [updatePOStatus] = useUpdatePurchaseOrderStatusMutation();
@@ -65,38 +69,7 @@ export default function ExpensesPage({
 			(po) => po.po_id === selectedPOId || po.id === selectedPOId,
 		) || null;
 
-	const filteredExpenseTransactions = expenseTransactions.filter((expense) => {
-		const normalizedQuery = searchQuery.toLowerCase();
-		const expenseDate = new Date(expense.date || expense.created_at || "");
-		const matchesSearch =
-			String(expense.id || "")
-				.toLowerCase()
-				.includes(normalizedQuery) ||
-			String(expense.description || "")
-				.toLowerCase()
-				.includes(normalizedQuery) ||
-			String(expense.type || "")
-				.toLowerCase()
-				.includes(normalizedQuery) ||
-			String(expense.status || "")
-				.toLowerCase()
-				.includes(normalizedQuery);
-
-		if (dateFilterMode === "all") {
-			return matchesSearch;
-		}
-
-		if (Number.isNaN(expenseDate.getTime())) {
-			return false;
-		}
-
-		const matchesDateFrom =
-			!dateFrom || expenseDate >= new Date(`${dateFrom}T00:00:00`);
-		const matchesDateTo =
-			!dateTo || expenseDate <= new Date(`${dateTo}T23:59:59.999`);
-
-		return matchesSearch && matchesDateFrom && matchesDateTo;
-	});
+	const filteredExpenseTransactions = expenseTransactions;
 
 	useEffect(() => {
 		setLedgerPage(1);

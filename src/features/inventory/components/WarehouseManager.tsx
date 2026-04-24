@@ -229,6 +229,8 @@ export default function WarehouseManager({
 								type="text"
 								placeholder="Filter warehouses..."
 								className="w-full h-10 pl-9 pr-4 rounded-xl border border-border bg-background/50 text-[11px] font-bold outline-none focus:border-primary"
+								value={searchQuery}
+								onChange={(e) => setSearchQuery(e.target.value)}
 							/>
 						</div>
 					)}

@@ -10,4 +10,6 @@ export interface UsersTableProps {
   pageSize?: number;
   onPageSizeChange?: (size: number) => void;
   totalPages?: number;
+  searchTerm?: string;
+  onSearchChange?: (val: string) => void;
 }

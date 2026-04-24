@@ -6,11 +6,12 @@ import { Staff } from "../../../core/types/auth";
 export const staffApi = baseApi.injectEndpoints({
 	endpoints: (builder) => ({
 		getStaff: builder.query<PaginatedResponse<Staff>, PaginationParams>({
-			query: ({ pageNumber, pageSize }: PaginationParams) => ({
+			query: ({ pageNumber, pageSize, searchTerm }: PaginationParams) => ({
 				url: "users",
 				params: {
 					page_number: pageNumber,
 					page_size: pageSize,
+					searchTerm,
 				},
 			}),
 			transformResponse: normalizePaginatedResponse<Staff>,

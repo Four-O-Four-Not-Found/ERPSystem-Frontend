@@ -1,6 +1,7 @@
 export interface PaginationParams {
   pageNumber: number;
   pageSize: number;
+  searchTerm?: string;
 }
 
 export interface PaginatedResponse<T> {

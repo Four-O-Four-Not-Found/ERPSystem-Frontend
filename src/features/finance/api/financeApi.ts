@@ -608,6 +608,7 @@ export const financeApi = baseApi.injectEndpoints({
 					? {
 							page_number: params.pageNumber,
 							page_size: params.pageSize,
+							searchTerm: params.searchTerm,
 						}
 					: undefined,
 			}),
@@ -628,8 +629,13 @@ export const financeApi = baseApi.injectEndpoints({
 				}),
 			providesTags: ["Finance"],
 		}),
-		getExpenseRequests: builder.query<ExpenseRequest[], void>({
-			query: () => "expenserequests",
+		getExpenseRequests: builder.query<ExpenseRequest[], PaginationParams | void>({
+			query: (params) => ({
+				url: "expenserequests",
+				params: params ? {
+					searchTerm: params.searchTerm
+				} : undefined
+			}),
 			providesTags: ["Finance"],
 		}),
 		createExpenseRequest: builder.mutation<any, Partial<ExpenseRequest>>({

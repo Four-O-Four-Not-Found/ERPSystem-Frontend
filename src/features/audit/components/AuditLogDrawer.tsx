@@ -49,7 +49,15 @@ export default function AuditLogDrawer({ log, onClose }: AuditLogDrawerProps) {
 	};
 
 	const handleExportCSV = () => {
-		const headers = ["log_id", "tableName", "action", "user", "timestamp", "created_at", "is_archived"];
+		const headers = [
+			"log_id",
+			"tableName",
+			"action",
+			"user",
+			"timestamp",
+			"created_at",
+			"is_archived",
+		];
 		const values = [
 			log.log_id,
 			log.tableName,
@@ -135,11 +143,11 @@ export default function AuditLogDrawer({ log, onClose }: AuditLogDrawerProps) {
 						<div className="flex items-center gap-2 mb-2">
 							<User size={12} className="text-slate-400" />
 							<span className="text-cq-2xs font-black text-slate-400 uppercase tracking-widest">
-								UserId
+								User
 							</span>
 						</div>
 						<span className="text-cq-xs font-bold text-slate-900 uppercase">
-							{log.username || log.userId || "system"}
+							{log.username || "System"}
 						</span>
 					</div>
 					<div className="p-3 bg-slate-50 border border-slate-100 rounded-xl">
@@ -182,32 +190,64 @@ export default function AuditLogDrawer({ log, onClose }: AuditLogDrawerProps) {
 						<span className="text-cq-2xs font-black text-slate-400 uppercase tracking-widest">
 							Archival Status
 						</span>
-						<span className={`text-cq-xs font-black uppercase ${log.is_archived ? 'text-rose-600' : 'text-emerald-600'}`}>
+						<span
+							className={`text-cq-xs font-black uppercase ${log.is_archived ? "text-rose-600" : "text-emerald-600"}`}
+						>
 							{log.is_archived ? "Archived / Hidden" : "Active / Visible"}
 						</span>
 					</div>
-					<B.Badge variant={log.is_archived ? "danger" : "success"} className="h-6">
+					<B.Badge
+						variant={log.is_archived ? "danger" : "success"}
+						className="h-6"
+					>
 						{log.is_archived ? "ARCHIVED" : "LIVE"}
 					</B.Badge>
 				</div>
 
-				{/* Data Diffs */}
 				<div className="space-y-4">
 					<div className="flex items-center justify-between">
 						<h4 className="text-cq-xs font-black uppercase tracking-widest text-slate-400">
-							ModifiedData (parsed)
+							Payload Summary
 						</h4>
 					</div>
 
-					<div className="space-y-4">
-						<div className="relative">
-							<span className="absolute -top-2 left-4 px-2 bg-white text-cq-2xs font-black text-emerald-500 uppercase tracking-widest">
-								State Payload
-							</span>
-							<pre className="p-3 bg-slate-50 border border-slate-100 rounded-xl text-cq-xs text-slate-900 font-bold overflow-auto max-h-[300px] custom-scrollbar">
-								{JSON.stringify(parsedData, null, 2)}
+					<div className="bg-slate-50 border border-slate-100 rounded-2xl overflow-hidden shadow-sm">
+						{typeof parsedData === "object" && parsedData !== null ? (
+							<div className="divide-y divide-slate-100">
+								{Object.entries(parsedData)
+									.filter(
+										([key]) =>
+											!["id", "Id", "ID", "log_id", "LogId"].includes(key),
+									)
+									.map(([key, value]) => (
+										<div
+											key={key}
+											className="flex flex-col p-4 hover:bg-white transition-colors group"
+										>
+											<span className="text-[9px] font-black uppercase tracking-[0.15em] text-slate-400 group-hover:text-primary transition-colors mb-1.5">
+												{key.replace(/([A-Z])/g, " $1").trim()}
+											</span>
+											<span className="text-xs font-bold text-slate-900 break-words">
+												{value === null || value === undefined
+													? "N/A"
+													: typeof value === "boolean"
+														? value
+															? "TRUE"
+															: "FALSE"
+														: typeof value === "string" &&
+															  value.includes("T") &&
+															  !isNaN(Date.parse(value))
+															? new Date(value).toLocaleString()
+															: String(value)}
+											</span>
+										</div>
+									))}
+							</div>
+						) : (
+							<pre className="p-4 text-cq-xs text-slate-900 font-bold overflow-auto max-h-[300px] custom-scrollbar">
+								{String(parsedData)}
 							</pre>
-						</div>
+						)}
 					</div>
 				</div>
 			</div>

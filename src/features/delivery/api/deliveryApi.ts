@@ -1,3 +1,4 @@
+import { PaginationParams } from "@/core/api/types";
 import { baseApi } from "../../../core/api/baseApi";
 import { normalizePaginatedResponse } from "../../../core/api/pagination";
 import { Order } from "../../../core/types/pos";
@@ -46,10 +47,18 @@ export interface DeliveryTicket {
 
 export const deliveryApi = baseApi.injectEndpoints({
 	endpoints: (builder) => ({
-		getActiveDeliveries: builder.query<DeliveryTicket[], void>({
-			query: () => ({
+		getActiveDeliveries: builder.query<
+			DeliveryTicket[],
+			Partial<PaginationParams> | void
+		>({
+			query: (params) => ({
 				url: "deliveries",
-				params: { page_number: 1, page_size: 100, status: "pending" },
+				params: {
+					page_number: params?.pageNumber ?? 1,
+					page_size: params?.pageSize ?? 100,
+					status: "pending",
+					searchTerm: params?.searchTerm,
+				},
 			}),
 			transformResponse: (response: any) =>
 				normalizePaginatedResponse(response).data.map((delivery: any) => ({
@@ -96,11 +105,16 @@ export const deliveryApi = baseApi.injectEndpoints({
 		}),
 		getAllDeliveries: builder.query<
 			DeliveryTicket[],
-			{ driver?: string } | void
+			(Partial<PaginationParams> & { driver?: string }) | void
 		>({
 			query: (params) => ({
 				url: "deliveries",
-				params: { page_number: 1, page_size: 100, ...(params || {}) },
+				params: {
+					page_number: params?.pageNumber ?? 1,
+					page_size: params?.pageSize ?? 100,
+					driver: params?.driver,
+					searchTerm: params?.searchTerm,
+				},
 			}),
 			transformResponse: (response: any) =>
 				normalizePaginatedResponse(response).data.map((delivery: any) => ({

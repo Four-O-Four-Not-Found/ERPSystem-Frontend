@@ -14,11 +14,12 @@ export type { Supplier, PurchaseOrder, PurchaseOrderItem, SupplierPerformance };
 export const supplierApi = baseApi.injectEndpoints({
 	endpoints: (builder) => ({
 		getSuppliers: builder.query<PaginatedResponse<Supplier>, PaginationParams>({
-			query: ({ pageNumber, pageSize }: PaginationParams) => ({
+			query: ({ pageNumber, pageSize, searchTerm }: PaginationParams) => ({
 				url: "suppliers",
 				params: {
 					page_number: pageNumber,
 					page_size: pageSize,
+					searchTerm,
 				},
 			}),
 			transformResponse: (response: any) => {
@@ -98,6 +99,7 @@ export const supplierApi = baseApi.injectEndpoints({
 					? {
 							page_number: params.pageNumber,
 							page_size: params.pageSize,
+							searchTerm: params.searchTerm,
 						}
 					: undefined,
 			}),

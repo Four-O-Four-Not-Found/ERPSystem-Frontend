@@ -55,6 +55,8 @@ export default function UserManagementPage(): React.ReactElement {
 		pageSize,
 		setPageSize,
 		totalPages,
+		searchTerm,
+		setSearchTerm,
 	} = useUsersPage();
 
 	const [selectedUser, setSelectedUser] = useState<any>(null);
@@ -259,6 +261,8 @@ export default function UserManagementPage(): React.ReactElement {
 						pageSize={pageSize}
 						onPageSizeChange={setPageSize}
 						totalPages={totalPages}
+						searchTerm={searchTerm}
+						onSearchChange={setSearchTerm}
 					/>
 				</div>
 			),
