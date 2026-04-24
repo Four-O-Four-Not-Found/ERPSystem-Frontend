@@ -7,6 +7,7 @@ export interface Notification {
 	from_user_name?: string;
 	message: string;
 	type: string;
+	link_to?: string;
 	is_read: boolean;
 	created_at: string;
 }
