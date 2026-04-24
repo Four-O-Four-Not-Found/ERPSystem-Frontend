@@ -26,9 +26,6 @@ export default function SupplierDetails({
                 </span>
             </div>
             <h2 className="text-4xl font-black text-slate-900 tracking-tighter leading-none">{supplier.supplier_name}</h2>
-            <div className="flex items-center gap-2 font-mono text-xs font-black text-slate-400 uppercase tracking-widest">
-                UID-{supplier.supplier_id}
-            </div>
           </div>
           <button className="flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-100 text-slate-300 transition-colors hover:bg-blue-50 hover:text-blue-600">
             <ExternalLink size={24} />
