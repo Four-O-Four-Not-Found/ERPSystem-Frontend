@@ -66,6 +66,21 @@ export default function GlobalInventoryHub() {
 		setShowArchived,
 		restockLoading,
 		history: transactions,
+		historyPagination,
+		productPagination,
+		healthPagination,
+		productPage,
+		setProductPage,
+		productPageSize,
+		setProductPageSize,
+		historyPage,
+		setHistoryPage,
+		historyPageSize,
+		setHistoryPageSize,
+		healthPage,
+		setHealthPage,
+		healthPageSize,
+		setHealthPageSize,
 		restockRequests,
 		editingTarget,
 		catalogProducts,
@@ -362,6 +377,16 @@ export default function GlobalInventoryHub() {
 					setStatusFilter={setStatusFilter}
 					showArchived={showArchived}
 					setShowArchived={setShowArchived}
+					historyPage={historyPage}
+					onHistoryPageChange={setHistoryPage}
+					historyPageSize={historyPageSize}
+					onHistoryPageSizeChange={setHistoryPageSize}
+					historyPagination={historyPagination}
+					healthPage={healthPage}
+					onHealthPageChange={setHealthPage}
+					healthPageSize={healthPageSize}
+					onHealthPageSizeChange={setHealthPageSize}
+					healthPagination={healthPagination}
 					openAddProduct={openAddModal}
 					openEditProduct={openEditModal}
 					openRestockModal={openRestockModal}
@@ -406,6 +431,11 @@ export default function GlobalInventoryHub() {
 					setSearchQuery={setSearchQuery}
 					statusFilter={statusFilter}
 					setStatusFilter={setStatusFilter}
+					currentPage={productPage}
+					onPageChange={setProductPage}
+					pageSize={productPageSize}
+					onPageSizeChange={setProductPageSize}
+					totalPages={productPagination.total_pages}
 				/>
 			),
 		},

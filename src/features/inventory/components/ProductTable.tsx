@@ -13,6 +13,11 @@ interface ProductTableProps {
 	onRestoreProduct: (id: string) => void;
 	onSelect: (product: any) => void;
 	loading: boolean;
+	currentPage?: number;
+	onPageChange?: (page: number) => void;
+	pageSize?: number;
+	onPageSizeChange?: (size: number) => void;
+	totalPages?: number;
 }
 
 export default function ProductTable({
@@ -24,6 +29,11 @@ export default function ProductTable({
 	onRestoreProduct,
 	onSelect,
 	loading,
+	currentPage,
+	onPageChange,
+	pageSize,
+	onPageSizeChange,
+	totalPages,
 }: ProductTableProps) {
 	const columns: Column<Product>[] = [
 		{
@@ -142,6 +152,11 @@ export default function ProductTable({
 			searchPlaceholder="Search product registry..."
 			className="border-none shadow-none"
 			rowIdAccessor="product_id"
+			currentPage={currentPage}
+			onPageChange={onPageChange}
+			pageSize={pageSize}
+			onPageSizeChange={onPageSizeChange}
+			totalPages={totalPages}
 		/>
 	);
 }

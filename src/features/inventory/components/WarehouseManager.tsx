@@ -69,6 +69,26 @@ interface WarehouseManagerProps {
 	endDate: string;
 	setEndDate: (s: string) => void;
 	openAddInventory: (warehouseId: string) => void;
+	historyPage?: number;
+	onHistoryPageChange?: (page: number) => void;
+	historyPageSize?: number;
+	onHistoryPageSizeChange?: (size: number) => void;
+	historyPagination?: {
+		page_number: number;
+		total_pages: number;
+		total_records: number;
+		page_size: number;
+	};
+	healthPage?: number;
+	onHealthPageChange?: (page: number) => void;
+	healthPageSize?: number;
+	onHealthPageSizeChange?: (size: number) => void;
+	healthPagination?: {
+		page_number: number;
+		total_pages: number;
+		total_records: number;
+		page_size: number;
+	};
 }
 
 export default function WarehouseManager({
@@ -115,6 +135,16 @@ export default function WarehouseManager({
 	endDate,
 	setEndDate,
 	openAddInventory,
+	historyPage,
+	onHistoryPageChange,
+	historyPageSize,
+	onHistoryPageSizeChange,
+	historyPagination,
+	healthPage,
+	onHealthPageChange,
+	healthPageSize,
+	onHealthPageSizeChange,
+	healthPagination,
 }: WarehouseManagerProps) {
 	const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 	const [warehouseSubTab, setWarehouseSubTab] = useState(initialSubTab);
@@ -409,6 +439,11 @@ export default function WarehouseManager({
 											}
 											onSelect={onSelectProduct}
 											loading={loading}
+											currentPage={healthPage}
+											onPageChange={onHealthPageChange}
+											pageSize={healthPageSize}
+											onPageSizeChange={onHealthPageSizeChange}
+											totalPages={healthPagination?.total_pages}
 										/>
 									</div>
 								</div>
@@ -720,6 +755,11 @@ export default function WarehouseManager({
 									<DataTable
 										data={transactions}
 										isLoading={loading || restockLoading}
+										currentPage={historyPage}
+										onPageChange={onHistoryPageChange}
+										pageSize={historyPageSize}
+										onPageSizeChange={onHistoryPageSizeChange}
+										totalPages={historyPagination?.total_pages}
 										columns={[
 											{
 												header: "Flux ID",

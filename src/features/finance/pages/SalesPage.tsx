@@ -323,10 +323,7 @@ export default function SalesPage() {
 					}
 					// Pagination Props
 					currentPage={salesPage}
-					totalPages={Math.max(
-						1,
-						Math.ceil(filteredTransactions.length / pageSize),
-					)}
+					totalPages={historyData?.total_pages || 1}
 					pageSize={pageSize}
 					onPageChange={setSalesPage}
 					onPageSizeChange={setPageSize}

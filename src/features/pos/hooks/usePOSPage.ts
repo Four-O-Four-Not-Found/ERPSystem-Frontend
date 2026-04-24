@@ -78,7 +78,8 @@ export function usePOSPage() {
 
 	const inventoryMap = useMemo(() => {
 		const map = new Map<string, any[]>();
-		(inventoryRecords || []).forEach((item) => {
+		const healthRows = inventoryRecords?.data || [];
+		healthRows.forEach((item: any) => {
 			const key = String(item.product_id);
 			const current = map.get(key) || [];
 			current.push(item);
@@ -120,7 +121,8 @@ export function usePOSPage() {
 			return undefined;
 		}
 
-		return (inventoryRecords || []).find(
+		const healthRows = inventoryRecords?.data || [];
+		return healthRows.find(
 			(inv: any) =>
 				String(inv.inventory_id || "")
 					.trim()
@@ -410,7 +412,7 @@ export function usePOSPage() {
 		onClearCart: () => dispatch(clearCart()),
 		handleVoidReceipt,
 		transactions:
-			historyData?.data.map((o: any) => ({ ...o, id: o.order_id })) || [],
+			(historyData?.data || []).map((o: any) => ({ ...o, id: o.order_id })),
 		filters,
 		setFilters,
 		loading: inventoryLoading || posLoading || historyLoading,

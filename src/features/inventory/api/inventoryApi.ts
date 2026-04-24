@@ -614,18 +614,31 @@ export const inventoryApi = baseApi.injectEndpoints({
 			}),
 			invalidatesTags: ["Inventory"],
 		}),
-		getInventoryHealth: builder.query<any[], string | void>({
-			query: (warehouseId: string | void) => ({
-				url: warehouseId
-					? `inventories/warehouse/${warehouseId}`
-					: "inventories",
-			}),
-			transformResponse: (response: any) =>
-				(
+		getInventoryHealth: builder.query<
+			PaginatedResponse<any>,
+			{ warehouseId?: string; pageNumber?: number; pageSize?: number } | void
+		>({
+			query: (params) => {
+				const warehouseId = typeof params === "object" ? params?.warehouseId : params;
+				const pageNumber = typeof params === "object" ? params?.pageNumber : 1;
+				const pageSize = typeof params === "object" ? params?.pageSize : 50;
+
+				return {
+					url: warehouseId
+						? `inventories/warehouse/${warehouseId}`
+						: "inventories",
+					params: {
+						page_number: pageNumber,
+						page_size: pageSize,
+					},
+				};
+			},
+			transformResponse: (response: any) => {
+				const rawData =
 					response?.data ??
 					response?.items ??
-					(Array.isArray(response) ? response : [])
-				)
+					(Array.isArray(response) ? response : []);
+				const mappedData = rawData
 					.filter((item: any) => {
 						const id =
 							item.id ??
@@ -696,7 +709,12 @@ export const inventoryApi = baseApi.injectEndpoints({
 										? "low_stock"
 										: "in_stock",
 						};
-					}),
+					});
+				return normalizePaginatedResponse({
+					...response,
+					data: mappedData,
+				});
+			},
 			providesTags: ["Inventory"],
 		}),
 		getWarehouseValuations: builder.query<any[], string | void>({
@@ -772,10 +790,10 @@ export const inventoryApi = baseApi.injectEndpoints({
 				url: "inventories",
 				method: "POST",
 				body: {
-					WarehouseId: body.warehouseId,
-					ProductId: body.productId,
-					Quantity: body.quantity,
-					Capacity: body.capacity,
+					warehouse_id: body.warehouseId,
+					product_id: body.productId,
+					quantity: body.quantity,
+					capacity: body.capacity,
 				},
 			}),
 			invalidatesTags: ["Inventory"],

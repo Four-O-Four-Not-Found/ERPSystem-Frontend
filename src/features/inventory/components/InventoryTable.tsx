@@ -18,6 +18,14 @@ const getStatusLabel = (quantity: number, capacity: number) => {
 	return "In Stock";
 };
 
+interface FullInventoryTableProps extends InventoryTableProps {
+	currentPage?: number;
+	onPageChange?: (page: number) => void;
+	pageSize?: number;
+	onPageSizeChange?: (size: number) => void;
+	totalPages?: number;
+}
+
 export default function InventoryTable({
 	inventoryRows,
 	selectedWarehouseId,
@@ -31,7 +39,12 @@ export default function InventoryTable({
 	onRejectProduct,
 	onSelect,
 	loading,
-}: InventoryTableProps) {
+	currentPage,
+	onPageChange,
+	pageSize,
+	onPageSizeChange,
+	totalPages,
+}: FullInventoryTableProps) {
 	const columns: Column<InventoryTableProps["inventoryRows"][number]>[] = [
 		{
 			header: "Inventory Row",
@@ -201,6 +214,11 @@ export default function InventoryTable({
 			searchPlaceholder="Search inventory rows..."
 			className="border-none shadow-none"
 			rowIdAccessor="inventory_id"
+			currentPage={currentPage}
+			onPageChange={onPageChange}
+			pageSize={pageSize}
+			onPageSizeChange={onPageSizeChange}
+			totalPages={totalPages}
 		/>
 	);
 }

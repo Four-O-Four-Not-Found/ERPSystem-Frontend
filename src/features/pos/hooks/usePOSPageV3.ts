@@ -41,7 +41,7 @@ export function usePOSPageV3() {
 		orderType: "",
 		searchQuery: "",
 		pageNumber: 1,
-		pageSize: 100,
+		pageSize: 20,
 	});
 
 	const [showHistoryModal, setShowHistoryModal] = useState(false);
@@ -83,7 +83,8 @@ export function usePOSPageV3() {
 	const products = productsData?.data || [];
 	const inventoryMap = useMemo(() => {
 		const map = new Map<string, any[]>();
-		(inventoryHealth || []).forEach((item: any) => {
+		const healthRows = inventoryHealth?.data || [];
+		healthRows.forEach((item: any) => {
 			const key = String(item.product_id);
 			const current = map.get(key) || [];
 			current.push(item);
@@ -174,7 +175,8 @@ export function usePOSPageV3() {
 
 	const productStocks = useMemo(() => {
 		const stockMap: Record<string, number> = {};
-		(inventoryHealth || []).forEach((item: any) => {
+		const healthRows = inventoryHealth?.data || [];
+		healthRows.forEach((item: any) => {
 			if (
 				selectedWarehouseId &&
 				String(item.warehouse_id) !== String(selectedWarehouseId)
@@ -216,7 +218,8 @@ export function usePOSPageV3() {
 			return undefined;
 		}
 
-		return (inventoryHealth || []).find(
+		const healthRows = inventoryHealth?.data || [];
+		return healthRows.find(
 			(inv: any) =>
 				String(inv.inventory_id || "")
 					.trim()
@@ -430,7 +433,7 @@ export function usePOSPageV3() {
 		productStocks,
 		loading: inventoryLoading || historyLoading || isCreating || isVoiding,
 		transactions:
-			historyData?.data.map((o: any) => ({ ...o, id: o.order_id })) || [],
+			(historyData?.data || []).map((o: any) => ({ ...o, id: o.order_id })),
 		pagination: {
 			totalCount: historyData?.total_records || 0,
 			pageNumber: historyData?.page_number || 1,
