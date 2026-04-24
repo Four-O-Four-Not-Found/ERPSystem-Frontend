@@ -17,7 +17,6 @@ export interface DashboardStats {
 	total_expenses: number;
 	net_profit: number;
 	cash_balance: number;
-	accounts_receivable: number;
 	accounts_payable: number;
 	revenue_change: string;
 	orders_change: string;
@@ -68,46 +67,23 @@ export const dashboardApi = baseApi.injectEndpoints({
 					warehouseResult,
 					productResult,
 					orderResult,
+					purchaseOrderResult,
+					deliveryResult,
 				] = await Promise.all([
 					fetchWithBQ("dashboard/summary"),
 					fetchWithBQ("restockrequests"),
 					fetchWithBQ("warehouses"),
 					fetchWithBQ("products"),
 					fetchWithBQ("orders"),
+					fetchWithBQ("purchaseorders"),
+					fetchWithBQ("deliveries"),
 				]);
 
-				if (summaryResult.error) {
-					return {
-						data: {
-							revenue_today: 0,
-							orders_today: 0,
-							low_stock_items: 0,
-							net_profit_today: 0,
-							total_revenue: 0,
-							total_expenses: 0,
-							net_profit: 0,
-							cash_balance: 0,
-							accounts_receivable: 0,
-							accounts_payable: 0,
-							revenue_change: "0%",
-							orders_change: "0%",
-							stock_change: "0%",
-							profit_change: "0%",
-							pending_restock_requests: 0,
-							inbound_purchase_orders: 0,
-							warehouses_count: 0,
-							products_count: 0,
-							walk_in_revenue_today: 0,
-							delivery_revenue_today: 0,
-							number_of_online_users: 0,
-						},
-					};
-				}
-
-				const summary = summaryResult.data as any;
+				const summary = (summaryResult.data as any) || {};
 				const isManager =
 					user?.role === "inventory_manager" ||
 					user?.role === "warehouse_staff";
+
 				const rawRestock = normalizePaginatedResponse<RestockRequest>(
 					restockResult.data as any,
 				).data;
@@ -119,6 +95,12 @@ export const dashboardApi = baseApi.injectEndpoints({
 				).data;
 				const rawOrders = normalizePaginatedResponse<Order>(
 					orderResult.data as any,
+				).data;
+				const rawPurchaseOrders = normalizePaginatedResponse<any>(
+					purchaseOrderResult.data as any,
+				).data;
+				const rawDeliveries = normalizePaginatedResponse<any>(
+					deliveryResult.data as any,
 				).data;
 
 				const managedWarehouses = isManager
@@ -144,6 +126,27 @@ export const dashboardApi = baseApi.injectEndpoints({
 						)
 					: rawProducts;
 				const orders = rawOrders;
+
+
+				// Accounts Payable: Sum of (RequestedQuantity * CostPrice) for POs not yet received
+				const accountsPayable = rawPurchaseOrders
+					.filter((po) => {
+						const status = String(po.status || "").toLowerCase();
+						return status !== "received" && status !== "cancelled";
+					})
+					.reduce((sum, po) => {
+						const restock = rawRestock.find(
+							(r) =>
+								String(r.request_id || r.request_id) ===
+								String(po.restock_request_id),
+						);
+						if (!restock) return sum;
+						const product = rawProducts.find(
+							(p) => String(p.product_id) === String(restock.product_id),
+						);
+						const costPrice = Number(product?.cost_price || 0);
+						return sum + Number(restock.quantity || 0) * costPrice;
+					}, 0);
 
 				const now = new Date();
 				const isToday = (value?: string) => {
@@ -196,8 +199,7 @@ export const dashboardApi = baseApi.injectEndpoints({
 						cash_balance:
 							Number(summary.totalRevenue ?? 0) -
 							Number(summary.totalExpenses ?? 0),
-						accounts_receivable: 0,
-						accounts_payable: 0,
+						accounts_payable: accountsPayable,
 						revenue_change: "0%",
 						orders_change: "0%",
 						stock_change: "0%",
@@ -210,7 +212,11 @@ export const dashboardApi = baseApi.injectEndpoints({
 								).length,
 						),
 						inbound_purchase_orders: Number(
-							summary.numberOfPurchaseOrders ?? 0,
+							summary.numberOfPurchaseOrders ??
+								rawPurchaseOrders.filter(
+									(po: any) =>
+										String(po.status || "").toLowerCase() !== "received",
+								).length,
 						),
 						warehouses_count: Number(
 							summary.warehousesCount ??

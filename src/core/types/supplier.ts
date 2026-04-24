@@ -50,6 +50,7 @@ export interface PurchaseOrder {
 	received_at?: string;
 	received_date?: string | null;
 	scheduled_date?: string | null;
+	payment_method?: number;
 	created_at: string;
 	updated_at?: string;
 	is_deleted: boolean;

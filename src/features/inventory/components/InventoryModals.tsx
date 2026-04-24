@@ -31,7 +31,15 @@ interface InventoryModalsProps {
 	setIsRestockModalOpen: (b: boolean) => void;
 	restockTarget: ProductView | null;
 	suppliers: any[];
-	handleRestock: (r: any) => void;
+	handleRestock: (data: {
+		supplierId: string;
+		quantity: number;
+		unitCost: number;
+		warehouseId?: string;
+		notes?: string;
+		scheduledDate?: string;
+		paymentMethod?: number;
+	}) => void;
 
 	// CSV Modal
 	isProductImportOpen: boolean;

@@ -26,6 +26,9 @@ import {
 	useGetDashboardStatsQuery,
 	useGetRecentActivityQuery,
 } from "../../features/dashboard/api/dashboardApi";
+import {
+	useGetAccountsPayableQuery,
+} from "../../features/finance/api/financeApi";
 import * as B from "../../core/styles/BaseComponents.styles";
 import { Alert, AlertTitle, AlertDescription } from "./ui/alert";
 import { AlertCircle } from "lucide-react";
@@ -137,19 +140,17 @@ const Dashboard = () => {
 		data: stats,
 		isLoading: statsLoading,
 		isError: statsError,
-		error: statsErrorInfo,
 	} = useGetDashboardStatsQuery(
 		user ? { staff_id: user.staff_id, role: user.staff_type } : undefined,
 	);
 
-	const {
-		data: activity,
-		isLoading: activityLoading,
-		isError: activityError,
-		error: activityErrorInfo,
-	} = useGetRecentActivityQuery(
-		user ? { staff_id: user.staff_id, role: user.staff_type } : undefined,
-	);
+	const { data: activity, isLoading: activityLoading } =
+		useGetRecentActivityQuery(
+			user ? { staff_id: user.staff_id, role: user.staff_type } : undefined,
+		);
+
+	const { data: payables = [], isLoading: apLoading } =
+		useGetAccountsPayableQuery();
 
 	const [activeTab, setActiveTab] = useState("overview");
 	const [selectedAuditLog, setSelectedAuditLog] = useState<AuditLog | null>(
@@ -204,15 +205,6 @@ const Dashboard = () => {
 				description:
 					"Cumulative gross revenue recorded across the entire system history.",
 				href: "/admin/finance?tab=sales",
-			},
-			{
-				metric: "Accounts Receivable",
-				value: stats
-					? `PHP ${(stats.accounts_receivable || 0).toLocaleString()}`
-					: "PHP 0",
-				icon: UserIcon,
-				description:
-					"Outstanding institutional credits and pending customer payments.",
 			},
 			{
 				metric: "Accounts Payable",
@@ -360,36 +352,6 @@ const Dashboard = () => {
 											{user?.firstname || "admin"}.
 										</p>
 									</div>
-								</div>
-								<div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
-									{prioritySignals.map((signal) => (
-										<div
-											key={signal.label}
-											role="button"
-											tabIndex={0}
-											onClick={() =>
-												handlePrioritySignalNavigation(signal.label)
-											}
-											onKeyDown={(event) => {
-												if (event.key === "Enter" || event.key === " ") {
-													event.preventDefault();
-													handlePrioritySignalNavigation(signal.label);
-												}
-											}}
-											className="rounded-[1.4rem] border border-white/12 bg-white/10 px-4 py-4 backdrop-blur-sm transition-colors hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-white/30"
-										>
-											<div className="mb-3 flex items-center justify-between">
-												<signal.icon size={16} className="text-slate-100" />
-												<ChevronRight size={14} className="text-white/55" />
-											</div>
-											<div className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-200">
-												{signal.label}
-											</div>
-											<div className="mt-1 text-lg font-black tracking-tight text-white">
-												{signal.value}
-											</div>
-										</div>
-									))}
 								</div>
 							</div>
 						</section>
@@ -634,6 +596,51 @@ const Dashboard = () => {
 											</div>
 										</div>
 									</div>
+
+									{/* Fiscal Liquidity Tables */}
+									<div className="grid gap-4 xl:grid-cols-[1fr]">
+										<div className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)] sm:p-6">
+											<div className="mb-4 flex items-center justify-between gap-4">
+												<div>
+													<div className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">
+														Institutional Liabilities (Payables)
+													</div>
+													<p className="mt-1 text-sm text-slate-600">
+														Top 5 pending supplier liabilities.
+													</p>
+												</div>
+												<B.Badge variant="secondary">
+													{payables.length} total
+												</B.Badge>
+											</div>
+											<DataTable
+												data={payables.slice(0, 5)}
+												isLoading={apLoading}
+												columns={[
+													{
+														header: "Source",
+														accessorKey: "source",
+														cell: ({ row }: any) => (
+															<span className="text-[11px] font-bold text-slate-900 truncate block">
+																{row.source}
+															</span>
+														),
+													},
+													{
+														header: "Amount",
+														accessorKey: "amount",
+														cell: ({ row }: any) => (
+															<span className="font-mono text-[11px] font-black text-rose-600">
+																PHP {row.amount.toLocaleString()}
+															</span>
+														),
+													},
+												]}
+												className="border-none shadow-none"
+												dense
+											/>
+										</div>
+									</div>
 								</div>
 							)}
 						</div>
@@ -703,6 +710,7 @@ const Dashboard = () => {
 							},
 						]}
 						onRowClick={(row: any) => setSelectedAuditLog(row)}
+						rowIdAccessor="log_id"
 						className="border-none shadow-none"
 					/>
 				</div>

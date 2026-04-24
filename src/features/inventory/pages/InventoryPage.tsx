@@ -268,12 +268,13 @@ export default function GlobalInventoryHub() {
 		}
 	};
 
-	const handleApproveRestock = async (id: string) => {
+	const handleApproveRestock = async (id: string, paymentMethod?: number) => {
 		try {
 			await updateRestockStatus({
 				id,
 				status: "approved",
 				admin_reason: "Approved by Admin",
+				payment_method: paymentMethod,
 			}).unwrap();
 			toast.success("Request Order approved");
 		} catch (err) {

@@ -84,13 +84,6 @@ export default function FinancePage() {
 					"Comprehensive financial health: (Cash Balance + Outstanding Receivables) minus Pending Liabilities.",
 			},
 			{
-				metric: "Accounts Receivable (Total)",
-				value: `PHP ${accountsReceivable.reduce((acc: number, currValue: any) => acc + currValue.amount, 0).toLocaleString()}`,
-				status: "INFLOW",
-				description:
-					"Outstanding capital owed to the enterprise from pending or unfulfilled delivery settlements.",
-			},
-			{
 				metric: "Accounts Payable (Total)",
 				value: `PHP ${accountsPayable.reduce((acc: number, currValue: any) => acc + currValue.amount, 0).toLocaleString()}`,
 				status: "LIABILITY",
@@ -127,70 +120,12 @@ export default function FinancePage() {
 			),
 		},
 		{
-			id: "receivables",
-			label: "Receivables",
-			icon: ArrowUpRight,
-			content: (
-				<div className="h-full flex flex-col space-y-4">
-					<div className="flex justify-end px-6 pt-4">
-						<B.Button
-							variant="outline"
-							onClick={() => {
-								exportService.exportReceivablesToPDF(accountsReceivable);
-								toast.success("Receivables report exported");
-							}}
-							className="h-10 px-4 text-[10px] font-black uppercase tracking-widest gap-2"
-						>
-							<Download size={14} />
-							Export Receivables PDF
-						</B.Button>
-					</div>
-					<div className="flex-1 min-h-0 overflow-auto custom-scrollbar px-6 pb-8">
-						<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-							{accountsReceivable.map((item: any, idx: number) => (
-								<div
-									key={idx}
-									className="bg-card border border-border rounded-2xl p-5 shadow-sm group hover:border-primary/20 transition-all flex flex-col justify-between"
-								>
-									<div className="flex justify-between items-start mb-4">
-										<div className="h-10 w-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
-											<ArrowUpRight size={20} />
-										</div>
-										<Badge
-											variant={item.status === "overdue" ? "danger" : "success"}
-											className="text-[9px]"
-										>
-											{item.status}
-										</Badge>
-									</div>
-									<div>
-										<p className="text-[10px] font-black uppercase tracking-widest text-mutedForeground mb-1">
-											{item.customer}
-										</p>
-										<p className="text-xl font-black text-foreground">
-											PHP {item.amount.toLocaleString()}
-										</p>
-									</div>
-									<div className="mt-4 pt-4 border-t border-border/50 flex items-center justify-between">
-										<span className="text-[9px] font-bold text-mutedForeground uppercase tracking-widest">
-											Maturity: {item.due_date}
-										</span>
-										<div className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-									</div>
-								</div>
-							))}
-						</div>
-					</div>
-				</div>
-			),
-		},
-		{
 			id: "payables",
 			label: "Payables",
 			icon: ArrowDownRight,
 			content: (
-				<div className="h-full flex flex-col space-y-4">
-					<div className="flex justify-end px-6 pt-4">
+				<div className="h-full flex flex-col min-h-0">
+					<div className="flex justify-end px-6 pt-4 shrink-0">
 						<B.Button
 							variant="outline"
 							onClick={() => {
@@ -203,44 +138,58 @@ export default function FinancePage() {
 							Export Payables PDF
 						</B.Button>
 					</div>
-					<div className="flex-1 min-h-0 overflow-auto custom-scrollbar px-6 pb-8">
-						<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-							{accountsPayable.map((item: any, idx: number) => (
-								<div
-									key={idx}
-									className="bg-card border border-border rounded-2xl p-5 shadow-sm group hover:border-primary/20 transition-all flex flex-col justify-between"
-								>
-									<div className="flex justify-between items-start mb-4">
-										<div className="h-10 w-10 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center">
-											<ArrowDownRight size={20} />
-										</div>
-										<Badge
-											variant={item.status === "overdue" ? "danger" : "success"}
-											className="text-[9px]"
-										>
-											{item.status}
-										</Badge>
-									</div>
-									<div>
-										<p className="text-[10px] font-black uppercase tracking-widest text-mutedForeground mb-1">
-											{item.source}
-										</p>
-										<p className="text-xl font-black text-foreground">
-											PHP {item.amount.toLocaleString()}
-										</p>
-										<p className="text-[10px] font-medium text-mutedForeground mt-2 line-clamp-1">
-											{item.description}
-										</p>
-									</div>
-									<div className="mt-4 pt-4 border-t border-border/50 flex items-center justify-between">
-										<span className="text-[9px] font-bold text-mutedForeground uppercase tracking-widest">
-											Deadline: {item.due_date}
+					<div className="flex-1 min-h-0 p-6 overflow-hidden">
+						<DataTable
+							data={accountsPayable}
+							isLoading={loading}
+							columns={[
+								{
+									header: "Source",
+									accessorKey: "source",
+									cell: ({ row }: any) => (
+										<span className="font-bold text-slate-900">{row.source}</span>
+									),
+								},
+								{
+									header: "Description",
+									accessorKey: "description",
+									cell: ({ row }: any) => (
+										<span className="text-xs text-slate-500 italic">{row.description}</span>
+									),
+								},
+								{
+									header: "Amount",
+									accessorKey: "amount",
+									cell: ({ row }: any) => (
+										<span className="font-mono font-black text-rose-600">
+											PHP {row.amount.toLocaleString()}
 										</span>
-										<div className="h-1.5 w-1.5 rounded-full bg-rose-500" />
-									</div>
-								</div>
-							))}
-						</div>
+									),
+								},
+								{
+									header: "Deadline",
+									accessorKey: "due_date",
+									cell: ({ row }: any) => (
+										<span className="text-[10px] font-bold text-slate-500 uppercase">
+											{row.due_date}
+										</span>
+									),
+								},
+								{
+									header: "Status",
+									accessorKey: "status",
+									cell: ({ row }: any) => (
+										<Badge
+											variant={row.status === "overdue" ? "danger" : "success"}
+											className="text-[9px] font-black uppercase tracking-widest"
+										>
+											{row.status}
+										</Badge>
+									),
+								},
+							]}
+							className="border-none shadow-none h-full"
+						/>
 					</div>
 				</div>
 			),

@@ -518,30 +518,40 @@ export const financeApi = baseApi.injectEndpoints({
 			}),
 			invalidatesTags: ["Finance"],
 		}),
-		getAccountsReceivable: builder.query<Receivable[], void>({
-			queryFn: async () => ({ data: [] }),
-			providesTags: ["Finance"],
-		}),
 		getAccountsPayable: builder.query<Payable[], void>({
 			async queryFn(_arg, _api, _extraOptions, fetchWithBQ) {
-				const expensesResult = await fetchWithBQ("expenses");
-				if (expensesResult.error) {
-					return { error: expensesResult.error as any };
-				}
+				const [poResult, restockResult, productResult] = await Promise.all([
+					fetchWithBQ("purchaseorders"),
+					fetchWithBQ("restockrequests"),
+					fetchWithBQ("products"),
+				]);
 
-				const expenses = getCollectionItems(expensesResult.data);
+				const rawPOs = normalizePaginatedResponse<any>(poResult.data as any).data;
+				const rawRestock = normalizePaginatedResponse<any>(restockResult.data as any).data;
+				const rawProducts = normalizePaginatedResponse<any>(productResult.data as any).data;
 
-				return {
-					data: expenses.map((expense) => ({
-						id: String(expense.id),
-						description: expense.description ?? "Inventory Restock",
-						amount: Number(expense.amount ?? 0),
-						due_date: expense.dateIncurred ?? expense.createdAt,
-						source:
-							expense.supplierName ?? expense.warehouseName ?? "Operations",
-						status: "recorded",
-					})),
-				};
+				const payables = rawPOs
+					.filter(po => {
+						const status = String(po.status || "").toLowerCase();
+						return status !== "received" && status !== "cancelled";
+					})
+					.map(po => {
+						const restock = rawRestock.find(r => String(r.request_id || r.id) === String(po.restock_request_id || po.restockRequestId));
+						const product = restock ? rawProducts.find(p => String(p.product_id) === String(restock.product_id)) : null;
+						const costPrice = Number(product?.cost_price || 0);
+						const amount = Number(restock?.quantity || 0) * costPrice;
+
+						return {
+							id: String(po.id),
+							description: `Restock: ${product?.name || "Unknown Product"}`,
+							amount: amount,
+							due_date: new Date(po.created_at).toLocaleDateString(),
+							source: po.supplier_name || "Unknown Supplier",
+							status: "pending"
+						};
+					});
+
+				return { data: payables };
 			},
 			providesTags: ["Finance"],
 		}),
@@ -617,7 +627,6 @@ export const {
 	useGetExpensesQuery,
 	useCreateExpenseMutation,
 	useUpdateExpenseStatusMutation,
-	useGetAccountsReceivableQuery,
 	useGetAccountsPayableQuery,
 	useGetDeliveryFeesQuery,
 	useGetExpenseRequestsQuery,

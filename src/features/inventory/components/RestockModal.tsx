@@ -29,6 +29,7 @@ interface RestockModalProps {
 		warehouseId?: string;
 		notes?: string;
 		scheduledDate?: string;
+		paymentMethod?: number;
 	}) => void;
 }
 
@@ -49,6 +50,7 @@ export default function RestockModal({
 	);
 	const [notes, setNotes] = useState<string>("");
 	const [scheduledDate, setScheduledDate] = useState<string>("");
+	const [paymentMethod, setPaymentMethod] = useState<string>("0"); // Default to Cash (0)
 
 	useEffect(() => {
 		setSelectedSupplierId(product.supplier_id ? String(product.supplier_id) : "");
@@ -68,6 +70,7 @@ export default function RestockModal({
 			warehouseId: inventory.warehouse_id,
 			notes,
 			scheduledDate: scheduledDate || undefined,
+			paymentMethod: Number(paymentMethod),
 		});
 	};
 
@@ -245,16 +248,35 @@ export default function RestockModal({
 								</div>
 							</div>
 
-							<div className="space-y-2">
-								<label className="ml-1 block text-[10px] font-black uppercase tracking-widest text-slate-400">
-									Scheduled Delivery Date
-								</label>
-								<input
-									type="date"
-									value={scheduledDate}
-									onChange={(e) => setScheduledDate(e.target.value)}
-									className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-400/5"
-								/>
+							<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+								<div className="space-y-2">
+									<label className="ml-1 block text-[10px] font-black uppercase tracking-widest text-slate-400">
+										Scheduled Delivery Date
+									</label>
+									<input
+										type="date"
+										value={scheduledDate}
+										onChange={(e) => setScheduledDate(e.target.value)}
+										className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-400/5"
+									/>
+								</div>
+
+								<div className="space-y-2">
+									<label className="ml-1 block text-[10px] font-black uppercase tracking-widest text-slate-400">
+										Payment Method
+									</label>
+									<select
+										value={paymentMethod}
+										onChange={(e) => setPaymentMethod(e.target.value)}
+										className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-400/5"
+										required
+									>
+										<option value="0">Cash</option>
+										<option value="3">Credit</option>
+										<option value="1">Card</option>
+										<option value="2">Online</option>
+									</select>
+								</div>
 							</div>
 
 							<div className="space-y-2">

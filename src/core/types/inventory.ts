@@ -115,4 +115,5 @@ export interface RestockRequest {
 	description?: string;
 	scheduled_date?: string | null;
 	received_date?: string | null;
+	payment_method?: number;
 }

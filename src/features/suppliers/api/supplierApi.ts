@@ -211,6 +211,7 @@ export const supplierApi = baseApi.injectEndpoints({
 								manager_id: null,
 								is_active: true,
 							},
+							payment_method: po.payment_method ?? po.paymentMethod ?? 0,
 						};
 					}),
 				};
@@ -323,6 +324,7 @@ export const supplierApi = baseApi.injectEndpoints({
 												: undefined,
 									},
 								],
+					payment_method: po.payment_method ?? po.paymentMethod ?? 0,
 				};
 			},
 			providesTags: (result, error, id) => [

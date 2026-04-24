@@ -460,6 +460,8 @@ export function useInventoryPage() {
 		unitCost: number;
 		warehouseId?: string;
 		notes?: string;
+		scheduledDate?: string;
+		paymentMethod?: number;
 	}) => {
 		if (!restockTarget) return;
 		try {
@@ -499,6 +501,7 @@ export function useInventoryPage() {
 				notes:
 					sanitizedData.notes ||
 					`Request Order for ${restockTarget.product_name}`,
+				payment_method: sanitizedData.paymentMethod,
 			}).unwrap();
 
 			const newRequestId =
@@ -508,6 +511,7 @@ export function useInventoryPage() {
 					id: newRequestId,
 					status: "approved",
 					admin_reason: sanitizedData.notes || "Auto-approved by admin",
+					payment_method: sanitizedData.paymentMethod,
 				}).unwrap();
 			}
 

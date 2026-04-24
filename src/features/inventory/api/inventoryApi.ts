@@ -483,6 +483,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 						request.quantity ?? (request as any).requestedQuantity ?? 0,
 					notes: request.notes ?? "",
 					scheduled_date: (request as any).scheduled_date || (request as any).scheduledDate || null,
+					payment_method: (request as any).payment_method ?? null,
 				},
 			}),
 			invalidatesTags: ["Inventory"],
@@ -494,6 +495,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 				status: string;
 				admin_reason?: string;
 				date_to_deliver?: string | null;
+				payment_method?: number | null;
 			}
 		>({
 			query: ({
@@ -501,11 +503,13 @@ export const inventoryApi = baseApi.injectEndpoints({
 				status,
 				admin_reason,
 				date_to_deliver,
+				payment_method,
 			}: {
 				id: string;
 				status: string;
 				admin_reason?: string;
 				date_to_deliver?: string | null;
+				payment_method?: number | null;
 			}) => ({
 				url: `restockrequests/${id}/status`,
 				method: "PUT",
@@ -518,6 +522,8 @@ export const inventoryApi = baseApi.injectEndpoints({
 								: status === "received"
 									? "Approved" // Restock request stays approved when received
 									: "Pending",
+					admin_reason,
+					payment_method,
 				},
 			}),
 			invalidatesTags: ["Inventory"],
