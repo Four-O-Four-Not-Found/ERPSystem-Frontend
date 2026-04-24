@@ -79,8 +79,24 @@ export default function DeliveryBoard() {
 		useGetActiveDeliveriesQuery();
 	const { data: poRaw, isLoading: poLoading } = useGetPurchaseOrdersQuery();
 
+	const deliveries = useMemo(() => {
+		return Array.isArray(deliveriesRaw)
+			? deliveriesRaw
+			: Array.isArray((deliveriesRaw as any)?.data)
+				? (deliveriesRaw as any).data
+				: [];
+	}, [deliveriesRaw]);
+
+	const purchaseOrders = useMemo(() => {
+		return Array.isArray(poRaw)
+			? poRaw
+			: Array.isArray((poRaw as any)?.data)
+				? (poRaw as any).data
+				: [];
+	}, [poRaw]);
+
 	const salesItems: DeliveryItem[] = useMemo(() => {
-		return (deliveriesRaw || []).map((d) => ({
+		return deliveries.map((d) => ({
 			id: d.order_id,
 			orderId: d.order_id,
 			customer: d.recipient,
@@ -100,10 +116,10 @@ export default function DeliveryBoard() {
 					})
 				: undefined,
 		}));
-	}, [deliveriesRaw]);
+	}, [deliveries]);
 
 	const poItems: DeliveryItem[] = useMemo(() => {
-		return (poRaw || []).map((p) => ({
+		return purchaseOrders.map((p) => ({
 			id: p.po_id || "NEW",
 			customer: p.supplier?.supplier_name || "Unknown Supplier",
 			address:
@@ -119,7 +135,7 @@ export default function DeliveryBoard() {
 			priority: "normal",
 			weight: `${p.total_amount.toLocaleString()} PHP`,
 		}));
-	}, [poRaw]);
+	}, [purchaseOrders]);
 
 	useEffect(() => {
 		const checkMobile = () => setIsMobile(window.innerWidth < 1024);
