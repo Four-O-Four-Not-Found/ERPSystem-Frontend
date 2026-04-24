@@ -367,13 +367,6 @@ export default function WarehouseManager({
 										<Edit size={16} />
 									</B.IconButton>
 								)}
-								<B.IconButton
-									className="h-9 w-9"
-									onClick={onExportReport}
-									title="Export Report"
-								>
-									<Download size={16} />
-								</B.IconButton>
 							</div>
 						</div>
 
@@ -501,6 +494,7 @@ export default function WarehouseManager({
 											onFilterClick={() =>
 												setIsRegistryFilterOpen(!isRegistryFilterOpen)
 											}
+											onExportClick={onExportReport}
 											searchPlaceholder="Filter requests..."
 										/>
 									</div>
@@ -683,6 +677,7 @@ export default function WarehouseManager({
 											onFilterClick={() =>
 												setIsRegistryFilterOpen(!isRegistryFilterOpen)
 											}
+											onExportClick={onExportReport}
 											searchPlaceholder="Filter flux events..."
 										/>
 									</div>

@@ -134,11 +134,17 @@ export default function InventoryTable({
 						<>
 							<B.Button
 								variant="secondary"
-								className="h-9 px-3 text-[10px]"
+								className="h-9 px-3 text-[10px] disabled:opacity-40 disabled:cursor-not-allowed"
+								disabled={row.quantity >= (row.capacity || 100)}
 								onClick={(e: any) => {
 									e.stopPropagation();
 									onOpenRestockModal(row);
 								}}
+								title={
+									row.quantity >= (row.capacity || 100)
+										? "Full capacity reached"
+										: "Request restock"
+								}
 							>
 								<PlusCircle size={14} className="mr-2" />
 								Restock

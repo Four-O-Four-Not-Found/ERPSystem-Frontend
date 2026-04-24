@@ -138,7 +138,17 @@ export default function DeliveryHistoryPage() {
                   Delivered Orders
                 </h2>
               </div>
-              <div className="flex items-center gap-3">
+            <div className="mt-6 space-y-4">
+              <div className="flex gap-3">
+                <div className="relative flex-1">
+                  <input
+                    type="text"
+                    placeholder="Search history (Recipient, ID, Location)..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full h-11 px-4 rounded-xl border border-black/8 bg-[#fcfcfc] text-[11px] font-black uppercase tracking-widest text-slate-600 outline-none focus:border-black transition-all"
+                  />
+                </div>
                 <B.IconButton
                   onClick={() => {
                     startExport(
@@ -148,26 +158,12 @@ export default function DeliveryHistoryPage() {
                     );
                   }}
                   title="Export History PDF"
-                  className="h-10 w-10 border border-black/8"
+                  className="h-11 w-11 border border-black/8 bg-white"
                 >
                   <Download size={18} />
                 </B.IconButton>
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-black/5 text-black">
-                  <ReceiptText size={20} />
-                </div>
               </div>
             </div>
-
-            <div className="mt-6 space-y-4">
-              <div className="relative">
-                <input
-                  type="text"
-                  placeholder="Search history (Recipient, ID, Location)..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full h-11 px-4 rounded-xl border border-black/8 bg-[#fcfcfc] text-[11px] font-black uppercase tracking-widest text-slate-600 outline-none focus:border-black transition-all"
-                />
-              </div>
 
               <div className="space-y-2.5">
                 {historyLoading && (

@@ -128,25 +128,24 @@ export default function FinancePage() {
 			label: "Payables",
 			icon: ArrowDownRight,
 			content: (
-				<div className="h-full flex flex-col min-h-0">
-					<div className="flex justify-end px-6 pt-4 shrink-0">
-						<B.IconButton
-							onClick={() => {
-								startExport(
-									exportService.exportPayablesToPDF,
-									accountsPayable,
-								);
-							}}
-							title="Export Payables Report"
-							className="h-10 w-10 border border-border bg-card"
-						>
-							<Download size={18} />
-						</B.IconButton>
-					</div>
 					<div className="flex-1 min-h-0 p-6 overflow-hidden">
 						<DataTable
 							data={accountsPayable}
 							isLoading={loading}
+							rightActions={
+								<B.IconButton
+									onClick={() => {
+										startExport(
+											exportService.exportPayablesToPDF,
+											accountsPayable,
+										);
+									}}
+									title="Export Payables Report"
+									className="h-10 w-10 border border-border bg-card"
+								>
+									<Download size={18} />
+								</B.IconButton>
+							}
 							columns={[
 								{
 									header: "Source",
@@ -196,7 +195,6 @@ export default function FinancePage() {
 							className="border-none shadow-none h-full"
 						/>
 					</div>
-				</div>
 			),
 		},
 		{

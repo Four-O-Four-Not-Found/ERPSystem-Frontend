@@ -508,6 +508,10 @@ export default function GlobalInventoryHub() {
 								!selectedProduct.is_deleted && (
 									<B.Button
 										variant="primary"
+										disabled={
+											selectedProduct.stocks >= selectedProduct.capacity &&
+											selectedProduct.capacity > 0
+										}
 										onClick={() => {
 											openRestockModal(
 												getRestockCandidate(
@@ -517,7 +521,12 @@ export default function GlobalInventoryHub() {
 											);
 											setSelectedProduct(null);
 										}}
-										className="w-full py-5 text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-primary/10"
+										title={
+											selectedProduct.stocks >= selectedProduct.capacity
+												? "Resource is at maximum capacity."
+												: "Initiate procurement"
+										}
+										className="w-full py-5 text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-primary/10 disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed"
 									>
 										<ShoppingBag size={16} className="mr-3" />
 										Restock

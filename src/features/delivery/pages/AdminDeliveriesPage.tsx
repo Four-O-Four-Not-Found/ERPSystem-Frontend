@@ -163,29 +163,28 @@ export default function AdminDeliveriesPage() {
 			label: "Fulfillment Desk",
 			icon: Truck,
 			content: (
-				<div className="h-full bg-background/5 space-y-4">
-					<div className="flex justify-end px-6 pt-4">
-						<B.Button
-							variant="outline"
-							onClick={() => {
-								startExport(
-									exportService.exportDeliveriesToPDF,
-									activeDeliveries,
-									"Active Fulfillment Report",
-								);
-							}}
-							className="h-10 px-4 text-[10px] font-black uppercase tracking-widest gap-2"
-						>
-							<Download size={14} />
-							Export Logistics PDF
-						</B.Button>
-					</div>
 					<DataTable
 						data={activeDeliveries}
 						isLoading={deliveriesLoading}
 						searchQuery={searchQuery}
 						onSearchChange={setSearchQuery}
 						searchPlaceholder="Filter fulfillment desk..."
+						rightActions={
+							<B.Button
+								variant="outline"
+								onClick={() => {
+									startExport(
+										exportService.exportDeliveriesToPDF,
+										activeDeliveries,
+										"Active Fulfillment Report",
+									);
+								}}
+								className="h-10 px-4 text-[10px] font-black uppercase tracking-widest gap-2"
+							>
+								<Download size={14} />
+								Export Logistics PDF
+							</B.Button>
+						}
 						columns={[
 							{
 								header: "Delivery ID",
@@ -255,7 +254,6 @@ export default function AdminDeliveriesPage() {
 						onRowClick={(row) => setSelectedDelivery(row)}
 						className="border-none shadow-none"
 					/>
-				</div>
 			),
 		},
 		{
