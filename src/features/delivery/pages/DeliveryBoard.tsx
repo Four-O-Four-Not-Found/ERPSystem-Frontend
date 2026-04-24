@@ -39,7 +39,13 @@ interface DeliveryItem {
 	orderId?: string;
 	customer: string;
 	address: string;
-	status: "pending" | "in_transit" | "delivered" | "failed";
+	status:
+		| "pending"
+		| "in_transit"
+		| "delivered"
+		| "rescheduled"
+		| "cancelled"
+		| "failed";
 	priority: "high" | "normal" | "express";
 	weight: string;
 	driver?: string;
@@ -50,8 +56,8 @@ interface DeliveryItem {
 	preferred_window?: string;
 }
 
-const COLUMNS = [
-	{ id: "pending", label: "Queued", icon: Clock, color: "text-slate-400" },
+const STATUS_TABS = [
+	{ id: "pending", label: "Pending", icon: Clock, color: "text-slate-400" },
 	{
 		id: "in_transit",
 		label: "In Transit",
@@ -60,11 +66,23 @@ const COLUMNS = [
 	},
 	{
 		id: "delivered",
-		label: "Delivered",
+		label: "Received",
 		icon: CheckCircle2,
 		color: "text-emerald-500",
 	},
-];
+	{
+		id: "rescheduled",
+		label: "Rescheduled",
+		icon: Calendar,
+		color: "text-amber-500",
+	},
+	{
+		id: "cancelled",
+		label: "Cancelled",
+		icon: AlertCircle,
+		color: "text-rose-500",
+	},
+] as const;
 
 export default function DeliveryBoard() {
 	const [activeView, setActiveView] = useState<"sales" | "procurement">(
@@ -119,6 +137,41 @@ export default function DeliveryBoard() {
 	}, [deliveries]);
 
 	const poItems: DeliveryItem[] = useMemo(() => {
+		const getProcurementStatus = (purchaseOrder: any): DeliveryItem["status"] => {
+			const statusCode = Number(purchaseOrder.status_int);
+			if (!Number.isNaN(statusCode)) {
+				switch (statusCode) {
+					case 0:
+						return "pending";
+					case 1:
+						return "in_transit";
+					case 2:
+						return "delivered";
+					case 3:
+						return "rescheduled";
+					case 4:
+						return "cancelled";
+					default:
+						break;
+				}
+			}
+
+			const statusText = String(purchaseOrder.status || "").toLowerCase();
+			if (statusText === "pending") return "pending";
+			if (statusText === "in-transit" || statusText === "in_transit") {
+				return "in_transit";
+			}
+			if (statusText === "received" || statusText === "delivered") {
+				return "delivered";
+			}
+			if (statusText === "rescheduled") return "rescheduled";
+			if (statusText === "cancelled" || statusText === "canceled") {
+				return "cancelled";
+			}
+
+			return "pending";
+		};
+
 		return purchaseOrders.map((p) => ({
 			id: p.po_id || "NEW",
 			customer: p.supplier?.supplier_name || "Unknown Supplier",
@@ -126,12 +179,7 @@ export default function DeliveryBoard() {
 				p.destination_warehouse?.location_address ||
 				p.destination_warehouse?.warehouse_name ||
 				"Warehouse Node",
-			status:
-				p.status === "pending"
-					? "in_transit"
-					: p.status === "received"
-						? "delivered"
-						: "pending",
+			status: getProcurementStatus(p),
 			priority: "normal",
 			weight: `${p.total_amount.toLocaleString()} PHP`,
 		}));
@@ -211,7 +259,7 @@ export default function DeliveryBoard() {
 					>
 						<div className="p-3 border-b border-slate-50 flex items-center justify-between shrink-0">
 							<TabsList className="bg-slate-50 p-1 rounded-lg">
-								{COLUMNS.map((col) => (
+								{STATUS_TABS.map((col) => (
 									<TabsTrigger
 										key={col.id}
 										value={col.id}
@@ -219,9 +267,7 @@ export default function DeliveryBoard() {
 									>
 										<div className="flex items-center gap-2">
 											<col.icon size={12} className={col.color} />
-											{activeView === "procurement" && col.id === "delivered"
-												? "Received"
-												: col.label}
+											{col.label}
 										</div>
 									</TabsTrigger>
 								))}
@@ -235,7 +281,7 @@ export default function DeliveryBoard() {
 								</span>
 							</div>
 						</div>
-						{COLUMNS.map((col) => (
+						{STATUS_TABS.map((col) => (
 							<TabsContent
 								key={col.id}
 								value={col.id}
@@ -281,6 +327,10 @@ export default function DeliveryBoard() {
 															? "bg-emerald-50 text-emerald-500 border-emerald-100"
 															: row.status === "in_transit"
 																? "bg-blue-50 text-blue-500 border-blue-100"
+																: row.status === "rescheduled"
+																	? "bg-amber-50 text-amber-600 border-amber-200"
+																	: row.status === "cancelled"
+																		? "bg-rose-50 text-rose-600 border-rose-200"
 																: "bg-slate-100 text-slate-400 border-slate-200",
 													)}
 												>

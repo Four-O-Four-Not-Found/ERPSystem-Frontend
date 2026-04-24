@@ -39,10 +39,20 @@ export const POTable: React.FC<POTableProps> = ({
 			sortable: true,
 			cell: ({ row }: any) => (
 				<Badge
-					variant={row.status === "received" ? "success" : "warning"}
+					variant={
+						row.status === "received"
+							? "success"
+							: row.status === "cancelled"
+								? "danger"
+								: row.status === "rescheduled"
+									? "warning"
+									: "info"
+					}
 					className={cn(
 						"text-[9px] uppercase tracking-widest px-2 py-0.5",
-						row.status !== "received" && "animate-pulse",
+						row.status !== "received" &&
+							row.status !== "cancelled" &&
+							"animate-pulse",
 					)}
 				>
 					{row.status}
