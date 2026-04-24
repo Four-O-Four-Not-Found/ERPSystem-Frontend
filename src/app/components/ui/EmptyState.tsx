@@ -1,24 +1,29 @@
 import styled from "@emotion/styled";
 import { MousePointer2 } from "lucide-react";
 
-const EmptyContainer = styled.div`
+const EmptyContainer = styled.div<{ $plain?: boolean }>`
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 3rem;
+  padding: ${(props) => (props.$plain ? "0" : "3rem")};
   background-color: ${(props: any) =>
-		props.theme.mode === "dark"
-			? "rgba(28, 37, 50, 0.92)"
-			: props.theme.colors.slate[50]};
-  border: 2px dashed ${(props: any) =>
-		props.theme.mode === "dark"
-			? "rgba(148, 163, 184, 0.18)"
-			: props.theme.colors.slate[200]};
+		props.$plain 
+			? "transparent" 
+			: props.theme.mode === "dark"
+				? "rgba(28, 37, 50, 0.92)"
+				: props.theme.colors.slate[50]};
+  border: ${(props: any) =>
+		props.$plain
+			? "none"
+			: props.theme.mode === "dark"
+				? `2px dashed rgba(148, 163, 184, 0.18)`
+				: `2px dashed ${props.theme.colors.slate[200]}`};
   border-radius: ${(props: any) => props.theme.borderRadius.xl};
   height: 100%;
-  min-height: 300px;
+  width: 100%;
+  min-height: ${(props) => (props.$plain ? "none" : "300px")};
   user-select: none;
 `;
 
@@ -63,15 +68,17 @@ interface EmptyStateProps {
 	icon?: any;
 	title: string;
 	description: string;
+	plain?: boolean;
 }
 
 const EmptyState = ({
 	icon: Icon = MousePointer2,
 	title,
 	description,
+	plain,
 }: EmptyStateProps) => {
 	return (
-		<EmptyContainer>
+		<EmptyContainer $plain={plain}>
 			<IconWrapper>
 				<Icon size={32} />
 			</IconWrapper>

@@ -169,14 +169,20 @@ export function DataTable<T>({
 						)}
 						{filterActions}
 					</div>
-					<div className="flex items-center gap-2 shrink-0">
-						{rightActions}
-					</div>
+					<div className="flex items-center gap-2 shrink-0">{rightActions}</div>
 				</S.Toolbar>
 			)}
 
 			{/* MacOS Glass Table Body */}
-			<div className="flex-1 overflow-auto custom-scrollbar relative">
+			<div
+				className={cn(
+					"flex-1 overflow-auto custom-scrollbar relative flex flex-col",
+					paginatedData.length === 0 &&
+						!isLoading &&
+						!isError &&
+						"overflow-y-hidden",
+				)}
+			>
 				{enableRowSelection &&
 					bulkToolbar &&
 					(selectedRowIds?.length ?? 0) > 0 && (
@@ -184,7 +190,7 @@ export function DataTable<T>({
 							{bulkToolbar}
 						</div>
 					)}
-				<table className={cn("w-full border-collapse", (paginatedData.length > 0 || isLoading || isError) && "min-w-[800px]")}>
+				<table className="w-full border-collapse min-w-[800px]">
 					<S.StickyHeader $dense={dense}>
 						<tr>
 							{enableRowSelection && (
@@ -264,17 +270,7 @@ export function DataTable<T>({
 									</div>
 								</td>
 							</tr>
-						) : paginatedData.length === 0 ? (
-							<tr>
-								<td colSpan={columns.length} className="px-6 py-24 text-center">
-									<EmptyState
-										title="No records found"
-										description="The registry did not return any matching operational data nodes."
-										icon={Search}
-									/>
-								</td>
-							</tr>
-						) : (
+						) : paginatedData.length === 0 ? null : (
 							paginatedData.map((row, rowIdx) => {
 								const rowId = (
 									onRowIdCallback
@@ -327,8 +323,11 @@ export function DataTable<T>({
 												</td>
 											)}
 											{columns.map((column, colIdx) => {
-												const value = column.accessorKey 
-													? resolveValue(row, column.accessorKey.toLocaleString())
+												const value = column.accessorKey
+													? resolveValue(
+															row,
+															column.accessorKey.toLocaleString(),
+														)
 													: undefined;
 												const isNumericOrId =
 													typeof value === "number" ||
@@ -386,6 +385,16 @@ export function DataTable<T>({
 						)}
 					</tbody>
 				</table>
+				{paginatedData.length === 0 && !isLoading && !isError && (
+					<div className="flex-1 sticky left-0 right-0 flex items-center justify-center p-8 lg:p-24 min-w-full">
+						<EmptyState
+							title="No records found"
+							description=""
+							icon={Search}
+							plain
+						/>
+					</div>
+				)}
 			</div>
 
 			{/* Glass Pagination Footer */}
