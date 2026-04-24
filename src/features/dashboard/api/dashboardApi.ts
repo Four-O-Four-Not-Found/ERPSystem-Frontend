@@ -22,6 +22,7 @@ export interface DashboardStats {
 	orders_change: string;
 	stock_change: string;
 	profit_change: string;
+	profit_loss_percentage: number;
 	pending_restock_requests: number;
 	inbound_purchase_orders: number;
 	warehouses_count: number;
@@ -186,54 +187,55 @@ export const dashboardApi = baseApi.injectEndpoints({
 				return {
 					data: {
 						revenue_today:
-							Number(summary.walkInRevenueToday ?? 0) +
-							Number(summary.deliveryRevenueToday ?? 0),
-						orders_today: Number(summary.totalSales ?? 0),
-						low_stock_items: Number(summary.lowStockInventoryCount ?? 0),
+							Number(summary.walk_in_revenue_today ?? 0) +
+							Number(summary.delivery_revenue_today ?? 0),
+						orders_today: Number(summary.total_sales ?? 0),
+						low_stock_items: Number(summary.low_stock_inventory_count ?? 0),
 						net_profit_today:
-							Number(summary.walkInRevenueToday ?? 0) +
-							Number(summary.deliveryRevenueToday ?? 0),
-						total_revenue: Number(summary.totalRevenue ?? 0),
-						total_expenses: Number(summary.totalExpenses ?? 0),
-						net_profit: Number(summary.totalProfitLoss ?? 0),
+							Number(summary.walk_in_revenue_today ?? 0) +
+							Number(summary.delivery_revenue_today ?? 0),
+						total_revenue: Number(summary.total_revenue ?? 0),
+						total_expenses: Number(summary.total_expenses ?? 0),
+						net_profit: Number(summary.net_profit ?? summary.total_profit_loss ?? 0),
 						cash_balance:
-							Number(summary.totalRevenue ?? 0) -
-							Number(summary.totalExpenses ?? 0),
-						accounts_payable: accountsPayable,
+							Number(summary.total_revenue ?? 0) -
+							Number(summary.total_expenses ?? 0),
+						accounts_payable: Number(summary.accounts_payable ?? accountsPayable),
+						profit_loss_percentage: Number(summary.profit_loss_percentage ?? 0),
 						revenue_change: "0%",
 						orders_change: "0%",
 						stock_change: "0%",
 						profit_change: "0%",
 						pending_restock_requests: Number(
-							summary.pendingRestockRequests ??
+							summary.pending_restock_requests ??
 								restockRequests.filter(
 									(request: RestockRequest) =>
 										String(request.status || "").toLowerCase() === "pending",
 								).length,
 						),
 						inbound_purchase_orders: Number(
-							summary.numberOfPurchaseOrders ??
+							summary.number_of_purchase_orders ??
 								rawPurchaseOrders.filter(
 									(po: any) =>
 										String(po.status || "").toLowerCase() !== "received",
 								).length,
 						),
 						warehouses_count: Number(
-							summary.warehousesCount ??
+							summary.warehouses_count ??
 								warehouses.filter((warehouse: any) => !warehouse.isArchived)
 									.length,
 						),
 						products_count: Number(
-							summary.productsCount ??
+							summary.products_count ??
 								products.filter((product: any) => !product.isArchived).length,
 						),
 						walk_in_revenue_today: Number(
-							summary.walkInRevenueToday ?? walkInRevenueToday,
+							summary.walk_in_revenue_today ?? walkInRevenueToday,
 						),
 						delivery_revenue_today: Number(
-							summary.deliveryRevenueToday ?? deliveryRevenueToday,
+							summary.delivery_revenue_today ?? deliveryRevenueToday,
 						),
-						number_of_online_users: Number(summary.numberOfOnlineUsers ?? 0),
+						number_of_online_users: Number(summary.number_of_online_users ?? 0),
 					},
 				};
 			},
@@ -297,11 +299,12 @@ export const dashboardApi = baseApi.injectEndpoints({
 							.filter((item: any) => Number(item.quantity ?? 0) <= 5)
 							.slice(0, 5)
 							.map((item: any) => ({
-								product_id: item.product_id,
-								name: item.productName ?? "Unknown Product",
+								inventory_id: item.inventory_id || item.inventoryId,
+								product_id: item.product_id || item.productId,
+								name: item.product_name || item.productName || "Unknown Product",
 								stock: Number(item.quantity ?? 0),
 								min: 5,
-								warehouse: item.warehouseName ?? "Unknown Warehouse",
+								warehouse: item.warehouse_name || item.warehouseName || "Unknown Warehouse",
 							})),
 					},
 				};

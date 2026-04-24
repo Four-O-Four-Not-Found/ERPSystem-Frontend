@@ -26,9 +26,7 @@ import {
 	useGetDashboardStatsQuery,
 	useGetRecentActivityQuery,
 } from "../../features/dashboard/api/dashboardApi";
-import {
-	useGetAccountsPayableQuery,
-} from "../../features/finance/api/financeApi";
+import { useGetAccountsPayableQuery } from "../../features/finance/api/financeApi";
 import * as B from "../../core/styles/BaseComponents.styles";
 import { Alert, AlertTitle, AlertDescription } from "./ui/alert";
 import { AlertCircle } from "lucide-react";
@@ -178,14 +176,14 @@ const Dashboard = () => {
 				href: "/admin/finance?tab=sales",
 			},
 			{
-				metric: "Net Profit (Today)",
+				metric: "Net Profit",
 				value: stats
-					? `PHP ${(stats.net_profit_today || 0).toLocaleString()}`
+					? `PHP ${(stats.net_profit || 0).toLocaleString()}`
 					: "PHP 0",
-				change: stats?.profit_change,
+				change: stats ? `${stats.profit_loss_percentage.toFixed(1)}%` : "0%",
 				icon: Wallet,
 				description:
-					"Immediate fiscal gain: (Today's Sales Revenue) - (Expenses logged today).",
+					"Actual income remaining after subtracting all operating expenses, taxes, and costs from revenue.",
 			},
 			{
 				metric: "Cash on Hand",
@@ -564,7 +562,10 @@ const Dashboard = () => {
 											<div className="space-y-3">
 												{lowStockItems.slice(0, 5).map((item) => (
 													<div
-														key={`${item.product_id}-${item.name}`}
+														key={
+															item.warehouse ||
+															`${item.product_id}-${item.name}`
+														}
 														className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-4"
 													>
 														<div className="flex items-start justify-between gap-4">

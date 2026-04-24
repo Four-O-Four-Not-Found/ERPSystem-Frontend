@@ -57,7 +57,6 @@ export default function FinancePage() {
 	const {
 		summaryData,
 		accountsPayable,
-		accountsReceivable,
 		liquidityForecast,
 		revenueExpenseData,
 		handleUpdateStatus,
@@ -81,7 +80,7 @@ export default function FinancePage() {
 				value: `PHP ${liquidityForecast.net_forecast.toLocaleString()}`,
 				status: "OPTIMAL",
 				description:
-					"Comprehensive financial health: (Cash Balance + Outstanding Receivables) minus Pending Liabilities.",
+					"Comprehensive financial health: (Cash Balance minus Pending Liabilities).",
 			},
 			{
 				metric: "Accounts Payable (Total)",
@@ -91,7 +90,7 @@ export default function FinancePage() {
 					"Cumulative fiscal liabilities including open supplier POs and unapproved expense claims.",
 			},
 		],
-		[liquidityForecast, accountsReceivable, accountsPayable],
+		[liquidityForecast, accountsPayable],
 	);
 
 	const tabs = [

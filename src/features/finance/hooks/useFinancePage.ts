@@ -5,10 +5,12 @@ import {
 	useGetExpensesQuery,
 	useCreateExpenseMutation,
 	useUpdateExpenseStatusMutation,
-	useGetAccountsReceivableQuery,
 	useGetAccountsPayableQuery,
 } from "../api/financeApi";
-import { sanitizeObject, sanitizeString } from "../../../core/utils/sanitization";
+import {
+	sanitizeObject,
+	sanitizeString,
+} from "../../../core/utils/sanitization";
 
 interface FinancePageOptions {
 	page?: number;
@@ -28,9 +30,8 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 		useGetFinanceOverviewSnapshotQuery(overviewFilter);
 	const { data: transactionsData, isLoading: transactionsLoading } =
 		useGetTransactionsQuery({ pageNumber: page, pageSize: pageSize });
-	const { data: expensesData, isLoading: expensesLoading } = useGetExpensesQuery();
-	const { data: accountsReceivableData, isLoading: arLoading } =
-		useGetAccountsReceivableQuery();
+	const { data: expensesData, isLoading: expensesLoading } =
+		useGetExpensesQuery();
 	const { data: accountsPayableData, isLoading: apLoading } =
 		useGetAccountsPayableQuery();
 
@@ -55,19 +56,13 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 		}
 	};
 
-	const accountsReceivable = accountsReceivableData || [];
 	const accountsPayable = accountsPayableData || [];
-
-	const totalAR = accountsReceivable.reduce(
-		(acc: number, currValue: any) => acc + Number(currValue.amount || 0),
-		0,
-	);
 	const totalAP = accountsPayable.reduce(
 		(acc: number, currValue: any) => acc + Number(currValue.amount || 0),
 		0,
 	);
 	const cashOnHand = overviewSnapshot?.summary.cash_balance || 0;
-	const netLiquidity = cashOnHand + totalAR - totalAP;
+	const netLiquidity = cashOnHand - totalAP;
 
 	const summaryData = [
 		{
@@ -78,8 +73,7 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 			change: "0%",
 			trend: "up" as const,
 			icon: DollarSign,
-			description:
-				"Aggregated sales volume for the current overview range.",
+			description: "Aggregated sales volume for the current overview range.",
 		},
 		{
 			label: "Total Expenses",
@@ -89,8 +83,7 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 			change: "0%",
 			trend: "up" as const,
 			icon: CreditCard,
-			description:
-				"Cumulative expense outflow for the current overview range.",
+			description: "Cumulative expense outflow for the current overview range.",
 		},
 		{
 			label: "Net Profit",
@@ -100,8 +93,7 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 			change: "0%",
 			trend: "up" as const,
 			icon: TrendingUp,
-			description:
-				"Revenue minus expenses for the current overview range.",
+			description: "Revenue minus expenses for the current overview range.",
 		},
 		{
 			label: "Cash Balance",
@@ -122,20 +114,14 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 		transactions: transactionsData?.data || [],
 		expenses: expensesData || [],
 		accountsPayable,
-		accountsReceivable,
 		liquidityForecast: {
 			current_cash: cashOnHand,
-			receivables: totalAR,
 			payables: totalAP,
 			net_forecast: netLiquidity,
 		},
 		handleUpdateStatus,
 		handleCreateExpense,
 		loading:
-			overviewLoading ||
-			transactionsLoading ||
-			expensesLoading ||
-			arLoading ||
-			apLoading,
+			overviewLoading || transactionsLoading || expensesLoading || apLoading,
 	};
 }

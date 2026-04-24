@@ -41,10 +41,10 @@ export default function HubPageLayout({
 				<div className="px-2 py-1.5 sm:px-3 lg:px-4 shrink-0 bg-transparent">
 					<div className="flex flex-wrap">
 						<TabsList>
-							{tabs.map((tab) => (
+							{tabs.map((tab, idx) => (
 								<TabsTrigger
-									key={tab.id}
-									value={tab.id}
+									key={tab.id || `tab-${idx}`}
+									value={tab.id || `tab-${idx}`}
 									className="text-[10px] font-bold uppercase tracking-widest px-3 pb-2 transition-all duration-200"
 								>
 									{tab.icon && <tab.icon size={12} strokeWidth={2} />}
@@ -62,10 +62,10 @@ export default function HubPageLayout({
 
 				<div className="flex-1 min-h-0 overflow-hidden">
 					{tabs.map(
-						(tab) =>
-							tab.id === activeTab && (
+						(tab, idx) =>
+							(tab.id || `tab-${idx}`) === activeTab && (
 								<div
-									key={tab.id}
+									key={tab.id || `tab-${idx}`}
 									className="h-full"
 									style={{ containerType: "inline-size" }}
 								>

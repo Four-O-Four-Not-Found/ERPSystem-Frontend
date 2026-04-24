@@ -109,17 +109,17 @@ const resolveTransactionKind = (
 ): "revenue" | "refund" | "expense" => {
 	const typeValue = Number(transaction.type);
 	if (
-		(transaction.orderId || transaction.order_id) &&
-		!(transaction.purchaseOrderId || transaction.purchase_order_id) &&
-		!(transaction.expenseRequestId || transaction.expense_request_id)
+		(transaction.order_id || transaction.orderId) &&
+		!(transaction.purchase_order_id || transaction.purchaseOrderId) &&
+		!(transaction.expense_request_id || transaction.expenseRequestId)
 	) {
 		return "revenue";
 	}
 	if (
-		transaction.purchaseOrderId ||
 		transaction.purchase_order_id ||
-		transaction.expenseRequestId ||
-		transaction.expense_request_id
+		transaction.purchaseOrderId ||
+		transaction.expense_request_id ||
+		transaction.expenseRequestId
 	) {
 		return "expense";
 	}
@@ -132,10 +132,7 @@ const buildFinanceChartData = (
 	transactions: any[],
 	expenses: any[],
 ): FinanceChartEntry[] => {
-	const buckets = new Map<
-		string,
-		FinanceChartEntry & { sortKey: number }
-	>();
+	const buckets = new Map<string, FinanceChartEntry & { sortKey: number }>();
 
 	const getBucket = (dateValue?: string) => {
 		const date = new Date(dateValue ?? "");
@@ -168,11 +165,11 @@ const buildFinanceChartData = (
 	};
 
 	transactions.forEach((transaction) => {
-		const bucket = getBucket(transaction.createdAt ?? transaction.created_at);
+		const bucket = getBucket(transaction.created_at ?? transaction.createdAt);
 		if (!bucket) {
 			return;
 		}
-		const amount = Number(transaction.amount ?? transaction.Amount ?? 0);
+		const amount = Number(transaction.amount ?? 0);
 		const kind = resolveTransactionKind(transaction);
 
 		if (kind === "revenue") {
@@ -185,7 +182,7 @@ const buildFinanceChartData = (
 	});
 
 	expenses.forEach((expense) => {
-		const bucket = getBucket(expense.dateIncurred ?? expense.createdAt);
+		const bucket = getBucket(expense.date_incurred ?? expense.dateIncurred ?? expense.created_at ?? expense.createdAt);
 		if (!bucket) {
 			return;
 		}
@@ -198,9 +195,12 @@ const buildFinanceChartData = (
 		.map(({ sortKey: _sortKey, ...entry }) => entry);
 };
 
-const buildFinanceSummary = (transactions: any[], expenses: any[]): FinanceSummary => {
+const buildFinanceSummary = (
+	transactions: any[],
+	expenses: any[],
+): FinanceSummary => {
 	const totalRevenue = transactions.reduce((acc, transaction) => {
-		const amount = Number(transaction.amount ?? transaction.Amount ?? 0);
+		const amount = Number(transaction.amount ?? 0);
 		const kind = resolveTransactionKind(transaction);
 
 		if (kind === "revenue") {
@@ -268,7 +268,7 @@ const fetchAllTransactions = async (
 							},
 						}),
 					),
-			  )
+				)
 			: [];
 
 	const failedTransactionPage = remainingTransactionPages.find(
@@ -295,12 +295,12 @@ export const financeApi = baseApi.injectEndpoints({
 			transformResponse: (response: any) => ({
 				total_revenue: Number(response.totalRevenue ?? 0),
 				total_expenses: Number(response.totalExpenses ?? 0),
-				net_profit: Number(response.totalProfitLoss ?? 0),
+				net_profit: Number(response.netProfit ?? response.totalProfitLoss ?? 0),
 				cash_balance:
 					Number(response.totalRevenue ?? 0) -
 					Number(response.totalExpenses ?? 0),
 				accounts_receivable: 0,
-				accounts_payable: 0,
+				accounts_payable: Number(response.accountsPayable ?? 0),
 			}),
 			providesTags: ["Finance"],
 		}),
@@ -378,7 +378,15 @@ export const financeApi = baseApi.injectEndpoints({
 				sortOrder?: string;
 			}
 		>({
-			query: ({ pageNumber, pageSize, searchQuery, startDate, endDate, sortBy, sortOrder }) => ({
+			query: ({
+				pageNumber,
+				pageSize,
+				searchQuery,
+				startDate,
+				endDate,
+				sortBy,
+				sortOrder,
+			}) => ({
 				url: "transactions",
 				params: {
 					page_number: pageNumber,
@@ -526,18 +534,32 @@ export const financeApi = baseApi.injectEndpoints({
 					fetchWithBQ("products"),
 				]);
 
-				const rawPOs = normalizePaginatedResponse<any>(poResult.data as any).data;
-				const rawRestock = normalizePaginatedResponse<any>(restockResult.data as any).data;
-				const rawProducts = normalizePaginatedResponse<any>(productResult.data as any).data;
+				const rawPOs = normalizePaginatedResponse<any>(
+					poResult.data as any,
+				).data;
+				const rawRestock = normalizePaginatedResponse<any>(
+					restockResult.data as any,
+				).data;
+				const rawProducts = normalizePaginatedResponse<any>(
+					productResult.data as any,
+				).data;
 
 				const payables = rawPOs
-					.filter(po => {
+					.filter((po) => {
 						const status = String(po.status || "").toLowerCase();
 						return status !== "received" && status !== "cancelled";
 					})
-					.map(po => {
-						const restock = rawRestock.find(r => String(r.request_id || r.id) === String(po.restock_request_id || po.restockRequestId));
-						const product = restock ? rawProducts.find(p => String(p.product_id) === String(restock.product_id)) : null;
+					.map((po) => {
+						const restock = rawRestock.find(
+							(r) =>
+								String(r.request_id || r.id) ===
+								String(po.restock_request_id || po.restockRequestId),
+						);
+						const product = restock
+							? rawProducts.find(
+									(p) => String(p.product_id) === String(restock.product_id),
+								)
+							: null;
 						const costPrice = Number(product?.cost_price || 0);
 						const amount = Number(restock?.quantity || 0) * costPrice;
 
@@ -547,7 +569,7 @@ export const financeApi = baseApi.injectEndpoints({
 							amount: amount,
 							due_date: new Date(po.created_at).toLocaleDateString(),
 							source: po.supplier_name || "Unknown Supplier",
-							status: "pending"
+							status: "pending",
 						};
 					});
 
@@ -616,6 +638,16 @@ export const financeApi = baseApi.injectEndpoints({
 			}),
 			invalidatesTags: ["Finance"],
 		}),
+		getAggregatedFinance: builder.query<
+			any[],
+			{ startDate?: string; endDate?: string } | void
+		>({
+			query: (params) => ({
+				url: "transactions/aggregate",
+				params: params || undefined,
+			}),
+			providesTags: ["Finance"],
+		}),
 	}),
 });
 
@@ -628,6 +660,7 @@ export const {
 	useCreateExpenseMutation,
 	useUpdateExpenseStatusMutation,
 	useGetAccountsPayableQuery,
+	useGetAggregatedFinanceQuery,
 	useGetDeliveryFeesQuery,
 	useGetExpenseRequestsQuery,
 	useCreateExpenseRequestMutation,

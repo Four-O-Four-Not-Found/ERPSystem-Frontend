@@ -605,6 +605,7 @@ export default function GlobalInventoryHub() {
 				inventoryForm={inventoryForm}
 				setInventoryForm={setInventoryForm}
 				handleSaveInventory={handleSaveInventory}
+				isAdmin={isAdmin}
 			/>
 		</HubPageLayout>
 	);
