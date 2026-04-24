@@ -355,6 +355,26 @@ export function useInventoryPage() {
 		managedWarehouseIds,
 	]);
 
+	const filteredInventoryRows = useMemo(() => {
+		return inventoryRows.filter((row) => {
+			const matchesSearch =
+				!searchQuery ||
+				String(row.product_name || "")
+					.toLowerCase()
+					.includes(searchQuery.toLowerCase()) ||
+				String(row.product_id || "")
+					.toLowerCase()
+					.includes(searchQuery.toLowerCase()) ||
+				String(row.inventory_id || "")
+					.toLowerCase()
+					.includes(searchQuery.toLowerCase());
+			const matchesStatus =
+				statusFilter === "all" || row.stock_status === statusFilter;
+
+			return matchesSearch && matchesStatus;
+		});
+	}, [inventoryRows, searchQuery, statusFilter]);
+
 	const handleSaveProduct = async () => {
 		// 1. Sanitize the form data
 		const sanitizedForm = sanitizeObject(productForm);
@@ -483,7 +503,7 @@ export function useInventoryPage() {
 
 	const handleExportPDF = async () => {
 		try {
-			await exportService.exportInventoryToPDF(filteredProducts);
+			await exportService.exportInventoryToPDF(filteredInventoryRows);
 			toast.success("Inventory report exported");
 		} catch (err: any) {
 			toast.error("Failed to export report");
@@ -586,6 +606,7 @@ export function useInventoryPage() {
 		products,
 		filteredProducts,
 		inventoryRows,
+		filteredInventoryRows,
 		history,
 		historyPagination: {
 			page_number: historyData?.page_number || 1,

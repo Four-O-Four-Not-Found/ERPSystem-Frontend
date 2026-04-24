@@ -290,6 +290,7 @@ export default function ProcurementPage() {
 
 			<POManifestDrawer
 				selectedPOId={selectedPOId}
+				selectedPO={selectedPO ?? null}
 				status={selectedPO?.status || ""}
 				onClose={() => setSelectedPOId(null)}
 				poItems={poItems}

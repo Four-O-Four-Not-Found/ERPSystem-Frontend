@@ -2,37 +2,42 @@ import { useState, useEffect } from "react";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import { PurchaseOrderItem } from "../api/supplierApi";
+import { PurchaseOrder } from "../../../core/types/supplier";
+import { exportService } from "../../../core/services/exportService";
+import { toast } from "sonner";
 
 interface POManifestDrawerProps {
 	selectedPOId: string | null;
-    status: string;
+	selectedPO?: PurchaseOrder | null;
+	status: string;
 	onClose: () => void;
 	poItems: PurchaseOrderItem[];
 	isLoading: boolean;
-    onMarkAsReceived?: (id: string, quantity: number) => void;
-    isUpdating?: boolean;
+	onMarkAsReceived?: (id: string, quantity: number) => void;
+	isUpdating?: boolean;
 }
 
 export default function POManifestDrawer({
 	selectedPOId,
-    status,
+	selectedPO,
+	status,
 	onClose,
 	poItems,
 	isLoading,
-    onMarkAsReceived,
-    isUpdating = false,
+	onMarkAsReceived,
+	isUpdating = false,
 }: POManifestDrawerProps) {
-    const [actualQuantity, setActualQuantity] = useState<number>(0);
+	const [actualQuantity, setActualQuantity] = useState<number>(0);
 
-    const totalRequested = poItems.reduce((acc, item) => acc + (item.quantity || 0), 0);
+	const totalRequested = poItems.reduce((acc, item) => acc + (item.quantity || 0), 0);
 
-    useEffect(() => {
-        if (selectedPOId && totalRequested > 0) {
-            setActualQuantity((prev) => prev > 0 ? prev : totalRequested);
-        }
-    }, [selectedPOId, totalRequested]);
+	useEffect(() => {
+		if (selectedPOId && totalRequested > 0) {
+			setActualQuantity((prev) => (prev > 0 ? prev : totalRequested));
+		}
+	}, [selectedPOId, totalRequested]);
 
-    const isPending = status.toLowerCase() === 'pending';
+	const isPending = status.toLowerCase() === 'pending';
 
 	return (
 		<RightDrawer
@@ -40,44 +45,63 @@ export default function POManifestDrawer({
 			onClose={onClose}
 			title={`Voucher Manifest: ${selectedPOId}`}
 			description="Detailed itemization of the procurement order."
-            footer={
-                <div className="flex flex-col gap-3">
-                    {isPending && (
-                        <div className="flex flex-col gap-2 p-4 bg-emerald-50 rounded-xl border border-emerald-100 mb-2">
-                            <label className="text-[10px] font-black uppercase tracking-widest text-emerald-600">
-                                Actual Quantity Received
-                            </label>
-                            <div className="flex gap-2">
-                                <input
-                                    type="number"
-                                    value={actualQuantity}
-                                    onChange={(e) => setActualQuantity(Number(e.target.value))}
-                                    className="flex-1 px-4 py-2 rounded-lg border border-emerald-200 bg-white text-sm font-bold outline-none focus:border-emerald-400" />
-                                <B.Button
-                                    variant="primary"
-                                    disabled={isUpdating || actualQuantity <= 0}
-                                    onClick={() => onMarkAsReceived?.(selectedPOId!, actualQuantity)}
-                                    className="!bg-emerald-600 !hover:bg-emerald-700 !border-emerald-600"
-                                >
-                                    {isUpdating ? "Processing..." : "Mark Received"}
-                                </B.Button>
-                            </div>
-                        </div>
-                    )}
-                    <div className="flex gap-3">
-                        <B.Button
-                            variant="outline"
-                            onClick={onClose}
-                            className="flex-1"
-                        >
-                            Close Manifest
-                        </B.Button>
-                        <B.Button variant="primary" className="flex-1">
-                            Print PO
-                        </B.Button>
-                    </div>
-                </div>
-            }
+			footer={
+				<div className="flex flex-col gap-3">
+					{isPending && (
+						<div className="mb-2 flex flex-col gap-2 rounded-xl border border-emerald-100 bg-emerald-50 p-4">
+							<label className="text-[10px] font-black uppercase tracking-widest text-emerald-600">
+								Actual Quantity Received
+							</label>
+							<div className="flex gap-2">
+								<input
+									type="number"
+									value={actualQuantity}
+									onChange={(e) => setActualQuantity(Number(e.target.value))}
+									className="flex-1 rounded-lg border border-emerald-200 bg-white px-4 py-2 text-sm font-bold outline-none focus:border-emerald-400"
+								/>
+								<B.Button
+									variant="primary"
+									disabled={isUpdating || actualQuantity <= 0}
+									onClick={() =>
+										onMarkAsReceived?.(selectedPOId!, actualQuantity)
+									}
+									className="!border-emerald-600 !bg-emerald-600 !hover:bg-emerald-700"
+								>
+									{isUpdating ? "Processing..." : "Mark Received"}
+								</B.Button>
+							</div>
+						</div>
+					)}
+					<div className="flex gap-3">
+						<B.Button
+							variant="outline"
+							onClick={onClose}
+							className="flex-1"
+						>
+							Close Manifest
+						</B.Button>
+						<B.Button
+							variant="primary"
+							className="flex-1"
+							disabled={!selectedPOId || isLoading || !selectedPO}
+							onClick={async () => {
+								if (!selectedPO) return;
+								try {
+									exportService.printPurchaseOrder(
+										selectedPO,
+										poItems,
+									);
+									toast.success(`Purchase Order ${selectedPO.po_id} ready to print`);
+								} catch {
+									toast.error("Failed to print purchase order");
+								}
+							}}
+						>
+							Print PO
+						</B.Button>
+					</div>
+				</div>
+			}
 		>
 			<div className="space-y-6">
 				<h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400">

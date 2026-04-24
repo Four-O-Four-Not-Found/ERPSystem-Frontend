@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { DollarSign, Receipt, TrendingUp, Printer, Ban } from "lucide-react";
 import { useAppSelector, useAppDispatch } from "../../../app/store";
 import { useAuth } from "../../../app/auth";
@@ -36,6 +36,11 @@ import { setTaxConfiguration, setTaxHistory } from "../redux/financeSlice";
 export default function SalesPage() {
 	const { user } = useAuth();
 	const dispatch = useAppDispatch();
+	const [periodFilter, setPeriodFilter] = useState<
+		"all" | "daily" | "monthly" | "yearly"
+	>("all");
+	const [dateFrom, setDateFrom] = useState("");
+	const [dateTo, setDateTo] = useState("");
 
 	// -- Transactions DATA --
 	const [salesPage, setSalesPage] = useState(1);
@@ -44,6 +49,11 @@ export default function SalesPage() {
 		useGetTransactionsQuery({
 			pageNumber: salesPage,
 			pageSize: pageSize,
+		});
+	const { data: allTransactionsData, isLoading: allTransactionsLoading } =
+		useGetTransactionsQuery({
+			pageNumber: 1,
+			pageSize: 1000,
 		});
 	const { users: staffInformation } = useAppSelector((state) => state.users);
 	const { taxConfiguration, taxHistory } = useAppSelector(
@@ -65,7 +75,7 @@ export default function SalesPage() {
 	const [voidReason, setVoidReason] = useState("");
 
 	const transactions = useMemo(() => {
-		return [...(historyData?.data || [])]
+		return [...(allTransactionsData?.data || historyData?.data || [])]
 			.map((item) => ({
 				...item,
 				display_id: item.id,
@@ -83,7 +93,37 @@ export default function SalesPage() {
 					new Date(b.created_at || "").getTime() -
 					new Date(a.created_at || "").getTime(),
 			);
-	}, [historyData]);
+	}, [allTransactionsData, historyData]);
+
+	const matchesPeriodFilter = (
+		dateValue: string | undefined,
+		filter: "all" | "daily" | "monthly" | "yearly",
+	) => {
+		if (filter === "all") return true;
+		if (!dateValue) return false;
+
+		const targetDate = new Date(dateValue);
+		if (Number.isNaN(targetDate.getTime())) return false;
+
+		const now = new Date();
+
+		if (filter === "daily") {
+			return targetDate.toDateString() === now.toDateString();
+		}
+
+		if (filter === "monthly") {
+			return (
+				targetDate.getFullYear() === now.getFullYear() &&
+				targetDate.getMonth() === now.getMonth()
+			);
+		}
+
+		if (filter === "yearly") {
+			return targetDate.getFullYear() === now.getFullYear();
+		}
+
+		return true;
+	};
 
 	const selectedTransaction = useMemo(
 		() =>
@@ -94,12 +134,52 @@ export default function SalesPage() {
 	const filteredTransactions = useMemo(
 		() =>
 			transactions.filter((txn) => {
+				const normalizedQuery = searchQuery.toLowerCase();
+				const transactionDate = new Date(txn.created_at || txn.date || "");
 				const matchesSearch =
-					txn.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-					txn.handled_by_id.toLowerCase().includes(searchQuery.toLowerCase());
-				return matchesSearch;
+					txn.id.toLowerCase().includes(normalizedQuery) ||
+					String(txn.order_id || "")
+						.toLowerCase()
+						.includes(normalizedQuery) ||
+					String(txn.handled_by_id || "")
+						.toLowerCase()
+						.includes(normalizedQuery) ||
+					String(txn.type || "")
+						.toLowerCase()
+						.includes(normalizedQuery) ||
+					String(txn.status || "")
+						.toLowerCase()
+						.includes(normalizedQuery);
+				const matchesPeriod = matchesPeriodFilter(
+					txn.created_at || txn.date,
+					periodFilter,
+				);
+				const matchesDateFrom =
+					!dateFrom ||
+					(!Number.isNaN(transactionDate.getTime()) &&
+						transactionDate >= new Date(`${dateFrom}T00:00:00`));
+				const matchesDateTo =
+					!dateTo ||
+					(!Number.isNaN(transactionDate.getTime()) &&
+						transactionDate <= new Date(`${dateTo}T23:59:59.999`));
+				return matchesSearch && matchesPeriod && matchesDateFrom && matchesDateTo;
 			}),
-		[searchQuery, transactions],
+		[dateFrom, dateTo, periodFilter, searchQuery, transactions],
+	);
+
+	useEffect(() => {
+		setSalesPage(1);
+	}, [searchQuery, periodFilter, dateFrom, dateTo]);
+
+	const exportTotals = useMemo(
+		() => ({
+			count: filteredTransactions.length,
+			total: filteredTransactions.reduce(
+				(acc: number, txn: any) => acc + Number(txn.total || txn.amount || 0),
+				0,
+			),
+		}),
+		[filteredTransactions],
 	);
 
 	// -- HANDLERS --
@@ -241,14 +321,58 @@ export default function SalesPage() {
 					// Integrated Header Props
 					searchQuery={searchQuery}
 					onSearchChange={setSearchQuery}
-					searchPlaceholder="Search Node ID, Cashier name..."
+					searchPlaceholder="Search transaction, order, handler, type..."
+					filterActions={
+						<div className="flex flex-wrap items-center gap-3">
+							<select
+								value={periodFilter}
+								onChange={(e) =>
+									setPeriodFilter(
+										e.target.value as "all" | "daily" | "monthly" | "yearly",
+									)
+								}
+								className="h-12 rounded-xl border border-slate-200 bg-white px-4 text-[11px] font-black uppercase tracking-widest text-slate-600 outline-none focus:border-blue-400"
+							>
+								<option value="all">All</option>
+								<option value="daily">Daily</option>
+								<option value="monthly">Monthly</option>
+								<option value="yearly">Yearly</option>
+							</select>
+							<input
+								type="date"
+								value={dateFrom}
+								onChange={(e) => setDateFrom(e.target.value)}
+								className="h-12 rounded-xl border border-slate-200 bg-white px-4 text-[11px] font-black uppercase tracking-widest text-slate-600 outline-none focus:border-blue-400"
+								aria-label="Date from"
+							/>
+							<input
+								type="date"
+								value={dateTo}
+								onChange={(e) => setDateTo(e.target.value)}
+								className="h-12 rounded-xl border border-slate-200 bg-white px-4 text-[11px] font-black uppercase tracking-widest text-slate-600 outline-none focus:border-blue-400"
+								aria-label="Date to"
+							/>
+							<Button
+								variant="outline"
+								size="sm"
+								className="h-12 gap-2"
+								onClick={() => {
+									setPeriodFilter("all");
+									setDateFrom("");
+									setDateTo("");
+								}}
+							>
+								Reset
+							</Button>
+						</div>
+					}
 					// Pagination Props
 					currentPage={salesPage}
-					totalPages={Math.ceil((historyData?.total_records || 0) / pageSize)}
+					totalPages={Math.max(1, Math.ceil(filteredTransactions.length / pageSize))}
 					pageSize={pageSize}
 					onPageChange={setSalesPage}
 					onPageSizeChange={setPageSize}
-					isLoading={salesLoading}
+					isLoading={salesLoading || allTransactionsLoading}
 					dense={true}
 					className="border-none shadow-none rounded-none"
 					rightActions={
@@ -259,17 +383,14 @@ export default function SalesPage() {
 							onClick={async () => {
 								await exportService.exportTransactionsToPDF(
 									filteredTransactions,
-									"Transactions",
-									{
-										count: filteredTransactions.length,
-										total: filteredTransactions.reduce(
-											(acc: any, t: any) => acc + Number(t.total || 0),
-											0,
-										),
-									},
+									periodFilter === "all"
+										? "all-transactions"
+										: `${periodFilter}-transactions`,
+									exportTotals,
 								);
 								toast.success("Ledger exported");
 							}}
+							disabled={filteredTransactions.length === 0}
 						>
 							<Printer size={14} />
 							Export
