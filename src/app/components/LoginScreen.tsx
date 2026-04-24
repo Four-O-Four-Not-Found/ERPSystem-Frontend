@@ -176,6 +176,9 @@ export default function LoginScreen() {
 			</div>
 
 			<div className="relative z-10 grid min-h-screen w-full xl:grid-cols-[1.24fr_0.76fr]">
+				<div className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6">
+					<ThemeToggle />
+				</div>
 				<section className="relative hidden flex-col justify-between overflow-hidden border-r border-border bg-[linear-gradient(135deg,_rgba(255,255,255,0.9)_0%,_rgba(240,244,249,0.92)_32%,_rgba(15,43,87,0.08)_66%,_rgba(15,43,87,0.16)_100%)] px-12 py-16 dark:bg-[linear-gradient(135deg,_rgba(17,24,37,0.94)_0%,_rgba(20,28,40,0.96)_36%,_rgba(120,167,255,0.08)_72%,_rgba(120,167,255,0.14)_100%)] xl:flex">
 					<div className="max-w-2xl space-y-7">
 						<div className="flex items-center gap-4">
@@ -288,9 +291,6 @@ export default function LoginScreen() {
 							<div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-white/70 dark:bg-[rgba(148,163,184,0.2)]" />
 
 							<div className="relative space-y-8 sm:space-y-10">
-								<div className="absolute right-0 top-0">
-									<ThemeToggle />
-								</div>
 								<div className="space-y-2 text-center">
 									<div className="mx-auto mb-4 sm:mb-6 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-2xl border border-border bg-white shadow-lg shadow-slate-200/60 dark:bg-[rgba(25,35,49,0.96)] dark:shadow-[0_18px_40px_rgba(3,8,18,0.32)]">
 										<img
