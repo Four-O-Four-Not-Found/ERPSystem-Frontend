@@ -62,6 +62,33 @@ interface WarehouseManagerProps {
 	handleDeliverRestock: (request: any) => void;
 	onSelectProduct: (p: any) => void;
 	onSelectAuditLog: (l: any) => void;
+
+	// Date Filters
+	startDate: string;
+	setStartDate: (s: string) => void;
+	endDate: string;
+	setEndDate: (s: string) => void;
+	openAddInventory: (warehouseId: string) => void;
+	historyPage?: number;
+	onHistoryPageChange?: (page: number) => void;
+	historyPageSize?: number;
+	onHistoryPageSizeChange?: (size: number) => void;
+	historyPagination?: {
+		page_number: number;
+		total_pages: number;
+		total_records: number;
+		page_size: number;
+	};
+	healthPage?: number;
+	onHealthPageChange?: (page: number) => void;
+	healthPageSize?: number;
+	onHealthPageSizeChange?: (size: number) => void;
+	healthPagination?: {
+		page_number: number;
+		total_pages: number;
+		total_records: number;
+		page_size: number;
+	};
 }
 
 export default function WarehouseManager({
@@ -103,6 +130,21 @@ export default function WarehouseManager({
 	onSelectAuditLog,
 	restockSort,
 	onRestockSort,
+	startDate,
+	setStartDate,
+	endDate,
+	setEndDate,
+	openAddInventory,
+	historyPage,
+	onHistoryPageChange,
+	historyPageSize,
+	onHistoryPageSizeChange,
+	historyPagination,
+	healthPage,
+	onHealthPageChange,
+	healthPageSize,
+	onHealthPageSizeChange,
+	healthPagination,
 }: WarehouseManagerProps) {
 	const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 	const [warehouseSubTab, setWarehouseSubTab] = useState(initialSubTab);
@@ -302,7 +344,7 @@ export default function WarehouseManager({
 											onExportClick={onExportReport}
 											onImportClick={onImportCsv}
 											onAddClick={() =>
-												openAddProduct(selectedWarehouseId || undefined)
+												openAddInventory(selectedWarehouseId!)
 											}
 											searchPlaceholder="Filter node resources..."
 										/>
@@ -345,11 +387,32 @@ export default function WarehouseManager({
 														<option value="out">Out of Stock</option>
 													</select>
 												</div>
+												<div className="min-w-[200px]">
+													<label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-mutedForeground">
+														Date Range
+													</label>
+													<div className="flex gap-2">
+														<input
+															type="date"
+															value={startDate}
+															onChange={(e) => setStartDate(e.target.value)}
+															className="h-11 w-full rounded-2xl border border-border bg-card px-4 text-[11px] font-black uppercase text-foreground outline-none transition-colors focus:border-primary"
+														/>
+														<input
+															type="date"
+															value={endDate}
+															onChange={(e) => setEndDate(e.target.value)}
+															className="h-11 w-full rounded-2xl border border-border bg-card px-4 text-[11px] font-black uppercase text-foreground outline-none transition-colors focus:border-primary"
+														/>
+													</div>
+												</div>
 												<B.Button
 													variant="secondary"
 													onClick={() => {
 														setStatusFilter("all");
 														setSearchQuery("");
+														setStartDate("");
+														setEndDate("");
 														setIsRegistryFilterOpen(false);
 													}}
 												>
@@ -376,13 +439,66 @@ export default function WarehouseManager({
 											}
 											onSelect={onSelectProduct}
 											loading={loading}
+											currentPage={healthPage}
+											onPageChange={onHealthPageChange}
+											pageSize={healthPageSize}
+											onPageSizeChange={onHealthPageSizeChange}
+											totalPages={healthPagination?.total_pages}
 										/>
 									</div>
 								</div>
 							)}
 
 							{warehouseSubTab === "request_orders" && (
-								<div className="h-full p-6 sm:p-9 bg-background/5 overflow-auto custom-scrollbar">
+								<div className="h-full flex flex-col">
+									<div className="px-6 sm:px-9 py-4 border-b border-border flex items-center justify-between shrink-0">
+										<UniversalTableHeader
+											searchTerm={searchQuery}
+											onSearchChange={setSearchQuery}
+											onFilterClick={() =>
+												setIsRegistryFilterOpen(!isRegistryFilterOpen)
+											}
+											searchPlaceholder="Filter requests..."
+										/>
+									</div>
+									{isRegistryFilterOpen && (
+										<div className="px-6 sm:px-9 py-4 border-b border-border bg-muted/20 shrink-0">
+											<div className="flex flex-wrap items-end gap-4">
+												<div className="min-w-[200px]">
+													<label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-mutedForeground">
+														Date Range
+													</label>
+													<div className="flex gap-2">
+														<input
+															type="date"
+															value={startDate}
+															onChange={(e) => setStartDate(e.target.value)}
+															className="h-11 w-full rounded-2xl border border-border bg-card px-4 text-[11px] font-black uppercase text-foreground outline-none transition-colors focus:border-primary"
+														/>
+														<input
+															type="date"
+															value={endDate}
+															onChange={(e) => setEndDate(e.target.value)}
+															className="h-11 w-full rounded-2xl border border-border bg-card px-4 text-[11px] font-black uppercase text-foreground outline-none transition-colors focus:border-primary"
+														/>
+													</div>
+												</div>
+												<B.Button
+													variant="secondary"
+													onClick={() => {
+														setSearchQuery("");
+														setStartDate("");
+														setEndDate("");
+														setIsRegistryFilterOpen(false);
+													}}
+												>
+													<RotateCcw size={14} className="mr-2" />
+													Reset
+												</B.Button>
+											</div>
+										</div>
+									)}
+									<div className="flex-1 p-6 sm:p-9 bg-background/5 overflow-auto custom-scrollbar">
 									<DataTable
 										data={restockRequests}
 										isLoading={restockLoading}
@@ -423,9 +539,6 @@ export default function WarehouseManager({
 														<span className="text-[10px] font-black text-foreground uppercase">
 															{row.warehouse_name || "N/A"}
 														</span>
-														<span className="text-[9px] font-bold text-mutedForeground font-mono tracking-tight">
-															ID: #{row.warehouse_id ?? "N/A"}
-														</span>
 													</div>
 												),
 											},
@@ -437,12 +550,6 @@ export default function WarehouseManager({
 													<div className="flex flex-col">
 														<span className="text-[11px] font-black text-foreground uppercase">
 															{row.product?.product_name || "Syncing..."}
-														</span>
-														<span className="text-[9px] font-bold text-mutedForeground font-mono tracking-tight">
-															ID: #{row.product?.product_id}
-														</span>
-														<span className="text-[9px] font-bold text-mutedForeground font-mono tracking-tight">
-															Inventory: #{row.inventory_id ?? "N/A"}
 														</span>
 													</div>
 												),
@@ -582,14 +689,68 @@ export default function WarehouseManager({
 										onSort={onRestockSort}
 										className="bg-card rounded-2xl shadow-sm border border-border"
 									/>
+									</div>
 								</div>
 							)}
 
 							{warehouseSubTab === "movement" && (
-								<div className="h-full p-6 sm:p-9 bg-background/5 overflow-auto custom-scrollbar">
+								<div className="h-full flex flex-col">
+									<div className="px-6 sm:px-9 py-4 border-b border-border flex items-center justify-between shrink-0">
+										<UniversalTableHeader
+											searchTerm={searchQuery}
+											onSearchChange={setSearchQuery}
+											onFilterClick={() =>
+												setIsRegistryFilterOpen(!isRegistryFilterOpen)
+											}
+											searchPlaceholder="Filter flux events..."
+										/>
+									</div>
+									{isRegistryFilterOpen && (
+										<div className="px-6 sm:px-9 py-4 border-b border-border bg-muted/20 shrink-0">
+											<div className="flex flex-wrap items-end gap-4">
+												<div className="min-w-[200px]">
+													<label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-mutedForeground">
+														Date Range
+													</label>
+													<div className="flex gap-2">
+														<input
+															type="date"
+															value={startDate}
+															onChange={(e) => setStartDate(e.target.value)}
+															className="h-11 w-full rounded-2xl border border-border bg-card px-4 text-[11px] font-black uppercase text-foreground outline-none transition-colors focus:border-primary"
+														/>
+														<input
+															type="date"
+															value={endDate}
+															onChange={(e) => setEndDate(e.target.value)}
+															className="h-11 w-full rounded-2xl border border-border bg-card px-4 text-[11px] font-black uppercase text-foreground outline-none transition-colors focus:border-primary"
+														/>
+													</div>
+												</div>
+												<B.Button
+													variant="secondary"
+													onClick={() => {
+														setSearchQuery("");
+														setStartDate("");
+														setEndDate("");
+														setIsRegistryFilterOpen(false);
+													}}
+												>
+													<RotateCcw size={14} className="mr-2" />
+													Reset
+												</B.Button>
+											</div>
+										</div>
+									)}
+									<div className="flex-1 p-6 sm:p-9 bg-background/5 overflow-auto custom-scrollbar">
 									<DataTable
 										data={transactions}
 										isLoading={loading || restockLoading}
+										currentPage={historyPage}
+										onPageChange={onHistoryPageChange}
+										pageSize={historyPageSize}
+										onPageSizeChange={onHistoryPageSizeChange}
+										totalPages={historyPagination?.total_pages}
 										columns={[
 											{
 												header: "Flux ID",
@@ -607,9 +768,6 @@ export default function WarehouseManager({
 													<div className="flex flex-col text-slate-900">
 														<span className="text-[11px] font-black uppercase">
 															{row.product?.product_name}
-														</span>
-														<span className="text-[9px] font-bold text-slate-400 font-mono">
-															ID: #{row.product?.product_id}
 														</span>
 													</div>
 												),
@@ -664,6 +822,7 @@ export default function WarehouseManager({
 										]}
 										className="bg-white rounded-2xl shadow-sm border border-slate-100"
 									/>
+									</div>
 								</div>
 							)}
 

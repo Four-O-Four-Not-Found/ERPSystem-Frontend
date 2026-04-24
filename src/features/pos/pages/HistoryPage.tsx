@@ -17,6 +17,7 @@ import { useAuth } from "../../../app/auth";
 import { useNavigate } from "react-router";
 import { cn } from "../../../app/components/ui/utils";
 import { toast } from "sonner";
+import { exportService } from "../../../core/services/exportService";
 
 export default function HistoryPage() {
 	const navigate = useNavigate();
@@ -38,10 +39,24 @@ export default function HistoryPage() {
 
 	// Derived Today Metrics
 	const todayMetrics = useMemo(() => {
-		const today = new Date().toISOString().split("T")[0];
-		const todayTransactions = transactions.filter((t: any) =>
-			(t.created_at || t.date_time || "").startsWith(today),
-		);
+		const phToday = new Intl.DateTimeFormat("en-CA", {
+			timeZone: "Asia/Manila",
+			year: "numeric",
+			month: "2-digit",
+			day: "2-digit",
+		}).format(new Date());
+
+		const todayTransactions = transactions.filter((t: any) => {
+			const dateStr = t.created_at || t.date_time || "";
+			if (!dateStr) return false;
+			const phDate = new Intl.DateTimeFormat("en-CA", {
+				timeZone: "Asia/Manila",
+				year: "numeric",
+				month: "2-digit",
+				day: "2-digit",
+			}).format(new Date(dateStr));
+			return phDate === phToday;
+		});
 
 		const totalSales = todayTransactions.reduce(
 			(sum, t) => sum + (t.total_amount || 0),
@@ -83,9 +98,7 @@ export default function HistoryPage() {
 			items: (receipt.order_items || []).map((item: any) => ({
 				product_id: item.product_id,
 				product_name:
-					item.product_name ||
-					item.product?.product_name ||
-					`Product #${item.product_id}`,
+					item.product_name || item.product?.product_name || "Unknown Product",
 				price: item.unit_price,
 				quantity: item.quantity,
 			})),
@@ -97,40 +110,12 @@ export default function HistoryPage() {
 			return;
 		}
 
-		const headers = [
-			"Order ID",
-			"Date",
-			"Type",
-			"Amount (PHP)",
-			"Status",
-			"Cashier",
-		];
-		const csvContent = [
-			headers.join(","),
-			...transactions.map((t: any) =>
-				[
-					t.id,
-					new Date(t.created_at).toLocaleString(),
-					t.order_type,
-					(t.total_amount / 100).toFixed(2),
-					t.is_void ? "Voided" : "Active",
-					t.cashier_id,
-				].join(","),
-			),
-		].join("\n");
-
-		const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-		const url = URL.createObjectURL(blob);
-		const link = document.createElement("a");
-		link.setAttribute("href", url);
-		link.setAttribute(
-			"download",
-			`Sales_Export_${new Date().toISOString().split("T")[0]}.csv`,
+		exportService.exportPOSHistoryToPDF(
+			transactions,
+			filters.startDate && filters.endDate
+				? `${filters.startDate} to ${filters.endDate}`
+				: undefined,
 		);
-		link.style.visibility = "hidden";
-		document.body.appendChild(link);
-		link.click();
-		document.body.removeChild(link);
 		toast.success("Export started");
 	};
 

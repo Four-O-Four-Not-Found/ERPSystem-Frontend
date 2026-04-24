@@ -18,6 +18,14 @@ const getStatusLabel = (quantity: number, capacity: number) => {
 	return "In Stock";
 };
 
+interface FullInventoryTableProps extends InventoryTableProps {
+	currentPage?: number;
+	onPageChange?: (page: number) => void;
+	pageSize?: number;
+	onPageSizeChange?: (size: number) => void;
+	totalPages?: number;
+}
+
 export default function InventoryTable({
 	inventoryRows,
 	selectedWarehouseId,
@@ -31,7 +39,12 @@ export default function InventoryTable({
 	onRejectProduct,
 	onSelect,
 	loading,
-}: InventoryTableProps) {
+	currentPage,
+	onPageChange,
+	pageSize,
+	onPageSizeChange,
+	totalPages,
+}: FullInventoryTableProps) {
 	const columns: Column<InventoryTableProps["inventoryRows"][number]>[] = [
 		{
 			header: "Inventory Row",
@@ -49,12 +62,6 @@ export default function InventoryTable({
 							</span>
 							{row.is_deleted && <Badge variant="secondary">Archived</Badge>}
 						</div>
-						<span className="mt-1.5 block text-[10px] font-bold uppercase tracking-widest text-mutedForeground">
-							Inv #{row.inventory_id}
-						</span>
-						<span className="mt-0.5 block text-[10px] font-bold uppercase tracking-widest text-mutedForeground">
-							Product #{row.product_id}
-						</span>
 					</div>
 				</div>
 			),
@@ -67,9 +74,6 @@ export default function InventoryTable({
 				<div className="flex flex-col">
 					<span className="text-[11px] font-black uppercase text-foreground">
 						{row.warehouse_name}
-					</span>
-					<span className="text-[9px] font-bold text-mutedForeground font-mono tracking-tight">
-						WH #{row.warehouse_id}
 					</span>
 				</div>
 			),
@@ -201,6 +205,11 @@ export default function InventoryTable({
 			searchPlaceholder="Search inventory rows..."
 			className="border-none shadow-none"
 			rowIdAccessor="inventory_id"
+			currentPage={currentPage}
+			onPageChange={onPageChange}
+			pageSize={pageSize}
+			onPageSizeChange={onPageSizeChange}
+			totalPages={totalPages}
 		/>
 	);
 }

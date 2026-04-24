@@ -1,5 +1,6 @@
 import type { ProductView } from "../types/inventory";
 import type { PurchaseOrder, PurchaseOrderItem } from "../types/supplier";
+import { exportToPDF } from "../utils/pdfExport";
 
 type ExportInventoryRow = ProductView & {
 	quantity?: number;
@@ -14,7 +15,11 @@ export const buildInventoryPdfRows = (products: ExportInventoryRow[]) => {
 		const stocks = Number(product.stocks ?? product.quantity ?? 0);
 		const status =
 			product.stock_status ||
-			(stocks === 0 ? "out" : stocks <= Number(product.stock_minimum ?? 5) ? "low" : "in_stock");
+			(stocks === 0
+				? "out"
+				: stocks <= Number(product.stock_minimum ?? 5)
+					? "low"
+					: "in_stock");
 		const price = Number(product.price ?? 0);
 
 		return [
@@ -29,57 +34,197 @@ export const buildInventoryPdfRows = (products: ExportInventoryRow[]) => {
 };
 
 export const exportService = {
-	async exportInventoryToPDF(products: ExportInventoryRow[]) {
-		// Dynamically import jspdf and jspdf-autotable to keep the main bundle thin
-		const { jsPDF } = await import("jspdf");
-		const { default: autoTable } = await import("jspdf-autotable");
-		const doc = new jsPDF();
-		const pageWidth = doc.internal.pageSize.getWidth();
-
-		// -- CORPORATE HEADER --
-		doc.setFillColor(15, 23, 42); // slate-900
-		doc.rect(0, 0, pageWidth, 40, "F");
-
-		doc.setTextColor(255, 255, 255);
-		doc.setFont("helvetica", "bold");
-		doc.setFontSize(22);
-		doc.text("WARESENSE", 14, 22);
-
-		doc.setFontSize(8);
-		doc.setFont("helvetica", "normal");
-		doc.text("ENTERPRISE RESOURCE MANAGEMENT SYSTEM", 14, 30);
-
-		doc.setFontSize(8);
-		doc.text(
-			`REPORT_ID: INV-${Date.now().toString().slice(-6)}`,
-			pageWidth - 60,
-			22,
-		);
-		doc.text(
-			`GENERATED: ${new Date().toLocaleString().toUpperCase()}`,
-			pageWidth - 60,
-			30,
-		);
-
-		// Add Body Title
-		doc.setTextColor(15, 23, 42);
-		doc.setFontSize(16);
-		doc.text("INVENTORY MASTER REGISTRY", 14, 55);
-		doc.setDrawColor(226, 232, 240); // slate-200
-		doc.line(14, 58, pageWidth - 14, 58);
-
-		// Prepare Table Data
-		const tableData = buildInventoryPdfRows(products);
-
-		// Generate Table
-		autoTable(doc, {
-			startY: 65,
-			head: [["ID", "Product Name", "Category", "Stocks", "Status", "Price"]],
-			body: tableData,
+	exportInventoryToPDF: (data: any[]) => {
+		exportToPDF({
+			title: "Inventory Status Report",
+			subtitle: `Generated on ${new Date().toLocaleDateString()} at ${new Date().toLocaleTimeString()}`,
+			filename: `Inventory_Report_${new Date().toISOString().split("T")[0]}`,
+			columns: [
+				"Product ID",
+				"Product Name",
+				"Warehouse",
+				"Stock Level",
+				"Status",
+				"Valuation (PHP)",
+			],
+			rows: data.map((item) => [
+				item.product_id,
+				item.product_name,
+				item.warehouse_name,
+				`${item.quantity} ${item.unit_of_measure || "pcs"}`,
+				item.stock_status.toUpperCase(),
+				(item.price || 0).toLocaleString(),
+			]),
 		});
+	},
 
-		// Save PDF
-		doc.save(`inventory-report-${Date.now()}.pdf`);
+	exportStaffToPDF: (data: any[]) => {
+		exportToPDF({
+			title: "Staff Personnel Registry",
+			subtitle: `Total Personnel: ${data.length} | Generated on ${new Date().toLocaleDateString()}`,
+			filename: `Staff_Registry_${new Date().toISOString().split("T")[0]}`,
+			columns: ["Staff ID", "Full Name", "Role", "Email", "Phone", "Status"],
+			rows: data.map((item) => [
+				item.id,
+				item.name || item.fullname,
+				item.role,
+				item.email,
+				item.phone || "N/A",
+				item.status || "Active",
+			]),
+		});
+	},
+
+	exportAttendanceToPDF: (data: any[], dateFilter?: string) => {
+		exportToPDF({
+			title: "Attendance & Shift Log",
+			subtitle: dateFilter ? `Period: ${dateFilter}` : "Full Operational Log",
+			filename: `Attendance_Log_${new Date().toISOString().split("T")[0]}`,
+			columns: ["Timestamp", "Activity", "Staff ID", "Status", "Source"],
+			rows: data.map((item) => [
+				new Date(item.timestamp).toLocaleString(),
+				item.activity,
+				item.staffId,
+				item.status,
+				item.source,
+			]),
+		});
+	},
+
+	exportSuppliersToPDF: (data: any[]) => {
+		exportToPDF({
+			title: "Supplier & Vendor Directory",
+			subtitle: `Active Vendors: ${data.length}`,
+			filename: `Suppliers_Export_${new Date().toISOString().split("T")[0]}`,
+			columns: [
+				"Supplier ID",
+				"Supplier Name",
+				"Contact Person",
+				"Email",
+				"Phone",
+				"Category",
+			],
+			rows: data.map((item) => [
+				item.supplier_id,
+				item.supplier_name,
+				item.contact_person,
+				item.email,
+				item.phone,
+				item.category || "General",
+			]),
+		});
+	},
+
+	exportReceivablesToPDF: (data: any[]) => {
+		exportToPDF({
+			title: "Accounts Receivable Ledger",
+			subtitle: `Total Outstanding: PHP ${data.reduce((acc, curr) => acc + curr.amount, 0).toLocaleString()}`,
+			filename: `Receivables_Report_${new Date().toISOString().split("T")[0]}`,
+			columns: ["Counterparty", "Due Date", "Principal Owed (PHP)", "Status"],
+			rows: data.map((item) => [
+				item.customer,
+				item.due_date,
+				item.amount.toLocaleString(),
+				item.status.toUpperCase(),
+			]),
+		});
+	},
+
+	exportPayablesToPDF: (data: any[]) => {
+		exportToPDF({
+			title: "Accounts Payable Ledger",
+			subtitle: `Total Liabilities: PHP ${data.reduce((acc, curr) => acc + curr.amount, 0).toLocaleString()}`,
+			filename: `Payables_Report_${new Date().toISOString().split("T")[0]}`,
+			columns: ["Source", "Due Date", "Amount (PHP)", "Description", "Status"],
+			rows: data.map((item) => [
+				item.source,
+				item.due_date,
+				item.amount.toLocaleString(),
+				item.description,
+				item.status.toUpperCase(),
+			]),
+		});
+	},
+
+	exportDeliveriesToPDF: (
+		data: any[],
+		title: string = "Logistics Fulfillment Report",
+	) => {
+		exportToPDF({
+			title,
+			subtitle: `Generated on ${new Date().toLocaleString()}`,
+			filename: `Logistics_Export_${new Date().toISOString().split("T")[0]}`,
+			columns: [
+				"Delivery ID",
+				"Recipient",
+				"Location",
+				"Driver",
+				"Status",
+				"Date",
+			],
+			rows: data.map((item) => [
+				item.delivery_info_id || item.order_id,
+				item.recipient,
+				item.location,
+				item.driver || "Unassigned",
+				item.delivery_status.toUpperCase(),
+				new Date(item.created_at || item.preferred_time).toLocaleDateString(),
+			]),
+		});
+	},
+
+	exportPOSHistoryToPDF: (data: any[], dateRange?: string) => {
+		exportToPDF({
+			title: "Sales Transaction History",
+			subtitle: dateRange ? `Period: ${dateRange}` : "Complete Transaction Log",
+			filename: `Sales_History_${new Date().toISOString().split("T")[0]}`,
+			columns: [
+				"Order ID",
+				"Timestamp",
+				"Type",
+				"Amount (PHP)",
+				"Status",
+				"Cashier",
+			],
+			rows: data.map((t: any) => [
+				t.id,
+				new Date(t.created_at).toLocaleString(),
+				t.order_type.toUpperCase(),
+				(t.total_amount / 100).toLocaleString(undefined, {
+					minimumFractionDigits: 2,
+				}),
+				t.is_void ? "VOIDED" : "ACTIVE",
+				t.cashier_id || "SYSTEM",
+			]),
+		});
+	},
+
+	exportAllPurchaseOrdersToPDF: (data: any[]) => {
+		exportToPDF({
+			title: "Purchase Order Fulfillment Directory",
+			subtitle: `Total Orders: ${data.length} | Generated: ${new Date().toLocaleString()}`,
+			filename: `Purchase_Orders_Export_${new Date().toISOString().split("T")[0]}`,
+			columns: [
+				"PO ID",
+				"Restock Req ID",
+				"Inventory ID",
+				"Warehouse ID",
+				"Supplier",
+				"Status",
+				"Actual Qty",
+				"Total (PHP)",
+			],
+			rows: data.map((po: any) => [
+				po.po_id,
+				po.restock_request_id || "N/A",
+				po.inventory_id || "N/A",
+				po.warehouse_id || "N/A",
+				po.supplier_name || "Unknown",
+				po.status.toUpperCase(),
+				po.actual_quantity_received ?? "Pending",
+				Number(po.total_amount || 0).toLocaleString(),
+			]),
+		});
 	},
 
 	async exportPurchaseOrderToPDF(
@@ -108,11 +253,7 @@ export const exportService = {
 		doc.setFontSize(8);
 		doc.setFont("helvetica", "normal");
 		doc.text("PURCHASE ORDER DOCUMENT", 14, 30);
-		doc.text(
-			`PO ID: ${purchaseOrder.po_id}`,
-			pageWidth - 60,
-			22,
-		);
+		doc.text(`PO ID: ${purchaseOrder.po_id}`, pageWidth - 60, 22);
 		doc.text(
 			`GENERATED: ${new Date().toLocaleString().toUpperCase()}`,
 			pageWidth - 60,
@@ -146,9 +287,7 @@ export const exportService = {
 		);
 
 		const lineItems =
-			orderItems.length > 0
-				? orderItems
-				: purchaseOrder.order_items || [];
+			orderItems.length > 0 ? orderItems : purchaseOrder.order_items || [];
 
 		const tableData = lineItems.map((item) => [
 			String(item.product?.product_name || `Product #${item.product_id}`),
@@ -172,11 +311,7 @@ export const exportService = {
 		);
 		const finalY = (doc as any).lastAutoTable?.finalY ?? 120;
 		doc.setFont("helvetica", "bold");
-		doc.text(
-			`TOTAL COST: PHP ${totalCost.toLocaleString()}`,
-			14,
-			finalY + 12,
-		);
+		doc.text(`TOTAL COST: PHP ${totalCost.toLocaleString()}`, 14, finalY + 12);
 
 		doc.save(`purchase-order-${purchaseOrder.po_id}.pdf`);
 	},
@@ -331,72 +466,32 @@ export const exportService = {
 		period: string,
 		totals: any,
 	) {
-		const { jsPDF } = await import("jspdf");
-		const { default: autoTable } = await import("jspdf-autotable");
-
-		const doc = new jsPDF();
-		const pageWidth = doc.internal.pageSize.getWidth();
-
-		// -- CORPORATE HEADER --
-		doc.setFillColor(15, 23, 42); // slate-900
-		doc.rect(0, 0, pageWidth, 40, "F");
-
-		doc.setTextColor(255, 255, 255);
-		doc.setFont("helvetica", "bold");
-		doc.setFontSize(22);
-		doc.text("WARESENSE", 14, 22);
-
-		doc.setFontSize(8);
-		doc.setFont("helvetica", "normal");
-		doc.text("ENTERPRISE RESOURCE MANAGEMENT SYSTEM", 14, 30);
-
-		doc.setFontSize(8);
-		doc.text(
-			`REPORT_ID: TXN-${Date.now().toString().slice(-6)}`,
-			pageWidth - 60,
-			22,
-		);
-		doc.text(
-			`GENERATED: ${new Date().toLocaleString().toUpperCase()}`,
-			pageWidth - 60,
-			30,
-		);
-
-		// Add Body Title
-		doc.setTextColor(15, 23, 42);
-		doc.setFontSize(16);
-		doc.text(`FINANCIAL LEDGER - ${period.toUpperCase()}`, 14, 55);
-		doc.setDrawColor(226, 232, 240); // slate-200
-		doc.line(14, 58, pageWidth - 14, 58);
-
-		doc.setFontSize(10);
-		doc.setFont("helvetica", "bold");
-		doc.text(`Aggregation Metrics`, 14, 68);
-		doc.setFont("helvetica", "normal");
-		doc.text(`Total Count: ${totals.count}`, 14, 76);
-		doc.text(
-			`Calculated Value: ₱${(totals.total || 0).toLocaleString()}`,
-			14,
-			84,
-		);
-
 		const tableData = transactions.map((t) => [
 			t.order_id || t.id,
 			t.order_type || t.type,
 			new Date(t.date_time || t.date).toLocaleString(),
-			(["CASH", "CARD", "ONLINE"][t.payment_method] || "CASH"),
+			["CASH", "CARD", "ONLINE"][t.payment_method] || "CASH",
 			(t.amount_given || 0).toFixed(2),
 			(t.change_amount || 0).toFixed(2),
 			((t.total_amount || t.total) / 100).toFixed(2),
 			t.is_void ? "Void" : "Active",
 		]);
 
-		autoTable(doc, {
-			startY: 95,
-			head: [["ID", "Type", "Date", "Method", "Given", "Change", "Total", "Status"]],
-			body: tableData,
+		await exportToPDF({
+			title: `Financial Ledger - ${period.toUpperCase()}`,
+			subtitle: `Total Count: ${totals.count} | Value: PHP ${(totals.total || 0).toLocaleString()}`,
+			filename: `transaction-report-${period}-${Date.now()}`,
+			columns: [
+				"ID",
+				"Type",
+				"Date",
+				"Method",
+				"Given",
+				"Change",
+				"Total",
+				"Status",
+			],
+			rows: tableData,
 		});
-
-		doc.save(`transaction-report-${period}-${Date.now()}.pdf`);
 	},
 };

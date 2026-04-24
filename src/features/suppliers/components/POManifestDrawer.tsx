@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import { PurchaseOrderItem } from "../api/supplierApi";
@@ -8,7 +8,7 @@ import { toast } from "sonner";
 
 interface POManifestDrawerProps {
 	selectedPOId: string | null;
-	selectedPO?: PurchaseOrder | null;
+	purchaseOrder?: PurchaseOrder | null;
 	status: string;
 	onClose: () => void;
 	poItems: PurchaseOrderItem[];
@@ -17,19 +17,22 @@ interface POManifestDrawerProps {
 	isUpdating?: boolean;
 }
 
-export default function POManifestDrawer({
+const POManifestDrawer: React.FC<POManifestDrawerProps> = ({
 	selectedPOId,
-	selectedPO,
+	purchaseOrder,
 	status,
 	onClose,
 	poItems,
 	isLoading,
 	onMarkAsReceived,
 	isUpdating = false,
-}: POManifestDrawerProps) {
+}) => {
 	const [actualQuantity, setActualQuantity] = useState<number>(0);
 
-	const totalRequested = poItems.reduce((acc, item) => acc + (item.quantity || 0), 0);
+	const totalRequested = poItems.reduce(
+		(acc, item) => acc + (item.quantity || 0),
+		0,
+	);
 
 	useEffect(() => {
 		if (selectedPOId && totalRequested > 0) {
@@ -37,7 +40,7 @@ export default function POManifestDrawer({
 		}
 	}, [selectedPOId, totalRequested]);
 
-	const isPending = status.toLowerCase() === 'pending';
+	const isPending = status.toLowerCase() === "pending";
 
 	return (
 		<RightDrawer
@@ -73,25 +76,20 @@ export default function POManifestDrawer({
 						</div>
 					)}
 					<div className="flex gap-3">
-						<B.Button
-							variant="outline"
-							onClick={onClose}
-							className="flex-1"
-						>
+						<B.Button variant="outline" onClick={onClose} className="flex-1">
 							Close Manifest
 						</B.Button>
 						<B.Button
 							variant="primary"
 							className="flex-1"
-							disabled={!selectedPOId || isLoading || !selectedPO}
+							disabled={!selectedPOId || isLoading || !purchaseOrder}
 							onClick={async () => {
-								if (!selectedPO) return;
+								if (!purchaseOrder) return;
 								try {
-									exportService.printPurchaseOrder(
-										selectedPO,
-										poItems,
+									exportService.printPurchaseOrder(purchaseOrder, poItems);
+									toast.success(
+										`Purchase Order ${purchaseOrder.po_id} ready to print`,
 									);
-									toast.success(`Purchase Order ${selectedPO.po_id} ready to print`);
 								} catch {
 									toast.error("Failed to print purchase order");
 								}
@@ -104,6 +102,37 @@ export default function POManifestDrawer({
 			}
 		>
 			<div className="space-y-6">
+				{/* Basic Details Section */}
+				<div className="grid grid-cols-1 gap-4 bg-slate-50/50 rounded-2xl border border-slate-100 p-5 shadow-sm">
+					<div className="space-y-1">
+						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-1">
+							Supplier
+						</label>
+						<div className="text-sm font-black text-slate-900 flex items-center gap-2">
+							<div className="w-2 h-2 rounded-full bg-primary" />
+							{purchaseOrder?.supplier_name || "Unknown Supplier"}
+						</div>
+						<div className="text-[10px] font-bold text-slate-400 ml-4">
+							ID: {purchaseOrder?.supplier_id}
+						</div>
+					</div>
+
+					<div className="space-y-1">
+						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-1">
+							Destination Warehouse
+						</label>
+						<div className="text-sm font-black text-slate-900 flex items-center gap-2">
+							<div className="w-2 h-2 rounded-full bg-emerald-500" />
+							{purchaseOrder?.warehouse_name ||
+								purchaseOrder?.destination_warehouse?.warehouse_name ||
+								"Unknown Warehouse"}
+						</div>
+						<div className="text-[10px] font-bold text-slate-400 ml-4">
+							ID: {purchaseOrder?.warehouse_id}
+						</div>
+					</div>
+				</div>
+
 				<h3 className="text-[10px] font-black uppercase tracking-widest text-slate-400">
 					Order Items
 				</h3>
@@ -148,7 +177,8 @@ export default function POManifestDrawer({
 									>
 										<td className="px-4 py-3">
 											<div className="font-bold text-slate-900">
-												{item.product?.product_name ?? `Product #${item.product_id}`}
+												{item.product?.product_name ??
+													`Product #${item.product_id}`}
 											</div>
 											<div className="text-[9px] font-bold text-slate-400">
 												ID: {item.product_id}
@@ -158,16 +188,10 @@ export default function POManifestDrawer({
 											{item.quantity}
 										</td>
 										<td className="px-4 py-3 font-medium">
-											₱
-											{Number(
-												item.unit_cost || 0,
-											).toLocaleString()}
+											₱{Number(item.unit_cost || 0).toLocaleString()}
 										</td>
 										<td className="px-4 py-3 font-black text-slate-900">
-											₱
-											{Number(
-												item.total_cost || 0,
-											).toLocaleString()}
+											₱{Number(item.total_cost || 0).toLocaleString()}
 										</td>
 									</tr>
 								))}
@@ -175,22 +199,9 @@ export default function POManifestDrawer({
 						</table>
 					</div>
 				)}
-				<div className="p-4 bg-blue-50 rounded-xl border border-blue-100 flex items-center justify-between">
-					<span className="text-xs font-black uppercase tracking-widest text-blue-600">
-						Total Pipeline Cost
-					</span>
-					<span className="text-lg font-black text-blue-700">
-						₱
-						{poItems
-							.reduce(
-								(acc: number, i: PurchaseOrderItem) =>
-									acc + Number(i.total_cost || 0),
-								0,
-							)
-							.toLocaleString()}
-					</span>
-				</div>
 			</div>
 		</RightDrawer>
 	);
-}
+};
+
+export default POManifestDrawer;

@@ -11,8 +11,11 @@ import {
 	XCircle,
 } from "lucide-react";
 import { useAuth } from "../../../app/auth";
-import { useGetAllDeliveriesQuery } from "../api/deliveryApi";
 import { useGetProductsQuery } from "../../inventory/api/inventoryApi";
+import { Download } from "lucide-react";
+import { toast } from "sonner";
+import { exportService } from "../../../core/services/exportService";
+import * as B from "../../../core/styles/BaseComponents.styles";
 
 export default function DeliveryHistoryPage() {
 	const { user } = useAuth();
@@ -127,8 +130,21 @@ export default function DeliveryHistoryPage() {
 									Delivered Orders
 								</h2>
 							</div>
-							<div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-black/5 text-black">
-								<ReceiptText size={20} />
+							<div className="flex items-center gap-3">
+								<B.Button
+									variant="outline"
+									onClick={() => {
+										exportService.exportDeliveriesToPDF(deliveryHistory, "Personnel Delivery History");
+										toast.success("Delivery history exported");
+									}}
+									className="h-10 px-4 text-[10px] font-black uppercase tracking-widest gap-2"
+								>
+									<Download size={14} />
+									Export PDF
+								</B.Button>
+								<div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-black/5 text-black">
+									<ReceiptText size={20} />
+								</div>
 							</div>
 						</div>
 

@@ -38,6 +38,13 @@ interface InventoryModalsProps {
 	setIsProductImportOpen: (b: boolean) => void;
 	handleProductCsvUpload: (file: File) => Promise<void>;
 	isUploadingProducts: boolean;
+
+	// Inventory Creation Modal
+	isInventoryModalOpen: boolean;
+	setIsInventoryModalOpen: (b: boolean) => void;
+	inventoryForm: any;
+	setInventoryForm: (f: any) => void;
+	handleSaveInventory: () => void;
 }
 
 export default function InventoryModals({
@@ -64,6 +71,12 @@ export default function InventoryModals({
 	setIsProductImportOpen,
 	handleProductCsvUpload,
 	isUploadingProducts,
+	isInventoryModalOpen,
+	setIsInventoryModalOpen,
+	inventoryForm,
+	setProductForm: _, // unused here but part of the signature sometimes
+	setInventoryForm,
+	handleSaveInventory,
 }: InventoryModalsProps) {
 	return (
 		<>
@@ -392,6 +405,89 @@ export default function InventoryModals({
 				description="Required Columns: name, category, price, cost_price, unit_of_measure. Optional: description."
 				isUploading={isUploadingProducts}
 			/>
+
+			{/* Inventory Creation Modal */}
+			<RightDrawer
+				isOpen={isInventoryModalOpen}
+				onClose={() => setIsInventoryModalOpen(false)}
+				title="Add Inventory Stock"
+				description="Directly initialize stock for an existing resource at this operations node."
+				footer={
+					<div className="flex gap-3">
+						<B.Button
+							variant="secondary"
+							onClick={() => setIsInventoryModalOpen(false)}
+							className="flex-1"
+						>
+							Cancel
+						</B.Button>
+						<B.Button
+							variant="primary"
+							onClick={handleSaveInventory}
+							className="flex-1"
+						>
+							Add Stock
+						</B.Button>
+					</div>
+				}
+			>
+				<div className="space-y-6">
+					<div className="space-y-2">
+						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+							Select Resource
+						</label>
+						<select
+							className="w-full h-12 px-4 border border-slate-100 rounded-2xl bg-slate-50 text-[11px] font-black uppercase outline-none focus:border-blue-400 transition-colors"
+							value={inventoryForm.productId}
+							onChange={(e) =>
+								setInventoryForm({ ...inventoryForm, productId: e.target.value })
+							}
+						>
+							<option value="">-- Choose Product --</option>
+							{catalogProducts.map((p) => (
+								<option key={p.product_id} value={p.product_id}>
+									{p.product_name}
+								</option>
+							))}
+						</select>
+					</div>
+
+					<div className="grid grid-cols-2 gap-4">
+						<div className="space-y-2">
+							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+								Initial Quantity
+							</label>
+							<B.Input
+								type="number"
+								placeholder="0"
+								value={inventoryForm.quantity}
+								onChange={(e: any) =>
+									setInventoryForm({
+										...inventoryForm,
+										quantity: Number(e.target.value),
+									})
+								}
+							/>
+						</div>
+						<div className="space-y-2">
+							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+								Node Capacity
+							</label>
+							<B.Input
+								type="number"
+								placeholder="100"
+								value={inventoryForm.capacity}
+								onChange={(e: any) =>
+									setInventoryForm({
+										...inventoryForm,
+										capacity: Number(e.target.value),
+									})
+								}
+							/>
+						</div>
+					</div>
+				</div>
+			</RightDrawer>
 		</>
 	);
 }

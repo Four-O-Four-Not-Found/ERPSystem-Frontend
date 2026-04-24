@@ -14,6 +14,7 @@ import {
 	Clock,
 	Download,
 	Upload,
+	RotateCcw,
 	Filter as FilterIcon,
 } from "lucide-react";
 import { cn } from "../../../app/components/ui/utils";
@@ -152,10 +153,10 @@ export function History({
 			{/* Two Column Layout Body */}
 			<div className="flex-1 flex overflow-hidden min-h-0">
 				{/* Left Column - 75% Width */}
-				<div className="w-3/4 flex flex-col border-r border-slate-100 bg-white min-h-0 overflow-hidden">
-					{/* Filter Section - Scoped to 75% */}
-					<div className="bg-slate-50/50 border-b border-slate-100 p-6 shrink-0">
-						<div className="flex flex-wrap items-end gap-4">
+				<div className="flex-1 overflow-hidden flex flex-col">
+					{/* Filters Section */}
+					<div className="shrink-0 bg-white border-b border-slate-100">
+						<div className="flex flex-wrap items-end gap-x-4 gap-y-6 p-8 bg-slate-50/50">
 							{/* Search */}
 							<div className="flex-1 min-w-[180px] space-y-1.5">
 								<label className="text-[10px] font-black uppercase text-slate-400 tracking-wider flex items-center gap-2 px-1">
@@ -206,7 +207,10 @@ export function History({
 															</span>
 															<span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
 																{r.created_at
-																	? new Date(r.created_at).toLocaleDateString()
+																	? new Date(r.created_at).toLocaleDateString(
+																			"en-PH",
+																			{ timeZone: "Asia/Manila" },
+																		)
 																	: "N/A"}
 															</span>
 														</div>
@@ -235,61 +239,57 @@ export function History({
 									<label className="text-[10px] font-black uppercase text-slate-400 tracking-wider flex items-center gap-2">
 										<Calendar size={10} /> Timeframe
 									</label>
-									<div className="flex gap-2">
-										<button
-											onClick={() => {
-												const today = new Date().toISOString().split("T")[0];
-												onFiltersChange({
-													...filters,
-													startDate: today,
-													endDate: today,
-												});
-											}}
-											className="text-[9px] font-black uppercase text-blue-600 hover:underline"
-										>
-											Today
-										</button>
-										<button
-											onClick={() => {
-												const today = new Date();
-												const start = new Date(
-													today.setDate(today.getDate() - today.getDay()),
-												)
-													.toISOString()
-													.split("T")[0];
-												const end = new Date().toISOString().split("T")[0];
-												onFiltersChange({
-													...filters,
-													startDate: start,
-													endDate: end,
-												});
-											}}
-											className="text-[9px] font-black uppercase text-blue-600 hover:underline"
-										>
-											This Week
-										</button>
-										<button
-											onClick={() => {
-												const today = new Date();
-												const start = new Date(
-													today.getFullYear(),
-													today.getMonth(),
-													1,
-												)
-													.toISOString()
-													.split("T")[0];
-												const end = new Date().toISOString().split("T")[0];
+									<select
+										onChange={(e) => {
+											const val = e.target.value;
+											const today = new Date();
+											let start = "";
+											let end = "";
+
+											const getPHDate = (d: Date) =>
+												new Intl.DateTimeFormat("en-CA", {
+													timeZone: "Asia/Manila",
+													year: "numeric",
+													month: "2-digit",
+													day: "2-digit",
+												}).format(d);
+
+											if (val === "today") {
+												start = getPHDate(new Date());
+												end = start;
+											} else if (val === "week") {
+												const d = new Date();
+												start = getPHDate(
+													new Date(d.setDate(d.getDate() - d.getDay())),
+												);
+												end = getPHDate(new Date());
+											} else if (val === "month") {
+												const d = new Date();
+												start = getPHDate(
+													new Date(d.getFullYear(), d.getMonth(), 1),
+												);
+												end = getPHDate(new Date());
+											} else if (val === "all") {
+												start = "";
+												end = "";
+											}
+
+											if (val !== "custom") {
 												onFiltersChange({
 													...filters,
 													startDate: start,
 													endDate: end,
 												});
-											}}
-											className="text-[9px] font-black uppercase text-blue-600 hover:underline"
-										>
-											This Month
-										</button>
-									</div>
+											}
+										}}
+										className="text-[9px] font-black uppercase text-blue-600 bg-transparent outline-none cursor-pointer hover:underline border-none"
+									>
+										<option value="custom">Custom Range</option>
+										<option value="today">Today</option>
+										<option value="week">This Week</option>
+										<option value="month">This Month</option>
+										<option value="all">All Time</option>
+									</select>
 								</div>
 								<div className="flex items-center gap-2">
 									<div className="relative flex-1">
@@ -330,14 +330,14 @@ export function History({
 									<FilterIcon size={10} /> Type
 								</label>
 								<select
-									value={filters.filterType}
+									value={filters.orderType}
 									onChange={(e) =>
-										onFiltersChange({ ...filters, filterType: e.target.value })
+										onFiltersChange({ ...filters, orderType: e.target.value })
 									}
 									className="w-full h-11 rounded-xl border border-slate-200 bg-white px-4 text-xs font-bold outline-none focus:border-blue-500 transition-all appearance-none"
 								>
 									<option value="">All Types</option>
-									<option value="instore">In Store</option>
+									<option value="in_store">In Store</option>
 									<option value="delivery">Delivery</option>
 								</select>
 							</div>
@@ -362,39 +362,44 @@ export function History({
 								</select>
 							</div>
 
-							{/* Action */}
-							<button
-								onClick={onSearch}
-								className="h-11 px-8 rounded-xl bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest hover:bg-black transition-all shadow-lg shadow-slate-100 active:scale-95"
-							>
-								Filter
-							</button>
-							<button
-								onClick={() =>
-									onFiltersChange({
-										cashierId: currentUser?.staff_id || "",
-										startDate: "",
-										endDate: "",
-										sortBy: "created_at",
-										sortOrder: "desc",
-										filterType: "",
-										searchQuery: "",
-										pageNumber: 1,
-										pageSize: 100,
-									})
-								}
-								className="h-11 px-6 rounded-xl border border-slate-200 text-slate-400 text-[10px] font-black uppercase tracking-widest hover:bg-slate-50 hover:text-slate-900 transition-all"
-							>
-								Reset
-							</button>
-							{onExport && (
+							{/* Action Buttons - Icons only */}
+							<div className="flex items-center gap-2">
 								<button
-									onClick={onExport}
-									className="h-11 px-6 rounded-xl bg-blue-600 text-white text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg shadow-blue-200 ml-auto flex items-center gap-2"
+									onClick={onSearch}
+									title="Apply Filters"
+									className="h-11 w-11 rounded-xl bg-slate-900 text-white flex items-center justify-center hover:bg-black transition-all shadow-lg shadow-slate-100 active:scale-95 shrink-0"
 								>
-									<Download size={14} /> Export View
+									<FilterIcon size={18} />
 								</button>
-							)}
+								<button
+									onClick={() =>
+										onFiltersChange({
+											cashierId: currentUser?.staff_id || "",
+											startDate: "",
+											endDate: "",
+											sortBy: "created_at",
+											sortOrder: "desc",
+											orderType: "",
+											searchQuery: "",
+											pageNumber: 1,
+											pageSize: 20,
+										})
+									}
+									title="Reset Filters"
+									className="h-11 w-11 rounded-xl border border-slate-200 text-slate-400 flex items-center justify-center hover:bg-slate-50 hover:text-slate-900 transition-all shrink-0"
+								>
+									<RotateCcw size={18} />
+								</button>
+								{onExport && (
+									<button
+										onClick={onExport}
+										title="Export CSV"
+										className="h-11 w-11 rounded-xl bg-blue-600 text-white flex items-center justify-center hover:bg-blue-700 transition-all shadow-lg shadow-blue-200 shrink-0"
+									>
+										<Download size={18} />
+									</button>
+								)}
+							</div>
 						</div>
 						{error && (
 							<div className="mt-4 px-1 text-xs font-bold text-rose-500 flex items-center gap-2">
@@ -463,12 +468,22 @@ export function History({
 														<div className="flex flex-col">
 															<span className="text-xs font-bold text-slate-600">
 																{receiptDate
-																	? new Date(receiptDate).toLocaleDateString()
+																	? new Date(receiptDate).toLocaleDateString(
+																			"en-PH",
+																			{ timeZone: "Asia/Manila" },
+																		)
 																	: "N/A"}
 															</span>
 															<span className="text-[10px] font-medium text-slate-400">
 																{receiptDate
-																	? new Date(receiptDate).toLocaleTimeString()
+																	? new Date(receiptDate).toLocaleTimeString(
+																			"en-PH",
+																			{
+																				timeZone: "Asia/Manila",
+																				hour: "2-digit",
+																				minute: "2-digit",
+																			},
+																		)
 																	: ""}
 															</span>
 														</div>
@@ -534,9 +549,32 @@ export function History({
 					{/* Pagination Footer */}
 					{pagination && (
 						<div className="px-8 py-4 bg-white border-t border-slate-100 flex items-center justify-between shrink-0">
-							<div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-								Showing {recentReceipts.length} of {pagination.totalCount}{" "}
-								results
+							<div className="flex items-center gap-6">
+								<div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+									Showing {recentReceipts.length} of {pagination.totalCount}{" "}
+									results
+								</div>
+								<div className="flex items-center gap-2">
+									<span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+										Rows:
+									</span>
+									<select
+										value={pagination.pageSize}
+										onChange={(e) =>
+											onFiltersChange({
+												...filters,
+												pageSize: Number(e.target.value),
+												pageNumber: 1,
+											})
+										}
+										className="h-8 px-2 rounded-lg border border-slate-100 bg-slate-50 text-[10px] font-black outline-none focus:border-blue-500 transition-all"
+									>
+										<option value={10}>10</option>
+										<option value={20}>20</option>
+										<option value={50}>50</option>
+										<option value={100}>100</option>
+									</select>
+								</div>
 							</div>
 							<div className="flex items-center gap-2">
 								<button

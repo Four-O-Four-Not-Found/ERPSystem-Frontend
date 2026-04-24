@@ -11,7 +11,10 @@ import {
 	Wallet,
 	Info,
 	CreditCard,
+	Download,
 } from "lucide-react";
+import { toast } from "sonner";
+import { exportService } from "../../../core/services/exportService";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
 import { useGetAuditLogsQuery, AuditLog } from "../../audit/api/auditApi";
@@ -139,7 +142,20 @@ export default function FinancePage() {
 			label: "Receivables",
 			icon: ArrowUpRight,
 			content: (
-				<div className="h-full flex flex-col">
+				<div className="h-full flex flex-col space-y-4">
+					<div className="flex justify-end px-6 pt-4">
+						<B.Button
+							variant="outline"
+							onClick={() => {
+								exportService.exportReceivablesToPDF(accountsReceivable);
+								toast.success("Receivables report exported");
+							}}
+							className="h-10 px-4 text-[10px] font-black uppercase tracking-widest gap-2"
+						>
+							<Download size={14} />
+							Export Receivables PDF
+						</B.Button>
+					</div>
 					<div className="flex-1 min-h-0 overflow-hidden">
 						<DataTable
 							data={accountsReceivable}
@@ -195,7 +211,20 @@ export default function FinancePage() {
 			label: "Payables",
 			icon: ArrowDownRight,
 			content: (
-				<div className="h-full flex flex-col">
+				<div className="h-full flex flex-col space-y-4">
+					<div className="flex justify-end px-6 pt-4">
+						<B.Button
+							variant="outline"
+							onClick={() => {
+								exportService.exportPayablesToPDF(accountsPayable);
+								toast.success("Payables report exported");
+							}}
+							className="h-10 px-4 text-[10px] font-black uppercase tracking-widest gap-2"
+						>
+							<Download size={14} />
+							Export Payables PDF
+						</B.Button>
+					</div>
 					<div className="flex-1 min-h-0 overflow-hidden">
 						<DataTable
 							data={accountsPayable}

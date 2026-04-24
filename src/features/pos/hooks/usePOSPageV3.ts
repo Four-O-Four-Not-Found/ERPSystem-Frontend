@@ -38,16 +38,35 @@ export function usePOSPageV3() {
 		endDate: "",
 		sortBy: "created_at",
 		sortOrder: "desc",
-		filterType: "",
+		orderType: "",
 		searchQuery: "",
 		pageNumber: 1,
-		pageSize: 100,
+		pageSize: 20,
 	});
 
 	const [showHistoryModal, setShowHistoryModal] = useState(false);
 
+	// Date Boundary Helper for PH Time (UTC+8)
+	const getPHBoundary = (dateStr: string, isEnd: boolean) => {
+		if (!dateStr) return "";
+		const [y, m, d] = dateStr.split("-").map(Number);
+		if (isEnd) {
+			// PH 23:59:59 is UTC 15:59:59 of the same day
+			return new Date(Date.UTC(y, m - 1, d, 15, 59, 59, 999)).toISOString();
+		} else {
+			// PH 00:00:00 is UTC 16:00:00 of the previous day 
+			const date = new Date(Date.UTC(y, m - 1, d, 0, 0, 0));
+			date.setUTCHours(date.getUTCHours() - 8);
+			return date.toISOString();
+		}
+	};
+
 	const { data: historyData, isLoading: historyLoading } =
-		useGetTransactionHistoryQuery(filters);
+		useGetTransactionHistoryQuery({
+			...filters,
+			startDate: getPHBoundary(filters.startDate, false),
+			endDate: getPHBoundary(filters.endDate, true),
+		});
 	const { cart, suspendedOrders, lastTransaction } = useAppSelector(
 		(state) => state.pos,
 	);
@@ -64,7 +83,8 @@ export function usePOSPageV3() {
 	const products = productsData?.data || [];
 	const inventoryMap = useMemo(() => {
 		const map = new Map<string, any[]>();
-		(inventoryHealth || []).forEach((item: any) => {
+		const healthRows = inventoryHealth?.data || [];
+		healthRows.forEach((item: any) => {
 			const key = String(item.product_id);
 			const current = map.get(key) || [];
 			current.push(item);
@@ -155,7 +175,8 @@ export function usePOSPageV3() {
 
 	const productStocks = useMemo(() => {
 		const stockMap: Record<string, number> = {};
-		(inventoryHealth || []).forEach((item: any) => {
+		const healthRows = inventoryHealth?.data || [];
+		healthRows.forEach((item: any) => {
 			if (
 				selectedWarehouseId &&
 				String(item.warehouse_id) !== String(selectedWarehouseId)
@@ -197,7 +218,8 @@ export function usePOSPageV3() {
 			return undefined;
 		}
 
-		return (inventoryHealth || []).find(
+		const healthRows = inventoryHealth?.data || [];
+		return healthRows.find(
 			(inv: any) =>
 				String(inv.inventory_id || "")
 					.trim()
@@ -411,7 +433,7 @@ export function usePOSPageV3() {
 		productStocks,
 		loading: inventoryLoading || historyLoading || isCreating || isVoiding,
 		transactions:
-			historyData?.data.map((o: any) => ({ ...o, id: o.order_id })) || [],
+			(historyData?.data || []).map((o: any) => ({ ...o, id: o.order_id })),
 		pagination: {
 			totalCount: historyData?.total_records || 0,
 			pageNumber: historyData?.page_number || 1,

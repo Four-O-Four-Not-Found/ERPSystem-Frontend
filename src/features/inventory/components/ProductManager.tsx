@@ -18,6 +18,11 @@ interface ProductManagerProps {
 	setSearchQuery: (q: string) => void;
 	statusFilter: string;
 	setStatusFilter: (s: string) => void;
+	currentPage?: number;
+	onPageChange?: (page: number) => void;
+	pageSize?: number;
+	onPageSizeChange?: (size: number) => void;
+	totalPages?: number;
 }
 
 export default function ProductManager({
@@ -35,6 +40,11 @@ export default function ProductManager({
 	setSearchQuery,
 	statusFilter,
 	setStatusFilter,
+	currentPage,
+	onPageChange,
+	pageSize,
+	onPageSizeChange,
+	totalPages,
 }: ProductManagerProps) {
 	const filteredProducts = products.filter((p) => {
 		const matchesSearch = p.product_name
@@ -109,6 +119,11 @@ export default function ProductManager({
 					onRestoreProduct={handleRestoreProduct}
 					onSelect={onSelectProduct}
 					loading={loading}
+					currentPage={currentPage}
+					onPageChange={onPageChange}
+					pageSize={pageSize}
+					onPageSizeChange={onPageSizeChange}
+					totalPages={totalPages}
 				/>
 			</S.TableSurface>
 		</div>

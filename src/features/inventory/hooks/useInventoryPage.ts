@@ -57,8 +57,11 @@ export function useInventoryPage() {
 
 	// Pagination State
 	const [productPage, setProductPage] = useState(1);
+	const [productPageSize, setProductPageSize] = useState(20);
 	const [historyPage, setHistoryPage] = useState(1);
-	const pageSize = 20;
+	const [historyPageSize, setHistoryPageSize] = useState(20);
+	const [healthPage, setHealthPage] = useState(1);
+	const [healthPageSize, setHealthPageSize] = useState(20);
 
 	// Hub Reorganization State
 	const [selectedWarehouseId, setSelectedWarehouseId] = useState<string | null>(
@@ -73,6 +76,8 @@ export function useInventoryPage() {
 	// Search and Filtering State
 	const [searchQuery, setSearchQuery] = useState("");
 	const [statusFilter, setStatusFilter] = useState("all");
+	const [startDate, setStartDate] = useState("");
+	const [endDate, setEndDate] = useState("");
 
 	// Modal State
 	const [isProductModalOpen, setIsProductModalOpen] = useState(false);
@@ -82,6 +87,13 @@ export function useInventoryPage() {
 	const [productForm, setProductForm] = useState(defaultProductForm);
 	const [editingTarget, setEditingTarget] = useState<ProductView | null>(null);
 	const [restockTarget, setRestockTarget] = useState<ProductView | null>(null);
+	const [isInventoryModalOpen, setIsInventoryModalOpen] = useState(false);
+	const [inventoryForm, setInventoryForm] = useState({
+		productId: "",
+		quantity: 0,
+		capacity: 100,
+		warehouseId: "",
+	});
 
 	// Mutations
 	const [createProduct] = useCreateProductMutation();
@@ -89,6 +101,7 @@ export function useInventoryPage() {
 	const [createRestockRequest] = useCreateRestockRequestMutation();
 	const [updateRestockStatus] = useUpdateRestockRequestStatusMutation();
 	const [archiveProduct] = useArchiveProductMutation();
+	const [createInventory] = useCreateInventoryMutation();
 
 	const warehouseQueryId = useMemo(() => {
 		if (
@@ -103,22 +116,26 @@ export function useInventoryPage() {
 	const { data: productsData, isLoading: productsLoading } =
 		useGetProductsQuery({
 			pageNumber: productPage,
-			pageSize,
+			pageSize: productPageSize,
 			warehouseId: warehouseQueryId,
 			includeArchived: showArchived,
-		});
+			startDate: startDate || undefined,
+			endDate: endDate || undefined,
+		} as any);
 
 	const { data: catalogData } = useGetProductsQuery({
 		pageNumber: 1,
 		pageSize: 1000,
-	});
+	} as any);
 
 	const { data: historyData, isLoading: historyLoading } =
 		useGetInventoryHistoryQuery({
 			pageNumber: historyPage,
-			pageSize,
+			pageSize: historyPageSize,
 			warehouseId: warehouseQueryId,
-		});
+			startDate: startDate || undefined,
+			endDate: endDate || undefined,
+		} as any);
 
 	const { data: restockData, isLoading: restockLoading } =
 		useGetRestockRequestsQuery({
@@ -126,13 +143,17 @@ export function useInventoryPage() {
 			pageSize: 50,
 			warehouseId: warehouseQueryId,
 			sortBy: restockSort.sortBy,
-			sortDirection: restockSort.sortDirection,
-		});
+			sortOrder: restockSort.sortDirection,
+			startDate: startDate || undefined,
+			endDate: endDate || undefined,
+		} as any);
 	const { data: warehousesData, isLoading: warehousesLoading } =
 		useGetWarehousesQuery();
-	const { data: healthData } = useGetInventoryHealthQuery(
-		warehouseQueryId || undefined,
-	);
+	const { data: healthData } = useGetInventoryHealthQuery({
+		warehouseId: warehouseQueryId || undefined,
+		pageNumber: healthPage,
+		pageSize: healthPageSize,
+	});
 	const { data: valuationsData } = useGetWarehouseValuationsQuery(
 		warehouseQueryId || undefined,
 	);
@@ -160,6 +181,7 @@ export function useInventoryPage() {
 	);
 
 	const rawProducts = productsData?.data || [];
+	const rawHealth = healthData?.data || [];
 
 	const products = useMemo(() => {
 		if (!isInventoryManager || selectedWarehouseId) return rawProducts;
@@ -230,7 +252,7 @@ export function useInventoryPage() {
 			}
 		};
 
-		for (const record of (healthData || []) as any[]) {
+		for (const record of rawHealth as any[]) {
 			const product = productsById.get(String(record.product_id));
 			const inventory: InventorySource = {
 				inventory_id: String(record.inventory_id),
@@ -452,7 +474,7 @@ export function useInventoryPage() {
 				undefined;
 			const inventoryId =
 				restockTarget.inventory?.inventory_id ||
-				(healthData || []).find((entry: any) => {
+				rawHealth.find((entry: any) => {
 					const sameProduct =
 						String(entry.product_id) === String(restockTarget.product_id);
 					const sameWarehouse =
@@ -581,14 +603,14 @@ export function useInventoryPage() {
 	]);
 
 	const managedHealth = useMemo(() => {
-		if (!healthData) return [];
-		if (!isInventoryManager) return healthData;
+		if (!rawHealth.length) return [];
+		if (!isInventoryManager) return rawHealth;
 		// Strictly filter health data to only include managed warehouses
-		return healthData.filter(
+		return rawHealth.filter(
 			(h: any) =>
 				managedWarehouseIds.includes(String(h.warehouse_id)) || isAdmin,
 		);
-	}, [healthData, isInventoryManager, isAdmin, managedWarehouseIds]);
+	}, [rawHealth, isInventoryManager, isAdmin, managedWarehouseIds]);
 
 	useEffect(() => {
 		if (!isInventoryManager || managedWarehouses.length === 0) return;
@@ -600,7 +622,47 @@ export function useInventoryPage() {
 		if (!hasSelectedManagedWarehouse) {
 			setSelectedWarehouseId(managedWarehouses[0].warehouse_id);
 		}
-	}, [isInventoryManager, managedWarehouses, selectedWarehouseId]);
+	}, [
+		isInventoryManager,
+		managedWarehouses,
+		selectedWarehouseId,
+		setSelectedWarehouseId,
+	]);
+
+	const openAddInventoryModal = (warehouseId: string) => {
+		setInventoryForm({
+			productId: "",
+			quantity: 0,
+			capacity: 100,
+			warehouseId: warehouseId,
+		});
+		setIsInventoryModalOpen(true);
+	};
+
+	const handleSaveInventory = async () => {
+		try {
+			if (!inventoryForm.productId) {
+				toast.error("Please select a product");
+				return;
+			}
+			if (inventoryForm.quantity < 0) {
+				toast.error("Quantity cannot be negative");
+				return;
+			}
+
+			await createInventory({
+				warehouseId: inventoryForm.warehouseId,
+				productId: inventoryForm.productId,
+				quantity: inventoryForm.quantity,
+				capacity: inventoryForm.capacity,
+			}).unwrap();
+
+			toast.success("Inventory initialized successfully");
+			setIsInventoryModalOpen(false);
+		} catch (err: any) {
+			toast.error(err?.data?.message || "Failed to initialize inventory");
+		}
+	};
 
 	return {
 		products,
@@ -609,9 +671,22 @@ export function useInventoryPage() {
 		filteredInventoryRows,
 		history,
 		historyPagination: {
-			page_number: historyData?.page_number || 1,
+			page_number: historyData?.page_number || historyPage,
 			total_pages: historyData?.total_pages || 1,
 			total_records: historyData?.total_records || 0,
+			page_size: historyData?.page_size || historyPageSize,
+		},
+		productPagination: {
+			page_number: productsData?.page_number || productPage,
+			total_pages: productsData?.total_pages || 1,
+			total_records: productsData?.total_records || 0,
+			page_size: productsData?.page_size || productPageSize,
+		},
+		healthPagination: {
+			page_number: healthData?.page_number || healthPage,
+			total_pages: healthData?.total_pages || 1,
+			total_records: healthData?.total_records || 0,
+			page_size: healthData?.page_size || healthPageSize,
 		},
 		restockRequests: restockData?.data || [],
 		suppliers: suppliersData?.data || [],
@@ -640,8 +715,16 @@ export function useInventoryPage() {
 		handleRejectProduct,
 		productPage,
 		setProductPage,
+		productPageSize,
+		setProductPageSize,
 		historyPage,
 		setHistoryPage,
+		historyPageSize,
+		setHistoryPageSize,
+		healthPage,
+		setHealthPage,
+		healthPageSize,
+		setHealthPageSize,
 		warehouses: managedWarehouses,
 		inventoryHealth: managedHealth,
 		warehouseValuations: managedValuations,
@@ -655,8 +738,18 @@ export function useInventoryPage() {
 		showArchived,
 		setShowArchived,
 		restockLoading,
+		startDate,
+		setStartDate,
+		endDate,
+		setEndDate,
 		restockSort,
 		setRestockSort,
+		isInventoryModalOpen,
+		setIsInventoryModalOpen,
+		inventoryForm,
+		setInventoryForm,
+		openAddInventoryModal,
+		handleSaveInventory,
 		error: null,
 	};
 }
