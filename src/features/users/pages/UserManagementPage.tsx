@@ -19,12 +19,10 @@ import * as B from "../../../core/styles/BaseComponents.styles";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import { DataTable } from "../../../app/components/ui/DataTable";
-import { useGetUserLogHistoryQuery } from "../api/userLogApi";
 import { useUploadStaffCsvMutation } from "../api/staffApi";
 import { useGetAllUserLogHistoryQuery } from "../api/userLogApi";
 import { toast } from "sonner";
 import { exportService } from "../../../core/services/exportService";
-import { useGetAuditLogsQuery } from "@/features/audit/api/auditApi";
 
 type AttendanceEntry = {
 	timestamp: string;
@@ -75,21 +73,15 @@ export default function UserManagementPage(): React.ReactElement {
   const [searchParams] = useSearchParams();
 	const [activeTab, setActiveTab] = useState("registry");
 
-	const { data: auditLogs, isLoading: auditLoading } = useGetAuditLogsQuery({
-		tableName: "staffs",
-	});
+	const { data: userLogs, isLoading: auditLoading } =
+		useGetAllUserLogHistoryQuery();
 
-	const attendanceEntries = (auditLogs || [])
-		.filter((log) => {
-			const action = String(log.action || "").toUpperCase();
-			return action === "LOGIN" || action === "LOGOUT";
-		})
-		.map((log) => {
-			const action = String(log.action || "").toUpperCase();
-			const timestamp = log.created_at;
+	const attendanceEntries = (userLogs || []).map((log) => {
+			const action = String(log.type || "").toLowerCase();
+			const timestamp = log.timestamp;
 			const hour = new Date(timestamp).getHours();
 			const status =
-				action === "LOGIN"
+				action === "time_in"
 					? hour >= 9
 						? "Late"
 						: "On Time"
@@ -98,9 +90,9 @@ export default function UserManagementPage(): React.ReactElement {
 						: "N/A";
 			return {
 				timestamp,
-				activity: action === "LOGIN" ? "Time In" : "Time Out",
-				staffId: log.performed_by || "SYSTEM",
-				source: log.table_name || "Staff",
+				activity: action === "time_in" ? "Time In" : "Time Out",
+				staffId: log.username || log.user_id || "SYSTEM",
+				source: "User Log",
 				status,
 			} satisfies AttendanceEntry;
 		});
@@ -146,7 +138,7 @@ export default function UserManagementPage(): React.ReactElement {
 				(new Date(b.firstTimeIn ?? b.lastTimeOut ?? 0).getTime() -
 					new Date(a.firstTimeIn ?? a.lastTimeOut ?? 0).getTime()),
 		);
-	}, [attendanceEntries]);
+	}, [filteredAttendanceEntries]);
 
 	const timeInCount = filteredAttendanceEntries.filter(
 		(entry) => entry.activity === "Time In",
