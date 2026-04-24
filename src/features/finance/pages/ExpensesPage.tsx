@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { TrendingDown, Receipt, Wallet } from "lucide-react";
+import { TrendingDown, Receipt, Wallet, Activity, History, RotateCcw } from "lucide-react";
 import * as Tabs from "@radix-ui/react-tabs";
 import { toast } from "sonner";
 
@@ -92,13 +92,18 @@ export default function ExpensesPage({
 		<div className="flex-1 flex flex-col min-h-0 bg-background/5">
 			<Tabs.Root defaultValue="ledger" className="flex-1 flex flex-col min-h-0">
 				<Tabs.List className="px-4 border-b border-border flex flex-wrap gap-x-6 gap-y-1 bg-glassBackground backdrop-blur-md">
-					{["ledger", "vouchers"].map((tab) => (
+					{[
+						{ id: "ledger", label: "Operating Ledger", icon: Activity },
+						{ id: "vouchers", label: "Voucher History", icon: History },
+					].map((tab) => (
 						<Tabs.Trigger
-							key={tab}
-							value={tab}
-							className="py-3 text-[9px] font-bold uppercase tracking-widest transition-all data-[state=active]:text-primary data-[state=active]:border-b-2 data-[state=active]:border-primary text-slate-500 hover:text-slate-900"
+							key={tab.id}
+							value={tab.id}
+							title={tab.label}
+							className="py-3 px-6 transition-all data-[state=active]:text-primary data-[state=active]:border-b-2 data-[state=active]:border-primary text-slate-500 hover:text-slate-900"
 						>
-							{tab === "ledger" ? "Operating Ledger" : "Voucher History"}
+							<tab.icon size={18} />
+							<span className="sr-only">{tab.label}</span>
 						</Tabs.Trigger>
 					))}
 				</Tabs.List>
@@ -145,18 +150,17 @@ export default function ExpensesPage({
 										/>
 									</>
 								)}
-								<Button
-									variant="outline"
-									size="sm"
-									className="h-12 gap-2"
+								<B.IconButton
 									onClick={() => {
 										setDateFilterMode("all");
 										setDateFrom("");
 										setDateTo("");
 									}}
+									title="Reset Filters"
+									className="h-12 w-12 border border-slate-200"
 								>
-									Reset
-								</Button>
+									<RotateCcw size={18} />
+								</B.IconButton>
 							</div>
 						}
 						onUpdateStatus={onUpdateStatus}

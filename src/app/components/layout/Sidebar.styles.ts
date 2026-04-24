@@ -39,7 +39,7 @@ export const SidebarHeader = styled.div<{ $collapsed?: boolean }>`
 	display: flex;
 	align-items: center;
 	justify-content: ${(props) => (props.$collapsed ? "center" : "space-between")};
-	padding: 0 0.875rem;
+	padding: ${(props) => (props.$collapsed ? "0" : "0 0.875rem")};
 	border-bottom: 1px solid ${(props) => props.theme.colors.glassBorder};
 `;
 
@@ -97,12 +97,13 @@ export const NavContainer = styled.nav`
 `;
 
 export const StyledNavLink = styled(Link, {
-	shouldForwardProp: (prop) => prop !== "$active",
-})<{ $active: boolean }>`
+	shouldForwardProp: (prop) => prop !== "$active" && prop !== "$collapsed",
+})<{ $active: boolean; $collapsed?: boolean }>`
 	display: flex;
 	align-items: center;
-	gap: 0.75rem;
-	padding: 0.75rem 0.9rem;
+	justify-content: ${(props) => (props.$collapsed ? "center" : "flex-start")};
+	gap: ${(props) => (props.$collapsed ? "0" : "0.75rem")};
+	padding: ${(props) => (props.$collapsed ? "0.75rem 0" : "0.75rem 0.9rem")};
 	border-radius: 0.85rem;
 	transition: ${(props) => props.theme.transitions.default};
 	text-decoration: none;
@@ -133,22 +134,23 @@ export const StyledNavLink = styled(Link, {
 	}
 `;
 
-export const UserProfileCard = styled.div`
+export const UserProfileCard = styled.div<{ $collapsed?: boolean }>`
 	border-top: 1px solid ${(props) => props.theme.colors.glassBorder};
-	padding: 0.875rem 0.75rem;
+	padding: ${(props) => (props.$collapsed ? "0.875rem 0.6rem" : "0.875rem 0.75rem")};
 	margin-top: auto;
 `;
 
-export const RoleButton = styled.button`
+export const RoleButton = styled.button<{ $collapsed?: boolean }>`
 	display: flex;
 	width: 100%;
 	align-items: center;
-	gap: 0.75rem;
+	justify-content: ${(props) => (props.$collapsed ? "center" : "flex-start")};
+	gap: ${(props) => (props.$collapsed ? "0" : "0.75rem")};
 	border-radius: ${(props) => props.theme.borderRadius.xl};
 	border: 1px solid ${(props: any) => props.theme.colors.glassBorder};
 	background-color: ${(props: any) => props.theme.colors.muted};
 	color: ${(props: any) => props.theme.colors.foreground};
-	padding: 0.75rem;
+	padding: ${(props) => (props.$collapsed ? "0.75rem 0" : "0.75rem")};
 	transition: ${(props) => props.theme.transitions.default};
 	cursor: pointer;
 

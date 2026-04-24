@@ -130,19 +130,18 @@ export default function FinancePage() {
 			content: (
 				<div className="h-full flex flex-col min-h-0">
 					<div className="flex justify-end px-6 pt-4 shrink-0">
-						<B.Button
-							variant="outline"
+						<B.IconButton
 							onClick={() => {
 								startExport(
 									exportService.exportPayablesToPDF,
 									accountsPayable,
 								);
 							}}
-							className="text-[9px] font-black uppercase tracking-widest gap-2 h-9 px-4"
+							title="Export Payables Report"
+							className="h-10 w-10 border border-border bg-card"
 						>
-							<Download size={14} />
-							Export Report
-						</B.Button>
+							<Download size={18} />
+						</B.IconButton>
 					</div>
 					<div className="flex-1 min-h-0 p-6 overflow-hidden">
 						<DataTable

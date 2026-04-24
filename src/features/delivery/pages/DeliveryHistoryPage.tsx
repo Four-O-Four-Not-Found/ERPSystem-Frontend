@@ -139,8 +139,7 @@ export default function DeliveryHistoryPage() {
                 </h2>
               </div>
               <div className="flex items-center gap-3">
-                <B.Button
-                  variant="outline"
+                <B.IconButton
                   onClick={() => {
                     startExport(
                       exportService.exportDeliveriesToPDF,
@@ -148,11 +147,11 @@ export default function DeliveryHistoryPage() {
                       "Personnel Delivery History",
                     );
                   }}
-                  className="h-10 px-4 text-[10px] font-black uppercase tracking-widest gap-2"
+                  title="Export History PDF"
+                  className="h-10 w-10 border border-black/8"
                 >
-                  <Download size={14} />
-                  Export PDF
-                </B.Button>
+                  <Download size={18} />
+                </B.IconButton>
                 <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-black/5 text-black">
                   <ReceiptText size={20} />
                 </div>

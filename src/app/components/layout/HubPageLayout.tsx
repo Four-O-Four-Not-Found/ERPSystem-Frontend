@@ -46,9 +46,10 @@ export default function HubPageLayout({
 									key={tab.id || `tab-${idx}`}
 									value={tab.id || `tab-${idx}`}
 									className="text-[10px] font-bold uppercase tracking-widest px-3 pb-2 transition-all duration-200"
+									title={tab.label}
 								>
-									{tab.icon && <tab.icon size={12} strokeWidth={2} />}
-									{tab.label}
+									{tab.icon && <tab.icon size={14} strokeWidth={2} />}
+									<span className="sr-only">{tab.label}</span>
 								</TabsTrigger>
 							))}
 						</TabsList>

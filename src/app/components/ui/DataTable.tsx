@@ -150,7 +150,7 @@ export function DataTable<T>({
 				rightActions ||
 				filterActions) && (
 				<S.Toolbar>
-					<div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-center">
+					<div className="flex min-w-0 flex-1 items-center gap-3">
 						{onSearchChange && (
 							<div className="relative flex-1 sm:max-w-md group">
 								<Search
@@ -163,13 +163,13 @@ export function DataTable<T>({
 									onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
 										onSearchChange(e.target.value)
 									}
-									className="pl-12 h-12"
+									className="pl-12 h-11"
 								/>
 							</div>
 						)}
 						{filterActions}
 					</div>
-					<div className="flex flex-wrap items-center gap-3">
+					<div className="flex items-center gap-2 shrink-0">
 						{rightActions}
 					</div>
 				</S.Toolbar>
@@ -421,33 +421,31 @@ export function DataTable<T>({
 						</div>
 					</div>
 
-					<div className="flex items-center justify-end gap-3">
-						<B.Button
+					<div className="flex items-center justify-end gap-2">
+						<B.IconButton
 							variant="outline"
 							size="sm"
 							onClick={() => handlePageChange(activePage - 1)}
 							disabled={activePage === 1 || isLoading}
-							className="h-10 px-5 gap-2"
+							className="h-10 w-10"
+							title="Previous Page"
 						>
-							<ChevronLeft size={16} />
-							<span className="text-xs font-bold uppercase tracking-widest">
-								Prev
-							</span>
-						</B.Button>
-						<B.Button
+							<ChevronLeft size={18} />
+							<span className="sr-only">Prev</span>
+						</B.IconButton>
+						<B.IconButton
 							variant="outline"
 							size="sm"
 							onClick={() => handlePageChange(activePage + 1)}
 							disabled={
 								activePage === (totalPages || effectiveTotalPages) || isLoading
 							}
-							className="h-10 px-5 gap-2"
+							className="h-10 w-10"
+							title="Next Page"
 						>
-							<span className="text-xs font-bold uppercase tracking-widest">
-								Next
-							</span>
-							<ChevronRight size={16} />
-						</B.Button>
+							<span className="sr-only">Next</span>
+							<ChevronRight size={18} />
+						</B.IconButton>
 					</div>
 				</S.Footer>
 			)}

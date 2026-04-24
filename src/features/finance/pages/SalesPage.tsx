@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { DollarSign, Receipt, TrendingUp, Printer, Ban } from "lucide-react";
+import { DollarSign, Receipt, TrendingUp, Printer, Ban, RotateCcw } from "lucide-react";
 import { useAppSelector, useAppDispatch } from "../../../app/store";
 import { useAuth } from "../../../app/auth";
 import { toast } from "sonner";
@@ -26,6 +26,7 @@ import {
 	GlassPanel,
 } from "../../../core/styles/Surfaces.styles";
 import { exportService } from "../../../core/services/exportService";
+import * as B from "../../../core/styles/BaseComponents.styles";
 
 // Hooks & API
 import { useVoidTransactionMutation } from "../../pos/api/posApi";
@@ -321,18 +322,17 @@ export default function SalesPage() {
 									/>
 								</>
 							)}
-							<Button
-								variant="outline"
-								size="sm"
-								className="h-12 gap-2"
+							<B.IconButton
+								className="h-12 w-12 border border-slate-200"
 								onClick={() => {
 									setDateFilterMode("all");
 									setDateFrom("");
 									setDateTo("");
 								}}
+								title="Reset Filters"
 							>
-								Reset
-							</Button>
+								<RotateCcw size={18} />
+							</B.IconButton>
 						</div>
 					}
 					// Pagination Props
@@ -345,10 +345,8 @@ export default function SalesPage() {
 					dense={true}
 					className="border-none shadow-none rounded-none"
 					rightActions={
-						<Button
-							variant="outline"
-							size="sm"
-							className="h-9 gap-2"
+						<B.IconButton
+							className="h-10 w-10 border border-border bg-card"
 							onClick={() => {
 								startExport(
 									exportService.exportTransactionsToPDF,
@@ -360,10 +358,10 @@ export default function SalesPage() {
 								);
 							}}
 							disabled={filteredTransactions.length === 0}
+							title="Export Transactions"
 						>
-							<Printer size={14} />
-							Export
-						</Button>
+							<Printer size={18} />
+						</B.IconButton>
 					}
 				/>
 			</div>

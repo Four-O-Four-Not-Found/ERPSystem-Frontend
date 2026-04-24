@@ -13,6 +13,7 @@ import { useAuth } from "../auth";
 import { useNavigate } from "react-router";
 import * as S from "./layout/Sidebar.styles";
 import { getRoleDisplayName, getRoleInitial } from "../../core/utils/authUtils";
+import { cn } from "../../app/components/ui/utils";
 
 interface SidebarProps {
 	collapsed: boolean;
@@ -46,8 +47,8 @@ const Sidebar = ({
 		>
 			<S.Sidebar $collapsed={isEffectiveCollapsed} $mobileOpen={mobileOpen}>
 				<S.SidebarHeader $collapsed={isEffectiveCollapsed}>
-					<S.LogoContainer $collapsed={isEffectiveCollapsed}>
-						{!isEffectiveCollapsed && (
+					{!isEffectiveCollapsed && (
+						<S.LogoContainer $collapsed={isEffectiveCollapsed}>
 							<S.LogoImage
 								src={
 									user.staff_type === "logistics"
@@ -57,25 +58,24 @@ const Sidebar = ({
 								alt="WareSense logo"
 								$plain={user.staff_type === "logistics"}
 							/>
-						)}
-						{!isEffectiveCollapsed && (
 							<div>
 								<S.LogoText>WareSense</S.LogoText>
 							</div>
+						</S.LogoContainer>
+					)}
+					<button
+						onClick={onToggle}
+						className={cn(
+							"rounded-lg p-2 text-foreground transition-colors hover:bg-primary/10 hover:text-primary",
+							isEffectiveCollapsed && "w-full flex justify-center"
 						)}
-					</S.LogoContainer>
-					<div className="flex items-center gap-2">
-						<button
-							onClick={onToggle}
-							className="rounded-lg p-2 text-foreground transition-colors hover:bg-primary/10 hover:text-primary"
-						>
-							{isEffectiveCollapsed ? (
-								<Menu size={20} />
-							) : (
-								<ChevronLeft size={20} />
-							)}
-						</button>
-					</div>
+					>
+						{isEffectiveCollapsed ? (
+							<Menu size={20} />
+						) : (
+							<ChevronLeft size={20} />
+						)}
+					</button>
 				</S.SidebarHeader>
 
 				<S.NavContainer>
@@ -87,6 +87,7 @@ const Sidebar = ({
 								key={item.path}
 								to={item.path}
 								$active={isActive}
+								$collapsed={isEffectiveCollapsed}
 							>
 								<Icon size={20} />
 								{!isEffectiveCollapsed && <span>{item.label}</span>}
@@ -95,63 +96,68 @@ const Sidebar = ({
 					})}
 				</S.NavContainer>
 
-				{!isEffectiveCollapsed && (
-					<S.UserProfileCard>
-						<div className="relative">
-							<S.RoleButton
-								onClick={() => setRoleDropdownOpen(!roleDropdownOpen)}
-							>
-								<S.Avatar>{getRoleInitial(user.staff_type)}</S.Avatar>
+				<S.UserProfileCard $collapsed={isEffectiveCollapsed}>
+					<div className="relative">
+						<S.RoleButton
+							onClick={() => setRoleDropdownOpen(!roleDropdownOpen)}
+							$collapsed={isEffectiveCollapsed}
+						>
+							<S.Avatar>{getRoleInitial(user.staff_type)}</S.Avatar>
+							{!isEffectiveCollapsed && (
 								<div className="min-w-0 flex-1 text-left">
 									<S.UserName>{user.username}</S.UserName>
 									<S.UserRole>{getRoleDisplayName(user.staff_type)}</S.UserRole>
 								</div>
-								<S.RoleChevron size={16} />
-							</S.RoleButton>
-
-							{roleDropdownOpen && (
-								<>
-									<div
-										className="fixed inset-0 z-10"
-										onClick={() => setRoleDropdownOpen(false)}
-									/>
-									<S.DropdownMenu $direction="up">
-										{user.staff_type === "admin" && (
-											<S.DropdownItem
-												onClick={() => {
-													navigate("/admin/settings");
-													setRoleDropdownOpen(false);
-												}}
-											>
-												<Settings size={16} />
-												System Settings
-											</S.DropdownItem>
-										)}
-										<S.DropdownItem
-											onClick={() => {
-												navigate("/profile");
-												setRoleDropdownOpen(false);
-											}}
-										>
-											<Eye size={16} />
-											View Profile
-										</S.DropdownItem>
-										<S.DropdownItem
-											$variant="danger"
-											onClick={() => {
-												navigate("/loading?mode=logout");
-												setRoleDropdownOpen(false);
-											}}
-										>
-											<LogOut size={16} />
-											Sign out
-										</S.DropdownItem>
-									</S.DropdownMenu>
-								</>
 							)}
-						</div>
-					</S.UserProfileCard>
-				)}
+							{!isEffectiveCollapsed && <S.RoleChevron size={16} />}
+						</S.RoleButton>
+
+						{roleDropdownOpen && (
+							<>
+								<div
+									className="fixed inset-0 z-10"
+									onClick={() => setRoleDropdownOpen(false)}
+								/>
+								<S.DropdownMenu
+									$direction="up"
+									$alignment={isEffectiveCollapsed ? "left" : "left"}
+									style={isEffectiveCollapsed ? { left: "100%", bottom: "0", marginLeft: "0.5rem" } : {}}
+								>
+									{user.staff_type === "admin" && (
+										<S.DropdownItem
+											onClick={() => {
+												navigate("/admin/settings");
+												setRoleDropdownOpen(false);
+											}}
+										>
+											<Settings size={16} />
+											System Settings
+										</S.DropdownItem>
+									)}
+									<S.DropdownItem
+										onClick={() => {
+											navigate("/profile");
+											setRoleDropdownOpen(false);
+										}}
+									>
+										<Eye size={16} />
+										View Profile
+									</S.DropdownItem>
+									<S.DropdownItem
+										$variant="danger"
+										onClick={() => {
+											navigate("/loading?mode=logout");
+											setRoleDropdownOpen(false);
+										}}
+									>
+										<LogOut size={16} />
+										Sign out
+									</S.DropdownItem>
+								</S.DropdownMenu>
+							</>
+						)}
+					</div>
+				</S.UserProfileCard>
 			</S.Sidebar>
 		</motion.aside>
 	);

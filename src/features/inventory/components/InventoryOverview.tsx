@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Box, TrendingUp, Warehouse as WarehouseIcon, Plus } from "lucide-react";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { Button } from "../../../core/styles/Controls.styles";

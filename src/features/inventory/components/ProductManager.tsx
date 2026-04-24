@@ -1,4 +1,4 @@
-import { Plus, Search, Filter } from "lucide-react";
+import { Plus, Search, Filter, Download } from "lucide-react";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import * as S from "../pages/InventoryPage.styles";
 import ProductTable from "./ProductTable";
@@ -51,53 +51,50 @@ export default function ProductManager({
 	return (
 		<div className="flex h-full min-h-0 flex-col gap-6">
 			{/* Toolbar */}
-			<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-				<div className="flex flex-1 items-center gap-4 max-w-2xl">
-					<div className="relative flex-1">
-						<Search
-							className="absolute left-4 top-1/2 -translate-y-1/2 text-mutedForeground"
-							size={16}
-						/>
-						<input
-							type="text"
-							placeholder="Search product registry..."
-							className="h-12 w-full rounded-[1.25rem] border border-border bg-card pl-12 pr-4 text-xs font-bold uppercase tracking-wider text-foreground transition-all focus:border-primary focus:ring-4 focus:ring-primary/5"
-							value={searchQuery}
-							onChange={(e) => setSearchQuery(e.target.value)}
-						/>
-					</div>
-					<div className="flex items-center gap-2 rounded-2xl border border-border bg-card px-4 py-2">
-						<Filter size={14} className="text-mutedForeground" />
-						<select
-							className="bg-transparent text-[10px] font-black uppercase tracking-widest text-foreground outline-none cursor-pointer"
-							value={statusFilter}
-							onChange={(e) => setStatusFilter(e.target.value)}
-						>
-							<option value="all">ALL</option>
-							<option value="approved">ACTIVE</option>
-							<option value="archived">ARCHIVED</option>
-						</select>
-					</div>
+			<div className="flex items-center gap-3 w-full">
+				<div className="relative flex-1 min-w-0">
+					<Search
+						className="absolute left-4 top-1/2 -translate-y-1/2 text-mutedForeground"
+						size={16}
+					/>
+					<input
+						type="text"
+						placeholder="Search product registry..."
+						className="h-11 w-full rounded-2xl border border-border bg-card pl-11 pr-4 text-xs font-bold uppercase tracking-wider text-foreground transition-all focus:border-primary"
+						value={searchQuery}
+						onChange={(e) => setSearchQuery(e.target.value)}
+					/>
+				</div>
+				
+				<div className="flex items-center gap-2 rounded-2xl border border-border bg-card px-4 h-11 shrink-0">
+					<Filter size={14} className="text-mutedForeground" />
+					<select
+						className="bg-transparent text-[10px] font-black uppercase tracking-widest text-foreground outline-none cursor-pointer"
+						value={statusFilter}
+						onChange={(e) => setStatusFilter(e.target.value)}
+					>
+						<option value="all">ALL</option>
+						<option value="approved">ACTIVE</option>
+						<option value="archived">ARCHIVED</option>
+					</select>
 				</div>
 
 				{(isAdmin || isInventoryManager) && (
-					<div className="flex gap-2">
-						<B.Button
-							variant="secondary"
-							className="h-12 rounded-[1.25rem] px-6 text-[10px] font-black uppercase tracking-[0.2em]"
+					<div className="flex items-center gap-2 shrink-0">
+						<B.IconButton
+							className="h-11 w-11 border border-border bg-card"
 							onClick={onImportProducts}
+							title="Import CSV"
 						>
-							<Search size={16} className="mr-2" />
-							IMPORT CSV
-						</B.Button>
-						<B.Button
-							variant="primary"
-							className="h-12 rounded-[1.25rem] px-6 text-[10px] font-black uppercase tracking-[0.2em]"
+							<Download size={18} className="rotate-0" />
+						</B.IconButton>
+						<B.IconButton
+							className="h-11 w-11 bg-primary text-white hover:bg-primary/90"
 							onClick={onOpenAddProduct}
+							title="Add Product"
 						>
-							<Plus size={16} className="mr-2" />
-							ADD PRODUCT
-						</B.Button>
+							<Plus size={20} />
+						</B.IconButton>
 					</div>
 				)}
 			</div>
