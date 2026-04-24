@@ -36,9 +36,6 @@ export default function SupplierTable({
 					<span className="text-xs font-black text-slate-900 uppercase tracking-tight">
 						{row.supplier_name}
 					</span>
-					<span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
-						ID: {row.supplier_id}
-					</span>
 				</div>
 			),
 		},

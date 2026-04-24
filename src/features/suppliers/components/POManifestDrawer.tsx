@@ -112,9 +112,6 @@ const POManifestDrawer: React.FC<POManifestDrawerProps> = ({
 							<div className="w-2 h-2 rounded-full bg-primary" />
 							{purchaseOrder?.supplier_name || "Unknown Supplier"}
 						</div>
-						<div className="text-[10px] font-bold text-slate-400 ml-4">
-							ID: {purchaseOrder?.supplier_id}
-						</div>
 					</div>
 
 					<div className="space-y-1">
@@ -126,9 +123,6 @@ const POManifestDrawer: React.FC<POManifestDrawerProps> = ({
 							{purchaseOrder?.warehouse_name ||
 								purchaseOrder?.destination_warehouse?.warehouse_name ||
 								"Unknown Warehouse"}
-						</div>
-						<div className="text-[10px] font-bold text-slate-400 ml-4">
-							ID: {purchaseOrder?.warehouse_id}
 						</div>
 					</div>
 				</div>
