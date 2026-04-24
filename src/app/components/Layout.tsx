@@ -79,7 +79,8 @@ const Layout = () => {
 	const showTopProfile = true;
 	const showTopNotifications = user.staff_type !== "cashier";
 	const hideShell =
-		user.staff_type === "cashier" && location.pathname === "/pos";
+		user.staff_type === "cashier" &&
+		(location.pathname === "/pos" || location.pathname === "/pos-history");
 
 	if (!isRouteAllowed && location.pathname !== "/") {
 		return <Navigate to={roleDefaultRoute[user.staff_type]} replace />;

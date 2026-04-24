@@ -38,6 +38,7 @@ const SystemSettings = lazy(
 	() => import("../features/settings/pages/SystemSettings"),
 );
 const LoginScreen = lazy(() => import("./components/LoginScreen"));
+const HistoryPage = lazy(() => import("../features/pos/pages/HistoryPage"));
 const ProfileScreen = lazy(() => import("./components/ProfileScreen"));
 import { LoadingPage } from "./components/LoadingPage";
 
@@ -69,6 +70,14 @@ export const router = createBrowserRouter([
 						element: (
 							<DeviceGuard allowed="any">
 								<POSPage />
+							</DeviceGuard>
+						),
+					},
+					{
+						path: "pos-history",
+						element: (
+							<DeviceGuard allowed="any">
+								<HistoryPage />
 							</DeviceGuard>
 						),
 					},

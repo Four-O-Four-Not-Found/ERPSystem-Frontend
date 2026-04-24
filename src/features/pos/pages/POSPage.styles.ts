@@ -183,3 +183,31 @@ export const CartFooter = styled.div`
 	flex-direction: column;
 	gap: 1.5rem;
 `;
+
+export const QuickActionButton = styled.button`
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	padding: 1rem;
+	border-radius: ${(props) => props.theme.borderRadius.xl};
+	border: 1px solid ${(props) => props.theme.colors.border};
+	background-color: ${(props) => props.theme.colors.background};
+	color: ${(props) => props.theme.colors.foreground};
+	font-size: 0.625rem;
+	font-weight: ${(props) => props.theme.typography.fontWeight.bold};
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+	transition: all 0.2s ease;
+	cursor: pointer;
+
+	&:hover {
+		background-color: ${(props) => props.theme.colors.muted};
+		border-color: ${(props) => props.theme.colors.status.info};
+	}
+
+	svg {
+		color: ${(props) => props.theme.colors.status.info};
+	}
+`;

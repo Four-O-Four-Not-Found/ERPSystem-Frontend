@@ -1,12 +1,11 @@
 import React from "react";
-import { Pause, Trash2, CreditCard, Banknote, History } from "lucide-react";
+import { Pause, Trash2, CreditCard, Banknote } from "lucide-react";
 import * as S from "../pages/POSTerminalV3.styles";
 
 interface ActionPanelV3Props {
 	onCheckout: () => void;
 	onSuspend: () => void;
 	onClear: () => void;
-	onOpenHistory: () => void;
 	cartEmpty: boolean;
 }
 
@@ -14,7 +13,6 @@ export const ActionPanelV3: React.FC<ActionPanelV3Props> = ({
 	onCheckout,
 	onSuspend,
 	onClear,
-	onOpenHistory,
 	cartEmpty,
 }) => {
 	return (
@@ -33,10 +31,6 @@ export const ActionPanelV3: React.FC<ActionPanelV3Props> = ({
 				Suspend
 			</S.PrimaryAction>
 
-			<S.PrimaryAction onClick={onOpenHistory}>
-				<History size={20} />
-				History
-			</S.PrimaryAction>
 
 			<S.CheckoutButton onClick={onCheckout} disabled={cartEmpty}>
 				<CreditCard size={24} />

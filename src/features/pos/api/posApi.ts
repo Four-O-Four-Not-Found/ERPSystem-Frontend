@@ -11,6 +11,11 @@ export const posApi = baseApi.injectEndpoints({
 				params: {
 					searchQuery: params.searchQuery,
 					filterType: params.filterType,
+					cashier_id: params.cashierId,
+					start_date: params.startDate,
+					end_date: params.endDate,
+					sort_by: params.sortBy,
+					sort_order: params.sortOrder,
 					page_number: params.pageNumber,
 					page_size: params.pageSize,
 				},

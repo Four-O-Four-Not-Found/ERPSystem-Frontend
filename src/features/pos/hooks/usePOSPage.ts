@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
+import { useAuth } from "../../../app/auth";
 import { useAppSelector, useAppDispatch } from "../../../app/store";
 import {
 	addToCart as addToCartAction,
@@ -22,13 +23,26 @@ import { toast } from "sonner";
 import { sanitizeObject } from "../../../core/utils/sanitization";
 
 export function usePOSPage() {
+	const { user } = useAuth();
 	const dispatch = useAppDispatch();
 	const { data: productsData, isLoading: inventoryLoading } =
 		useGetProductsQuery({ pageNumber: 1, pageSize: 200 });
 	const { data: warehousesData } = useGetWarehousesQuery();
 	const { data: inventoryRecords } = useGetInventoryHealthQuery();
+
+	const [filters, setFilters] = useState({
+		cashierId: user?.staff_id || "",
+		startDate: "",
+		endDate: "",
+		sortBy: "created_at",
+		sortOrder: "desc",
+		orderType: "",
+		pageNumber: 1,
+		pageSize: 100,
+	});
+
 	const { data: historyData, isLoading: historyLoading } =
-		useGetTransactionHistoryQuery({ pageNumber: 1, pageSize: 20 });
+		useGetTransactionHistoryQuery(filters);
 	const { cart, loading: posLoading } = useAppSelector((state) => state.pos);
 	const { taxConfiguration } = useAppSelector((state) => state.finance);
 
@@ -42,7 +56,7 @@ export function usePOSPage() {
 	const [showDeliveryForm, setShowDeliveryForm] = useState(false);
 	const [amountReceived, setAmountReceived] = useState("");
 	const [paymentError, setPaymentError] = useState("");
-	const [showVoidModal, setShowVoidModal] = useState(false);
+	const [showHistoryModal, setShowHistoryModal] = useState(false);
 	const [selectedWarehouseId, setSelectedWarehouseId] = useState<string | null>(
 		null,
 	);
@@ -246,7 +260,7 @@ export function usePOSPage() {
 		try {
 			await voidTransaction(String(id)).unwrap();
 			toast.success("Transaction voided successfully");
-			setShowVoidModal(false);
+			setShowHistoryModal(false);
 		} catch (err: any) {
 			toast.error(err.data?.message || "Failed to void transaction");
 		}
@@ -379,8 +393,8 @@ export function usePOSPage() {
 		setPaymentMethod,
 		paymentError,
 		setPaymentError,
-		showVoidModal,
-		setShowVoidModal,
+		showHistoryModal,
+		setShowHistoryModal,
 		warehouses: warehousesData || [],
 		selectedWarehouseId,
 		setSelectedWarehouseId,
@@ -395,8 +409,10 @@ export function usePOSPage() {
 			dispatch(removeFromCart({ inventory_id: inventoryId })),
 		onClearCart: () => dispatch(clearCart()),
 		handleVoidReceipt,
-		recentHistory:
+		transactions:
 			historyData?.data.map((o: any) => ({ ...o, id: o.order_id })) || [],
+		filters,
+		setFilters,
 		loading: inventoryLoading || posLoading || historyLoading,
 		error: null,
 	};

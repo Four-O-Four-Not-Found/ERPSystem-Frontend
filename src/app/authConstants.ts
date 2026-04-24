@@ -18,10 +18,11 @@ export const roleAllowedRoutes: Record<UserRole, string[]> = {
     "/admin/settings",
     "/profile", 
     "/pos", 
+    "/pos-history",
     "/warehouse", 
     "/dispatch"
   ],
-  cashier: ["/pos", "/admin/transactions", "/profile"],
+  cashier: ["/pos", "/pos-history", "/admin/transactions", "/profile"],
   inventory_manager: [
     "/",
     "/admin/inventory", 
@@ -30,7 +31,8 @@ export const roleAllowedRoutes: Record<UserRole, string[]> = {
     "/profile", 
     "/warehouse", 
     "/dispatch",
-    "/pos"
+    "/pos",
+    "/pos-history"
   ],
   logistics: ["/pending-deliveries", "/delivery-history", "/profile"],
 };

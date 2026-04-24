@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
+import { useAuth } from "../../../app/auth";
 import { useAppSelector, useAppDispatch } from "../../../app/store";
 import {
 	addToCart as addToCartAction,
@@ -24,13 +25,29 @@ import { Order } from "../../../core/types/pos";
 import { toast } from "sonner";
 
 export function usePOSPageV3() {
+	const { user } = useAuth();
 	const dispatch = useAppDispatch();
 	const { data: productsData, isLoading: inventoryLoading } =
 		useGetProductsQuery({ pageNumber: 1, pageSize: 200 });
 	const { data: warehousesData } = useGetWarehousesQuery();
 	const { data: inventoryHealth } = useGetInventoryHealthQuery();
+
+	const [filters, setFilters] = useState({
+		cashierId: user?.staff_id || "",
+		startDate: "",
+		endDate: "",
+		sortBy: "created_at",
+		sortOrder: "desc",
+		filterType: "",
+		searchQuery: "",
+		pageNumber: 1,
+		pageSize: 100,
+	});
+
+	const [showHistoryModal, setShowHistoryModal] = useState(false);
+
 	const { data: historyData, isLoading: historyLoading } =
-		useGetTransactionHistoryQuery({ pageNumber: 1, pageSize: 100 });
+		useGetTransactionHistoryQuery(filters);
 	const { cart, suspendedOrders, lastTransaction } = useAppSelector(
 		(state) => state.pos,
 	);
@@ -393,7 +410,17 @@ export function usePOSPageV3() {
 		handleVoidReceipt,
 		productStocks,
 		loading: inventoryLoading || historyLoading || isCreating || isVoiding,
-		recentHistory:
+		transactions:
 			historyData?.data.map((o: any) => ({ ...o, id: o.order_id })) || [],
+		pagination: {
+			totalCount: historyData?.total_records || 0,
+			pageNumber: historyData?.page_number || 1,
+			pageSize: historyData?.page_size || 100,
+			totalPages: historyData?.total_pages || 1,
+		},
+		filters,
+		setFilters,
+		showHistoryModal,
+		setShowHistoryModal,
 	};
 }

@@ -15,13 +15,7 @@ import CartSidebar from "../components/CartSidebar";
 import OrderTypeModal from "../components/OrderTypeModal";
 import PaymentModal from "../components/PaymentModal";
 import DeliveryFormModal from "../components/DeliveryFormModal";
-import VoidReceiptModal from "../components/VoidReceiptModal";
-import { usePOSPage } from "../hooks/usePOSPage";
-import { useAuth } from "../../../app/auth";
-import { useGetDeliveryHotspotsQuery } from "../api/posApi";
-import { useGetStaffQuery } from "../../users/api/staffApi";
-import { useGetSystemSettingsQuery } from "../../settings/api/settingsApi";
-import * as S from "./POSPage.styles";
+import { useNavigate } from "react-router";
 import { cn } from "../../../app/components/ui/utils";
 import DeviceGuard from "../../../app/components/layout/DeviceGuard";
 import {
@@ -33,8 +27,15 @@ import {
 	DialogFooter,
 } from "../../../app/components/ui/dialog";
 import { toast } from "sonner";
+import { useGetDeliveryHotspotsQuery } from "../api/posApi";
+import { useAuth } from "@/app/auth";
+import { useGetSystemSettingsQuery } from "@/features/settings/api/settingsApi";
+import { useGetStaffQuery } from "@/features/users/api/staffApi";
+import { usePOSPage } from "../hooks/usePOSPage";
+import * as S from "./POSPage.styles";
 
 export default function POSTerminalV2() {
+	const navigate = useNavigate();
 	const { user, logout } = useAuth();
 	const [activeTab, setActiveTab] = useState<"catalog" | "cart">("catalog");
 	const [isMobile, setIsMobile] = useState(false);
@@ -66,8 +67,8 @@ export default function POSTerminalV2() {
 		paymentMethod,
 		setPaymentMethod,
 		paymentError,
-		showVoidModal,
-		setShowVoidModal,
+		showHistoryModal,
+		setShowHistoryModal,
 		handleAddToCart,
 		getAvailableStocks,
 		handleCheckout,
@@ -77,7 +78,9 @@ export default function POSTerminalV2() {
 		onRemoveItem,
 		onClearCart,
 		handleVoidReceipt,
-		recentHistory,
+		transactions,
+		filters,
+		setFilters,
 		warehouses,
 		selectedWarehouseId,
 		setSelectedWarehouseId,
@@ -102,12 +105,11 @@ export default function POSTerminalV2() {
 		warehouse_id: selectedWarehouseId || "1",
 	});
 
-	const [receiptSearchId, setReceiptSearchId] = useState("");
-	const [receiptError, setReceiptError] = useState("");
+	const [searchId, setSearchId] = useState("");
+	const [historyError, setHistoryError] = useState("");
 	const [editReceiptData, setEditReceiptData] = useState<any | null>(null);
 	const [showInsertSearch, setShowInsertSearch] = useState(false);
 	const [insertQuery, setInsertQuery] = useState("");
-	const [showSuggestions, setShowSuggestions] = useState(false);
 
 	const drivers = useMemo(
 		() =>
@@ -165,16 +167,34 @@ export default function POSTerminalV2() {
 
 	const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
-	// Handlers for VoidReceiptModal
-	const handleReceiptSearch = (searchId?: string) => {
-		const targetId = searchId || receiptSearchId;
-		const receipt = recentHistory.find((r: any) => r.id === targetId);
+	// Handlers for History modal
+	const handleSearchReceipt = (explicitId?: string) => {
+		const targetId = explicitId || searchId;
+		const receipt = transactions.find((r: any) => r.id === targetId);
 		if (receipt) {
-			setEditReceiptData({ ...receipt, original_total: receipt.total_amount });
-			setReceiptError("");
+			handleSelectReceipt(receipt);
+			setHistoryError("");
 		} else {
-			setReceiptError("Receipt not found");
+			setHistoryError("Receipt not found");
 		}
+	};
+
+	const handleSelectReceipt = (receipt: any) => {
+		setSearchId(receipt.id);
+		setEditReceiptData({
+			...receipt,
+			original_total: receipt.total_amount,
+			items: (receipt.order_items || []).map((item: any) => ({
+				product_id: item.product_id,
+				product_name:
+					item.product_name ||
+					item.product?.product_name ||
+					`Product #${item.product_id}`,
+				price: item.unit_price,
+				quantity: item.quantity,
+			})),
+		});
+		setHistoryError("");
 	};
 
 	const filteredInsertItems = useMemo(() => {
@@ -185,17 +205,6 @@ export default function POSTerminalV2() {
 			)
 			.slice(0, 10);
 	}, [products, insertQuery]);
-
-	const suggestions = useMemo(() => {
-		if (!searchQuery || searchQuery.length < 1) return [];
-		return products
-			.filter(
-				(p) =>
-					p.product_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-					p.product_id?.toString().includes(searchQuery.toLowerCase()),
-			)
-			.slice(0, 6);
-	}, [products, searchQuery]);
 
 	const handleInsertItem = (product: any) => {
 		if (!editReceiptData) return;
@@ -210,7 +219,15 @@ export default function POSTerminalV2() {
 					: i,
 			);
 		} else {
-			newItems = [...editReceiptData.items, { ...product, quantity: 1 }];
+			newItems = [
+				...editReceiptData.items,
+				{
+					product_id: product.product_id,
+					product_name: product.product_name,
+					price: product.price,
+					quantity: 1,
+				},
+			];
 		}
 		setEditReceiptData({ ...editReceiptData, items: newItems });
 		setShowInsertSearch(false);
@@ -248,7 +265,7 @@ export default function POSTerminalV2() {
 			0,
 		);
 		const vatAmount = subtotal * (taxPercentage / 100);
-		const total = subtotal; // VAT Inclusive as per PH standard
+		const totalAmount = subtotal; // VAT Inclusive as per PH standard
 
 		const paymentMethods = ["CASH", "CARD", "ONLINE"];
 		const methodLabel = paymentMethods[data.payment_method] || "CASH";
@@ -341,17 +358,17 @@ export default function POSTerminalV2() {
 						</div>
 						<div class="total-row grand-total">
 							<span>TOTAL AMOUNT:</span>
-							<span>₱ ${(total / 100).toFixed(2)}</span>
+							<span>₱ ${(totalAmount / 100).toFixed(2)}</span>
 						</div>
 						
 						<div style="margin-top: 10px;">
 							<div class="total-row">
 								<span>Amount Received:</span>
-								<span>₱ ${(Number(data.amount_given || 0)).toFixed(2)}</span>
+								<span>₱ ${Number(data.amount_given || 0).toFixed(2)}</span>
 							</div>
 							<div class="total-row">
 								<span>Change:</span>
-								<span>₱ ${(Number(data.change_amount || 0)).toFixed(2)}</span>
+								<span>₱ ${Number(data.change_amount || 0).toFixed(2)}</span>
 							</div>
 						</div>
 					</div>
@@ -371,10 +388,21 @@ export default function POSTerminalV2() {
 
 	const handlePrintReceipt = () => {
 		if (!editReceiptData) {
-			setReceiptError("Receipt not found");
+			setHistoryError("Receipt not found");
 			return;
 		}
 		executePrint(editReceiptData);
+	};
+
+	const handleVoidReceiptWrapper = async () => {
+		if (!searchId) {
+			toast.error("Select a receipt first");
+			return;
+		}
+		try {
+			await handleVoidReceipt(searchId);
+			setShowHistoryModal(false);
+		} catch {}
 	};
 
 	return (
@@ -438,15 +466,15 @@ export default function POSTerminalV2() {
 								</div>
 								<div className="flex items-center gap-3">
 									<button
-										onClick={() => setShowVoidModal(true)}
-										title="Void Receipt"
+										onClick={() => setShowHistoryModal(true)}
+										title="History"
 										className="p-3 bg-slate-50 h-10 w-10 border border-slate-100 rounded-lg text-slate-400 hover:text-slate-900 transition-colors flex items-center justify-center"
 									>
 										<RotateCcw size={18} />
 									</button>
 									<button
 										onClick={() => logout()}
-										title="Sign Out / Terminate Session"
+										title="Sign Out"
 										className="p-3 bg-rose-50 h-10 w-10 border border-rose-100 rounded-lg text-rose-500 hover:bg-rose-500 hover:text-white transition-all flex items-center justify-center"
 									>
 										<LogOut size={18} />
@@ -462,116 +490,33 @@ export default function POSTerminalV2() {
 									type="text"
 									placeholder="SCAN OR SEARCH MASTER CATALOG..."
 									value={searchQuery}
-									onChange={(e) => {
-										setSearchQuery(e.target.value);
-										setShowSuggestions(true);
-									}}
-									onFocus={() => setShowSuggestions(true)}
+									onChange={(e) => setSearchQuery(e.target.value)}
 									className="w-full h-14 pl-16 pr-8 bg-slate-50 border border-slate-200 rounded-xl text-xs font-black text-slate-900 uppercase tracking-widest focus:border-blue-500 transition-all outline-none"
 								/>
-								{showSuggestions && suggestions.length > 0 && (
-									<div
-										className="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-2xl border border-slate-100 z-50 overflow-hidden"
-										onBlur={() =>
-											setTimeout(() => setShowSuggestions(false), 200)
-										}
-									>
-										<div className="p-3 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
-											<span className="text-[9px] font-black uppercase tracking-widest text-slate-400">
-												Master Catalog Suggestions
-											</span>
-											<button
-												onClick={() => setShowSuggestions(false)}
-												className="text-slate-400 hover:text-slate-900 transition-colors"
-											>
-												<RotateCcw size={10} />
-											</button>
-										</div>
-										{suggestions.map((p) => (
-											<button
-												key={p.product_id}
-												onClick={() => {
-													handleProductSelect(p);
-													setShowSuggestions(false);
-												}}
-												className="w-full p-4 hover:bg-blue-50 flex items-center justify-between transition-colors border-b border-slate-50 last:border-0 group"
-											>
-												<div className="flex items-center gap-4">
-													<div className="h-10 w-10 rounded-lg bg-slate-100 flex items-center justify-center text-slate-400 group-hover:bg-blue-600 group-hover:text-white transition-colors">
-														<Search size={16} />
-													</div>
-													<div className="flex flex-col items-start">
-														<span className="text-xs font-black text-slate-900 uppercase tracking-tight">
-															{p.product_name}
-														</span>
-														<span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
-															ID: #{p.product_id}
-														</span>
-													</div>
-												</div>
-												<div className="text-right">
-													<div className="text-xs font-black text-blue-600">
-														₱{p.price.toLocaleString()}
-													</div>
-													<div
-														className={cn(
-															"text-[9px] font-bold uppercase",
-															getAvailableStocks(p.product_id) > 10
-																? "text-green-500"
-																: "text-amber-500",
-														)}
-													>
-														{getAvailableStocks(p.product_id)} in stock
-													</div>
-												</div>
-											</button>
-										))}
-									</div>
-								)}
 							</S.SearchBox>
 						</S.POSHeader>
 						<S.CategoryNav className="px-6 lg:px-10 py-4 bg-white border-b border-slate-50">
-							{isMobile ? (
-								<div className="relative px-2">
-									<select
-										value={selectedCategory}
-										onChange={(e) => setSelectedCategory(e.target.value)}
-										className="w-full h-10 bg-slate-50 border border-slate-200 rounded-lg text-[10px] font-black uppercase text-slate-900 px-4 outline-none focus:border-blue-500 appearance-none"
+							<div className="flex gap-2 overflow-x-auto whitespace-nowrap scrollbar-hide pb-2">
+								{["All Groups", ...categories].map((cat) => (
+									<button
+										key={cat}
+										onClick={() =>
+											setSelectedCategory(
+												cat === "All Groups" ? "all" : cat.toLowerCase(),
+											)
+										}
+										className={cn(
+											"px-6 py-2 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all",
+											selectedCategory === cat.toLowerCase() ||
+												(cat === "All Groups" && selectedCategory === "all")
+												? "bg-slate-900 text-white shadow-sm"
+												: "text-slate-400 bg-slate-50 hover:bg-slate-100 border border-slate-100",
+										)}
 									>
-										<option value="all">All Product Groups</option>
-										{categories.map((cat) => (
-											<option key={cat} value={cat.toLowerCase()}>
-												{cat}
-											</option>
-										))}
-									</select>
-									<div className="absolute right-6 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
-										<List size={14} />
-									</div>
-								</div>
-							) : (
-								<div className="flex gap-2 overflow-x-auto whitespace-nowrap scrollbar-hide pb-2">
-									{["All Groups", ...categories].map((cat) => (
-										<button
-											key={cat}
-											onClick={() =>
-												setSelectedCategory(
-													cat === "All Groups" ? "all" : cat.toLowerCase(),
-												)
-											}
-											className={cn(
-												"px-6 py-2 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all",
-												selectedCategory === cat.toLowerCase() ||
-													(cat === "All Groups" && selectedCategory === "all")
-													? "bg-slate-900 text-white shadow-sm"
-													: "text-slate-400 bg-slate-50 hover:bg-slate-100 border border-slate-100",
-											)}
-										>
-											{cat}
-										</button>
-									))}
-								</div>
-							)}
+										{cat}
+									</button>
+								))}
+							</div>
 						</S.CategoryNav>
 						<S.ProductArea className="flex-1 overflow-y-auto p-6 lg:p-10 custom-scrollbar pt-6 bg-slate-50/30">
 							<ProductGrid
@@ -619,18 +564,38 @@ export default function POSTerminalV2() {
 									{pendingOrderType || "Standard Pick-up"}
 								</button>
 							</div>
-							<select
-								value={selectedWarehouseId || ""}
-								onChange={(e) => setSelectedWarehouseId(e.target.value)}
-								className="mt-4 w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-900 outline-none"
+
+							<div className="flex items-stretch gap-2 mt-4">
+								<select
+									value={selectedWarehouseId || ""}
+									onChange={(e) => setSelectedWarehouseId(e.target.value)}
+									className="flex-1 rounded-lg border border-slate-200 bg-white px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-900 outline-none"
+								>
+									<option value="">Select Warehouse</option>
+									{warehouses.map((warehouse: any) => (
+										<option
+											key={warehouse.warehouse_id}
+											value={warehouse.warehouse_id}
+										>
+											{warehouse.warehouse_name}
+										</option>
+									))}
+								</select>
+								<button
+									onClick={() => navigate("/pos-history")}
+									className="px-6 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white transition-all border border-blue-100 flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest"
+								>
+									<RotateCcw size={16} />
+									<span>History</span>
+								</button>
+							</div>
+							<button
+								onClick={() => onClearCart()}
+								className="w-full mt-4 py-3 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white transition-all border border-rose-100 flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest"
 							>
-								<option value="">Select Warehouse</option>
-								{warehouses.map((warehouse: any) => (
-									<option key={warehouse.warehouse_id} value={warehouse.warehouse_id}>
-										{warehouse.warehouse_name}
-									</option>
-								))}
-							</select>
+								<LogOut size={16} />
+								<span>Clear Order</span>
+							</button>
 							<button
 								onClick={handleCheckout}
 								className="w-full py-5 rounded-xl bg-slate-900 text-white font-black text-[11px] uppercase tracking-[0.2em] shadow-xl hover:bg-black transition-all active:scale-[0.98] flex items-center justify-center gap-3"
@@ -768,35 +733,6 @@ export default function POSTerminalV2() {
 							setShowPaymentModal(true);
 						}}
 						onClose={() => setShowDeliveryForm(false)}
-					/>
-				)}
-				{showVoidModal && (
-					<VoidReceiptModal
-						searchId={receiptSearchId}
-						onSearchChange={setReceiptSearchId}
-						onSearch={handleReceiptSearch}
-						error={receiptError}
-						recentReceipts={recentHistory}
-						editData={editReceiptData}
-						onSetEditData={setEditReceiptData}
-						showInsertSearch={showInsertSearch}
-						onToggleInsertSearch={() => setShowInsertSearch(!showInsertSearch)}
-						insertQuery={insertQuery}
-						onInsertQueryChange={setInsertQuery}
-						filteredInsertItems={filteredInsertItems}
-						onInsertItem={handleInsertItem}
-						onVoid={() => handleVoidReceipt(receiptSearchId)}
-						onClose={() => setShowVoidModal(false)}
-						taxPercentage={taxPercentage}
-						onSelectReceipt={(receipt: any) => {
-							setReceiptSearchId(receipt.id);
-							setEditReceiptData({
-								...receipt,
-								original_total: receipt.total_amount,
-							});
-							setReceiptError("");
-						}}
-						onPrint={handlePrintReceipt}
 					/>
 				)}
 			</S.POSLayout>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { RotateCcw } from "lucide-react";
 import * as S from "./POSTerminalV3.styles";
 import { SystemStatusHeaderV3 } from "../components/SystemStatusHeaderV3";
 import { OrderTicketV3 } from "../components/OrderTicketV3";
@@ -8,12 +9,12 @@ import { ProductCatalogV3 } from "../components/ProductCatalogV3";
 import { ActionPanelV3 } from "../components/ActionPanelV3";
 import { QuantityModalV3 } from "../components/QuantityModalV3";
 import { PaymentModalV3 } from "../components/PaymentModalV3";
-import VoidReceiptModal from "../components/VoidReceiptModal";
-import { usePOSPageV3 } from "../hooks/usePOSPageV3";
-import { useAuth } from "../../../app/auth";
+import { useNavigate } from "react-router";
 import DeviceGuard from "../../../app/components/layout/DeviceGuard";
 import { Product } from "../../../core/types/inventory";
 import { toast } from "sonner";
+import { useAuth } from "@/app/auth";
+import { usePOSPageV3 } from "../hooks/usePOSPageV3";
 import OrderTypeModal from "../components/OrderTypeModal";
 import DeliveryFormModal from "../components/DeliveryFormModal";
 import { useGetDeliveryHotspotsQuery } from "../api/posApi";
@@ -21,6 +22,7 @@ import { useGetStaffQuery } from "../../users/api/staffApi";
 import { useCreateUserLogMutation } from "../../users/api/userLogApi";
 
 export default function POSTerminalV3() {
+	const navigate = useNavigate();
 	const { user, logout } = useAuth();
 	const {
 		products,
@@ -37,19 +39,22 @@ export default function POSTerminalV3() {
 		handleAddToCart,
 		handleFinalizeOrder,
 		handleVoidReceipt,
-		recentHistory,
+		transactions,
 		loading,
 		productStocks,
 		warehouses,
 		selectedWarehouseId,
 		setSelectedWarehouseId,
+		filters,
+		setFilters,
+		showHistoryModal,
+		setShowHistoryModal,
 	} = usePOSPageV3();
 
 	const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 	const [showPaymentModal, setShowPaymentModal] = useState(false);
 	const [showOrderTypeModal, setShowOrderTypeModal] = useState(false);
 	const [showDeliveryForm, setShowDeliveryForm] = useState(false);
-	const [showHistoryModal, setShowHistoryModal] = useState(false);
 	const [pendingOrderType, setPendingOrderType] = useState<
 		"instore" | "delivery"
 	>("instore");
@@ -174,7 +179,7 @@ export default function POSTerminalV3() {
 
 	const handleReceiptSearch = (explicitId?: string) => {
 		const receiptId = explicitId ?? receiptSearchId;
-		const receipt = recentHistory.find((r: any) => r.id === receiptId);
+		const receipt = transactions.find((r: any) => r.id === receiptId);
 		if (!receipt) {
 			setReceiptError("Receipt not found");
 			setEditReceiptData(null);
@@ -188,7 +193,7 @@ export default function POSTerminalV3() {
 			product_name:
 				item.product?.product_name ||
 				item.product_name ||
-				products.find((p) => p.product_id === item.product_id)?.product_name ||
+				products.find((p: any) => p.product_id === item.product_id)?.product_name ||
 				`Product #${item.product_id}`,
 		}));
 
@@ -205,7 +210,7 @@ export default function POSTerminalV3() {
 	const filteredInsertItems = useMemo(() => {
 		if (!insertQuery) return [];
 		return products
-			.filter((p) =>
+			.filter((p: any) =>
 				p.product_name.toLowerCase().includes(insertQuery.toLowerCase()),
 			)
 			.slice(0, 10);
@@ -376,24 +381,35 @@ export default function POSTerminalV3() {
 				/>
 
 				<div className="border-b border-slate-200 bg-white px-8 py-3">
-					<label className="mb-2 block text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">
-						Fulfillment Warehouse
-					</label>
-					<select
-						value={selectedWarehouseId || ""}
-						onChange={(e) => setSelectedWarehouseId(e.target.value)}
-						className="w-full max-w-sm rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-bold text-slate-900 outline-none focus:border-[#1a4677]"
-					>
-						<option value="">Select warehouse</option>
-						{warehouses.map((warehouse: any) => (
-							<option
-								key={warehouse.warehouse_id}
-								value={warehouse.warehouse_id}
+					<div className="flex items-end gap-4 max-w-2xl">
+						<div className="flex-1">
+							<label className="mb-2 block text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">
+								Fulfillment Warehouse
+							</label>
+							<select
+								value={selectedWarehouseId || ""}
+								onChange={(e) => setSelectedWarehouseId(e.target.value)}
+								className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-bold text-slate-900 outline-none focus:border-[#1a4677]"
 							>
-								{warehouse.warehouse_name}
-							</option>
-						))}
-					</select>
+								<option value="">Select warehouse</option>
+								{warehouses.map((warehouse: any) => (
+									<option
+										key={warehouse.warehouse_id}
+										value={warehouse.warehouse_id}
+									>
+										{warehouse.warehouse_name}
+									</option>
+								))}
+							</select>
+						</div>
+						<button
+							onClick={() => navigate("/pos-history")}
+							className="h-[46px] px-6 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white transition-all border border-blue-100 flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest mb-0.5"
+						>
+							<RotateCcw size={16} />
+							<span>History</span>
+						</button>
+					</div>
 				</div>
 
 				<S.MainContent>
@@ -418,7 +434,6 @@ export default function POSTerminalV3() {
 					onCheckout={handleCheckout}
 					onSuspend={onSuspendOrder}
 					onClear={onClearCart}
-					onOpenHistory={() => setShowHistoryModal(true)}
 					cartEmpty={cart.length === 0}
 				/>
 
@@ -475,28 +490,6 @@ export default function POSTerminalV3() {
 					/>
 				)}
 
-				{showHistoryModal && (
-					<VoidReceiptModal
-						searchId={receiptSearchId}
-						onSearchChange={setReceiptSearchId}
-						onSearch={() => handleReceiptSearch()}
-						error={receiptError}
-						recentReceipts={recentHistory}
-						onSelectReceipt={(receipt) => handleReceiptSearch(receipt.id)}
-						editData={editReceiptData}
-						onSetEditData={setEditReceiptData}
-						showInsertSearch={showInsertSearch}
-						onToggleInsertSearch={() => setShowInsertSearch(!showInsertSearch)}
-						insertQuery={insertQuery}
-						onInsertQueryChange={setInsertQuery}
-						filteredInsertItems={filteredInsertItems}
-						onInsertItem={handleInsertItem}
-						onVoid={handleVoidAndClose}
-						onPrint={handlePrintReceipt}
-						onClose={() => setShowHistoryModal(false)}
-						taxPercentage={taxPercentage}
-					/>
-				)}
 			</S.POSLayout>
 		</DeviceGuard>
 	);
