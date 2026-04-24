@@ -1,7 +1,12 @@
 import React from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { Bell, CheckCheck, Inbox, Truck, ShoppingBag, CreditCard, AlertCircle, Package } from "lucide-react";
-import { useGetNotificationsQuery, useMarkAsReadMutation, useMarkAllAsReadMutation } from "../api/notificationApi";
+import {
+    Notification,
+    useGetNotificationsQuery,
+    useMarkAsReadMutation,
+    useMarkAllAsReadMutation,
+} from "../api/notificationApi";
 import { useNavigate } from "react-router";
 import { formatDistanceToNow } from "date-fns";
 import * as B from "../../../core/styles/BaseComponents.styles";
@@ -14,23 +19,82 @@ const NotificationPopover = () => {
 
     const unreadCount = notifications.filter(n => !n.is_read).length;
 
-    const handleNotificationClick = async (n: any) => {
+    const resolveNotificationRoute = (notification: Notification) => {
+        const directLink = notification.link_to?.trim();
+
+        if (directLink) {
+            if (directLink.startsWith("/")) {
+                return directLink;
+            }
+
+            return directLink.startsWith("admin") ? `/${directLink}` : `/admin/${directLink}`;
+        }
+
+        const normalizedType = notification.type.toLowerCase();
+        const normalizedMessage = notification.message.toLowerCase();
+
+        if (normalizedType.startsWith("restockrequest_") || normalizedMessage.includes("restock")) {
+            return "/admin/inventory?tab=warehouses&subtab=request_orders";
+        }
+
+        if (
+            normalizedType.startsWith("purchaseorder_") ||
+            normalizedMessage.includes("purchase order") ||
+            normalizedMessage.includes("supplier")
+        ) {
+            return "/admin/suppliers?tab=kanban";
+        }
+
+        if (
+            normalizedType.startsWith("delivery_") ||
+            normalizedMessage.includes("delivery") ||
+            normalizedMessage.includes("dispatch")
+        ) {
+            return "/pending-deliveries";
+        }
+
+        if (
+            normalizedType.includes("expenserequest") ||
+            normalizedType.includes("expense_request") ||
+            (normalizedMessage.includes("expense") && normalizedMessage.includes("request")) ||
+            normalizedMessage.includes("funding request")
+        ) {
+            return "/admin/finance?tab=requests";
+        }
+
+        if (
+            normalizedType.startsWith("transaction_") ||
+            normalizedType.includes("expense") ||
+            normalizedType.includes("ledger") ||
+            normalizedMessage.includes("transaction") ||
+            normalizedMessage.includes("expense") ||
+            normalizedMessage.includes("ledger") ||
+            normalizedMessage.includes("payment")
+        ) {
+            return "/admin/finance?tab=expenses";
+        }
+
+        if (
+            normalizedType.includes("user") ||
+            normalizedMessage.includes("user") ||
+            normalizedMessage.includes("staff")
+        ) {
+            return "/admin/users";
+        }
+
+        if (normalizedType.includes("setting") || normalizedMessage.includes("setting")) {
+            return "/admin/settings";
+        }
+
+        return "/admin";
+    };
+
+    const handleNotificationClick = async (n: Notification) => {
         if (!n.is_read) {
             await markAsRead(n.id);
         }
 
-        // Redirection Logic
-        if (n.type.startsWith("RestockRequest_")) {
-            navigate("/admin/inventory?tab=warehouses&subtab=request_orders");
-        } else if (n.type.startsWith("PurchaseOrder_")) {
-            navigate("/admin/suppliers?tab=kanban");
-        } else if (n.type.startsWith("Delivery_")) {
-            navigate("/pending-deliveries");
-        } else if (n.type.startsWith("Transaction_")) {
-            navigate("/admin/finance");
-        } else {
-             navigate("/admin");
-        }
+        navigate(resolveNotificationRoute(n));
     };
 
     const getIcon = (type: string) => {
