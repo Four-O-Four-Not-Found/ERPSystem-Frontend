@@ -370,13 +370,24 @@ export const financeApi = baseApi.injectEndpoints({
 		}),
 		getTransactions: builder.query<
 			PaginatedResponse<Transaction>,
-			PaginationParams
+			PaginationParams & {
+				searchQuery?: string;
+				startDate?: string;
+				endDate?: string;
+				sortBy?: string;
+				sortOrder?: string;
+			}
 		>({
-			query: ({ pageNumber, pageSize }) => ({
+			query: ({ pageNumber, pageSize, searchQuery, startDate, endDate, sortBy, sortOrder }) => ({
 				url: "transactions",
 				params: {
 					page_number: pageNumber,
 					page_size: pageSize,
+					searchQuery,
+					startDate,
+					endDate,
+					sortBy,
+					sortOrder,
 				},
 			}),
 			transformResponse: (response: any) => {

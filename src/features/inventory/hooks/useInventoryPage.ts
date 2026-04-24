@@ -73,6 +73,8 @@ export function useInventoryPage() {
 	// Search and Filtering State
 	const [searchQuery, setSearchQuery] = useState("");
 	const [statusFilter, setStatusFilter] = useState("all");
+	const [startDate, setStartDate] = useState("");
+	const [endDate, setEndDate] = useState("");
 
 	// Modal State
 	const [isProductModalOpen, setIsProductModalOpen] = useState(false);
@@ -82,6 +84,13 @@ export function useInventoryPage() {
 	const [productForm, setProductForm] = useState(defaultProductForm);
 	const [editingTarget, setEditingTarget] = useState<ProductView | null>(null);
 	const [restockTarget, setRestockTarget] = useState<ProductView | null>(null);
+	const [isInventoryModalOpen, setIsInventoryModalOpen] = useState(false);
+	const [inventoryForm, setInventoryForm] = useState({
+		productId: "",
+		quantity: 0,
+		capacity: 100,
+		warehouseId: "",
+	});
 
 	// Mutations
 	const [createProduct] = useCreateProductMutation();
@@ -89,6 +98,7 @@ export function useInventoryPage() {
 	const [createRestockRequest] = useCreateRestockRequestMutation();
 	const [updateRestockStatus] = useUpdateRestockRequestStatusMutation();
 	const [archiveProduct] = useArchiveProductMutation();
+	const [createInventory] = useCreateInventoryMutation();
 
 	const warehouseQueryId = useMemo(() => {
 		if (
@@ -106,19 +116,23 @@ export function useInventoryPage() {
 			pageSize,
 			warehouseId: warehouseQueryId,
 			includeArchived: showArchived,
-		});
+			startDate: startDate || undefined,
+			endDate: endDate || undefined,
+		} as any);
 
 	const { data: catalogData } = useGetProductsQuery({
 		pageNumber: 1,
 		pageSize: 1000,
-	});
+	} as any);
 
 	const { data: historyData, isLoading: historyLoading } =
 		useGetInventoryHistoryQuery({
 			pageNumber: historyPage,
 			pageSize,
 			warehouseId: warehouseQueryId,
-		});
+			startDate: startDate || undefined,
+			endDate: endDate || undefined,
+		} as any);
 
 	const { data: restockData, isLoading: restockLoading } =
 		useGetRestockRequestsQuery({
@@ -126,8 +140,10 @@ export function useInventoryPage() {
 			pageSize: 50,
 			warehouseId: warehouseQueryId,
 			sortBy: restockSort.sortBy,
-			sortDirection: restockSort.sortDirection,
-		});
+			sortOrder: restockSort.sortDirection,
+			startDate: startDate || undefined,
+			endDate: endDate || undefined,
+		} as any);
 	const { data: warehousesData, isLoading: warehousesLoading } =
 		useGetWarehousesQuery();
 	const { data: healthData } = useGetInventoryHealthQuery(
@@ -600,7 +616,42 @@ export function useInventoryPage() {
 		if (!hasSelectedManagedWarehouse) {
 			setSelectedWarehouseId(managedWarehouses[0].warehouse_id);
 		}
-	}, [isInventoryManager, managedWarehouses, selectedWarehouseId]);
+	}, [isInventoryManager, managedWarehouses, selectedWarehouseId, setSelectedWarehouseId]);
+
+	const openAddInventoryModal = (warehouseId: string) => {
+		setInventoryForm({
+			productId: "",
+			quantity: 0,
+			capacity: 100,
+			warehouseId: warehouseId,
+		});
+		setIsInventoryModalOpen(true);
+	};
+
+	const handleSaveInventory = async () => {
+		try {
+			if (!inventoryForm.productId) {
+				toast.error("Please select a product");
+				return;
+			}
+			if (inventoryForm.quantity < 0) {
+				toast.error("Quantity cannot be negative");
+				return;
+			}
+
+			await createInventory({
+				warehouseId: inventoryForm.warehouseId,
+				productId: inventoryForm.productId,
+				quantity: inventoryForm.quantity,
+				capacity: inventoryForm.capacity,
+			}).unwrap();
+
+			toast.success("Inventory initialized successfully");
+			setIsInventoryModalOpen(false);
+		} catch (err: any) {
+			toast.error(err?.data?.message || "Failed to initialize inventory");
+		}
+	};
 
 	return {
 		products,
@@ -655,8 +706,18 @@ export function useInventoryPage() {
 		showArchived,
 		setShowArchived,
 		restockLoading,
+		startDate,
+		setStartDate,
+		endDate,
+		setEndDate,
 		restockSort,
 		setRestockSort,
+		isInventoryModalOpen,
+		setIsInventoryModalOpen,
+		inventoryForm,
+		setInventoryForm,
+		openAddInventoryModal,
+		handleSaveInventory,
 		error: null,
 	};
 }

@@ -12,23 +12,38 @@ export const inventoryApi = baseApi.injectEndpoints({
 	endpoints: (builder) => ({
 		getProducts: builder.query<
 			PaginatedResponse<Product>,
-			PaginationParams & { warehouseId?: string; includeArchived?: boolean }
+			PaginationParams & {
+				warehouseId?: string;
+				includeArchived?: boolean;
+				category?: string;
+				startDate?: string;
+				endDate?: string;
+				sortBy?: string;
+				sortOrder?: string;
+			}
 		>({
 			query: ({
 				warehouseId,
 				includeArchived,
 				pageNumber,
 				pageSize,
-			}: PaginationParams & {
-				warehouseId?: string;
-				includeArchived?: boolean;
-			}) => ({
+				category,
+				startDate,
+				endDate,
+				sortBy,
+				sortOrder,
+			}: any) => ({
 				url: "products",
 				params: {
 					page_number: pageNumber,
 					page_size: pageSize,
 					warehouse_id: warehouseId,
 					include_archived: includeArchived,
+					category,
+					startDate,
+					endDate,
+					sortBy,
+					sortOrder,
 				},
 			}),
 			transformResponse: (response: any) =>
@@ -160,22 +175,38 @@ export const inventoryApi = baseApi.injectEndpoints({
 		}),
 		getInventoryHistory: builder.query<
 			PaginatedResponse<InventoryHistoryEntry>,
-			PaginationParams & { warehouseId?: string }
+			PaginationParams & {
+				warehouseId?: string;
+				startDate?: string;
+				endDate?: string;
+			}
 		>({
 			async queryFn(
 				{
 					warehouseId,
 					pageNumber,
 					pageSize,
-				}: PaginationParams & { warehouseId?: string },
+					startDate,
+					endDate,
+				}: PaginationParams & {
+					warehouseId?: string;
+					startDate?: string;
+					endDate?: string;
+				},
 				_api,
 				_extraOptions,
 				fetchWithBQ,
 			) {
 				const [transactionsResult, purchaseOrdersResult, inventoriesResult] =
 					await Promise.all([
-						fetchWithBQ("transactions"),
-						fetchWithBQ("purchaseorders"),
+						fetchWithBQ({
+							url: "transactions",
+							params: { startDate, endDate },
+						}),
+						fetchWithBQ({
+							url: "purchaseorders",
+							params: { startDate, endDate },
+						}),
 						fetchWithBQ(
 							warehouseId
 								? `inventories/warehouse/${warehouseId}`
@@ -291,23 +322,21 @@ export const inventoryApi = baseApi.injectEndpoints({
 			PaginationParams & {
 				warehouseId?: string;
 				sortBy?: string;
-				sortDirection?: "asc" | "desc";
+				sortOrder?: "asc" | "desc";
+				startDate?: string;
+				endDate?: string;
 			}
 		>({
-			query: ({
-				warehouseId,
-				pageNumber,
-				pageSize,
-				sortBy,
-				sortDirection,
-			}: any) => ({
+			query: (params) => ({
 				url: "restockrequests",
 				params: {
-					page_number: pageNumber,
-					page_size: pageSize,
-					warehouse_id: warehouseId,
-					sort_by: sortBy,
-					sort_direction: sortDirection,
+					page_number: params.pageNumber,
+					page_size: params.pageSize,
+					warehouse_id: params.warehouseId,
+					sortBy: params.sortBy,
+					sortOrder: params.sortOrder,
+					startDate: params.startDate,
+					endDate: params.endDate,
 				},
 			}),
 			transformResponse: (response: any) =>
@@ -502,8 +531,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 				url: `purchaseorders/${id}/status`,
 				method: "PUT",
 				body: {
-					status:
-						status.toLowerCase() === "received" ? "Received" : "Pending",
+					status: status.toLowerCase() === "received" ? "Received" : "Pending",
 					actual_quantity_received: actual_quantity_received,
 				},
 			}),

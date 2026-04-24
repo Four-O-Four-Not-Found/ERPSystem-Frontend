@@ -71,6 +71,16 @@ export default function GlobalInventoryHub() {
 		catalogProducts,
 		restockSort,
 		setRestockSort,
+		startDate,
+		setStartDate,
+		endDate,
+		setEndDate,
+		isInventoryModalOpen,
+		setIsInventoryModalOpen,
+		inventoryForm,
+		setInventoryForm,
+		openAddInventoryModal,
+		handleSaveInventory,
 	} = useInventoryPage();
 
 	// Local UI State
@@ -368,6 +378,11 @@ export default function GlobalInventoryHub() {
 					onRestockSort={(key, direction) =>
 						setRestockSort({ sortBy: key, sortDirection: direction })
 					}
+					startDate={startDate}
+					setStartDate={setStartDate}
+					endDate={endDate}
+					setEndDate={setEndDate}
+					openAddInventory={openAddInventoryModal}
 				/>
 			),
 		},
@@ -542,6 +557,11 @@ export default function GlobalInventoryHub() {
 				setIsProductImportOpen={setIsProductImportOpen}
 				handleProductCsvUpload={handleProductCsvUpload}
 				isUploadingProducts={isUploadingProducts}
+				isInventoryModalOpen={isInventoryModalOpen}
+				setIsInventoryModalOpen={setIsInventoryModalOpen}
+				inventoryForm={inventoryForm}
+				setInventoryForm={setInventoryForm}
+				handleSaveInventory={handleSaveInventory}
 			/>
 
 			<AuditLogDrawer

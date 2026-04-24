@@ -38,10 +38,24 @@ export default function HistoryPage() {
 
 	// Derived Today Metrics
 	const todayMetrics = useMemo(() => {
-		const today = new Date().toISOString().split("T")[0];
-		const todayTransactions = transactions.filter((t: any) =>
-			(t.created_at || t.date_time || "").startsWith(today),
-		);
+		const phToday = new Intl.DateTimeFormat("en-CA", {
+			timeZone: "Asia/Manila",
+			year: "numeric",
+			month: "2-digit",
+			day: "2-digit",
+		}).format(new Date());
+
+		const todayTransactions = transactions.filter((t: any) => {
+			const dateStr = t.created_at || t.date_time || "";
+			if (!dateStr) return false;
+			const phDate = new Intl.DateTimeFormat("en-CA", {
+				timeZone: "Asia/Manila",
+				year: "numeric",
+				month: "2-digit",
+				day: "2-digit",
+			}).format(new Date(dateStr));
+			return phDate === phToday;
+		});
 
 		const totalSales = todayTransactions.reduce(
 			(sum, t) => sum + (t.total_amount || 0),

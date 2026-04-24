@@ -36,23 +36,36 @@ import { setTaxConfiguration, setTaxHistory } from "../redux/financeSlice";
 export default function SalesPage() {
 	const { user } = useAuth();
 	const dispatch = useAppDispatch();
+
+	// -- Filtering & Pagination State --
+	const [salesPage, setSalesPage] = useState(1);
+	const [pageSize, setPageSize] = useState(20);
+	const [searchQuery, setSearchQuery] = useState("");
 	const [dateFilterMode, setDateFilterMode] = useState<"all" | "custom">("all");
 	const [dateFrom, setDateFrom] = useState("");
 	const [dateTo, setDateTo] = useState("");
 
 	// -- Transactions DATA --
-	const [salesPage, setSalesPage] = useState(1);
-	const [pageSize, setPageSize] = useState(20);
 	const { data: historyData, isLoading: salesLoading } =
 		useGetTransactionsQuery({
 			pageNumber: salesPage,
 			pageSize: pageSize,
-		});
+			searchQuery: searchQuery || undefined,
+			startDate:
+				dateFilterMode === "custom" ? dateFrom || undefined : undefined,
+			endDate: dateFilterMode === "custom" ? dateTo || undefined : undefined,
+			sortBy: "created_at",
+			sortOrder: "desc",
+		} as any);
 	const { data: allTransactionsData, isLoading: allTransactionsLoading } =
 		useGetTransactionsQuery({
 			pageNumber: 1,
 			pageSize: 1000,
-		});
+			searchQuery: searchQuery || undefined,
+			startDate:
+				dateFilterMode === "custom" ? dateFrom || undefined : undefined,
+			endDate: dateFilterMode === "custom" ? dateTo || undefined : undefined,
+		} as any);
 	const { users: staffInformation } = useAppSelector((state) => state.users);
 	const { taxConfiguration, taxHistory } = useAppSelector(
 		(state) => state.finance,
@@ -63,7 +76,6 @@ export default function SalesPage() {
 	});
 	const products = productsData?.data || [];
 
-	const [searchQuery, setSearchQuery] = useState("");
 	const [selectedTransactionId, setSelectedTransactionId] = useState<
 		string | null
 	>(null);
@@ -73,42 +85,19 @@ export default function SalesPage() {
 	const [voidReason, setVoidReason] = useState("");
 
 	const transactions = useMemo(() => {
-		return [...(allTransactionsData?.data || historyData?.data || [])]
-			.map((item) => ({
-				...item,
-				display_id: item.id,
-				order_id: item.order_id || "N/A",
-				purchase_order_id: item.purchase_order_id || "N/A",
-				expense_request_id: item.expense_request_id || "N/A",
-				handled_by_id: item.handled_by_id,
-				created_at: item.created_at || item.date,
-				updated_at: item.updated_at || "N/A",
-				is_archived: item.is_archived,
-				is_deleted: item.status === "voided",
-			}))
-			.sort(
-				(a, b) =>
-					new Date(b.created_at || "").getTime() -
-					new Date(a.created_at || "").getTime(),
-			);
-	}, [allTransactionsData, historyData]);
-
-	const matchesDateFilter = (
-		dateValue: string | undefined,
-		filterMode: "all" | "custom",
-	) => {
-		if (filterMode === "all") return true;
-		if (!dateValue) return false;
-
-		const targetDate = new Date(dateValue);
-		if (Number.isNaN(targetDate.getTime())) return false;
-		const matchesDateFrom =
-			!dateFrom || targetDate >= new Date(`${dateFrom}T00:00:00`);
-		const matchesDateTo =
-			!dateTo || targetDate <= new Date(`${dateTo}T23:59:59.999`);
-
-		return matchesDateFrom && matchesDateTo;
-	};
+		return [...(historyData?.data || [])].map((item) => ({
+			...item,
+			display_id: item.id,
+			order_id: item.order_id || "N/A",
+			purchase_order_id: item.purchase_order_id || "N/A",
+			expense_request_id: item.expense_request_id || "N/A",
+			handled_by_id: item.handled_by_id,
+			created_at: item.created_at || item.date,
+			updated_at: item.updated_at || "N/A",
+			is_archived: item.is_archived,
+			is_deleted: item.status === "voided",
+		}));
+	}, [historyData]);
 
 	const selectedTransaction = useMemo(
 		() =>
@@ -116,32 +105,7 @@ export default function SalesPage() {
 		[transactions, selectedTransactionId],
 	);
 
-	const filteredTransactions = useMemo(
-		() =>
-			transactions.filter((txn) => {
-				const normalizedQuery = searchQuery.toLowerCase();
-				const transactionDate = new Date(txn.created_at || txn.date || "");
-				const matchesSearch =
-					txn.id.toLowerCase().includes(normalizedQuery) ||
-					String(txn.order_id || "")
-						.toLowerCase()
-						.includes(normalizedQuery) ||
-					String(txn.handled_by_id || "")
-						.toLowerCase()
-						.includes(normalizedQuery) ||
-					String(txn.type || "")
-						.toLowerCase()
-						.includes(normalizedQuery) ||
-					String(txn.status || "")
-						.toLowerCase()
-						.includes(normalizedQuery);
-				const matchesDateRange =
-					!Number.isNaN(transactionDate.getTime()) &&
-					matchesDateFilter(txn.created_at || txn.date, dateFilterMode);
-				return matchesSearch && matchesDateRange;
-			}),
-		[dateFilterMode, dateFrom, dateTo, searchQuery, transactions],
-	);
+	const filteredTransactions = transactions;
 
 	useEffect(() => {
 		setSalesPage(1);
@@ -234,8 +198,11 @@ export default function SalesPage() {
 							cell: ({ row }: any) => (
 								<Badge
 									variant={
-										row.type === "expense" ? "danger" : 
-										row.type === "refund" ? "warning" : "success"
+										row.type === "expense"
+											? "danger"
+											: row.type === "refund"
+												? "warning"
+												: "success"
 									}
 									className="text-[9px] uppercase tracking-widest font-black"
 								>
@@ -269,7 +236,9 @@ export default function SalesPage() {
 							accessorKey: "created_at",
 							cell: ({ row }: any) => (
 								<span className="text-[9px] font-bold text-mutedForeground uppercase">
-									{row.created_at ? new Date(row.created_at).toLocaleString() : "N/A"}
+									{row.created_at
+										? new Date(row.created_at).toLocaleString()
+										: "N/A"}
 								</span>
 							),
 						},
@@ -278,7 +247,9 @@ export default function SalesPage() {
 							accessorKey: "updated_at",
 							cell: ({ row }: any) => (
 								<span className="text-[9px] font-bold text-mutedForeground uppercase">
-									{row.updated_at && row.updated_at !== "N/A" ? new Date(row.updated_at).toLocaleString() : "N/A"}
+									{row.updated_at && row.updated_at !== "N/A"
+										? new Date(row.updated_at).toLocaleString()
+										: "N/A"}
 								</span>
 							),
 						},
@@ -286,7 +257,10 @@ export default function SalesPage() {
 							header: "ARCHIVED",
 							accessorKey: "is_archived",
 							cell: ({ row }: any) => (
-								<Badge variant={row.is_archived ? "warning" : "default"} className="text-[8px] uppercase">
+								<Badge
+									variant={row.is_archived ? "warning" : "default"}
+									className="text-[8px] uppercase"
+								>
 									{row.is_archived ? "YES" : "NO"}
 								</Badge>
 							),
@@ -349,7 +323,10 @@ export default function SalesPage() {
 					}
 					// Pagination Props
 					currentPage={salesPage}
-					totalPages={Math.max(1, Math.ceil(filteredTransactions.length / pageSize))}
+					totalPages={Math.max(
+						1,
+						Math.ceil(filteredTransactions.length / pageSize),
+					)}
 					pageSize={pageSize}
 					onPageChange={setSalesPage}
 					onPageSizeChange={setPageSize}
