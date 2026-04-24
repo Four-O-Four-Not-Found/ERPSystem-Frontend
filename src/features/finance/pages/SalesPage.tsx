@@ -32,6 +32,7 @@ import { useVoidTransactionMutation } from "../../pos/api/posApi";
 import { useGetTransactionsQuery } from "../api/financeApi";
 import { useGetProductsQuery } from "../../inventory/api/inventoryApi";
 import { setTaxConfiguration, setTaxHistory } from "../redux/financeSlice";
+import { formatTimestamp } from "../../../app/components/ui/utils";
 
 export default function SalesPage() {
 	const { user } = useAuth();
@@ -44,6 +45,7 @@ export default function SalesPage() {
 	const [dateFilterMode, setDateFilterMode] = useState<"all" | "custom">("all");
 	const [dateFrom, setDateFrom] = useState("");
 	const [dateTo, setDateTo] = useState("");
+	const [typeFilter, setTypeFilter] = useState<"all" | "order" | "purchase_order" | "expense">("all");
 
 	// -- Transactions DATA --
 	const { data: historyData, isLoading: salesLoading } =
@@ -85,7 +87,7 @@ export default function SalesPage() {
 	const [voidReason, setVoidReason] = useState("");
 
 	const transactions = useMemo(() => {
-		return [...(historyData?.data || [])].map((item) => ({
+		let raw = [...(historyData?.data || [])].map((item) => ({
 			...item,
 			display_id: item.id,
 			order_id: item.order_id || "N/A",
@@ -97,7 +99,18 @@ export default function SalesPage() {
 			is_archived: item.is_archived,
 			is_deleted: item.status === "voided",
 		}));
-	}, [historyData]);
+
+		if (typeFilter !== "all") {
+			raw = raw.filter((item) => {
+				if (typeFilter === "order") return item.order_id && item.order_id !== "N/A";
+				if (typeFilter === "purchase_order") return item.purchase_order_id && item.purchase_order_id !== "N/A";
+				if (typeFilter === "expense") return (item.expense_request_id && item.expense_request_id !== "N/A") || item.type === "expense";
+				return true;
+			});
+		}
+
+		return raw;
+	}, [historyData, typeFilter]);
 
 	const selectedTransaction = useMemo(
 		() =>
@@ -109,7 +122,7 @@ export default function SalesPage() {
 
 	useEffect(() => {
 		setSalesPage(1);
-	}, [searchQuery, dateFilterMode, dateFrom, dateTo]);
+	}, [searchQuery, dateFilterMode, dateFrom, dateTo, typeFilter]);
 
 	const exportTotals = useMemo(
 		() => ({
@@ -231,13 +244,8 @@ export default function SalesPage() {
 							header: "TIMEDATE",
 							accessorKey: "created_at",
 							cell: ({ row }: any) => (
-								<span className="text-[9px] font-bold text-mutedForeground uppercase tracking-tighter">
-									{row.created_at
-										? new Date(row.created_at).toLocaleString([], {
-												dateStyle: "short",
-												timeStyle: "short",
-											})
-										: "N/A"}
+								<span className="text-[9px] font-bold text-mutedForeground uppercase tracking-widest">
+									{formatTimestamp(row.created_at)}
 								</span>
 							),
 						},
@@ -250,6 +258,16 @@ export default function SalesPage() {
 					searchPlaceholder="Search transaction, order, handler, type..."
 					filterActions={
 						<div className="flex flex-wrap items-center gap-3">
+							<select
+								value={typeFilter}
+								onChange={(e) => setTypeFilter(e.target.value as any)}
+								className="h-12 rounded-xl border border-slate-200 bg-white px-4 text-[11px] font-black uppercase tracking-widest text-slate-600 outline-none focus:border-blue-400"
+							>
+								<option value="all">All Types</option>
+								<option value="order">Sales Orders</option>
+								<option value="purchase_order">Purchase Orders</option>
+								<option value="expense">Direct Expenses</option>
+							</select>
 							<select
 								value={dateFilterMode}
 								onChange={(e) => {

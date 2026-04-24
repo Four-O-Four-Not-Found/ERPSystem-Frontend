@@ -4,6 +4,7 @@ import { LayoutGrid, History, Users, ClipboardList } from "lucide-react";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
 import { DataTable } from "../../../app/components/ui/DataTable";
+import { formatTimestamp } from "../../../app/components/ui/utils";
 import { useGetAuditLogsQuery, AuditLog } from "../../audit/api/auditApi";
 import {
 	useGetPurchaseOrderByIdQuery,
@@ -195,8 +196,8 @@ export default function ProcurementPage() {
 							header: "TIMEDATE",
 							accessorKey: "created_at",
 							cell: ({ row }: any) => (
-								<span className="text-[10px] font-bold text-slate-500 uppercase">
-									{new Date(row.created_at).toLocaleString()}
+								<span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+									{formatTimestamp(row.created_at)}
 								</span>
 							),
 						},

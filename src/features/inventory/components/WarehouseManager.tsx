@@ -285,18 +285,18 @@ export default function WarehouseManager({
 					</div>
 				) : (
 					<div className="h-full flex flex-col overflow-hidden">
-						<div className="px-4 sm:px-6 border-b border-border flex items-center justify-between h-10 bg-card shrink-0">
-							<div className="flex h-full">
+						<div className="px-2 sm:px-4 border-b border-border flex flex-wrap items-center justify-between min-h-[2.5rem] h-auto py-1 sm:py-0 bg-card shrink-0">
+							<div className="flex flex-wrap h-full">
 								{["inventory", "request_orders", "movement", "audit"].map(
 									(tab) => (
 										<button
 											key={tab}
 											onClick={() => setWarehouseSubTab(tab)}
 											className={cn(
-												"px-4 h-full text-[9px] font-black uppercase tracking-widest transition-all relative",
+												"px-3 h-full text-[9px] font-bold uppercase tracking-widest transition-all relative",
 												warehouseSubTab === tab
 													? "text-primary"
-													: "text-mutedForeground hover:text-foreground",
+													: "text-slate-500 hover:text-slate-900",
 											)}
 										>
 											{tab === "request_orders" ? "Restock Requests" : tab}

@@ -1,7 +1,7 @@
 import * as React from "react";
 import { motion } from "motion/react";
 import { Search, ArrowUpDown, ChevronLeft, ChevronRight } from "lucide-react";
-import { cn } from "./utils";
+import { cn, resolveValue, formatTimestamp } from "./utils";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { Alert, AlertTitle, AlertDescription } from "./alert";
 import { AlertCircle } from "lucide-react";
@@ -11,20 +11,6 @@ import { useDataTable } from "./hooks/useDataTable";
 import { Checkbox } from "./checkbox";
 
 const MotionTableRow = motion(S.TableRow);
-
-const resolveValue = (row: any, accessorKey: any) => {
-	if (!row || typeof row !== "object") return undefined;
-
-	return String(accessorKey)
-		.split(".")
-		.reduce<any>(
-			(value, key) => {
-				if (value == null) return undefined;
-				return value[key];
-			},
-			row as Record<string, any>,
-		);
-};
 
 export interface Column<T> {
 	header: string;
@@ -223,18 +209,21 @@ export function DataTable<T>({
 									key={idx}
 									className={cn(
 										"text-left px-6 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground select-none transition-colors",
-										column.sortable &&
+										column.sortable !== false &&
 											"cursor-pointer hover:bg-primary/5 hover:text-primary",
 										column.responsiveHidden && "hidden lg:table-cell",
 										column.stickyRight && "sticky right-0 z-20 bg-inherit",
 									)}
-									onClick={() =>
-										column.sortable && column.accessorKey && handleSort(column.accessorKey.toString())
-									}
+									onClick={() => {
+										const isSortable = column.sortable !== false;
+										if (isSortable && column.accessorKey) {
+											handleSort(column.accessorKey.toString());
+										}
+									}}
 								>
 									<div className="flex items-center gap-2">
 										{column.header}
-										{column.sortable && (
+										{column.sortable !== false && (
 											<ArrowUpDown
 												size={12}
 												className={cn(
@@ -367,7 +356,14 @@ export function DataTable<T>({
 															{column.cell ? (
 																column.cell({ row })
 															) : (
-																<S.TableCellContent>{value}</S.TableCellContent>
+																<S.TableCellContent>
+																	{value != null &&
+																	/created_at|updated_at|date_time|reportedAt|reported_at/i.test(
+																		String(column.accessorKey),
+																	)
+																		? formatTimestamp(value)
+																		: value}
+																</S.TableCellContent>
 															)}
 														</div>
 													</td>

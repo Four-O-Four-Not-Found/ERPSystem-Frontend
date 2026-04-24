@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { Search, ArrowUpDown } from "lucide-react";
+import { formatTimestamp } from "../../../app/components/ui/utils";
 
 import { PurchaseOrder } from "../../../core/types/supplier";
 
@@ -105,7 +106,7 @@ export default function SupplierPurchaseOrders({
                     <span className="font-mono text-xs font-black text-slate-900 group-hover:text-blue-600 transition-colors">{po.po_id}</span>
                   </td>
                   <td className="px-8 py-5 font-black text-slate-900 text-sm">{po.order_items.length} <span className="text-[10px] text-slate-300">ROWS</span></td>
-                  <td className="px-8 py-5 text-sm font-black text-slate-700">{new Date(po.created_at).toLocaleDateString()}</td>
+                  <td className="px-8 py-5 text-sm font-black text-slate-700">{formatTimestamp(po.created_at)}</td>
                   <td className="px-8 py-5 text-sm font-black text-slate-900">₱ {Number(po.total_amount || 0).toLocaleString()}</td>
                   <td className="px-8 py-5">
                     <span className={`inline-flex rounded-full px-3 py-1.5 text-[10px] font-black uppercase tracking-widest ${
@@ -115,7 +116,6 @@ export default function SupplierPurchaseOrders({
                     </span>
                   </td>
                 </tr>
-
               );
             })}
           </tbody>

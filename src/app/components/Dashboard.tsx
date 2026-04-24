@@ -121,7 +121,7 @@ const Dashboard = () => {
 
 	const handlePrioritySignalNavigation = (label: string) => {
 		if (label === "Revenue today") {
-			navigate("/admin/finance?tab=expenses");
+			navigate("/admin/finance?tab=sales");
 			return;
 		}
 		if (label === "Low stock alerts") {
@@ -172,7 +172,7 @@ const Dashboard = () => {
 				icon: DollarSign,
 				description:
 					"Gross value of all non-voided sales transactions recorded today.",
-				href: "/admin/finance?tab=expenses",
+				href: "/admin/finance?tab=sales",
 			},
 			{
 				metric: "Net Profit (Today)",
@@ -197,7 +197,7 @@ const Dashboard = () => {
 				icon: LayoutGrid,
 				description:
 					"Cumulative gross revenue recorded across the entire system history.",
-				href: "/admin/finance?tab=expenses",
+				href: "/admin/finance?tab=sales",
 			},
 			{
 				metric: "Accounts Receivable",

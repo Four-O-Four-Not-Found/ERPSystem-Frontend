@@ -19,7 +19,7 @@ import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import AuditLogDrawer from "../../audit/components/AuditLogDrawer";
 import { useGetAuditLogsQuery, AuditLog } from "../../audit/api/auditApi";
 import * as Tabs from "@radix-ui/react-tabs";
-import { cn } from "../../../app/components/ui/utils";
+import { cn, formatTimestamp } from "../../../app/components/ui/utils";
 import ResponsiveHeader from "../../../app/components/ui/ResponsiveHeader";
 import { DataTable } from "../../../app/components/ui/DataTable";
 import { useAuth } from "../../../app/auth";
@@ -291,18 +291,6 @@ export default function FinancePage() {
 			content: <SalesPage />,
 		},
 		{
-			id: "expenses",
-			label: "Expenses Ledger",
-			icon: TrendingDown,
-			content: (
-				<ExpensesPage
-					isAdmin={isAdmin}
-					onUpdateStatus={handleUpdateStatus}
-					onCreateExpense={handleCreateExpense}
-				/>
-			),
-		},
-		{
 			id: "requests",
 			label: "Funding Requests",
 			icon: CreditCard,
@@ -322,8 +310,8 @@ export default function FinancePage() {
 								header: "TIMEDATE",
 								accessorKey: "created_at",
 								cell: ({ row }: any) => (
-									<span className="text-[10px] font-bold uppercase text-mutedForeground">
-										{new Date(row.created_at).toLocaleString()}
+									<span className="text-[10px] font-bold uppercase text-mutedForeground tracking-widest">
+										{formatTimestamp(row.created_at)}
 									</span>
 								),
 							},

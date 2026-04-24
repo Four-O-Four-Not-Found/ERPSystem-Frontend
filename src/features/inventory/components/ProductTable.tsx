@@ -92,8 +92,14 @@ export default function ProductTable({
 			),
 		},
 		{
+			header: "Created At",
+			accessorKey: "created_at",
+			sortable: true,
+		},
+		{
 			header: "Actions",
 			accessorKey: "actions",
+			sortable: false,
 			cell: ({ row }) => (
 				<div className="flex items-center gap-2">
 					{(isAdmin || isInventoryManager) && row.status !== "archived" && (

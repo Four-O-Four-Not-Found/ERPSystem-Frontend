@@ -70,8 +70,8 @@ export default function UserLogManager() {
 	return (
 		<div className="h-full flex flex-col overflow-hidden">
 			{/* Sub-tab Navigation */}
-			<div className="px-6 border-b border-border flex items-center justify-between h-10 bg-card shrink-0">
-				<div className="flex h-full">
+			<div className="px-4 border-b border-border flex flex-wrap items-center justify-between min-h-[2.5rem] h-auto bg-card shrink-0">
+				<div className="flex flex-wrap h-full">
 					{[
 						{ id: "overview", label: "Overview", icon: Clock },
 						{ id: "logs", label: "Activity Logs", icon: History },
@@ -80,13 +80,13 @@ export default function UserLogManager() {
 							key={tab.id}
 							onClick={() => setActiveSubTab(tab.id)}
 							className={cn(
-								"px-4 h-full text-[9px] font-black uppercase tracking-widest transition-all relative flex items-center gap-2",
+								"px-3 h-full text-[9px] font-bold uppercase tracking-widest transition-all relative flex items-center gap-2",
 								activeSubTab === tab.id
 									? "text-primary"
-									: "text-mutedForeground hover:text-foreground",
+									: "text-slate-500 hover:text-slate-900",
 							)}
 						>
-							<tab.icon size={12} />
+							<tab.icon size={12} strokeWidth={2} />
 							{tab.label}
 							{activeSubTab === tab.id && (
 								<div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-t-full" />

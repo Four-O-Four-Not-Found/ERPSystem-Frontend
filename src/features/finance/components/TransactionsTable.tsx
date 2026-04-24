@@ -1,5 +1,7 @@
+import { useState, useMemo } from "react";
 import { FinanceTransactionPreview } from "../../../core/types/finance";
 import { DataTable, Column } from "../../../app/components/ui/DataTable";
+import { formatTimestamp } from "../../../app/components/ui/utils";
 import * as B from "../../../core/styles/BaseComponents.styles";
 
 interface TransactionsTableProps {
@@ -8,6 +10,13 @@ interface TransactionsTableProps {
 }
 
 export default function TransactionsTable({ transactions, onViewStatement }: TransactionsTableProps) {
+  const [typeFilter, setTypeFilter] = useState<string>("all");
+
+  const filteredTransactions = useMemo(() => {
+    if (typeFilter === "all") return transactions;
+    return transactions.filter(t => t.type.toLowerCase() === typeFilter.toLowerCase());
+  }, [transactions, typeFilter]);
+
   const columns: Column<FinanceTransactionPreview>[] = [
     {
       header: "RECORD ID",
@@ -45,7 +54,9 @@ export default function TransactionsTable({ transactions, onViewStatement }: Tra
       responsiveHidden: true,
       sortable: true,
       cell: ({ row }) => (
-        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{row.created_at}</span>
+        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+          {formatTimestamp(row.created_at)}
+        </span>
       )
     },
     {
@@ -85,11 +96,24 @@ export default function TransactionsTable({ transactions, onViewStatement }: Tra
     </B.Button>
   );
 
+  const filterActions = (
+    <select 
+      value={typeFilter}
+      onChange={(e) => setTypeFilter(e.target.value)}
+      className="h-12 rounded-xl border border-slate-200 bg-white px-4 text-[11px] font-black uppercase tracking-widest text-slate-600 outline-none focus:border-blue-400"
+    >
+      <option value="all">All Types</option>
+      <option value="revenue">Revenue</option>
+      <option value="expense">Expense</option>
+    </select>
+  );
+
   return (
     <DataTable 
-      data={transactions}
+      data={filteredTransactions}
       columns={columns}
       rightActions={rightActions}
+      filterActions={filterActions}
       searchPlaceholder="Filter movements..."
       className="border-t-4 border-t-blue-600"
       rowIdAccessor="id"

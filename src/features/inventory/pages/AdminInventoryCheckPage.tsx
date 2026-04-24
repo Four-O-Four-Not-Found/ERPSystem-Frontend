@@ -11,7 +11,7 @@ import { DataTable } from "../../../app/components/ui/DataTable";
 import UniversalTableHeader from "../../../app/components/ui/UniversalTableHeader";
 import { useGetProductsQuery } from "../api/inventoryApi";
 import { useGetAuditLogsQuery } from "../../audit/api/auditApi";
-import { cn } from "../../../app/components/ui/utils";
+import { cn, formatTimestamp } from "../../../app/components/ui/utils";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { Button } from "../../../core/styles/Controls.styles";
 import {
@@ -284,8 +284,8 @@ export default function AdminInventoryCheckPage() {
 								header: "Timestamp",
 								accessorKey: "created_at",
 								cell: ({ row }: any) => (
-									<span className="text-[10px]">
-										{new Date(row.created_at).toLocaleString()}
+									<span className="text-[10px] font-bold text-mutedForeground uppercase tracking-widest">
+										{formatTimestamp(row.created_at)}
 									</span>
 								),
 							},
@@ -438,7 +438,7 @@ export default function AdminInventoryCheckPage() {
 								<StandardDetailRow>
 									<span className="label">TIMESTAMP</span>
 									<span className="value">
-										{new Date(selectedDiscrepancy.reportedAt).toLocaleString()}
+										{formatTimestamp(selectedDiscrepancy.reportedAt)}
 									</span>
 								</StandardDetailRow>
 							</div>

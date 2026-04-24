@@ -17,7 +17,7 @@ import {
 	RotateCcw,
 	Filter as FilterIcon,
 } from "lucide-react";
-import { cn } from "../../../app/components/ui/utils";
+import { cn, formatTimestamp } from "../../../app/components/ui/utils";
 
 export interface HistoryProps {
 	searchId: string;
@@ -151,7 +151,7 @@ export function History({
 			)}
 
 			{/* Two Column Layout Body */}
-			<div className="flex-1 flex overflow-hidden min-h-0">
+			<div className="flex-1 flex flex-col lg:flex-row overflow-hidden min-h-0">
 				{/* Left Column - 75% Width */}
 				<div className="flex-1 overflow-hidden flex flex-col">
 					{/* Filters Section */}
@@ -465,28 +465,9 @@ export function History({
 														</span>
 													</td>
 													<td className="px-6 py-4">
-														<div className="flex flex-col">
-															<span className="text-xs font-bold text-slate-600">
-																{receiptDate
-																	? new Date(receiptDate).toLocaleDateString(
-																			"en-PH",
-																			{ timeZone: "Asia/Manila" },
-																		)
-																	: "N/A"}
-															</span>
-															<span className="text-[10px] font-medium text-slate-400">
-																{receiptDate
-																	? new Date(receiptDate).toLocaleTimeString(
-																			"en-PH",
-																			{
-																				timeZone: "Asia/Manila",
-																				hour: "2-digit",
-																				minute: "2-digit",
-																			},
-																		)
-																	: ""}
-															</span>
-														</div>
+														<span className="text-xs font-bold text-slate-600 uppercase tracking-widest">
+															{formatTimestamp(receiptDate)}
+														</span>
 													</td>
 													<td className="px-6 py-4">
 														<span className="text-xs font-bold text-slate-600">
@@ -633,8 +614,13 @@ export function History({
 					)}
 				</div>
 
-				{/* Right Column - 25% Width (Receipt Details) */}
-				<div className="w-1/4 flex flex-col bg-slate-50/30 overflow-hidden min-h-0">
+				{/* Right Column - Receipt Details */}
+				<div
+					className={cn(
+						"w-full lg:w-1/4 flex flex-col bg-slate-50/30 overflow-hidden min-h-0 border-t lg:border-t-0 lg:border-l border-slate-100",
+						!editData && "hidden lg:flex",
+					)}
+				>
 					{editData ? (
 						<div className="flex flex-col h-full overflow-hidden animate-in fade-in duration-500">
 							{/* Detail Header */}

@@ -10,7 +10,11 @@ import PODetailDrawer from "../../suppliers/components/PODetailDrawer";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { Button, Input } from "../../../core/styles/Controls.styles";
-import { GlassPanel, UnifiedCard, StandardDetailRow } from "../../../core/styles/Surfaces.styles";
+import {
+	GlassPanel,
+	UnifiedCard,
+	StandardDetailRow,
+} from "../../../core/styles/Surfaces.styles";
 import { exportService } from "../../../core/services/exportService";
 import { formatCurrencyValue } from "../../../app/components/ui/utils";
 
@@ -32,8 +36,8 @@ export default function ExpensesPage({
 	onCreateExpense,
 }: ExpensesPageProps) {
 	// -- STATE --
-    const [ledgerPage, setLedgerPage] = useState(1);
-    const [ledgerSize, setLedgerSize] = useState(20);
+	const [ledgerPage, setLedgerPage] = useState(1);
+	const [ledgerSize, setLedgerSize] = useState(20);
 	const [searchQuery, setSearchQuery] = useState("");
 	const [dateFilterMode, setDateFilterMode] = useState<"all" | "custom">("all");
 	const [dateFrom, setDateFrom] = useState("");
@@ -41,14 +45,17 @@ export default function ExpensesPage({
 	const [selectedPOId, setSelectedPOId] = useState<string | null>(null);
 	const [selectedExpense, setSelectedExpense] =
 		useState<FinanceTransaction | null>(null);
-    const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
-    const [expenseForm, setExpenseForm] = useState({ description: "", amount: "", type: "expense", status: "pending" });
+	const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
+	const [expenseForm, setExpenseForm] = useState({
+		description: "",
+		amount: "",
+		type: "expense",
+		status: "pending",
+	});
 
 	// -- DATA --
-	const { 
-        expenses: expenseTransactions, 
-        loading: financeLoading 
-    } = useFinancePage(ledgerPage, ledgerSize);
+	const { expenses: expenseTransactions, loading: financeLoading } =
+		useFinancePage({ page: ledgerPage, pageSize: ledgerSize });
 
 	const { purchaseOrders } = useSuppliersPage();
 	const [updatePOStatus] = useUpdatePurchaseOrderStatusMutation();
@@ -62,10 +69,18 @@ export default function ExpensesPage({
 		const normalizedQuery = searchQuery.toLowerCase();
 		const expenseDate = new Date(expense.date || expense.created_at || "");
 		const matchesSearch =
-			String(expense.id || "").toLowerCase().includes(normalizedQuery) ||
-			String(expense.description || "").toLowerCase().includes(normalizedQuery) ||
-			String(expense.type || "").toLowerCase().includes(normalizedQuery) ||
-			String(expense.status || "").toLowerCase().includes(normalizedQuery);
+			String(expense.id || "")
+				.toLowerCase()
+				.includes(normalizedQuery) ||
+			String(expense.description || "")
+				.toLowerCase()
+				.includes(normalizedQuery) ||
+			String(expense.type || "")
+				.toLowerCase()
+				.includes(normalizedQuery) ||
+			String(expense.status || "")
+				.toLowerCase()
+				.includes(normalizedQuery);
 
 		if (dateFilterMode === "all") {
 			return matchesSearch;
@@ -99,16 +114,13 @@ export default function ExpensesPage({
 
 	return (
 		<div className="flex-1 flex flex-col min-h-0 bg-background/5">
-			<Tabs.Root
-				defaultValue="ledger"
-				className="flex-1 flex flex-col min-h-0"
-			>
-				<Tabs.List className="px-8 border-b border-border flex gap-8 bg-glassBackground backdrop-blur-md">
+			<Tabs.Root defaultValue="ledger" className="flex-1 flex flex-col min-h-0">
+				<Tabs.List className="px-4 border-b border-border flex flex-wrap gap-x-6 gap-y-1 bg-glassBackground backdrop-blur-md">
 					{["ledger", "vouchers"].map((tab) => (
 						<Tabs.Trigger
 							key={tab}
 							value={tab}
-							className="py-6 text-[10px] font-black uppercase tracking-[0.2em] transition-all data-[state=active]:text-primary data-[state=active]:border-b-2 data-[state=active]:border-primary text-mutedForeground"
+							className="py-3 text-[9px] font-bold uppercase tracking-widest transition-all data-[state=active]:text-primary data-[state=active]:border-b-2 data-[state=active]:border-primary text-slate-500 hover:text-slate-900"
 						>
 							{tab === "ledger" ? "Operating Ledger" : "Voucher History"}
 						</Tabs.Trigger>
@@ -173,24 +185,27 @@ export default function ExpensesPage({
 						}
 						onUpdateStatus={onUpdateStatus}
 						onSelect={(exp) => setSelectedExpense(exp)}
-                        onCreateClick={() => setIsExpenseModalOpen(true)}
-                        onExportClick={async () => {
-                            await exportService.exportTransactionsToPDF(
-                                filteredExpenseTransactions,
-                                dateFilterMode === "all" ? "Expenses" : "Expenses-Custom-Range",
-                                {
-                                    count: filteredExpenseTransactions.length,
-                                    total: filteredExpenseTransactions.reduce((acc: any, t: any) => acc + Number(t.amount || 0), 0),
-                                },
-                            );
-                            toast.success("Ledger exported");
-                        }}
-                        // Pagination
-                        currentPage={ledgerPage}
-                        pageSize={ledgerSize}
-                        onPageChange={setLedgerPage}
-                        onPageSizeChange={setLedgerSize}
-                        totalItems={filteredExpenseTransactions.length}
+						onCreateClick={() => setIsExpenseModalOpen(true)}
+						onExportClick={async () => {
+							await exportService.exportTransactionsToPDF(
+								filteredExpenseTransactions,
+								dateFilterMode === "all" ? "Expenses" : "Expenses-Custom-Range",
+								{
+									count: filteredExpenseTransactions.length,
+									total: filteredExpenseTransactions.reduce(
+										(acc: any, t: any) => acc + Number(t.amount || 0),
+										0,
+									),
+								},
+							);
+							toast.success("Ledger exported");
+						}}
+						// Pagination
+						currentPage={ledgerPage}
+						pageSize={ledgerSize}
+						onPageChange={setLedgerPage}
+						onPageSizeChange={setLedgerSize}
+						totalItems={filteredExpenseTransactions.length}
 					/>
 				</Tabs.Content>
 				<Tabs.Content
@@ -245,53 +260,84 @@ export default function ExpensesPage({
 				)}
 			</RightDrawer>
 
-            <RightDrawer
-                isOpen={isExpenseModalOpen}
-                onClose={() => setIsExpenseModalOpen(false)}
-                title="Log Operational Expense"
-                description="Declare an outgoing liability to the audit ledger."
-                footer={
-                    <div className="flex gap-3">
-                        <Button variant="secondary" onClick={() => setIsExpenseModalOpen(false)} className="flex-1">Cancel</Button>
-                        <Button variant="primary" onClick={() => {
-                            if (!expenseForm.description || !expenseForm.amount) {
-                                toast.error("Description and amount are required");
-                                return;
-                            }
-                            const rawNumber = Number(expenseForm.amount.replace(/[^0-9.]/g, ""));
-                            onCreateExpense({ ...expenseForm, amount: rawNumber });
-                            setIsExpenseModalOpen(false);
-                            setExpenseForm({ description: "", amount: "", type: "expense", status: "pending" });
-                        }} className="flex-1">Submit Liability</Button>
-                    </div>
-                }
-            >
-                <div className="space-y-6">
-                    <div className="space-y-3">
-                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground">Expense Declaration</label>
-                        <Input 
-                            placeholder="e.g. Utility Bills - Oct 2023" 
-                            value={expenseForm.description}
-                            onChange={(e) => setExpenseForm({ ...expenseForm, description: e.target.value })}
-                        />
-                    </div>
-                    <div className="space-y-3">
-                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground">Declared Value (PHP)</label>
-                        <Input 
-                            type="text"
-                            placeholder="₱0.00" 
-                            value={expenseForm.amount}
-                            onChange={(e) => setExpenseForm({ ...expenseForm, amount: formatCurrencyValue(e.target.value) })}
-                        />
-                    </div>
-                    <GlassPanel className="p-5 border-amber-500/20 bg-amber-500/5 text-amber-500 text-xs font-bold flex gap-3">
-                        <Wallet size={16} className="shrink-0" />
-                        <span className="uppercase tracking-wider leading-relaxed">
-                            Expense will be initially pending until authorized by administrative personnel.
-                        </span>
-                    </GlassPanel>
-                </div>
-            </RightDrawer>
+			<RightDrawer
+				isOpen={isExpenseModalOpen}
+				onClose={() => setIsExpenseModalOpen(false)}
+				title="Log Operational Expense"
+				description="Declare an outgoing liability to the audit ledger."
+				footer={
+					<div className="flex gap-3">
+						<Button
+							variant="secondary"
+							onClick={() => setIsExpenseModalOpen(false)}
+							className="flex-1"
+						>
+							Cancel
+						</Button>
+						<Button
+							variant="primary"
+							onClick={() => {
+								if (!expenseForm.description || !expenseForm.amount) {
+									toast.error("Description and amount are required");
+									return;
+								}
+								const rawNumber = Number(
+									expenseForm.amount.replace(/[^0-9.]/g, ""),
+								);
+								onCreateExpense({ ...expenseForm, amount: rawNumber });
+								setIsExpenseModalOpen(false);
+								setExpenseForm({
+									description: "",
+									amount: "",
+									type: "expense",
+									status: "pending",
+								});
+							}}
+							className="flex-1"
+						>
+							Submit Liability
+						</Button>
+					</div>
+				}
+			>
+				<div className="space-y-6">
+					<div className="space-y-3">
+						<label className="text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground">
+							Expense Declaration
+						</label>
+						<Input
+							placeholder="e.g. Utility Bills - Oct 2023"
+							value={expenseForm.description}
+							onChange={(e) =>
+								setExpenseForm({ ...expenseForm, description: e.target.value })
+							}
+						/>
+					</div>
+					<div className="space-y-3">
+						<label className="text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground">
+							Declared Value (PHP)
+						</label>
+						<Input
+							type="text"
+							placeholder="₱0.00"
+							value={expenseForm.amount}
+							onChange={(e) =>
+								setExpenseForm({
+									...expenseForm,
+									amount: formatCurrencyValue(e.target.value),
+								})
+							}
+						/>
+					</div>
+					<GlassPanel className="p-5 border-amber-500/20 bg-amber-500/5 text-amber-500 text-xs font-bold flex gap-3">
+						<Wallet size={16} className="shrink-0" />
+						<span className="uppercase tracking-wider leading-relaxed">
+							Expense will be initially pending until authorized by
+							administrative personnel.
+						</span>
+					</GlassPanel>
+				</div>
+			</RightDrawer>
 		</div>
 	);
 }
