@@ -345,11 +345,15 @@ export const exportService = {
 		doc.setFont("helvetica", "bold");
 		doc.text(`TOTAL COST: PHP ${totalCost.toLocaleString()}`, 14, finalY + 12);
 
-		// Purchase Order specific signatures could be added here too if needed,
-		// but since exportToPDF was updated, we'll keep it consistent.
-		// However, PurchaseOrder uses jsPDF directly here.
-
-		doc.save(`purchase-order-${purchaseOrder.po_id}.pdf`);
+		// Signatures logic integration
+		const sigY = finalY + 30;
+		doc.setDrawColor(0, 0, 0);
+		doc.setLineWidth(0.4);
+		
+		import("../utils/pdfExport").then(m => {
+			m.renderSignatures(doc, { exporter, signer }, sigY);
+			doc.save(`purchase-order-${purchaseOrder.po_id}.pdf`);
+		});
 	},
 
 	printPurchaseOrder(

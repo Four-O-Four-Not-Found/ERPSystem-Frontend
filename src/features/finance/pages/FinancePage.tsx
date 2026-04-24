@@ -44,11 +44,16 @@ import ExpenseRequestsPage from "./ExpenseRequestsPage";
 
 // Hooks & API
 import { useFinancePage } from "../hooks/useFinancePage";
+import { useAppDispatch } from "../../../app/store";
+import { useExportWithSigner } from "../../../core/hooks/useExportWithSigner";
+import ExportSignerModal from "../../../core/components/ExportSignerModal";
 
 // Styles
 import * as B from "../../../core/styles/BaseComponents.styles";
 
 export default function FinancePage() {
+	const { startExport, signerModalProps } = useExportWithSigner();
+	const dispatch = useAppDispatch();
 	const theme = useTheme();
 	const { user } = useAuth();
 	const isAdmin = user?.staff_type === "admin";
@@ -128,13 +133,15 @@ export default function FinancePage() {
 						<B.Button
 							variant="outline"
 							onClick={() => {
-								exportService.exportPayablesToPDF(accountsPayable);
-								toast.success("Payables report exported");
+								startExport(
+									exportService.exportPayablesToPDF,
+									accountsPayable,
+								);
 							}}
-							className="h-10 px-4 text-[10px] font-black uppercase tracking-widest gap-2"
+							className="text-[9px] font-black uppercase tracking-widest gap-2 h-9 px-4"
 						>
 							<Download size={14} />
-							Export Payables PDF
+							Export Report
 						</B.Button>
 					</div>
 					<div className="flex-1 min-h-0 p-6 overflow-hidden">
@@ -208,10 +215,13 @@ export default function FinancePage() {
 	];
 
 	return (
-		<HubPageLayout
-			tabs={tabs}
-			activeTab={activeTab}
-			onTabChange={setActiveTab}
-		></HubPageLayout>
+		<>
+			<HubPageLayout
+				tabs={tabs}
+				activeTab={activeTab}
+				onTabChange={setActiveTab}
+			></HubPageLayout>
+			<ExportSignerModal {...signerModalProps} />
+		</>
 	);
 }

@@ -16,6 +16,8 @@ import {
 	StandardDetailRow,
 } from "../../../core/styles/Surfaces.styles";
 import { exportService } from "../../../core/services/exportService";
+import { useExportWithSigner } from "../../../core/hooks/useExportWithSigner";
+import ExportSignerModal from "../../../core/components/ExportSignerModal";
 import { formatCurrencyValue } from "../../../app/components/ui/utils";
 
 // Hooks & API
@@ -35,6 +37,7 @@ export default function ExpensesPage({
 	onUpdateStatus,
 	onCreateExpense,
 }: ExpensesPageProps) {
+	const { startExport, signerModalProps } = useExportWithSigner();
 	// -- STATE --
 	const [ledgerPage, setLedgerPage] = useState(1);
 	const [ledgerSize, setLedgerSize] = useState(20);
@@ -159,10 +162,13 @@ export default function ExpensesPage({
 						onUpdateStatus={onUpdateStatus}
 						onSelect={(exp) => setSelectedExpense(exp)}
 						onCreateClick={() => setIsExpenseModalOpen(true)}
-						onExportClick={async () => {
-							await exportService.exportTransactionsToPDF(
+						onExportClick={() => {
+							startExport(
+								exportService.exportTransactionsToPDF,
 								filteredExpenseTransactions,
-								dateFilterMode === "all" ? "Expenses" : "Expenses-Custom-Range",
+								dateFilterMode === "all"
+									? "all-expenses"
+									: "custom-range-expenses",
 								{
 									count: filteredExpenseTransactions.length,
 									total: filteredExpenseTransactions.reduce(
@@ -171,7 +177,6 @@ export default function ExpensesPage({
 									),
 								},
 							);
-							toast.success("Ledger exported");
 						}}
 						// Pagination
 						currentPage={ledgerPage}
@@ -191,6 +196,8 @@ export default function ExpensesPage({
 					/>
 				</Tabs.Content>
 			</Tabs.Root>
+
+			<ExportSignerModal {...signerModalProps} />
 
 			<PODetailDrawer
 				isOpen={!!selectedPOId}

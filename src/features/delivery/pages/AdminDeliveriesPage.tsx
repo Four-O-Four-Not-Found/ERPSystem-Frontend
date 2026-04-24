@@ -12,6 +12,8 @@ import { cn } from "../../../app/components/ui/utils";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import { useGetAllDeliveriesQuery, DeliveryTicket } from "../api/deliveryApi";
 import { useGetSuppliersQuery } from "../../suppliers/api/supplierApi";
+import { useExportWithSigner } from "../../../core/hooks/useExportWithSigner";
+import ExportSignerModal from "../../../core/components/ExportSignerModal";
 
 // Real-time Hotspot Configuration - Carcar City Focus
 const BARANGAY_HUBS: Record<
@@ -36,6 +38,7 @@ const BARANGAY_HUBS: Record<
 };
 
 export default function AdminDeliveriesPage() {
+	const { startExport, signerModalProps } = useExportWithSigner();
 	const [activeTab, setActiveTab] = useState("fulfillment");
 	const [searchQuery, setSearchQuery] = useState("");
 	const [selectedDelivery, setSelectedDelivery] =
@@ -165,11 +168,11 @@ export default function AdminDeliveriesPage() {
 						<B.Button
 							variant="outline"
 							onClick={() => {
-								exportService.exportDeliveriesToPDF(
+								startExport(
+									exportService.exportDeliveriesToPDF,
 									activeDeliveries,
 									"Active Fulfillment Report",
 								);
-								toast.success("Logistics report exported");
 							}}
 							className="h-10 px-4 text-[10px] font-black uppercase tracking-widest gap-2"
 						>
@@ -392,6 +395,7 @@ export default function AdminDeliveriesPage() {
 			>
 				{selectedDelivery && <DeliveryDetailView delivery={selectedDelivery} />}
 			</RightDrawer>
+			<ExportSignerModal {...signerModalProps} />
 		</>
 	);
 }

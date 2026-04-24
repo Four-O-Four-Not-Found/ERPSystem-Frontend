@@ -17,12 +17,59 @@ interface ExportConfig {
 	};
 }
 
+export const renderSignatures = (doc: any, config: any, sigY: number) => {
+	const pageWidth = doc.internal.pageSize.getWidth();
+	const margin = 15;
+	const rightMargin = pageWidth - margin;
+
+	// Signature Logic:
+	// Right side: Always the Admin/Owner (either as the main exporter or the designated signer)
+	// Left side: The Exporter (only if they are non-admin staff)
+
+	const exporter = config.exporter;
+	const signer = config.signer;
+	
+	const isExporterAdmin = exporter?.role?.toLowerCase() === "owner" || exporter?.role?.toLowerCase() === "admin";
+	const sigWidth = 80;
+
+	// 1. Render Left Signature (Non-admin Staff only)
+	if (exporter && !isExporterAdmin) {
+		doc.line(margin, sigY, margin + sigWidth, sigY);
+		doc.text(exporter.name.toUpperCase(), margin, sigY + 5);
+		doc.setFont("helvetica", "normal");
+		doc.setFontSize(8);
+		doc.text(exporter.role, margin, sigY + 10);
+	}
+
+	// 2. Render Right Signature (Admin/Owner)
+	const adminSigner = isExporterAdmin ? exporter : signer;
+
+	if (adminSigner) {
+		doc.setFontSize(10);
+		doc.setFont("helvetica", "bold");
+		doc.line(rightMargin - sigWidth, sigY, rightMargin, sigY);
+		
+		const name = adminSigner.name.toUpperCase();
+		const role = "Owner"; 
+		
+		doc.text(name, rightMargin - sigWidth, sigY + 5);
+		doc.setFont("helvetica", "normal");
+		doc.setFontSize(8);
+		doc.text(role, rightMargin - sigWidth, sigY + 10);
+	}
+};
+
 export const exportToPDF = async (config: ExportConfig) => {
 	const doc = new jsPDF({
-		orientation: "landscape",
+		orientation: "portrait",
 		unit: "mm",
 		format: "a4",
 	}) as any;
+
+	const pageWidth = doc.internal.pageSize.getWidth();
+	const pageHeight = doc.internal.pageSize.getHeight();
+	const margin = 15;
+	const rightMargin = pageWidth - margin;
 
 	const logoUrl = "/others/web-app-manifest-192x192.png";
 
@@ -54,33 +101,38 @@ export const exportToPDF = async (config: ExportConfig) => {
 	doc.text("INVENTORY & LOGISTICS MANAGEMENT SYSTEM", 40, 24);
 
 	doc.setDrawColor(226, 232, 240); // slate-200
-	doc.line(15, 35, 282, 35);
+	doc.line(margin, 35, rightMargin, 35);
 
 	// Title
 	doc.setFontSize(18);
 	doc.setTextColor(30, 41, 59); // slate-800
 	doc.setFont("helvetica", "bold");
-	doc.text(config.title, 15, 48);
+	doc.text(config.title, margin, 48);
 
 	if (config.subtitle) {
 		doc.setFontSize(11);
 		doc.setTextColor(100, 116, 139);
 		doc.setFont("helvetica", "normal");
-		doc.text(config.subtitle, 15, 55);
+		doc.text(config.subtitle, margin, 55);
 	}
 
 	// Exporter Metadata
 	if (config.exporter) {
 		doc.setFontSize(9);
 		doc.setTextColor(71, 85, 105);
-		doc.text(`Exporter: ${config.exporter.name}`, 15, 62);
-		doc.text(`Date of Export: ${new Date().toLocaleString()}`, 282, 62, {
-			align: "right",
-		});
+		doc.text(`Exporter: ${config.exporter.name}`, margin, 62);
+		doc.text(
+			`Date of Export: ${new Date().toLocaleString()}`,
+			rightMargin,
+			62,
+			{
+				align: "right",
+			},
+		);
 	} else {
 		// Date only if no exporter
 		doc.setFontSize(9);
-		doc.text(`Generated on: ${new Date().toLocaleString()}`, 282, 48, {
+		doc.text(`Generated on: ${new Date().toLocaleString()}`, rightMargin, 48, {
 			align: "right",
 		});
 	}
@@ -99,65 +151,40 @@ export const exportToPDF = async (config: ExportConfig) => {
 			halign: "left",
 		},
 		bodyStyles: {
-			fontSize: 9,
+			fontSize: 8, // Smaller for portrait
 			textColor: [51, 65, 85],
 		},
 		alternateRowStyles: {
 			fillColor: [248, 250, 252],
 		},
-		margin: { left: 15, right: 15 },
+		margin: { left: margin, right: margin },
 		styles: {
 			font: "helvetica",
-			cellPadding: 4,
+			cellPadding: 3,
 		},
 	});
 
 	// Signatures Section
 	const finalY = (doc as any).lastAutoTable?.finalY || 100;
-	const pageHeight = doc.internal.pageSize.getHeight();
-	const pageWidth = doc.internal.pageSize.getWidth();
 
-	// Check if signature fits on current page, else add new page
-	let sigY = finalY + 30;
-	if (sigY > pageHeight - 40) {
+	// SPACE OPTIMIZATION:
+	const threshold = pageHeight * 0.75;
+	let sigY = finalY + 20;
+
+	if (finalY > threshold) {
 		doc.addPage();
-		sigY = 40;
+		sigY = 30;
 	}
+
+	// Line styling
+	doc.setDrawColor(0, 0, 0);
+	doc.setLineWidth(0.4);
 
 	doc.setFontSize(10);
 	doc.setTextColor(15, 23, 42);
 	doc.setFont("helvetica", "bold");
 
-	// Signature Logic:
-	// If both exist: Exporter on Left, Signer on Right.
-	// If only Exporter exists:
-	//    - If Exporter is "Owner", put on Right.
-	//    - Otherwise, put on Left.
-	// If only Signer exists: put on Right.
-
-	const isOwnerOnly = config.exporter?.role === "Owner" && !config.signer;
-
-	// Left Signature (Current User / Exporter) - Only if not Owner-only
-	if (config.exporter && !isOwnerOnly) {
-		doc.line(15, sigY, 115, sigY);
-		doc.text(config.exporter.name.toUpperCase(), 15, sigY + 5);
-		doc.setFont("helvetica", "normal");
-		doc.setFontSize(8);
-		doc.text(config.exporter.role, 15, sigY + 10);
-	}
-
-	// Right Signature (Admin Signer or Owner-only Exporter)
-	const rightSigner = config.signer || (isOwnerOnly ? config.exporter : null);
-
-	if (rightSigner) {
-		doc.setFontSize(10);
-		doc.setFont("helvetica", "bold");
-		doc.line(pageWidth - 115, sigY, pageWidth - 15, sigY);
-		doc.text(rightSigner.name.toUpperCase(), pageWidth - 115, sigY + 5);
-		doc.setFont("helvetica", "normal");
-		doc.setFontSize(8);
-		doc.text(rightSigner.role, pageWidth - 115, sigY + 10);
-	}
+	renderSignatures(doc, config, sigY);
 
 	// Footer
 	const pageCount = (doc as any).internal.getNumberOfPages();
@@ -165,17 +192,10 @@ export const exportToPDF = async (config: ExportConfig) => {
 		doc.setPage(i);
 		doc.setFontSize(8);
 		doc.setTextColor(148, 163, 184);
-		doc.text(
-			`Page ${i} of ${pageCount}`,
-			doc.internal.pageSize.getWidth() / 2,
-			doc.internal.pageSize.getHeight() - 10,
-			{ align: "center" },
-		);
-		doc.text(
-			"© 2026 WareSense POS Terminal. Proprietary and Confidential.",
-			15,
-			doc.internal.pageSize.getHeight() - 10,
-		);
+		doc.text(`Page ${i} of ${pageCount}`, pageWidth / 2, pageHeight - 10, {
+			align: "center",
+		});
+		doc.text("© 2026 WareSense POS Terminal", margin, pageHeight - 10);
 	}
 
 	doc.save(`${config.filename}.pdf`);

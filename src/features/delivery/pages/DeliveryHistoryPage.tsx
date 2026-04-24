@@ -17,9 +17,12 @@ import { Download } from "lucide-react";
 import { toast } from "sonner";
 import { exportService } from "../../../core/services/exportService";
 import * as B from "../../../core/styles/BaseComponents.styles";
+import { useExportWithSigner } from "../../../core/hooks/useExportWithSigner";
+import ExportSignerModal from "../../../core/components/ExportSignerModal";
 
 export default function DeliveryHistoryPage() {
   const { user } = useAuth();
+  const { startExport, signerModalProps } = useExportWithSigner();
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -139,11 +142,11 @@ export default function DeliveryHistoryPage() {
                 <B.Button
                   variant="outline"
                   onClick={() => {
-                    exportService.exportDeliveriesToPDF(
+                    startExport(
+                      exportService.exportDeliveriesToPDF,
                       deliveryHistory,
                       "Personnel Delivery History",
                     );
-                    toast.success("Delivery history exported");
                   }}
                   className="h-10 px-4 text-[10px] font-black uppercase tracking-widest gap-2"
                 >
@@ -516,6 +519,7 @@ export default function DeliveryHistoryPage() {
           </div>
         </section>
       </div>
+      <ExportSignerModal {...signerModalProps} />
     </div>
   );
 }

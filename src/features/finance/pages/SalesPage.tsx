@@ -33,10 +33,13 @@ import { useGetTransactionsQuery } from "../api/financeApi";
 import { useGetProductsQuery } from "../../inventory/api/inventoryApi";
 import { setTaxConfiguration, setTaxHistory } from "../redux/financeSlice";
 import { formatTimestamp } from "../../../app/components/ui/utils";
+import { useExportWithSigner } from "../../../core/hooks/useExportWithSigner";
+import ExportSignerModal from "../../../core/components/ExportSignerModal";
 
 export default function SalesPage() {
 	const { user } = useAuth();
 	const dispatch = useAppDispatch();
+	const { startExport, signerModalProps } = useExportWithSigner();
 
 	// -- Filtering & Pagination State --
 	const [salesPage, setSalesPage] = useState(1);
@@ -340,15 +343,15 @@ export default function SalesPage() {
 							variant="outline"
 							size="sm"
 							className="h-9 gap-2"
-							onClick={async () => {
-								await exportService.exportTransactionsToPDF(
+							onClick={() => {
+								startExport(
+									exportService.exportTransactionsToPDF,
 									filteredTransactions,
 									dateFilterMode === "all"
 										? "all-transactions"
 										: "custom-range-transactions",
 									exportTotals,
 								);
-								toast.success("Ledger exported");
 							}}
 							disabled={filteredTransactions.length === 0}
 						>
@@ -446,6 +449,7 @@ export default function SalesPage() {
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>
+			<ExportSignerModal {...signerModalProps} />
 		</div>
 	);
 }

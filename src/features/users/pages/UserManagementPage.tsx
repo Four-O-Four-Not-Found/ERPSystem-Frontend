@@ -26,8 +26,11 @@ import UserLogManager from "../components/UserLogManager";
 import { toast } from "sonner";
 import { exportService } from "../../../core/services/exportService";
 import { cn } from "../../../app/components/ui/utils";
+import { useExportWithSigner } from "../../../core/hooks/useExportWithSigner";
+import ExportSignerModal from "../../../core/components/ExportSignerModal";
 
 export default function UserManagementPage(): React.ReactElement {
+	const { startExport, signerModalProps } = useExportWithSigner();
 	const {
 		users,
 		stats,
@@ -63,11 +66,6 @@ export default function UserManagementPage(): React.ReactElement {
 	const [isImportOpen, setIsImportOpen] = useState(false);
 	const [searchParams] = useSearchParams();
 	const [activeTab, setActiveTab] = useState("registry");
-
-	const exportPersonnelRegistry = () => {
-		exportService.exportStaffToPDF(users);
-		toast.success("Personnel registry exported");
-	};
 
 	const handleOpenAddModal = () => {
 		setEditingUserId(null);
@@ -388,6 +386,10 @@ export default function UserManagementPage(): React.ReactElement {
 			content: <UserLogManager />,
 		},
 	];
+
+	const exportPersonnelRegistry = () => {
+		startExport(exportService.exportStaffToPDF, users);
+	};
 
 	return (
 		<HubPageLayout tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab}>

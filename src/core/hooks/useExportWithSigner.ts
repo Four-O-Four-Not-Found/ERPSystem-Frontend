@@ -52,5 +52,10 @@ export function useExportWithSigner() {
 		setIsSignerModalOpen,
 		startExport,
 		confirmSigner,
+		signerModalProps: {
+			isOpen: isSignerModalOpen,
+			onClose: () => setIsSignerModalOpen(false),
+			onConfirm: confirmSigner,
+		},
 	};
 }
