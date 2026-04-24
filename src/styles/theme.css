@@ -53,6 +53,47 @@
 	--font-weight-semibold: 500;
 }
 
+:root.dark,
+:root[data-theme="dark"] {
+	--background: #0f131a;
+	--foreground: #e8eef8;
+	--app-bg: #0f131a;
+
+	--card: rgba(23, 31, 44, 0.88);
+	--card-foreground: #e8eef8;
+
+	--popover: rgba(20, 28, 40, 0.96);
+	--popover-foreground: #e8eef8;
+
+	--primary: #78a7ff;
+	--primary-hover: #94b9ff;
+	--primary-foreground: #08111f;
+
+	--secondary: rgba(44, 57, 78, 0.5);
+	--secondary-foreground: #c9d7ea;
+
+	--muted: rgba(34, 44, 60, 0.72);
+	--muted-foreground: #a6b4c8;
+
+	--accent: #9cc0ff;
+	--accent-foreground: #08111f;
+
+	--success: #34d399;
+	--warning: #fbbf24;
+	--destructive: #f87171;
+
+	--border: rgba(148, 163, 184, 0.18);
+	--input: rgba(148, 163, 184, 0.18);
+	--input-background: rgba(20, 28, 40, 0.92);
+
+	--glass-bg: rgba(18, 26, 38, 0.82);
+	--glass-border: rgba(148, 163, 184, 0.16);
+
+	--shadow-sm: 0 8px 20px rgba(3, 8, 18, 0.32);
+	--shadow-md: 0 18px 42px rgba(3, 8, 18, 0.4);
+	--shadow-lg: 0 30px 72px rgba(3, 8, 18, 0.5);
+}
+
 @theme inline {
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
@@ -107,6 +148,14 @@
 			var(--background);
 	}
 
+	:root.dark body,
+	:root[data-theme="dark"] body {
+		background:
+			radial-gradient(circle at top left, rgba(120, 167, 255, 0.09), transparent 30%),
+			radial-gradient(circle at bottom right, rgba(56, 189, 248, 0.08), transparent 24%),
+			linear-gradient(180deg, #121923 0%, #0f131a 100%);
+	}
+
 	button,
 	input,
 	textarea,
@@ -138,5 +187,68 @@
 	:focus-visible {
 		outline: 2px solid color-mix(in srgb, var(--primary) 50%, white);
 		outline-offset: 2px;
+	}
+
+	:root.dark .bg-white,
+	:root[data-theme="dark"] .bg-white {
+		background-color: rgba(23, 31, 44, 0.92) !important;
+	}
+
+	:root.dark .bg-slate-50,
+	:root[data-theme="dark"] .bg-slate-50,
+	:root.dark .bg-slate-50\/30,
+	:root[data-theme="dark"] .bg-slate-50\/30 {
+		background-color: rgba(28, 37, 50, 0.92) !important;
+	}
+
+	:root.dark .bg-slate-100,
+	:root[data-theme="dark"] .bg-slate-100,
+	:root.dark .bg-\[\#eef5fc\],
+	:root[data-theme="dark"] .bg-\[\#eef5fc\] {
+		background-color: rgba(35, 46, 63, 0.92) !important;
+	}
+
+	:root.dark .text-slate-950,
+	:root[data-theme="dark"] .text-slate-950,
+	:root.dark .text-slate-900,
+	:root[data-theme="dark"] .text-slate-900 {
+		color: #e8eef8 !important;
+	}
+
+	:root.dark .text-slate-700,
+	:root[data-theme="dark"] .text-slate-700,
+	:root.dark .text-slate-600,
+	:root[data-theme="dark"] .text-slate-600,
+	:root.dark .text-slate-500,
+	:root[data-theme="dark"] .text-slate-500,
+	:root.dark .text-slate-400,
+	:root[data-theme="dark"] .text-slate-400,
+	:root.dark .text-muted-foreground,
+	:root[data-theme="dark"] .text-muted-foreground {
+		color: #a6b4c8 !important;
+	}
+
+	:root.dark .border-slate-200,
+	:root[data-theme="dark"] .border-slate-200,
+	:root.dark .border-slate-100,
+	:root[data-theme="dark"] .border-slate-100,
+	:root.dark .border-border,
+	:root[data-theme="dark"] .border-border {
+		border-color: rgba(148, 163, 184, 0.18) !important;
+	}
+
+	:root.dark .bg-red-50,
+	:root[data-theme="dark"] .bg-red-50 {
+		background-color: rgba(127, 29, 29, 0.24) !important;
+	}
+
+	:root.dark .border-red-100,
+	:root[data-theme="dark"] .border-red-100 {
+		border-color: rgba(248, 113, 113, 0.28) !important;
+	}
+
+	:root.dark .text-red-600,
+	:root[data-theme="dark"] .text-red-600 {
+		color: #fda4af !important;
 	}
 }

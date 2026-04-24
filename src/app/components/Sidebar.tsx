@@ -40,15 +40,17 @@ const Sidebar = ({
 			<S.Sidebar $collapsed={isEffectiveCollapsed} $mobileOpen={mobileOpen}>
 				<S.SidebarHeader $collapsed={isEffectiveCollapsed}>
 					<S.LogoContainer $collapsed={isEffectiveCollapsed}>
-						<S.LogoImage
-							src={
-								user.staff_type === "logistics"
-									? "/others/favicon.svg"
-									: "/others/favicon.ico"
-							}
-							alt="WareSense logo"
-							$plain={user.staff_type === "logistics"}
-						/>
+						{!isEffectiveCollapsed && (
+							<S.LogoImage
+								src={
+									user.staff_type === "logistics"
+										? "/others/favicon.svg"
+										: "/others/favicon.ico"
+								}
+								alt="WareSense logo"
+								$plain={user.staff_type === "logistics"}
+							/>
+						)}
 						{!isEffectiveCollapsed && (
 							<div>
 								<S.LogoText>WareSense</S.LogoText>

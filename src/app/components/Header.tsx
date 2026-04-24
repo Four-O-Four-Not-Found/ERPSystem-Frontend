@@ -48,7 +48,7 @@ const Header = ({
 
 	if (!user) return null;
 
-	const showThemeToggle = user.staff_type !== "logistics";
+	const showThemeToggle = true;
 	const isTimedIn = user.staff_type === "admin" || status?.is_timed_in === true;
 
 	const formatTime = (date: Date) => {
