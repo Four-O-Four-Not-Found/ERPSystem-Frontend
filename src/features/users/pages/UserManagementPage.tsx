@@ -24,6 +24,7 @@ import { useUploadStaffCsvMutation } from "../api/staffApi";
 import { useGetAllUserLogHistoryQuery } from "../api/userLogApi";
 import { toast } from "sonner";
 import { exportService } from "../../../core/services/exportService";
+import { useGetAuditLogsQuery } from "@/features/audit/api/auditApi";
 
 type AttendanceEntry = {
 	timestamp: string;
