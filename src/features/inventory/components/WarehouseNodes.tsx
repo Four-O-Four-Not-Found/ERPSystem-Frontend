@@ -61,13 +61,13 @@ export default function WarehouseNodes({ warehouses, loading }: WarehouseNodesPr
                 <User size={18} />
               </div>
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-400">Node Manager</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-400">Warehouse Manager</p>
                 <p className="text-xs font-black text-slate-700">{warehouse.manager_id || "Unassigned"}</p>
               </div>
             </div>
             
             <button className="h-10 px-4 rounded-xl bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest hover:bg-blue-600 transition-colors">
-              Manage Node
+              Manage Warehouse
             </button>
           </div>
         </div>

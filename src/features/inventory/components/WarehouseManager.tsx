@@ -25,8 +25,8 @@ interface WarehouseManagerProps {
 	isAdmin: boolean;
 	isInventoryManager: boolean;
 	user: any;
-	onOpenAddNode: () => void;
-	onOpenEditNode: (warehouse: any) => void;
+	onOpenAddWarehouse: () => void;
+	onOpenEditWarehouse: (warehouse: any) => void;
 	onExportReport: () => void;
 	onImportCsv: () => void;
 
@@ -106,8 +106,8 @@ export default function WarehouseManager({
 	isAdmin,
 	isInventoryManager,
 	user,
-	onOpenAddNode,
-	onOpenEditNode,
+	onOpenAddWarehouse,
+	onOpenEditWarehouse,
 	onExportReport,
 	onImportCsv,
 	inventoryRows,
@@ -199,7 +199,7 @@ export default function WarehouseManager({
 				isSidebarCollapsed ? "gap-0" : "",
 			)}
 		>
-			{/* Node Sidebar */}
+			{/* Warehouse Sidebar */}
 			<div
 				className={cn(
 					"border-r border-border flex flex-col bg-background/40 shrink-0 transition-all duration-300",
@@ -234,7 +234,7 @@ export default function WarehouseManager({
 						</button>
 						{!isSidebarCollapsed && isAdmin && (
 							<button
-								onClick={onOpenAddNode}
+								onClick={onOpenAddWarehouse}
 								className="hover:text-primary ml-2"
 							>
 								<Plus size={14} />
@@ -352,7 +352,7 @@ export default function WarehouseManager({
 									<B.Button
 										variant="secondary"
 										className="h-9 px-4 text-[10px]"
-										onClick={() => onOpenEditNode(selectedWarehouse)}
+										onClick={() => onOpenEditWarehouse(selectedWarehouse)}
 									>
 										<Edit size={14} className="mr-2" />
 										Config

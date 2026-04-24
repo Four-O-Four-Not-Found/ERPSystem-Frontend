@@ -6,6 +6,8 @@ import { cn } from "../../../app/components/ui/utils";
 import { Download } from "lucide-react";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { exportService } from "../../../core/services/exportService";
+import { useExportWithSigner } from "../../../core/hooks/useExportWithSigner";
+import ExportSignerModal from "../../../core/components/ExportSignerModal";
 
 interface POTableProps {
 	orders: any[];
@@ -22,6 +24,7 @@ export const POTable: React.FC<POTableProps> = ({
 	searchQuery,
 	onSearchChange,
 }) => {
+	const { isSignerModalOpen, setIsSignerModalOpen, startExport, confirmSigner } = useExportWithSigner();
 	const columns = [
 		{
 			header: "RestockRequestID",
@@ -93,28 +96,36 @@ export const POTable: React.FC<POTableProps> = ({
 	}, [orders, searchQuery]);
 
 	return (
-		<DataTable
-			data={filteredOrders}
-			columns={columns}
-			isLoading={isLoading}
-			searchQuery={searchQuery}
-			onSearchChange={onSearchChange}
-			searchPlaceholder="Filter procurement vouchers..."
-			onRowClick={(row) => onOrderClick(row.po_id)}
-			rightActions={
-				<B.Button
-					variant="outline"
-					size="sm"
-					onClick={() => {
-						exportService.exportAllPurchaseOrdersToPDF(orders);
-					}}
-					className="h-9 px-3.5 text-[10px] uppercase font-black tracking-widest gap-2"
-				>
-					<Download size={14} />
-					Export PDF
-				</B.Button>
-			}
-			className="border-none shadow-none"
-		/>
+		<>
+			<DataTable
+				data={filteredOrders}
+				columns={columns}
+				isLoading={isLoading}
+				searchQuery={searchQuery}
+				onSearchChange={onSearchChange}
+				searchPlaceholder="Filter procurement vouchers..."
+				onRowClick={(row) => onOrderClick(row.po_id)}
+				rightActions={
+					<B.Button
+						variant="outline"
+						size="sm"
+						onClick={() => {
+							startExport(exportService.exportAllPurchaseOrdersToPDF, orders);
+						}}
+						className="h-9 px-3.5 text-[10px] uppercase font-black tracking-widest gap-2"
+					>
+						<Download size={14} />
+						Export PDF
+					</B.Button>
+				}
+				className="border-none shadow-none"
+			/>
+			<ExportSignerModal
+				isOpen={isSignerModalOpen}
+				onClose={() => setIsSignerModalOpen(false)}
+				onConfirm={confirmSigner}
+			/>
+		</>
 	);
 };
+

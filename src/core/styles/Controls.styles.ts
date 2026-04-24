@@ -35,7 +35,7 @@ export const Button = styled.button<{
 	}}
 
 	${(props) => {
-		const isDark = props.theme.mode === 'dark';
+		const isDark = props.theme.mode === "dark";
 		switch (props.variant) {
 			case "primary":
 				return `
@@ -111,6 +111,31 @@ export const Input = styled.input`
 		color: ${(props) => props.theme.colors.mutedForeground};
 		opacity: 0.6;
 	}
+
+	&:focus {
+		outline: none;
+		border-color: ${(props) => props.theme.colors.primary}66;
+		background-color: ${(props) => props.theme.colors.glassBackground};
+		box-shadow: 0 0 0 4px ${(props) => props.theme.colors.primary}10;
+	}
+`;
+
+export const Select = styled.select`
+	width: 100%;
+	padding: 0.875rem 1.5rem;
+	border: 1px solid ${(props) => props.theme.colors.border};
+	border-radius: 1rem;
+	font-size: 0.875rem;
+	font-weight: 500;
+	transition: all 0.3s ease;
+	background-color: ${(props) => props.theme.colors.card};
+	color: ${(props) => props.theme.colors.foreground};
+	backdrop-filter: blur(8px);
+	appearance: none;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 1.5rem center;
+	background-size: 1rem;
 
 	&:focus {
 		outline: none;

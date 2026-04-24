@@ -290,7 +290,7 @@ export default function InventoryModals({
 				<div className="space-y-6">
 					<div className="space-y-2">
 						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-							Node Name
+							Warehouse Name
 						</label>
 						<B.Input
 							placeholder="e.g. Cebu Central Distribution"
@@ -318,7 +318,7 @@ export default function InventoryModals({
 									longitude: lon,
 								});
 							}}
-							placeholder="Type to search operations node location..."
+							placeholder="Type to search operations warehouse location..."
 						/>
 					</div>
 
@@ -367,7 +367,7 @@ export default function InventoryModals({
 								Operational Status
 							</p>
 							<p className="text-[9px] font-bold text-slate-400">
-								Enable/Disable resource flux for this node.
+								Enable/Disable resource flux for this warehouse.
 							</p>
 						</div>
 						<div
@@ -413,7 +413,7 @@ export default function InventoryModals({
 				isOpen={isInventoryModalOpen}
 				onClose={() => setIsInventoryModalOpen(false)}
 				title="Add"
-				description="Directly initialize stock for an existing resource at this operations node."
+				description="Directly initialize stock for an existing resource at this operations warehouse."
 				footer={
 					<div className="flex gap-3">
 						<B.Button
@@ -477,7 +477,7 @@ export default function InventoryModals({
 						</div>
 						<div className="space-y-2">
 							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-								Node Capacity
+								Warehouse Capacity
 							</label>
 							<B.Input
 								type="number"

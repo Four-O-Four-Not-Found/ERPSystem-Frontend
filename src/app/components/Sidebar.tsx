@@ -1,7 +1,14 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useLocation } from "react-router";
-import { Menu, ChevronLeft, ChevronDown, Eye, LogOut, Settings } from "lucide-react";
+import {
+	Menu,
+	ChevronLeft,
+	ChevronDown,
+	Eye,
+	LogOut,
+	Settings,
+} from "lucide-react";
 import { useAuth } from "../auth";
 import { useNavigate } from "react-router";
 import * as S from "./layout/Sidebar.styles";
@@ -44,7 +51,7 @@ const Sidebar = ({
 							<S.LogoImage
 								src={
 									user.staff_type === "logistics"
-										? "/others/favicon.svg"
+										? "/others/favicon.ico"
 										: "/others/favicon.ico"
 								}
 								alt="WareSense logo"
@@ -96,9 +103,7 @@ const Sidebar = ({
 							>
 								<S.Avatar>{getRoleInitial(user.staff_type)}</S.Avatar>
 								<div className="min-w-0 flex-1 text-left">
-									<S.UserName>
-										{user.username}
-									</S.UserName>
+									<S.UserName>{user.username}</S.UserName>
 									<S.UserRole>{getRoleDisplayName(user.staff_type)}</S.UserRole>
 								</div>
 								<S.RoleChevron size={16} />

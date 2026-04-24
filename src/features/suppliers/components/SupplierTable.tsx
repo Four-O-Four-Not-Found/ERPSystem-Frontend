@@ -4,6 +4,8 @@ import { Supplier } from "../../../core/types/supplier";
 import { Badge } from "../../../app/components/ui/badge";
 import { Eye, Plus, MoreVertical, Download } from "lucide-react";
 import * as B from "../../../core/styles/BaseComponents.styles";
+import { useExportWithSigner } from "../../../core/hooks/useExportWithSigner";
+import ExportSignerModal from "../../../core/components/ExportSignerModal";
 
 interface SupplierTableProps {
 	suppliers: Supplier[];
@@ -26,6 +28,12 @@ export default function SupplierTable({
 	onOnboardClick,
 	isLoading,
 }: SupplierTableProps) {
+	const {
+		isSignerModalOpen,
+		setIsSignerModalOpen,
+		startExport,
+		confirmSigner,
+	} = useExportWithSigner();
 	const columns: Column<Supplier>[] = [
 		{
 			header: "Vendor Name",
@@ -75,7 +83,7 @@ export default function SupplierTable({
 				size="sm"
 				onClick={() => {
 					import("../../../core/services/exportService").then((m) => {
-						m.exportService.exportSuppliersToPDF(suppliers);
+						startExport(m.exportService.exportSuppliersToPDF, suppliers);
 					});
 				}}
 				className="h-9 px-3.5 text-[10px] uppercase font-black tracking-widest gap-2"
@@ -96,18 +104,25 @@ export default function SupplierTable({
 	);
 
 	return (
-		<DataTable
-			data={suppliers}
-			columns={columns}
-			searchQuery={searchQuery}
-			onSearchChange={onSearchChange}
-			searchPlaceholder="Search vendor directory..."
-			onRowClick={(row: Supplier) => onSelect(row.supplier_id)}
-			selectedId={selectedId ?? undefined}
-			rowIdAccessor="supplier_id"
-			isLoading={isLoading}
-			rightActions={rightActions}
-			className="border-t-4 border-t-blue-600"
-		/>
+		<>
+			<DataTable
+				data={suppliers}
+				columns={columns}
+				searchQuery={searchQuery}
+				onSearchChange={onSearchChange}
+				searchPlaceholder="Search vendor directory..."
+				onRowClick={(row: Supplier) => onSelect(row.supplier_id)}
+				selectedId={selectedId ?? undefined}
+				rowIdAccessor="supplier_id"
+				isLoading={isLoading}
+				rightActions={rightActions}
+				className="border-t-4 border-t-blue-600"
+			/>
+			<ExportSignerModal
+				isOpen={isSignerModalOpen}
+				onClose={() => setIsSignerModalOpen(false)}
+				onConfirm={confirmSigner}
+			/>
+		</>
 	);
 }

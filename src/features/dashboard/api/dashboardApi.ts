@@ -63,15 +63,7 @@ export const dashboardApi = baseApi.injectEndpoints({
 			{ staff_id: string; role: string } | void
 		>({
 			async queryFn(user, _api, _extraOptions, fetchWithBQ) {
-				const [
-					summaryResult,
-					restockResult,
-					warehouseResult,
-					productResult,
-					orderResult,
-					purchaseOrderResult,
-					deliveryResult,
-				] = await Promise.all([
+				const results = await Promise.allSettled([
 					fetchWithBQ("dashboard/summary"),
 					fetchWithBQ("restockrequests"),
 					fetchWithBQ("warehouses"),
@@ -81,29 +73,40 @@ export const dashboardApi = baseApi.injectEndpoints({
 					fetchWithBQ("deliveries"),
 				]);
 
+				const [
+					summaryResult,
+					restockResult,
+					warehouseResult,
+					productResult,
+					orderResult,
+					purchaseOrderResult,
+					deliveryResult,
+				] = results.map((r) =>
+					r.status === "fulfilled" ? r.value : { data: null },
+				);
+
 				const summary = (summaryResult.data as any) || {};
 				const isManager =
 					user?.role === "inventory_manager" ||
 					user?.role === "warehouse_staff";
 
-				const rawRestock = normalizePaginatedResponse<RestockRequest>(
-					restockResult.data as any,
-				).data;
-				const rawWarehouses = normalizePaginatedResponse<Warehouse>(
-					warehouseResult.data as any,
-				).data;
-				const rawProducts = normalizePaginatedResponse<Product>(
-					productResult.data as any,
-				).data;
-				const rawOrders = normalizePaginatedResponse<Order>(
-					orderResult.data as any,
-				).data;
-				const rawPurchaseOrders = normalizePaginatedResponse<any>(
-					purchaseOrderResult.data as any,
-				).data;
-				const rawDeliveries = normalizePaginatedResponse<any>(
-					deliveryResult.data as any,
-				).data;
+				const rawRestock =
+					normalizePaginatedResponse<RestockRequest>(restockResult.data as any)
+						.data || [];
+				const rawWarehouses =
+					normalizePaginatedResponse<Warehouse>(warehouseResult.data as any)
+						.data || [];
+				const rawProducts =
+					normalizePaginatedResponse<Product>(productResult.data as any).data ||
+					[];
+				const rawOrders =
+					normalizePaginatedResponse<Order>(orderResult.data as any).data || [];
+				const rawPurchaseOrders =
+					normalizePaginatedResponse<any>(purchaseOrderResult.data as any)
+						.data || [];
+				const rawDeliveries =
+					normalizePaginatedResponse<any>(deliveryResult.data as any).data ||
+					[];
 
 				const managedWarehouses = isManager
 					? rawWarehouses.filter(

@@ -32,6 +32,7 @@ import InventoryOverview from "../components/InventoryOverview";
 import WarehouseManager from "../components/WarehouseManager";
 import ProductManager from "../components/ProductManager";
 import InventoryModals from "../components/InventoryModals";
+import ExportSignerModal from "../../../core/components/ExportSignerModal";
 
 export default function GlobalInventoryHub() {
 	const { user } = useAuth();
@@ -106,6 +107,9 @@ export default function GlobalInventoryHub() {
 		setInventoryForm,
 		openAddInventoryModal,
 		handleSaveInventory,
+		isSignerModalOpen,
+		setIsSignerModalOpen,
+		confirmSigner,
 	} = useInventoryPage();
 
 	// Local UI State
@@ -369,7 +373,7 @@ export default function GlobalInventoryHub() {
 					isAdmin={isAdmin}
 					isInventoryManager={isInventoryManager}
 					user={user}
-					onOpenAddNode={() => {
+					onOpenAddWarehouse={() => {
 						setWarehouseForm({
 							warehouse_name: "",
 							location_address: "",
@@ -378,7 +382,7 @@ export default function GlobalInventoryHub() {
 						});
 						setIsWarehouseModalOpen(true);
 					}}
-					onOpenEditNode={(w) => {
+					onOpenEditWarehouse={(w) => {
 						setWarehouseForm(w);
 						setIsWarehouseModalOpen(true);
 					}}
@@ -565,7 +569,7 @@ export default function GlobalInventoryHub() {
 						{/* Status Intelligence Section */}
 						<div className="space-y-4 pt-4">
 							<h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground">
-								Node Intelligence
+								Warehouse Intelligence
 							</h4>
 							<div className="grid grid-cols-2 gap-4">
 								<div className="p-4 bg-muted/20 border border-border rounded-2xl">
@@ -620,6 +624,12 @@ export default function GlobalInventoryHub() {
 				setInventoryForm={setInventoryForm}
 				handleSaveInventory={handleSaveInventory}
 				isAdmin={isAdmin}
+			/>
+
+			<ExportSignerModal
+				isOpen={isSignerModalOpen}
+				onClose={() => setIsSignerModalOpen(false)}
+				onConfirm={confirmSigner}
 			/>
 		</HubPageLayout>
 	);

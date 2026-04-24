@@ -34,7 +34,7 @@ export const buildInventoryPdfRows = (products: ExportInventoryRow[]) => {
 };
 
 export const exportService = {
-	exportInventoryToPDF: (data: any[]) => {
+	exportInventoryToPDF: (data: any[], exporter?: any, signer?: any) => {
 		exportToPDF({
 			title: "Inventory Status Report",
 			subtitle: `Generated on ${new Date().toLocaleDateString()} at ${new Date().toLocaleTimeString()}`,
@@ -55,10 +55,12 @@ export const exportService = {
 				item.stock_status.toUpperCase(),
 				(item.price || 0).toLocaleString(),
 			]),
+			exporter,
+			signer,
 		});
 	},
 
-	exportStaffToPDF: (data: any[]) => {
+	exportStaffToPDF: (data: any[], exporter?: any, signer?: any) => {
 		exportToPDF({
 			title: "Staff Personnel Registry",
 			subtitle: `Total Personnel: ${data.length} | Generated on ${new Date().toLocaleDateString()}`,
@@ -72,10 +74,17 @@ export const exportService = {
 				item.phone || "N/A",
 				item.status || "Active",
 			]),
+			exporter,
+			signer,
 		});
 	},
 
-	exportAttendanceToPDF: (data: any[], dateFilter?: string) => {
+	exportAttendanceToPDF: (
+		data: any[],
+		dateFilter?: string,
+		exporter?: any,
+		signer?: any,
+	) => {
 		exportToPDF({
 			title: "Attendance & Shift Log",
 			subtitle: dateFilter ? `Period: ${dateFilter}` : "Full Operational Log",
@@ -88,10 +97,12 @@ export const exportService = {
 				item.status,
 				item.source,
 			]),
+			exporter,
+			signer,
 		});
 	},
 
-	exportSuppliersToPDF: (data: any[]) => {
+	exportSuppliersToPDF: (data: any[], exporter?: any, signer?: any) => {
 		exportToPDF({
 			title: "Supplier & Vendor Directory",
 			subtitle: `Active Vendors: ${data.length}`,
@@ -112,10 +123,12 @@ export const exportService = {
 				item.phone,
 				item.category || "General",
 			]),
+			exporter,
+			signer,
 		});
 	},
 
-	exportReceivablesToPDF: (data: any[]) => {
+	exportReceivablesToPDF: (data: any[], exporter?: any, signer?: any) => {
 		exportToPDF({
 			title: "Accounts Receivable Ledger",
 			subtitle: `Total Outstanding: PHP ${data.reduce((acc, curr) => acc + curr.amount, 0).toLocaleString()}`,
@@ -127,10 +140,12 @@ export const exportService = {
 				item.amount.toLocaleString(),
 				item.status.toUpperCase(),
 			]),
+			exporter,
+			signer,
 		});
 	},
 
-	exportPayablesToPDF: (data: any[]) => {
+	exportPayablesToPDF: (data: any[], exporter?: any, signer?: any) => {
 		exportToPDF({
 			title: "Accounts Payable Ledger",
 			subtitle: `Total Liabilities: PHP ${data.reduce((acc, curr) => acc + curr.amount, 0).toLocaleString()}`,
@@ -143,12 +158,16 @@ export const exportService = {
 				item.description,
 				item.status.toUpperCase(),
 			]),
+			exporter,
+			signer,
 		});
 	},
 
 	exportDeliveriesToPDF: (
 		data: any[],
 		title: string = "Logistics Fulfillment Report",
+		exporter?: any,
+		signer?: any,
 	) => {
 		exportToPDF({
 			title,
@@ -170,10 +189,17 @@ export const exportService = {
 				item.delivery_status.toUpperCase(),
 				new Date(item.created_at || item.preferred_time).toLocaleDateString(),
 			]),
+			exporter,
+			signer,
 		});
 	},
 
-	exportPOSHistoryToPDF: (data: any[], dateRange?: string) => {
+	exportPOSHistoryToPDF: (
+		data: any[],
+		dateRange?: string,
+		exporter?: any,
+		signer?: any,
+	) => {
 		exportToPDF({
 			title: "Sales Transaction History",
 			subtitle: dateRange ? `Period: ${dateRange}` : "Complete Transaction Log",
@@ -196,10 +222,12 @@ export const exportService = {
 				t.is_void ? "VOIDED" : "ACTIVE",
 				t.cashier_id || "SYSTEM",
 			]),
+			exporter,
+			signer,
 		});
 	},
 
-	exportAllPurchaseOrdersToPDF: (data: any[]) => {
+	exportAllPurchaseOrdersToPDF: (data: any[], exporter?: any, signer?: any) => {
 		exportToPDF({
 			title: "Purchase Order Fulfillment Directory",
 			subtitle: `Total Orders: ${data.length} | Generated: ${new Date().toLocaleString()}`,
@@ -224,12 +252,16 @@ export const exportService = {
 				po.actual_quantity_received ?? "Pending",
 				Number(po.total_amount || 0).toLocaleString(),
 			]),
+			exporter,
+			signer,
 		});
 	},
 
 	async exportPurchaseOrderToPDF(
 		purchaseOrder: PurchaseOrder,
 		orderItems: PurchaseOrderItem[] = [],
+		exporter?: any,
+		signer?: any,
 	) {
 		const { jsPDF } = await import("jspdf");
 		const { default: autoTable } = await import("jspdf-autotable");
@@ -312,6 +344,10 @@ export const exportService = {
 		const finalY = (doc as any).lastAutoTable?.finalY ?? 120;
 		doc.setFont("helvetica", "bold");
 		doc.text(`TOTAL COST: PHP ${totalCost.toLocaleString()}`, 14, finalY + 12);
+
+		// Purchase Order specific signatures could be added here too if needed,
+		// but since exportToPDF was updated, we'll keep it consistent.
+		// However, PurchaseOrder uses jsPDF directly here.
 
 		doc.save(`purchase-order-${purchaseOrder.po_id}.pdf`);
 	},
@@ -465,6 +501,8 @@ export const exportService = {
 		transactions: any[],
 		period: string,
 		totals: any,
+		exporter?: any,
+		signer?: any,
 	) {
 		const tableData = transactions.map((t) => [
 			t.order_id || t.id,
@@ -492,6 +530,9 @@ export const exportService = {
 				"Status",
 			],
 			rows: tableData,
+			exporter,
+			signer,
 		});
 	},
 };
+

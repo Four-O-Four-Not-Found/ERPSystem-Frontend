@@ -15,6 +15,8 @@ import { cn } from "../../../app/components/ui/utils";
 import { useGetUserLogHistoryQuery } from "../api/userLogApi";
 import { toast } from "sonner";
 import { exportService } from "../../../core/services/exportService";
+import { useExportWithSigner } from "../../../core/hooks/useExportWithSigner";
+import ExportSignerModal from "../../../core/components/ExportSignerModal";
 
 export default function UserLogManager() {
 	const [activeSubTab, setActiveSubTab] = useState("overview");
@@ -24,6 +26,7 @@ export default function UserLogManager() {
 		"all",
 	);
 
+	const { isSignerModalOpen, setIsSignerModalOpen, startExport, confirmSigner } = useExportWithSigner();
 	const { data: logs, isLoading } = useGetUserLogHistoryQuery();
 
 	const filteredLogs = useMemo(() => {
@@ -63,8 +66,7 @@ export default function UserLogManager() {
 			source: "User Log",
 			status: "N/A" as const,
 		}));
-		exportService.exportAttendanceToPDF(mappedLogs, dateFilter);
-		toast.success("Log history exported");
+		startExport(exportService.exportAttendanceToPDF, mappedLogs, dateFilter);
 	};
 
 	return (
@@ -290,6 +292,12 @@ export default function UserLogManager() {
 					</div>
 				</div>
 			)}
+
+			<ExportSignerModal
+				isOpen={isSignerModalOpen}
+				onClose={() => setIsSignerModalOpen(false)}
+				onConfirm={confirmSigner}
+			/>
 		</div>
 	);
 }

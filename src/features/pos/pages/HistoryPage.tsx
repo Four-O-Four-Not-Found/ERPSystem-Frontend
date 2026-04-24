@@ -18,6 +18,8 @@ import { useNavigate } from "react-router";
 import { cn } from "../../../app/components/ui/utils";
 import { toast } from "sonner";
 import { exportService } from "../../../core/services/exportService";
+import { useExportWithSigner } from "../../../core/hooks/useExportWithSigner";
+import ExportSignerModal from "../../../core/components/ExportSignerModal";
 
 export default function HistoryPage() {
 	const navigate = useNavigate();
@@ -31,6 +33,7 @@ export default function HistoryPage() {
 		loading,
 		pagination,
 	} = usePOSPageV3();
+	const { isSignerModalOpen, setIsSignerModalOpen, startExport, confirmSigner } = useExportWithSigner();
 	const [isExiting, setIsExiting] = useState(false);
 
 	const [activeTab, setActiveTab] = useState<"overview" | "transactions">(
@@ -110,13 +113,13 @@ export default function HistoryPage() {
 			return;
 		}
 
-		exportService.exportPOSHistoryToPDF(
+		startExport(
+			exportService.exportPOSHistoryToPDF,
 			transactions,
 			filters.startDate && filters.endDate
 				? `${filters.startDate} to ${filters.endDate}`
 				: undefined,
 		);
-		toast.success("Export started");
 	};
 
 	const handleBack = () => {
@@ -413,6 +416,12 @@ export default function HistoryPage() {
 					</div>
 				)}
 			</div>
+
+			<ExportSignerModal
+				isOpen={isSignerModalOpen}
+				onClose={() => setIsSignerModalOpen(false)}
+				onConfirm={confirmSigner}
+			/>
 		</div>
 	);
 }

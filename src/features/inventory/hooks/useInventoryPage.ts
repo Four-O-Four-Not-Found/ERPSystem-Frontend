@@ -33,6 +33,7 @@ import {
 	sanitizeString,
 	sanitizeObject,
 } from "../../../core/utils/sanitization";
+import { useExportWithSigner } from "../../../core/hooks/useExportWithSigner";
 
 const defaultProductForm = {
 	product_id: "",
@@ -103,6 +104,12 @@ export function useInventoryPage() {
 	const [updateRestockStatus] = useUpdateRestockRequestStatusMutation();
 	const [archiveProduct] = useArchiveProductMutation();
 	const [createInventory] = useCreateInventoryMutation();
+	const {
+		isSignerModalOpen,
+		setIsSignerModalOpen,
+		startExport,
+		confirmSigner,
+	} = useExportWithSigner();
 
 	const warehouseQueryId = useMemo(() => {
 		if (
@@ -387,7 +394,7 @@ export function useInventoryPage() {
 			// Frontend refinement for quantity and status matching if backend search didn't cover it
 			const term = inventorySearchQuery.toLowerCase().trim();
 			if (term) {
-				const matchesTerm = 
+				const matchesTerm =
 					row.product_name.toLowerCase().includes(term) ||
 					String(row.quantity).includes(term) ||
 					String(row.stocks).includes(term) ||
@@ -395,7 +402,7 @@ export function useInventoryPage() {
 					(row.stock_status === "low" && "low stock".includes(term)) ||
 					(row.stock_status === "in_stock" && "in stock".includes(term)) ||
 					(row.stock_status === "out" && "out of stock".includes(term));
-				
+
 				if (!matchesTerm) return false;
 			}
 
@@ -535,8 +542,7 @@ export function useInventoryPage() {
 
 	const handleExportPDF = async () => {
 		try {
-			await exportService.exportInventoryToPDF(filteredInventoryRows);
-			toast.success("Inventory report exported");
+			startExport(exportService.exportInventoryToPDF, filteredInventoryRows);
 		} catch (err: any) {
 			toast.error("Failed to export report");
 		}
@@ -762,6 +768,9 @@ export function useInventoryPage() {
 		setInventoryForm,
 		openAddInventoryModal,
 		handleSaveInventory,
+		isSignerModalOpen,
+		setIsSignerModalOpen,
+		confirmSigner,
 		error: null,
 	};
 }
