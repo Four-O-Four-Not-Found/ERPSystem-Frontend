@@ -3,12 +3,16 @@ import { Clock, Menu } from "lucide-react";
 import { useAuth } from "../auth";
 import * as S from "./layout/Header.styles";
 import ThemeToggle from "./ui/ThemeToggle";
-import { useCreateUserLogMutation, useGetUserLogStatusQuery } from "@/features/users/api/userLogApi";
+import {
+	useCreateUserLogMutation,
+	useGetUserLogStatusQuery,
+} from "@/features/users/api/userLogApi";
 import NotificationPopover from "@/features/notifications/components/NotificationPopover";
+import { usePageTabs } from "../context/PageTabsContext";
+import { Tabs, TabsList, TabsTrigger } from "./ui/tabs";
+import { cn } from "./ui/utils";
 
 interface HeaderProps {
-	title: string;
-	subtitle: string;
 	showNotifications: boolean;
 	showProfile: boolean;
 	onOpenMessages?: () => void;
@@ -16,8 +20,6 @@ interface HeaderProps {
 }
 
 const Header = ({
-	title,
-	subtitle,
 	showNotifications,
 	showProfile,
 	onOpenMessages,
@@ -51,6 +53,8 @@ const Header = ({
 	const showThemeToggle = true;
 	const isTimedIn = user.staff_type === "admin" || status?.is_timed_in === true;
 
+	const { tabs, activeTab, setActiveTab } = usePageTabs();
+
 	const formatTime = (date: Date) => {
 		return date.toLocaleTimeString("en-GB", {
 			hour: "2-digit",
@@ -66,13 +70,34 @@ const Header = ({
 				<Menu size={20} />
 			</S.MobileHamburger>
 
-			<div className="min-w-0 flex-1 pr-2 sm:pr-4">
-				<div className="truncate text-[10px] font-semibold text-primary uppercase tracking-[0.2em]">
-					{title}
-				</div>
-				<div className="hidden sm:block truncate text-[9px] font-medium text-muted-foreground uppercase tracking-widest mt-0.5">
-					{subtitle}
-				</div>
+			<div className="min-w-0 flex-1 pr-2 sm:pr-4 flex items-center gap-4 lg:gap-8">
+
+
+				{tabs.length > 0 && (
+					<div className="flex-1 overflow-x-auto no-scrollbar ml-2 sm:ml-4">
+						<Tabs value={activeTab} onValueChange={setActiveTab}>
+							<TabsList className="bg-transparent border-none gap-1 h-auto p-0 flex flex-nowrap">
+								{tabs.map((tab) => (
+									<TabsTrigger
+										key={tab.id}
+										value={tab.id}
+										className={cn(
+											"px-3 sm:px-4 py-2 text-[10px] font-bold uppercase tracking-widest transition-all duration-200 border-b-2 rounded-none whitespace-nowrap",
+											activeTab === tab.id
+												? "border-primary text-primary bg-primary/5"
+												: "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50",
+										)}
+									>
+										{tab.icon && (
+											<tab.icon size={14} className="mr-2 hidden sm:inline" />
+										)}
+										{tab.label}
+									</TabsTrigger>
+								))}
+							</TabsList>
+						</Tabs>
+					</div>
+				)}
 			</div>
 
 			<div className="flex items-center gap-2 sm:gap-6">

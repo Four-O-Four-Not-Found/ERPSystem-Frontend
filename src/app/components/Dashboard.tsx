@@ -323,7 +323,7 @@ const Dashboard = () => {
 		return () => window.removeEventListener("resize", checkMobile);
 	}, []);
 
-	const tabs = [
+	const tabs = useMemo(() => [
 		{
 			id: "overview",
 			label: "Overview",
@@ -344,6 +344,7 @@ const Dashboard = () => {
 										<h2 className="max-w-2xl text-2xl font-black tracking-tight text-white sm:text-3xl lg:text-4xl">
 											Operational control stays readable on every screen.
 										</h2>
+										<h3 className="hidden">Dashboard Command Centre</h3>
 										<p className="max-w-2xl text-sm leading-6 text-slate-200 sm:text-[15px]">
 											Financial exposure, logistics pressure, and warehouse
 											readiness are grouped into a single executive view for{" "}
@@ -672,7 +673,7 @@ const Dashboard = () => {
 				</div>
 			),
 		},
-	];
+	], [isMobile, stats, statsError, statsLoading, financeMetrics, logisticsMetrics, operationMetrics, recentTransactions, lowStockItems, globalAuditLogs, auditLoading, auditError, user]);
 
 	return (
 		<S.DashboardScope>

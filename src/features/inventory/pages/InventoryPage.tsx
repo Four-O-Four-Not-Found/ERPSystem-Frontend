@@ -334,7 +334,7 @@ export default function GlobalInventoryHub() {
 		}
 	};
 
-	const tabs = [
+	const tabs = useMemo(() => [
 		{
 			id: "overview",
 			label: "Overview",
@@ -465,7 +465,7 @@ export default function GlobalInventoryHub() {
 				/>
 			),
 		},
-	];
+	], [inventoryHealth, warehouseValuations, warehouses, isAdmin, loading, searchParams, isInventoryManager, user, filteredInventoryRows, restockRequests, transactions, restockLoading, inventorySearchQuery, statusFilter, showArchived, historyPage, historyPageSize, historyPagination, healthPage, healthPageSize, healthPagination, restockSort, startDate, endDate, catalogProducts, productPage, productPageSize, productPagination]);
 
 	return (
 		<HubPageLayout tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab}>

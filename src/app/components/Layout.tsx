@@ -11,17 +11,18 @@ import Header from "./Header";
 import MessageDrawer from "./ui/MessageDrawer";
 import CommandPalette from "./ui/CommandPalette";
 import MobileBottomNav from "./ui/MobileBottomNav";
+import { PageTabsProvider } from "../context/PageTabsContext";
 
 import { TimeInGate } from "./TimeInGate";
 
 const LayoutWrapper = motion(S.LayoutWrapper);
 
 const Layout = () => {
-    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+	const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 	const [mobileOpen, setMobileOpen] = useState(false);
 	const [isMessagesOpen, setIsMessagesOpen] = useState(false);
 	const [isPaletteOpen, setIsPaletteOpen] = useState(false);
-	
+
 	const location = useLocation();
 	const { user, isAuthenticated, isInitialized } = useAuth();
 
@@ -68,14 +69,15 @@ const Layout = () => {
 	const filteredNavItems = navItems.filter((item) =>
 		item.roles.includes(user.staff_type),
 	);
-	
+
 	const allowedRoutes = roleAllowedRoutes[user.staff_type];
-	const isRouteAllowed = allowedRoutes.some(route => 
-		location.pathname === route || location.pathname.startsWith(route + "/")
+	const isRouteAllowed = allowedRoutes.some(
+		(route) =>
+			location.pathname === route || location.pathname.startsWith(route + "/"),
 	);
-	
+
 	const currentPage = pageMeta[location.pathname] ?? pageMeta["/"];
-	
+
 	const showTopProfile = true;
 	const showTopNotifications = user.staff_type !== "cashier";
 	const hideShell =
@@ -96,62 +98,67 @@ const Layout = () => {
 
 	return (
 		<TimeInGate>
-			<LayoutWrapper
-				onPan={(e, info) => {
-					// Only open if swiping from the extreme left edge (< 40px) 
-					// and moving right (+ve deltaX)
-					if (info.point.x < 40 && info.offset.x > 50 && !mobileOpen) {
-						setMobileOpen(true);
-					}
-				}}
-			>
-				{/* Shared Atmospheric Background */}
-				<div className="fixed inset-0 z-0 pointer-events-none">
-					<div className="absolute top-[-10%] left-[-5%] h-[70%] w-[70%] rounded-full bg-blue-600/5 blur-[130px] animate-pulse duration-[10000ms]" />
-					<div className="absolute bottom-[-10%] right-[-10%] h-[60%] w-[60%] rounded-full bg-indigo-600/5 blur-[130px]" />
-					<div className="absolute inset-0 opacity-[0.03] [background-image:radial-gradient(circle_at_center,_currentColor_1px,_transparent_1px)] [background-size:40px_40px] text-foreground" />
-				</div>
+			<PageTabsProvider>
+				<LayoutWrapper
+					onPan={(e, info) => {
+						// Only open if swiping from the extreme left edge (< 40px)
+						// and moving right (+ve deltaX)
+						if (info.point.x < 40 && info.offset.x > 50 && !mobileOpen) {
+							setMobileOpen(true);
+						}
+					}}
+				>
+					{/* Shared Atmospheric Background */}
+					<div className="fixed inset-0 z-0 pointer-events-none">
+						<div className="absolute top-[-10%] left-[-5%] h-[70%] w-[70%] rounded-full bg-blue-600/5 blur-[130px] animate-pulse duration-[10000ms]" />
+						<div className="absolute bottom-[-10%] right-[-10%] h-[60%] w-[60%] rounded-full bg-indigo-600/5 blur-[130px]" />
+						<div className="absolute inset-0 opacity-[0.03] [background-image:radial-gradient(circle_at_center,_currentColor_1px,_transparent_1px)] [background-size:40px_40px] text-foreground" />
+					</div>
 
-				<S.SidebarOverlay $show={mobileOpen} onClick={() => setMobileOpen(false)} />
-				
-				{!hideShell && (
-					<Sidebar 
-						collapsed={sidebarCollapsed} 
-						mobileOpen={mobileOpen}
-						onToggle={handleSidebarToggle}
-						navItems={filteredNavItems}
+					<S.SidebarOverlay
+						$show={mobileOpen}
+						onClick={() => setMobileOpen(false)}
 					/>
-				)}
 
-				<S.MainContent style={{ paddingLeft: hideShell ? 0 : undefined }}>
 					{!hideShell && (
-						<Header 
-							title={currentPage.title}
-							subtitle={currentPage.subtitle}
-							showNotifications={showTopNotifications}
-							showProfile={showTopProfile}
-							onOpenMessages={() => setIsMessagesOpen(true)}
-							onMenuClick={() => setMobileOpen(!mobileOpen)}
+						<Sidebar
+							collapsed={sidebarCollapsed}
+							mobileOpen={mobileOpen}
+							onToggle={handleSidebarToggle}
+							navItems={filteredNavItems}
 						/>
 					)}
 
-					<main className={`flex-1 overflow-auto ${hideShell ? 'h-screen w-screen' : ''}`}>
-						<Outlet />
-					</main>
+					<S.MainContent style={{ paddingLeft: hideShell ? 0 : undefined }}>
+						{!hideShell && (
+							<Header
+								showNotifications={showTopNotifications}
+								showProfile={showTopProfile}
+								onOpenMessages={() => setIsMessagesOpen(true)}
+								onMenuClick={() => setMobileOpen(!mobileOpen)}
+							/>
+						)}
 
-					{!hideShell && <MobileBottomNav role={user.staff_type} />}
-				</S.MainContent>
+						<main
+							className={`flex-1 overflow-auto ${hideShell ? "h-screen w-screen" : ""}`}
+						>
+							<Outlet />
+						</main>
 
-				<MessageDrawer 
-					isOpen={isMessagesOpen} 
-					onClose={() => setIsMessagesOpen(false)} 
-				/>
-				
-				<CommandPalette 
-					isOpen={isPaletteOpen} 
-					onClose={() => setIsPaletteOpen(false)} 
-				/>
-			</LayoutWrapper>
+						{!hideShell && <MobileBottomNav role={user.staff_type} />}
+					</S.MainContent>
+
+					<MessageDrawer
+						isOpen={isMessagesOpen}
+						onClose={() => setIsMessagesOpen(false)}
+					/>
+
+					<CommandPalette
+						isOpen={isPaletteOpen}
+						onClose={() => setIsPaletteOpen(false)}
+					/>
+				</LayoutWrapper>
+			</PageTabsProvider>
 		</TimeInGate>
 	);
 };

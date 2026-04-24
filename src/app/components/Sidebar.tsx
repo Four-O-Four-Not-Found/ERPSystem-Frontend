@@ -22,6 +22,8 @@ interface SidebarProps {
 	navItems: any[];
 }
 
+const MotionDropdownMenu = motion(S.DropdownMenu);
+
 const Sidebar = ({
 	collapsed,
 	mobileOpen,
@@ -112,50 +114,56 @@ const Sidebar = ({
 							{!isEffectiveCollapsed && <S.RoleChevron size={16} />}
 						</S.RoleButton>
 
-						{roleDropdownOpen && (
-							<>
-								<div
-									className="fixed inset-0 z-10"
-									onClick={() => setRoleDropdownOpen(false)}
-								/>
-								<S.DropdownMenu
-									$direction="up"
-									$alignment={isEffectiveCollapsed ? "left" : "left"}
-									style={isEffectiveCollapsed ? { left: "100%", bottom: "0", marginLeft: "0.5rem" } : {}}
-								>
-									{user.staff_type === "admin" && (
+						<AnimatePresence>
+							{roleDropdownOpen && (
+								<>
+									<div
+										className="fixed inset-0 z-10"
+										onClick={() => setRoleDropdownOpen(false)}
+									/>
+									<MotionDropdownMenu
+										initial={{ opacity: 0, scale: 0.95, y: 10 }}
+										animate={{ opacity: 1, scale: 1, y: 0 }}
+										exit={{ opacity: 0, scale: 0.95, y: 10 }}
+										transition={{ duration: 0.2, ease: "easeOut" }}
+										$direction="up"
+										$alignment={isEffectiveCollapsed ? "left" : "left"}
+										style={isEffectiveCollapsed ? { left: "100%", bottom: "0", marginLeft: "0.5rem" } : {}}
+									>
+										{user.staff_type === "admin" && (
+											<S.DropdownItem
+												onClick={() => {
+													navigate("/admin/settings");
+													setRoleDropdownOpen(false);
+												}}
+											>
+												<Settings size={16} />
+												System Settings
+											</S.DropdownItem>
+										)}
 										<S.DropdownItem
 											onClick={() => {
-												navigate("/admin/settings");
+												navigate("/profile");
 												setRoleDropdownOpen(false);
 											}}
 										>
-											<Settings size={16} />
-											System Settings
+											<Eye size={16} />
+											View Profile
 										</S.DropdownItem>
-									)}
-									<S.DropdownItem
-										onClick={() => {
-											navigate("/profile");
-											setRoleDropdownOpen(false);
-										}}
-									>
-										<Eye size={16} />
-										View Profile
-									</S.DropdownItem>
-									<S.DropdownItem
-										$variant="danger"
-										onClick={() => {
-											navigate("/loading?mode=logout");
-											setRoleDropdownOpen(false);
-										}}
-									>
-										<LogOut size={16} />
-										Sign out
-									</S.DropdownItem>
-								</S.DropdownMenu>
-							</>
-						)}
+										<S.DropdownItem
+											$variant="danger"
+											onClick={() => {
+												navigate("/loading?mode=logout");
+												setRoleDropdownOpen(false);
+											}}
+										>
+											<LogOut size={16} />
+											Sign out
+										</S.DropdownItem>
+									</MotionDropdownMenu>
+								</>
+							)}
+						</AnimatePresence>
 					</div>
 				</S.UserProfileCard>
 			</S.Sidebar>

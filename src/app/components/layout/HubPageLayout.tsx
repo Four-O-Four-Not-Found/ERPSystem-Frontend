@@ -1,19 +1,13 @@
 import * as React from "react";
+import { useEffect } from "react";
 import * as B from "../../../core/styles/BaseComponents.styles";
-import { Tabs, TabsList, TabsTrigger } from "../../../app/components/ui/tabs";
 import { cn } from "../../../app/components/ui/utils";
-
-interface TabConfig {
-	id: string;
-	label: string;
-	content: React.ReactNode;
-	icon?: React.ElementType;
-}
+import { usePageTabs, type TabConfig } from "../../context/PageTabsContext";
 
 interface HubPageLayoutProps {
 	title?: string;
 	subtitle?: string;
-	tabs: TabConfig[];
+	tabs: (TabConfig & { content: React.ReactNode })[];
 	activeTab: string;
 	onTabChange: (tabId: string) => void;
 	rightActions?: React.ReactNode;
@@ -22,8 +16,6 @@ interface HubPageLayoutProps {
 }
 
 export default function HubPageLayout({
-	title,
-	subtitle,
 	tabs,
 	activeTab,
 	onTabChange,
@@ -31,51 +23,60 @@ export default function HubPageLayout({
 	className,
 	children,
 }: HubPageLayoutProps) {
-	return (
-		<B.PageContainer className={cn("overflow-hidden", className)}>
-			<Tabs
-				value={activeTab}
-				onValueChange={onTabChange}
-				className="flex-1 flex flex-col min-h-0 bg-transparent overflow-hidden"
-			>
-				<div className="px-2 py-1.5 sm:px-3 lg:px-4 shrink-0 bg-transparent">
-					<div className="flex flex-wrap">
-						<TabsList>
-							{tabs.map((tab, idx) => (
-								<TabsTrigger
-									key={tab.id || `tab-${idx}`}
-									value={tab.id || `tab-${idx}`}
-									className="text-[10px] font-bold uppercase tracking-widest px-3 pb-2 transition-all duration-200"
-									title={tab.label}
-								>
-									{tab.icon && <tab.icon size={14} strokeWidth={2} />}
-									<span className="sr-only">{tab.label}</span>
-								</TabsTrigger>
-							))}
-						</TabsList>
-					</div>
-					{rightActions && (
-						<div className="mt-2 flex flex-wrap items-center gap-2 lg:mt-3">
-							{rightActions}
-						</div>
-					)}
-				</div>
+	const {
+		setTabs,
+		clearTabs,
+		setActiveTab: setContextActiveTab,
+	} = usePageTabs();
 
-				<div className="flex-1 min-h-0 overflow-hidden">
-					{tabs.map(
-						(tab, idx) =>
-							(tab.id || `tab-${idx}`) === activeTab && (
-								<div
-									key={tab.id || `tab-${idx}`}
-									className="h-full"
-									style={{ containerType: "inline-size" }}
-								>
-									{tab.content}
-								</div>
-							),
-					)}
+	const lastTabsRef = React.useRef<string>("");
+
+	useEffect(() => {
+		const tabMetadata = tabs.map(({ id, label, icon }) => ({
+			id,
+			label,
+			icon,
+		}));
+
+		const metadataString = JSON.stringify(tabMetadata);
+		
+		if (metadataString !== lastTabsRef.current) {
+			lastTabsRef.current = metadataString;
+			setTabs(tabMetadata, onTabChange);
+		}
+		
+		setContextActiveTab(activeTab);
+
+		return () => {
+			// Only clear if we are unmounting or if this specific instance is done
+			// But careful with clearTabs() as it might clear tabs for a new page mounting
+		};
+	}, [tabs, onTabChange, setTabs, setContextActiveTab, activeTab]);
+
+	return (
+		<B.PageContainer className={cn("overflow-hidden flex flex-col", className)}>
+			{rightActions && (
+				<div className="px-4 py-2 shrink-0 bg-transparent border-b border-border flex justify-end">
+					<div className="flex flex-wrap items-center gap-2">
+						{rightActions}
+					</div>
 				</div>
-			</Tabs>
+			)}
+
+			<div className="flex-1 min-h-0 overflow-hidden">
+				{tabs.map(
+					(tab, idx) =>
+						(tab.id || `tab-${idx}`) === activeTab && (
+							<div
+								key={tab.id || `tab-${idx}`}
+								className="h-full"
+								style={{ containerType: "inline-size" }}
+							>
+								{tab.content}
+							</div>
+						),
+				)}
+			</div>
 			{children}
 		</B.PageContainer>
 	);

@@ -16,7 +16,8 @@ export const Sidebar = styled.aside<{
 	display: flex;
 	flex-direction: column;
 	transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-	overflow: hidden;
+	overflow: visible;
+	position: relative;
 	z-index: 1100;
 	border-radius: 1rem;
 	box-shadow: ${(props) => props.theme.shadows.lg};
@@ -38,7 +39,8 @@ export const SidebarHeader = styled.div<{ $collapsed?: boolean }>`
 	height: 4.25rem;
 	display: flex;
 	align-items: center;
-	justify-content: ${(props) => (props.$collapsed ? "center" : "space-between")};
+	justify-content: ${(props) =>
+		props.$collapsed ? "center" : "space-between"};
 	padding: ${(props) => (props.$collapsed ? "0" : "0 0.875rem")};
 	border-bottom: 1px solid ${(props) => props.theme.colors.glassBorder};
 `;
@@ -84,8 +86,8 @@ export const LogoImage = styled.img<{ $plain?: boolean }>`
 		props.$plain
 			? "none"
 			: props.theme.mode === "light"
-			? "0 10px 24px rgba(15, 23, 42, 0.08)"
-			: "0 8px 20px rgba(0, 0, 0, 0.24)"};
+				? "0 10px 24px rgba(15, 23, 42, 0.08)"
+				: "0 8px 20px rgba(0, 0, 0, 0.24)"};
 `;
 
 export const NavContainer = styled.nav`
@@ -94,6 +96,16 @@ export const NavContainer = styled.nav`
 	display: flex;
 	flex-direction: column;
 	gap: 0.3rem;
+	overflow-y: auto;
+	overflow-x: hidden;
+
+	/* Hide scrollbar for Chrome, Safari and Opera */
+	&::-webkit-scrollbar {
+		display: none;
+	}
+	/* Hide scrollbar for IE, Edge and Firefox */
+	-ms-overflow-style: none; /* IE and Edge */
+	scrollbar-width: none; /* Firefox */
 `;
 
 export const StyledNavLink = styled(Link, {
@@ -110,7 +122,10 @@ export const StyledNavLink = styled(Link, {
 	font-weight: 600;
 	letter-spacing: -0.02em;
 	font-size: 0.875rem;
-	color: ${(props) => props.$active ? props.theme.colors.foreground : props.theme.colors.mutedForeground};
+	color: ${(props) =>
+		props.$active
+			? props.theme.colors.foreground
+			: props.theme.colors.mutedForeground};
 
 	${(props) => {
 		const isDark = props.theme.mode === "dark";
@@ -136,7 +151,8 @@ export const StyledNavLink = styled(Link, {
 
 export const UserProfileCard = styled.div<{ $collapsed?: boolean }>`
 	border-top: 1px solid ${(props) => props.theme.colors.glassBorder};
-	padding: ${(props) => (props.$collapsed ? "0.875rem 0.6rem" : "0.875rem 0.75rem")};
+	padding: ${(props) =>
+		props.$collapsed ? "0.875rem 0.6rem" : "0.875rem 0.75rem"};
 	margin-top: auto;
 `;
 

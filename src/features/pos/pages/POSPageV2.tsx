@@ -455,16 +455,7 @@ export default function POSTerminalV2() {
 									<div className="h-12 w-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-sm border border-blue-100">
 										<Keyboard size={24} />
 									</div>
-									<div className="flex flex-col">
-										<span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
-											Terminal Station 01
-										</span>
-										<span className="text-sm font-black text-slate-900 uppercase tracking-tighter">
-											{user
-												? `${user.firstname} ${user.lastname} (@${user.username || user.login_identifier})`
-												: "Anonymous"}
-										</span>
-									</div>
+
 								</div>
 								<div className="flex items-center gap-3">
 									<button

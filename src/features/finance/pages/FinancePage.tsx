@@ -98,7 +98,7 @@ export default function FinancePage() {
 		[liquidityForecast, accountsPayable],
 	);
 
-	const tabs = [
+	const tabs = useMemo(() => [
 		{
 			id: "overview",
 			label: "Overview",
@@ -211,7 +211,7 @@ export default function FinancePage() {
 			icon: CreditCard,
 			content: <ExpenseRequestsPage />,
 		},
-	];
+	], [summaryData, loading, revenueExpenseData, accountsPayable, startExport]);
 
 	return (
 		<>

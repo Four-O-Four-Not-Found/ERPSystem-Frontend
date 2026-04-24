@@ -25,19 +25,10 @@ export const SystemStatusHeaderV3: React.FC<SystemStatusHeaderV3Props> = ({
     return (
         <S.Header>
             <div className="flex items-center gap-6">
-                <div className="flex items-center gap-2">
-                    <Terminal size={16} className="text-slate-950" />
-                    <span className="text-xs font-black uppercase tracking-widest text-slate-950">WareSense POS</span>
-                </div>
-                <div className="h-4 w-px bg-slate-200" />
-                <S.StatusIndicator>
-                    <User size={14} />
-                    <span>{cashierName}</span>
-                </S.StatusIndicator>
-                <S.StatusIndicator>
-                    <Terminal size={14} />
-                    <span>Terminal: {terminalId}</span>
-                </S.StatusIndicator>
+
+
+
+
             </div>
 
             <div className="flex items-center gap-6">

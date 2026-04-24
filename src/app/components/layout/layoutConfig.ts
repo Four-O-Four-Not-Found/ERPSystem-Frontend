@@ -73,59 +73,59 @@ export const navItems = [
 
 export const pageMeta: Record<string, { title: string; subtitle: string }> = {
 	"/": {
-		title: "Executive Terminal",
-		subtitle: "Strategic Intelligence & Real-time Metrics",
+		title: "",
+		subtitle: "",
 	},
 	"/admin/dashboard": {
-		title: "Executive Terminal",
-		subtitle: "Strategic Intelligence & Real-time Metrics",
+		title: "",
+		subtitle: "",
 	},
 	"/admin/inventory": {
-		title: "Warehouse Intelligence",
-		subtitle: "Multi-Node Stock Control & Logistics Mapping",
+		title: "",
+		subtitle: "",
 	},
 	"/admin/suppliers": {
-		title: "Procurement & Logistics",
-		subtitle: "Supply Chain Optimization & Vendor Ecosystem",
+		title: "",
+		subtitle: "",
 	},
 	"/admin/finance": {
-		title: "Fiscal Governance",
-		subtitle: "Institutional Capital Flux & Liquidity Control",
+		title: "",
+		subtitle: "",
 	},
 	"/admin/users": {
-		title: "Personnel Governance",
-		subtitle: "Identity & Access Management Archive",
+		title: "",
+		subtitle: "",
 	},
 	"/admin/settings": {
-		title: "System Core",
-		subtitle: "Global Configuration & Security Protocols",
+		title: "",
+		subtitle: "",
 	},
 	"/warehouse": {
-		title: "Mobile Operations",
-		subtitle: "Field Logistics & Inventory Scanning",
+		title: "",
+		subtitle: "",
 	},
 	"/dispatch": {
-		title: "Dispatch Board",
-		subtitle: "Logistics Coordination & Route Management",
+		title: "",
+		subtitle: "",
 	},
 	"/pending-deliveries": {
-		title: "Pending Deliveries",
-		subtitle: "Driver Queue & Delivery Assignment Overview",
+		title: "",
+		subtitle: "",
 	},
 	"/delivery-history": {
-		title: "Delivery History",
-		subtitle: "Completed Delivery Archive & Delivered Materials",
+		title: "",
+		subtitle: "",
 	},
 	"/settings": {
-		title: "System Core",
-		subtitle: "Global Configuration & Security Protocols",
+		title: "",
+		subtitle: "",
 	},
 	"/pos": {
-		title: "POS Terminal",
-		subtitle: "Point of Sale & Transaction Processing",
+		title: "",
+		subtitle: "",
 	},
 	"/profile": {
-		title: "User Profile",
-		subtitle: "Account Settings & Personal Preferences",
+		title: "",
+		subtitle: "",
 	},
 };
