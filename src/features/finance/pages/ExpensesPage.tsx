@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { TrendingDown, Receipt, Wallet } from "lucide-react";
 import * as Tabs from "@radix-ui/react-tabs";
 import { toast } from "sonner";
@@ -34,6 +34,10 @@ export default function ExpensesPage({
 	// -- STATE --
     const [ledgerPage, setLedgerPage] = useState(1);
     const [ledgerSize, setLedgerSize] = useState(20);
+	const [searchQuery, setSearchQuery] = useState("");
+	const [dateFilterMode, setDateFilterMode] = useState<"all" | "custom">("all");
+	const [dateFrom, setDateFrom] = useState("");
+	const [dateTo, setDateTo] = useState("");
 	const [selectedPOId, setSelectedPOId] = useState<string | null>(null);
 	const [selectedExpense, setSelectedExpense] =
 		useState<FinanceTransaction | null>(null);
@@ -53,6 +57,35 @@ export default function ExpensesPage({
 		(purchaseOrders as any[]).find(
 			(po) => po.po_id === selectedPOId || po.id === selectedPOId,
 		) || null;
+
+	const filteredExpenseTransactions = expenseTransactions.filter((expense) => {
+		const normalizedQuery = searchQuery.toLowerCase();
+		const expenseDate = new Date(expense.date || expense.created_at || "");
+		const matchesSearch =
+			String(expense.id || "").toLowerCase().includes(normalizedQuery) ||
+			String(expense.description || "").toLowerCase().includes(normalizedQuery) ||
+			String(expense.type || "").toLowerCase().includes(normalizedQuery) ||
+			String(expense.status || "").toLowerCase().includes(normalizedQuery);
+
+		if (dateFilterMode === "all") {
+			return matchesSearch;
+		}
+
+		if (Number.isNaN(expenseDate.getTime())) {
+			return false;
+		}
+
+		const matchesDateFrom =
+			!dateFrom || expenseDate >= new Date(`${dateFrom}T00:00:00`);
+		const matchesDateTo =
+			!dateTo || expenseDate <= new Date(`${dateTo}T23:59:59.999`);
+
+		return matchesSearch && matchesDateFrom && matchesDateTo;
+	});
+
+	useEffect(() => {
+		setLedgerPage(1);
+	}, [searchQuery, dateFilterMode, dateFrom, dateTo]);
 
 	// -- HANDLERS --
 	const handleStatusChange = async (id: string, status: string) => {
@@ -84,14 +117,72 @@ export default function ExpensesPage({
 
 				<Tabs.Content value="ledger" className="flex-1 min-h-0 outline-none">
 					<ExpenseLedger
-						expenses={expenseTransactions}
+						expenses={filteredExpenseTransactions}
 						loading={financeLoading}
 						isAdmin={isAdmin}
+						searchQuery={searchQuery}
+						onSearchChange={setSearchQuery}
+						filterActions={
+							<div className="flex flex-wrap items-center gap-3">
+								<select
+									value={dateFilterMode}
+									onChange={(e) => {
+										const nextMode = e.target.value as "all" | "custom";
+										setDateFilterMode(nextMode);
+										if (nextMode === "all") {
+											setDateFrom("");
+											setDateTo("");
+										}
+									}}
+									className="h-12 rounded-xl border border-slate-200 bg-white px-4 text-[11px] font-black uppercase tracking-widest text-slate-600 outline-none focus:border-blue-400"
+								>
+									<option value="all">All</option>
+									<option value="custom">Custom Range</option>
+								</select>
+								{dateFilterMode === "custom" && (
+									<>
+										<input
+											type="date"
+											value={dateFrom}
+											onChange={(e) => setDateFrom(e.target.value)}
+											className="h-12 rounded-xl border border-slate-200 bg-white px-4 text-[11px] font-black uppercase tracking-widest text-slate-600 outline-none focus:border-blue-400"
+											aria-label="Expense date from"
+										/>
+										<input
+											type="date"
+											value={dateTo}
+											onChange={(e) => setDateTo(e.target.value)}
+											className="h-12 rounded-xl border border-slate-200 bg-white px-4 text-[11px] font-black uppercase tracking-widest text-slate-600 outline-none focus:border-blue-400"
+											aria-label="Expense date to"
+										/>
+									</>
+								)}
+								<Button
+									variant="outline"
+									size="sm"
+									className="h-12 gap-2"
+									onClick={() => {
+										setDateFilterMode("all");
+										setDateFrom("");
+										setDateTo("");
+									}}
+								>
+									Reset
+								</Button>
+							</div>
+						}
 						onUpdateStatus={onUpdateStatus}
 						onSelect={(exp) => setSelectedExpense(exp)}
                         onCreateClick={() => setIsExpenseModalOpen(true)}
                         onExportClick={async () => {
-                            await exportService.exportTransactionsToPDF(expenseTransactions, "Expenses", { count: expenseTransactions.length, total: expenseTransactions.reduce((acc: any, t: any) => acc + Number(t.amount || 0), 0) });
+                            await exportService.exportTransactionsToPDF(
+                                filteredExpenseTransactions,
+                                dateFilterMode === "all" ? "Expenses" : "Expenses-Custom-Range",
+                                {
+                                    count: filteredExpenseTransactions.length,
+                                    total: filteredExpenseTransactions.reduce((acc: any, t: any) => acc + Number(t.amount || 0), 0),
+                                },
+                            );
                             toast.success("Ledger exported");
                         }}
                         // Pagination
@@ -99,7 +190,7 @@ export default function ExpensesPage({
                         pageSize={ledgerSize}
                         onPageChange={setLedgerPage}
                         onPageSizeChange={setLedgerSize}
-                        totalItems={expenseTransactions.length}
+                        totalItems={filteredExpenseTransactions.length}
 					/>
 				</Tabs.Content>
 				<Tabs.Content

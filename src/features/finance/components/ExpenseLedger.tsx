@@ -13,6 +13,9 @@ export interface IExpenseLedgerProps {
   expenses: FinanceTransaction[];
   loading: boolean;
   isAdmin: boolean;
+  searchQuery?: string;
+  onSearchChange?: (value: string) => void;
+  filterActions?: React.ReactNode;
   onUpdateStatus?: (id: string | number, status: string) => void;
   onSelect?: (expense: FinanceTransaction) => void;
   onCreateClick?: () => void;
@@ -29,6 +32,9 @@ export default function ExpenseLedger({
   expenses, 
   loading, 
   isAdmin, 
+  searchQuery,
+  onSearchChange,
+  filterActions,
   onUpdateStatus, 
   onSelect,
   onCreateClick,
@@ -132,6 +138,8 @@ export default function ExpenseLedger({
         ]}
         onRowClick={(row: any) => onSelect?.(row)}
         className="border-none shadow-none rounded-none"
+        searchQuery={searchQuery}
+        onSearchChange={onSearchChange}
         // Pagination Props
         currentPage={currentPage}
         pageSize={pageSize}
@@ -139,7 +147,7 @@ export default function ExpenseLedger({
         onPageSizeChange={onPageSizeChange}
         totalPages={Math.max(1, Math.ceil((totalItems || expenses.length || 0) / pageSize))}
         searchPlaceholder="Search ledger (Node IDs, Entities)..."
-        onSearchChange={() => {}} // Integration pending
+        filterActions={filterActions}
         rightActions={
             <div className="flex items-center gap-2">
               <B.Button 

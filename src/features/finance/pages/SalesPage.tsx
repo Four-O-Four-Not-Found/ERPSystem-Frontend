@@ -36,9 +36,7 @@ import { setTaxConfiguration, setTaxHistory } from "../redux/financeSlice";
 export default function SalesPage() {
 	const { user } = useAuth();
 	const dispatch = useAppDispatch();
-	const [periodFilter, setPeriodFilter] = useState<
-		"all" | "daily" | "monthly" | "yearly"
-	>("all");
+	const [dateFilterMode, setDateFilterMode] = useState<"all" | "custom">("all");
 	const [dateFrom, setDateFrom] = useState("");
 	const [dateTo, setDateTo] = useState("");
 
@@ -95,34 +93,21 @@ export default function SalesPage() {
 			);
 	}, [allTransactionsData, historyData]);
 
-	const matchesPeriodFilter = (
+	const matchesDateFilter = (
 		dateValue: string | undefined,
-		filter: "all" | "daily" | "monthly" | "yearly",
+		filterMode: "all" | "custom",
 	) => {
-		if (filter === "all") return true;
+		if (filterMode === "all") return true;
 		if (!dateValue) return false;
 
 		const targetDate = new Date(dateValue);
 		if (Number.isNaN(targetDate.getTime())) return false;
+		const matchesDateFrom =
+			!dateFrom || targetDate >= new Date(`${dateFrom}T00:00:00`);
+		const matchesDateTo =
+			!dateTo || targetDate <= new Date(`${dateTo}T23:59:59.999`);
 
-		const now = new Date();
-
-		if (filter === "daily") {
-			return targetDate.toDateString() === now.toDateString();
-		}
-
-		if (filter === "monthly") {
-			return (
-				targetDate.getFullYear() === now.getFullYear() &&
-				targetDate.getMonth() === now.getMonth()
-			);
-		}
-
-		if (filter === "yearly") {
-			return targetDate.getFullYear() === now.getFullYear();
-		}
-
-		return true;
+		return matchesDateFrom && matchesDateTo;
 	};
 
 	const selectedTransaction = useMemo(
@@ -150,26 +135,17 @@ export default function SalesPage() {
 					String(txn.status || "")
 						.toLowerCase()
 						.includes(normalizedQuery);
-				const matchesPeriod = matchesPeriodFilter(
-					txn.created_at || txn.date,
-					periodFilter,
-				);
-				const matchesDateFrom =
-					!dateFrom ||
-					(!Number.isNaN(transactionDate.getTime()) &&
-						transactionDate >= new Date(`${dateFrom}T00:00:00`));
-				const matchesDateTo =
-					!dateTo ||
-					(!Number.isNaN(transactionDate.getTime()) &&
-						transactionDate <= new Date(`${dateTo}T23:59:59.999`));
-				return matchesSearch && matchesPeriod && matchesDateFrom && matchesDateTo;
+				const matchesDateRange =
+					!Number.isNaN(transactionDate.getTime()) &&
+					matchesDateFilter(txn.created_at || txn.date, dateFilterMode);
+				return matchesSearch && matchesDateRange;
 			}),
-		[dateFrom, dateTo, periodFilter, searchQuery, transactions],
+		[dateFilterMode, dateFrom, dateTo, searchQuery, transactions],
 	);
 
 	useEffect(() => {
 		setSalesPage(1);
-	}, [searchQuery, periodFilter, dateFrom, dateTo]);
+	}, [searchQuery, dateFilterMode, dateFrom, dateTo]);
 
 	const exportTotals = useMemo(
 		() => ({
@@ -325,39 +301,44 @@ export default function SalesPage() {
 					filterActions={
 						<div className="flex flex-wrap items-center gap-3">
 							<select
-								value={periodFilter}
-								onChange={(e) =>
-									setPeriodFilter(
-										e.target.value as "all" | "daily" | "monthly" | "yearly",
-									)
-								}
+								value={dateFilterMode}
+								onChange={(e) => {
+									const nextMode = e.target.value as "all" | "custom";
+									setDateFilterMode(nextMode);
+									if (nextMode === "all") {
+										setDateFrom("");
+										setDateTo("");
+									}
+								}}
 								className="h-12 rounded-xl border border-slate-200 bg-white px-4 text-[11px] font-black uppercase tracking-widest text-slate-600 outline-none focus:border-blue-400"
 							>
 								<option value="all">All</option>
-								<option value="daily">Daily</option>
-								<option value="monthly">Monthly</option>
-								<option value="yearly">Yearly</option>
+								<option value="custom">Custom Range</option>
 							</select>
-							<input
-								type="date"
-								value={dateFrom}
-								onChange={(e) => setDateFrom(e.target.value)}
-								className="h-12 rounded-xl border border-slate-200 bg-white px-4 text-[11px] font-black uppercase tracking-widest text-slate-600 outline-none focus:border-blue-400"
-								aria-label="Date from"
-							/>
-							<input
-								type="date"
-								value={dateTo}
-								onChange={(e) => setDateTo(e.target.value)}
-								className="h-12 rounded-xl border border-slate-200 bg-white px-4 text-[11px] font-black uppercase tracking-widest text-slate-600 outline-none focus:border-blue-400"
-								aria-label="Date to"
-							/>
+							{dateFilterMode === "custom" && (
+								<>
+									<input
+										type="date"
+										value={dateFrom}
+										onChange={(e) => setDateFrom(e.target.value)}
+										className="h-12 rounded-xl border border-slate-200 bg-white px-4 text-[11px] font-black uppercase tracking-widest text-slate-600 outline-none focus:border-blue-400"
+										aria-label="Date from"
+									/>
+									<input
+										type="date"
+										value={dateTo}
+										onChange={(e) => setDateTo(e.target.value)}
+										className="h-12 rounded-xl border border-slate-200 bg-white px-4 text-[11px] font-black uppercase tracking-widest text-slate-600 outline-none focus:border-blue-400"
+										aria-label="Date to"
+									/>
+								</>
+							)}
 							<Button
 								variant="outline"
 								size="sm"
 								className="h-12 gap-2"
 								onClick={() => {
-									setPeriodFilter("all");
+									setDateFilterMode("all");
 									setDateFrom("");
 									setDateTo("");
 								}}
@@ -383,9 +364,9 @@ export default function SalesPage() {
 							onClick={async () => {
 								await exportService.exportTransactionsToPDF(
 									filteredTransactions,
-									periodFilter === "all"
+									dateFilterMode === "all"
 										? "all-transactions"
-										: `${periodFilter}-transactions`,
+										: "custom-range-transactions",
 									exportTotals,
 								);
 								toast.success("Ledger exported");
