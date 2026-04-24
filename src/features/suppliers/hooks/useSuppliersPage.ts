@@ -14,7 +14,71 @@ export function useSuppliersPage() {
     const suppliers = suppliersData?.data || [];
     const products = productsData?.data || [];
     const purchaseOrdersData = allPOsResponse?.data || [];
-    const performanceList: any[] = [];
+    const performanceList = useMemo(() => {
+        return suppliers.map((supplier: Supplier) => {
+            const supplierPOs = purchaseOrdersData.filter((po: any) => String(po.supplier_id) === String(supplier.supplier_id));
+            const receivedPOs = supplierPOs.filter((po: any) => po.status === "received");
+            
+            const supplierRestocks = (restockRequestsResponse?.data || []).filter((r: any) => String(r.supplier_id) === String(supplier.supplier_id));
+            const receivedRestocks = supplierRestocks.filter((r: any) => r.received_date);
+
+            let totalLeadTimeDays = 0;
+            let consistencyMatches = 0;
+            
+            // Combine received items
+            const combinedReceived = [
+                ...receivedPOs.map(po => ({ 
+                    start: po.created_at, 
+                    end: po.received_date || po.received_at || po.updated_at,
+                    scheduled: po.scheduled_date 
+                })),
+                ...receivedRestocks.map(r => ({
+                    start: r.created_at,
+                    end: r.received_date,
+                    scheduled: r.scheduled_date
+                }))
+            ];
+
+            const totalReceived = combinedReceived.length;
+
+            combinedReceived.forEach((item) => {
+                // Calculate lead time in days
+                const start = new Date(item.start);
+                const end = new Date(item.end as string);
+                const diffTime = Math.max(0, end.getTime() - start.getTime());
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                totalLeadTimeDays += diffDays;
+
+                // Consistency: ReceivedDate matches ScheduledDate
+                if (item.end && item.scheduled) {
+                    const received = new Date(item.end as string).toDateString();
+                    const scheduled = new Date(item.scheduled as string).toDateString();
+                    if (received === scheduled) {
+                        consistencyMatches++;
+                    }
+                }
+            });
+
+            const avgDeliveryDays = totalReceived > 0 ? Math.round(totalLeadTimeDays / totalReceived) : 0;
+            const fulfillmentRate = totalReceived > 0 ? Math.round((consistencyMatches / totalReceived) * 100) : 0;
+
+            // Simple performance score logic
+            let performanceScore = "Average";
+            if (totalReceived > 0) {
+                if (fulfillmentRate >= 90 && avgDeliveryDays <= 3) performanceScore = "Excellent";
+                else if (fulfillmentRate >= 70 && avgDeliveryDays <= 7) performanceScore = "Good";
+                else if (fulfillmentRate < 50 || avgDeliveryDays > 14) performanceScore = "Poor";
+            }
+
+            return {
+                supplier_id: supplier.supplier_id,
+                avg_delivery_days: avgDeliveryDays,
+                fulfillment_rate: fulfillmentRate,
+                performance: performanceScore,
+                status: performanceScore.toUpperCase()
+            };
+        });
+    }, [suppliers, purchaseOrdersData, restockRequestsResponse]);
 
     const [selectedSupplierId, setSelectedSupplierId] = useState<string | null>(null);
     const [searchQuery, setSearchQuery] = useState("");
@@ -93,7 +157,7 @@ export function useSuppliersPage() {
     , [selectedSupplierId, suppliers]);
 
     const selectedPerformance = useMemo(() => 
-        null
+        performanceList.find((p: any) => String(p.supplier_id) === String(selectedSupplierId)) ?? null
     , [selectedSupplierId, performanceList]);
 
     const linkedProductsCount = useMemo(() => 
@@ -127,8 +191,9 @@ export function useSuppliersPage() {
         setSelectedSupplierId,
         searchQuery,
         setSearchQuery,
-        getLeadTime: (id: string) => performanceList.find((p: any) => p.supplier_id === id)?.avg_delivery_days ?? 0,
+        getLeadTime: (id: string) => performanceList.find((p: any) => String(p.supplier_id) === String(id))?.avg_delivery_days ?? 0,
         loading: suppliersLoading || posLoading,
+        restockRequests: restockRequestsResponse?.data || [],
         isSupplierModalOpen,
         setIsSupplierModalOpen,
         supplierForm,

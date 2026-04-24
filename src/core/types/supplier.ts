@@ -49,6 +49,7 @@ export interface PurchaseOrder {
 	notes?: string;
 	received_at?: string;
 	received_date?: string | null;
+	scheduled_date?: string | null;
 	created_at: string;
 	updated_at?: string;
 	is_deleted: boolean;

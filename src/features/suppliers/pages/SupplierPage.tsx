@@ -35,8 +35,10 @@ export default function ProcurementPage() {
 		setSearchQuery,
 		allPurchaseOrders,
 		performanceList,
+		selectedPerformance,
 		linkedProductsCount,
 		linkedProductNames,
+		restockRequests,
 		isSupplierModalOpen,
 		setIsSupplierModalOpen,
 		supplierForm,
@@ -95,7 +97,39 @@ export default function ProcurementPage() {
 			(acc: any, po: any) => acc + Number(po.total_amount || 0),
 			0,
 		);
-		const avgDelivery = 0;
+
+		// 1. Avg Delivery Days for ALL suppliers
+		const receivedPOs = allPurchaseOrders.filter(
+			(po: any) => po.status === "received",
+		);
+		const receivedRestocks = (restockRequests || []).filter(
+			(r: any) => r.received_date,
+		);
+
+		const combinedReceived = [
+			...receivedPOs.map((po) => ({
+				start: po.created_at,
+				end: po.received_date || po.received_at || po.updated_at,
+			})),
+			...receivedRestocks.map((r) => ({
+				start: r.created_at,
+				end: r.received_date,
+			})),
+		];
+
+		let totalDays = 0;
+		combinedReceived.forEach((item) => {
+			const start = new Date(item.start);
+			const end = new Date(item.end as string);
+			totalDays += Math.max(
+				0,
+				Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)),
+			);
+		});
+
+		const avgDelivery =
+			combinedReceived.length > 0 ? totalDays / combinedReceived.length : 0;
+
 		const activePOs = allPurchaseOrders.filter(
 			(po: any) => po.status !== "received",
 		).length;
@@ -207,7 +241,7 @@ export default function ProcurementPage() {
 			>
 				<SupplierDetails
 					supplier={selectedSupplier}
-					performance={null}
+					performance={selectedPerformance}
 					linkedProducts={linkedProductNames}
 				/>
 			</RightDrawer>
