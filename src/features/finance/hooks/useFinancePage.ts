@@ -73,8 +73,8 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 		{
 			label: "Total Revenue",
 			value: overviewSnapshot
-				? `â‚±${(overviewSnapshot.summary.total_revenue || 0).toLocaleString()}`
-				: "â‚±0",
+				? `PHP ${(overviewSnapshot.summary.total_revenue || 0).toLocaleString()}`
+				: "PHP 0",
 			change: "0%",
 			trend: "up" as const,
 			icon: DollarSign,
@@ -84,8 +84,8 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 		{
 			label: "Total Expenses",
 			value: overviewSnapshot
-				? `â‚±${(overviewSnapshot.summary.total_expenses || 0).toLocaleString()}`
-				: "â‚±0",
+				? `PHP ${(overviewSnapshot.summary.total_expenses || 0).toLocaleString()}`
+				: "PHP 0",
 			change: "0%",
 			trend: "up" as const,
 			icon: CreditCard,
@@ -95,8 +95,8 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 		{
 			label: "Net Profit",
 			value: overviewSnapshot
-				? `â‚±${(overviewSnapshot.summary.net_profit || 0).toLocaleString()}`
-				: "â‚±0",
+				? `PHP ${(overviewSnapshot.summary.net_profit || 0).toLocaleString()}`
+				: "PHP 0",
 			change: "0%",
 			trend: "up" as const,
 			icon: TrendingUp,
@@ -106,8 +106,8 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 		{
 			label: "Cash Balance",
 			value: overviewSnapshot
-				? `â‚±${(overviewSnapshot.summary.cash_balance || 0).toLocaleString()}`
-				: "â‚±0",
+				? `PHP ${(overviewSnapshot.summary.cash_balance || 0).toLocaleString()}`
+				: "PHP 0",
 			change: "0%",
 			trend: "down" as const,
 			icon: Wallet,

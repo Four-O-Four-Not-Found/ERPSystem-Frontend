@@ -31,6 +31,10 @@ export const userLogApi = baseApi.injectEndpoints({
 			query: () => "userlogs/history",
 			providesTags: ["Staff" as any],
 		}),
+		getAllUserLogHistory: builder.query<UserLog[], void>({
+			query: () => "userlogs/all",
+			providesTags: ["Staff" as any],
+		}),
 	}),
 });
 
@@ -38,4 +42,5 @@ export const {
 	useGetUserLogStatusQuery,
 	useCreateUserLogMutation,
 	useGetUserLogHistoryQuery,
+	useGetAllUserLogHistoryQuery,
 } = userLogApi;

@@ -13,7 +13,8 @@
 		"test:live:comprehensive": "node test-comprehensive-business-flows.js",
 		"seed:flow": "node seed-flow-data.js",
 		"seed:flow:cleanup": "node cleanup-flow-seed.js",
-		"test:backup:comprehensive": "node test-backup-comprehensive.js"
+		"test:backup:comprehensive": "node test-backup-comprehensive.js",
+		"dev:local": "vite --mode localdev"
 	},
 	"dependencies": {
 		"@emotion/react": "11.14.0",

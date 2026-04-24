@@ -16,10 +16,10 @@ import { useUsersPage } from "../hooks/useUsersPage";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
-import { useGetAuditLogsQuery } from "../../audit/api/auditApi";
 import { DataTable } from "../../../app/components/ui/DataTable";
 import CSVImporter from "../../../app/components/ui/CSVImporter";
 import { useUploadStaffCsvMutation } from "../api/staffApi";
+import { useGetAllUserLogHistoryQuery } from "../api/userLogApi";
 import { toast } from "sonner";
 import { AlertCircle } from "lucide-react";
 
@@ -74,21 +74,16 @@ export default function UserManagementPage() {
 
 	const [activeTab, setActiveTab] = useState("registry");
 
-	const { data: auditLogs, isLoading: auditLoading } = useGetAuditLogsQuery({
-		tableName: "staffs",
-	});
+	const { data: userLogs, isLoading: attendanceLoading } =
+		useGetAllUserLogHistoryQuery();
 
-	const attendanceEntries = (auditLogs || [])
-		.filter((log) => {
-			const action = String(log.action || "").toUpperCase();
-			return action === "LOGIN" || action === "LOGOUT";
-		})
+	const attendanceEntries = (userLogs || [])
 		.map((log) => {
-			const action = String(log.action || "").toUpperCase();
-			const timestamp = log.created_at;
+			const activityType = String(log.type || "").toLowerCase();
+			const timestamp = log.timestamp;
 			const hour = new Date(timestamp).getHours();
 			const status =
-				action === "LOGIN"
+				activityType === "time_in"
 					? hour >= 9
 						? "Late"
 						: "On Time"
@@ -97,9 +92,9 @@ export default function UserManagementPage() {
 						: "N/A";
 			return {
 				timestamp,
-				activity: action === "LOGIN" ? "Time In" : "Time Out",
-				staffId: log.performed_by || "SYSTEM",
-				source: log.table_name || "Staff",
+				activity: activityType === "time_in" ? "Time In" : "Time Out",
+				staffId: log.username || log.user_id || "SYSTEM",
+				source: "User Log",
 				status,
 			} satisfies AttendanceEntry;
 		});
@@ -146,9 +141,8 @@ export default function UserManagementPage() {
 				(new Date(b.firstTimeIn ?? b.lastTimeOut ?? 0).getTime() -
 					new Date(a.firstTimeIn ?? a.lastTimeOut ?? 0).getTime()),
 		);
-	}, [attendanceEntries]);
+	}, [filteredAttendanceEntries]);
 
-	const latestAttendance = attendanceEntries[0];
 	const timeInCount = filteredAttendanceEntries.filter(
 		(entry) => entry.activity === "Time In",
 	).length;
@@ -479,7 +473,7 @@ export default function UserManagementPage() {
 								{timeInCount}
 							</div>
 							<div className="mt-1 text-xs font-medium text-slate-500">
-								Login events captured from the auth log
+								Clock-in events captured from the user log table
 							</div>
 						</div>
 						<div className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)]">
@@ -490,7 +484,7 @@ export default function UserManagementPage() {
 								{timeOutCount}
 							</div>
 							<div className="mt-1 text-xs font-medium text-slate-500">
-								Logout events captured from the auth log
+								Clock-out events captured from the user log table
 							</div>
 						</div>
 						<div className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)]">
@@ -624,10 +618,10 @@ export default function UserManagementPage() {
 								{filteredAttendanceEntries.length} entries
 							</div>
 						</div>
-					<DataTable
-						data={filteredAttendanceEntries}
-						isLoading={auditLoading}
-						columns={[
+						<DataTable
+							data={filteredAttendanceEntries}
+							isLoading={attendanceLoading}
+							columns={[
 							{
 								header: "TIME",
 								accessorKey: "timestamp",
