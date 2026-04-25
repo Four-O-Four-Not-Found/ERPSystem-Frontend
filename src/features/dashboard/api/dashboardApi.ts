@@ -25,6 +25,7 @@ export interface DashboardStats {
 	profit_loss_percentage: number;
 	pending_restock_requests: number;
 	inbound_purchase_orders: number;
+	number_of_deliveries: number;
 	warehouses_count: number;
 	products_count: number;
 	walk_in_revenue_today: number;
@@ -141,8 +142,8 @@ export const dashboardApi = baseApi.injectEndpoints({
 					.reduce((sum, po) => {
 						const restock = rawRestock.find(
 							(r) =>
-								String(r.request_id || r.request_id) ===
-								String(po.restock_request_id),
+								String(r.request_id || r.id) ===
+								String(po.restock_request_id || po.restockRequestId),
 						);
 						if (!restock) return sum;
 						const product = rawProducts.find(
@@ -166,6 +167,7 @@ export const dashboardApi = baseApi.injectEndpoints({
 				const todayOrders = orders.filter((order: Order) =>
 					isToday(order.created_at),
 				);
+				const todayOrderCount = todayOrders.length;
 				const walkInRevenueToday = todayOrders
 					.filter(
 						(order: Order) =>
@@ -199,10 +201,11 @@ export const dashboardApi = baseApi.injectEndpoints({
 								summary.delivery_revenue_today ??
 									summary.DeliveryRevenueToday ??
 									0,
-							),
-						orders_today: Number(
-							summary.total_sales ?? summary.TotalSales ?? 0,
-						),
+							) ||
+							walkInRevenueToday + deliveryRevenueToday,
+						orders_today:
+							Number(summary.total_sales ?? summary.TotalSales ?? 0) ||
+							todayOrderCount,
 						low_stock_items: Number(
 							summary.low_stock_inventory_count ??
 								summary.LowStockInventoryCount ??
@@ -218,7 +221,8 @@ export const dashboardApi = baseApi.injectEndpoints({
 								summary.delivery_revenue_today ??
 									summary.DeliveryRevenueToday ??
 									0,
-							),
+							) ||
+							walkInRevenueToday + deliveryRevenueToday,
 						total_revenue: Number(
 							summary.total_revenue ?? summary.TotalRevenue ?? 0,
 						),
@@ -263,6 +267,14 @@ export const dashboardApi = baseApi.injectEndpoints({
 								rawPurchaseOrders.filter(
 									(po: any) =>
 										String(po.status || "").toLowerCase() !== "received",
+								).length,
+						),
+						number_of_deliveries: Number(
+							summary.number_of_deliveries ??
+								summary.NumberOfDeliveries ??
+								rawDeliveries.filter(
+									(delivery: any) =>
+										!delivery.is_archived && !delivery.isArchived,
 								).length,
 						),
 						warehouses_count: Number(

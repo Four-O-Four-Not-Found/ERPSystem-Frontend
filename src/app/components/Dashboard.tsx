@@ -219,12 +219,12 @@ const Dashboard = () => {
 	const logisticsMetrics = useMemo(
 		() => [
 			{
-				metric: "Logistics Queue",
-				value: (stats?.orders_today || 0).toString(),
+				metric: "Delivery Orders",
+				value: (stats?.number_of_deliveries || stats?.orders_today || 0).toString(),
 				change: stats?.orders_change,
 				icon: faTruck,
 				description:
-					"Real-time count of active orders currently in the fulfillment pipeline.",
+					"Total delivery records currently registered in the dashboard summary.",
 			},
 			{
 				metric: "Inventory Scarcity",

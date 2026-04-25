@@ -292,14 +292,26 @@ export const financeApi = baseApi.injectEndpoints({
 		getFinanceSummary: builder.query<FinanceSummary, void>({
 			query: () => "dashboard/summary",
 			transformResponse: (response: any) => ({
-				total_revenue: Number(response.totalRevenue ?? 0),
-				total_expenses: Number(response.totalExpenses ?? 0),
-				net_profit: Number(response.netProfit ?? response.totalProfitLoss ?? 0),
+				total_revenue: Number(
+					response.total_revenue ?? response.totalRevenue ?? 0,
+				),
+				total_expenses: Number(
+					response.total_expenses ?? response.totalExpenses ?? 0,
+				),
+				net_profit: Number(
+					response.net_profit ??
+						response.netProfit ??
+						response.total_profit_loss ??
+						response.totalProfitLoss ??
+						0,
+				),
 				cash_balance:
-					Number(response.totalRevenue ?? 0) -
-					Number(response.totalExpenses ?? 0),
+					Number(response.total_revenue ?? response.totalRevenue ?? 0) -
+					Number(response.total_expenses ?? response.totalExpenses ?? 0),
 				accounts_receivable: 0,
-				accounts_payable: Number(response.accountsPayable ?? 0),
+				accounts_payable: Number(
+					response.accounts_payable ?? response.accountsPayable ?? 0,
+				),
 			}),
 			providesTags: ["Finance"],
 		}),
