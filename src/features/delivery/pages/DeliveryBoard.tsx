@@ -15,6 +15,7 @@ import {
 	faBox,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useAppSelector } from "../../../app/store";
 import {
 	Tabs,
 	TabsContent,
@@ -33,6 +34,7 @@ import {
 	useUpdateDeliveryStatusMutation,
 } from "../api/deliveryApi";
 import { useGetPurchaseOrdersQuery } from "../../suppliers/api/supplierApi";
+import { useGetStaffQuery } from "../../users/api/staffApi";
 
 interface DeliveryItem {
 	id: string;
@@ -92,6 +94,11 @@ export default function DeliveryBoard() {
 	const [isMobile, setIsMobile] = useState(false);
 	const [viewMode, setViewMode] = useState<"kanban" | "table">("kanban");
 	const [selectedItem, setSelectedItem] = useState<DeliveryItem | null>(null);
+	const { data: staffData } = useGetStaffQuery({
+		pageNumber: 1,
+		pageSize: 100,
+	});
+	const staffInformation = useMemo(() => staffData?.data || [], [staffData]);
 
 	const { data: deliveriesRaw, isLoading: deliveriesLoading } =
 		useGetActiveDeliveriesQuery();
@@ -452,7 +459,15 @@ export default function DeliveryBoard() {
 											className="text-blue-500"
 											style={{ fontSize: "14px" }}
 										/>
-										{selectedItem.driver || "Unassigned"}
+										{(() => {
+											const staff = staffInformation.find(
+												(s: any) => s.staff_id === selectedItem.driver,
+											);
+											return staff
+												? `${staff.firstname} ${staff.lastname}`.trim() ||
+														staff.username
+												: selectedItem.driver || "Unassigned";
+										})()}
 									</div>
 								</div>
 								<div className="rounded-lg border border-slate-100 bg-white p-3 dark:border-[rgba(120,167,255,0.18)] dark:bg-[rgba(18,30,48,0.94)]">

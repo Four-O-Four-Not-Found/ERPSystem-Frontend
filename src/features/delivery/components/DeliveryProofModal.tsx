@@ -193,7 +193,7 @@ export const DeliveryProofModal: React.FC<DeliveryProofModalProps> = ({
 	};
 
 	return (
-		<div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+		<div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
 			<div className="w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl">
 				<div className="bg-black p-6 text-white flex items-center justify-between">
 					<div>

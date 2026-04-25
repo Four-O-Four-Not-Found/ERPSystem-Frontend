@@ -29,7 +29,7 @@ export default function PaymentModal({
 }: PaymentModalProps) {
 	const { user } = useAuth();
 	return (
-		<div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 backdrop-blur-[4px] p-4">
+		<div className="fixed inset-0 z-[2000] flex items-center justify-center bg-slate-950/40 backdrop-blur-[4px] p-4">
 			<div className="relative w-full max-w-md overflow-hidden rounded-[2rem] border border-white/60 bg-white shadow-2xl">
 				<div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-8 sm:py-6">
 					<div>

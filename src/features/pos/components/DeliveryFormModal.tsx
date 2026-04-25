@@ -140,7 +140,7 @@ export default function DeliveryFormModal({
 	};
 
 	return (
-		<div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 backdrop-blur-[4px] p-4 overflow-y-auto">
+		<div className="fixed inset-0 z-[2000] flex items-center justify-center bg-slate-950/40 backdrop-blur-[4px] p-4 overflow-y-auto">
 			<div className="relative w-full max-w-3xl h-[80vh] flex flex-col my-4 overflow-hidden rounded-[1.5rem] border border-white/60 bg-white shadow-2xl sm:my-8 sm:rounded-[2rem]">
 				{/* Fixed Header */}
 				<div className="flex-none flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-8 sm:py-6">

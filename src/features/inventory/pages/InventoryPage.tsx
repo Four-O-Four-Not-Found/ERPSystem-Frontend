@@ -32,7 +32,6 @@ import { toast } from "sonner";
 
 // Decoupled Components
 import InventoryOverview from "../components/InventoryOverview";
-import InventoryManagerOverview from "../components/InventoryManagerOverview";
 import WarehouseManager from "../components/WarehouseManager";
 import ProductManager from "../components/ProductManager";
 import InventoryModals from "../components/InventoryModals";
@@ -346,146 +345,173 @@ export default function GlobalInventoryHub() {
 		}
 	};
 
-	const tabs = useMemo(() => [
-		{
-			id: "overview",
-			label: "Overview",
-			icon: faChartLine,
-			content: isInventoryManager && !isAdmin ? (
-				<InventoryManagerOverview
-					warehouses={warehouses}
-					deliveries={deliveryRows}
-					staffMembers={staffMembers}
-					loading={loading || deliveriesLoading}
-				/>
-			) : (
-				<InventoryOverview
-					inventoryHealth={inventoryHealth}
-					warehouseValuations={warehouseValuations}
-					warehouses={warehouses}
-					setSelectedWarehouseId={setSelectedWarehouseId}
-					setActiveTab={setActiveTab}
-					onOpenAddWarehouse={() => {
-						setWarehouseForm({
-							warehouse_name: "",
-							location_address: "",
-							manager_id: null,
-							is_active: true,
-						});
-						setIsWarehouseModalOpen(true);
-					}}
-					isAdmin={isAdmin}
-					loading={loading}
-				/>
-			),
-		},
-		{
-			id: "warehouses",
-			label: "Warehouses",
-			icon: faWarehouse,
-			content: (
-				<WarehouseManager
-					initialSubTab={searchParams.get("subtab") || "inventory"}
-					warehouses={warehouses}
-					selectedWarehouseId={selectedWarehouseId}
-					setSelectedWarehouseId={setSelectedWarehouseId}
-					isAdmin={isAdmin}
-					isInventoryManager={isInventoryManager}
-					user={user}
-					onOpenAddWarehouse={() => {
-						setWarehouseForm({
-							warehouse_name: "",
-							location_address: "",
-							manager_id: null,
-							is_active: true,
-						});
-						setIsWarehouseModalOpen(true);
-					}}
-					onOpenEditWarehouse={(w) => {
-						setWarehouseForm(w);
-						setIsWarehouseModalOpen(true);
-					}}
-					onExportReport={handleExportPDF}
-					onImportCsv={() => setIsProductImportOpen(true)}
-					inventoryRows={filteredInventoryRows}
-					restockRequests={restockRequests}
-					transactions={transactions}
-					loading={loading}
-					restockLoading={restockLoading}
-					inventorySearchQuery={inventorySearchQuery}
-					setInventorySearchQuery={setInventorySearchQuery}
-					warehouseSearchQuery={warehouseSearchQuery}
-					setWarehouseSearchQuery={setWarehouseSearchQuery}
-					statusFilter={statusFilter}
-					setStatusFilter={setStatusFilter}
-					showArchived={showArchived}
-					setShowArchived={setShowArchived}
-					historyPage={historyPage}
-					onHistoryPageChange={setHistoryPage}
-					historyPageSize={historyPageSize}
-					onHistoryPageSizeChange={setHistoryPageSize}
-					historyPagination={historyPagination}
-					healthPage={healthPage}
-					onHealthPageChange={setHealthPage}
-					healthPageSize={healthPageSize}
-					onHealthPageSizeChange={setHealthPageSize}
-					healthPagination={healthPagination}
-					openAddProduct={openAddModal}
-					openEditProduct={openEditModal}
-					openRestockModal={openRestockModal}
-					handleArchiveProduct={handleArchiveProduct}
-					handleRestoreProduct={handleRestoreProduct}
-					handleApproveProduct={handleApproveProduct}
-					handleRejectProduct={handleRejectProduct}
-					handleApproveRestock={handleApproveRestock}
-					handleRejectRestock={handleRejectRestock}
-					handleDeliverRestock={handleDeliverRestock}
-					onSelectProduct={setSelectedProduct}
-					onSelectAuditLog={setSelectedAuditLog}
-					restockSort={restockSort}
-					onRestockSort={(key, direction) =>
-						setRestockSort({ sortBy: key, sortDirection: direction })
-					}
-					onVerifyStock={handleVerifyStock}
-					startDate={startDate}
-					setStartDate={setStartDate}
-					endDate={endDate}
-					setEndDate={setEndDate}
-					openAddInventory={openAddInventoryModal}
-					auditLogs={[]}
-					auditLoading={false}
-				/>
-			),
-		},
-		{
-			id: "products",
-			label: "Products",
-			icon: faBox,
-			content: (
-				<ProductManager
-					products={catalogProducts}
-					isAdmin={isAdmin}
-					isInventoryManager={isInventoryManager}
-					onOpenAddProduct={() => openAddModal()}
-					onImportProducts={() => setIsProductImportOpen(true)}
-					onOpenEditProduct={openEditModal}
-					handleArchiveProduct={handleArchiveProduct}
-					handleRestoreProduct={handleRestoreProduct}
-					onSelectProduct={setSelectedProduct}
-					loading={loading}
-					searchQuery={inventorySearchQuery}
-					setSearchQuery={setInventorySearchQuery}
-					statusFilter={statusFilter}
-					setStatusFilter={setStatusFilter}
-					currentPage={productPage}
-					onPageChange={setProductPage}
-					pageSize={productPageSize}
-					onPageSizeChange={setProductPageSize}
-					totalPages={productPagination.total_pages}
-				/>
-			),
-		},
-	], [inventoryHealth, warehouseValuations, warehouses, isAdmin, loading, searchParams, isInventoryManager, deliveriesLoading, deliveryRows, staffMembers, filteredInventoryRows, restockRequests, transactions, restockLoading, inventorySearchQuery, statusFilter, showArchived, historyPage, historyPageSize, historyPagination, healthPage, healthPageSize, healthPagination, restockSort, startDate, endDate, catalogProducts, productPage, productPageSize, productPagination]);
+	const tabs = useMemo(
+		() => [
+			{
+				id: "overview",
+				label: "Overview",
+				icon: faChartLine,
+				content: (
+					<InventoryOverview
+						inventoryHealth={inventoryHealth}
+						warehouseValuations={warehouseValuations}
+						warehouses={warehouses}
+						setSelectedWarehouseId={setSelectedWarehouseId}
+						setActiveTab={setActiveTab}
+						onOpenAddWarehouse={() => {
+							setWarehouseForm({
+								warehouse_name: "",
+								location_address: "",
+								manager_id: null,
+								is_active: true,
+							});
+							setIsWarehouseModalOpen(true);
+						}}
+						isAdmin={isAdmin}
+						loading={loading}
+					/>
+				),
+			},
+			{
+				id: "warehouses",
+				label: "Warehouses",
+				icon: faWarehouse,
+				content: (
+					<WarehouseManager
+						initialSubTab={searchParams.get("subtab") || "inventory"}
+						warehouses={warehouses}
+						selectedWarehouseId={selectedWarehouseId}
+						setSelectedWarehouseId={setSelectedWarehouseId}
+						isAdmin={isAdmin}
+						isInventoryManager={isInventoryManager}
+						user={user}
+						onOpenAddWarehouse={() => {
+							setWarehouseForm({
+								warehouse_name: "",
+								location_address: "",
+								manager_id: null,
+								is_active: true,
+							});
+							setIsWarehouseModalOpen(true);
+						}}
+						onOpenEditWarehouse={(w) => {
+							setWarehouseForm(w);
+							setIsWarehouseModalOpen(true);
+						}}
+						onExportReport={handleExportPDF}
+						onImportCsv={() => setIsProductImportOpen(true)}
+						inventoryRows={filteredInventoryRows}
+						restockRequests={restockRequests}
+						transactions={transactions}
+						loading={loading}
+						restockLoading={restockLoading}
+						inventorySearchQuery={inventorySearchQuery}
+						setInventorySearchQuery={setInventorySearchQuery}
+						warehouseSearchQuery={warehouseSearchQuery}
+						setWarehouseSearchQuery={setWarehouseSearchQuery}
+						statusFilter={statusFilter}
+						setStatusFilter={setStatusFilter}
+						showArchived={showArchived}
+						setShowArchived={setShowArchived}
+						historyPage={historyPage}
+						onHistoryPageChange={setHistoryPage}
+						historyPageSize={historyPageSize}
+						onHistoryPageSizeChange={setHistoryPageSize}
+						historyPagination={historyPagination}
+						healthPage={healthPage}
+						onHealthPageChange={setHealthPage}
+						healthPageSize={healthPageSize}
+						onHealthPageSizeChange={setHealthPageSize}
+						healthPagination={healthPagination}
+						openAddProduct={openAddModal}
+						openEditProduct={openEditModal}
+						openRestockModal={openRestockModal}
+						handleArchiveProduct={handleArchiveProduct}
+						handleRestoreProduct={handleRestoreProduct}
+						handleApproveProduct={handleApproveProduct}
+						handleRejectProduct={handleRejectProduct}
+						handleApproveRestock={handleApproveRestock}
+						handleRejectRestock={handleRejectRestock}
+						handleDeliverRestock={handleDeliverRestock}
+						onSelectProduct={setSelectedProduct}
+						onSelectAuditLog={setSelectedAuditLog}
+						restockSort={restockSort}
+						onRestockSort={(key, direction) =>
+							setRestockSort({ sortBy: key, sortDirection: direction })
+						}
+						onVerifyStock={handleVerifyStock}
+						startDate={startDate}
+						setStartDate={setStartDate}
+						endDate={endDate}
+						setEndDate={setEndDate}
+						openAddInventory={openAddInventoryModal}
+						auditLogs={[]}
+						auditLoading={false}
+					/>
+				),
+			},
+			{
+				id: "products",
+				label: "Products",
+				icon: faBox,
+				content: (
+					<ProductManager
+						products={catalogProducts}
+						isAdmin={isAdmin}
+						isInventoryManager={isInventoryManager}
+						onOpenAddProduct={() => openAddModal()}
+						onImportProducts={() => setIsProductImportOpen(true)}
+						onOpenEditProduct={openEditModal}
+						handleArchiveProduct={handleArchiveProduct}
+						handleRestoreProduct={handleRestoreProduct}
+						onSelectProduct={setSelectedProduct}
+						loading={loading}
+						searchQuery={inventorySearchQuery}
+						setSearchQuery={setInventorySearchQuery}
+						statusFilter={statusFilter}
+						setStatusFilter={setStatusFilter}
+						currentPage={productPage}
+						onPageChange={setProductPage}
+						pageSize={productPageSize}
+						onPageSizeChange={setProductPageSize}
+						totalPages={productPagination.total_pages}
+					/>
+				),
+			},
+		],
+		[
+			inventoryHealth,
+			warehouseValuations,
+			warehouses,
+			isAdmin,
+			loading,
+			searchParams,
+			isInventoryManager,
+			deliveriesLoading,
+			deliveryRows,
+			staffMembers,
+			filteredInventoryRows,
+			restockRequests,
+			transactions,
+			restockLoading,
+			inventorySearchQuery,
+			statusFilter,
+			showArchived,
+			historyPage,
+			historyPageSize,
+			historyPagination,
+			healthPage,
+			healthPageSize,
+			healthPagination,
+			restockSort,
+			startDate,
+			endDate,
+			catalogProducts,
+			productPage,
+			productPageSize,
+			productPagination,
+		],
+	);
 
 	return (
 		<HubPageLayout tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab}>
@@ -548,7 +574,10 @@ export default function GlobalInventoryHub() {
 										}
 										className="w-full py-5 text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-primary/10 disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed"
 									>
-										<FontAwesomeIcon icon={faShoppingBag} className="mr-3 text-sm" />
+										<FontAwesomeIcon
+											icon={faShoppingBag}
+											className="mr-3 text-sm"
+										/>
 										Restock
 									</B.Button>
 								)}
@@ -562,7 +591,10 @@ export default function GlobalInventoryHub() {
 									}}
 									className="w-full py-5 text-[10px] font-black uppercase tracking-[0.2em]"
 								>
-									<FontAwesomeIcon icon={faPenToSquare} className="mr-3 text-sm" />
+									<FontAwesomeIcon
+										icon={faPenToSquare}
+										className="mr-3 text-sm"
+									/>
 									Update
 								</B.Button>
 							)}
@@ -582,12 +614,18 @@ export default function GlobalInventoryHub() {
 								>
 									{selectedProduct.is_deleted ? (
 										<>
-											<FontAwesomeIcon icon={faRotateLeft} className="mr-3 text-sm" />
+											<FontAwesomeIcon
+												icon={faRotateLeft}
+												className="mr-3 text-sm"
+											/>
 											Restore_Resource
 										</>
 									) : (
 										<>
-											<FontAwesomeIcon icon={faTrashCan} className="mr-3 text-sm" />
+											<FontAwesomeIcon
+												icon={faTrashCan}
+												className="mr-3 text-sm"
+											/>
 											Archive_Resource
 										</>
 									)}

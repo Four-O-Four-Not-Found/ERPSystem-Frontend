@@ -255,7 +255,7 @@ export default function HistoryPage() {
 	return (
 		<div
 			className={cn(
-				"fixed inset-0 z-[60] flex flex-col bg-slate-50 overflow-hidden shadow-2xl transition-all duration-500 ease-out",
+				"fixed inset-0 z-[2000] flex flex-col bg-slate-50 overflow-hidden shadow-2xl transition-all duration-500 ease-out",
 				isExiting
 					? "translate-x-full opacity-0"
 					: "translate-x-0 opacity-100 animate-in slide-in-from-right",

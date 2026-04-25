@@ -24,6 +24,9 @@ import { cn } from "../../../app/components/ui/utils";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import { useGetAllDeliveriesQuery, DeliveryTicket } from "../api/deliveryApi";
 import { useGetSuppliersQuery } from "../../suppliers/api/supplierApi";
+import { useGetWarehousesQuery } from "../../inventory/api/inventoryApi";
+import { useGetStaffQuery } from "../../users/api/staffApi";
+import { useAuth } from "../../../app/auth";
 import { useExportWithSigner } from "../../../core/hooks/useExportWithSigner";
 import ExportSignerModal from "../../../core/components/ExportSignerModal";
 
@@ -50,44 +53,93 @@ const BARANGAY_HUBS: Record<
 };
 
 export default function AdminDeliveriesPage() {
+	const { user } = useAuth();
 	const { startExport, signerModalProps } = useExportWithSigner();
-	const [activeTab, setActiveTab] = useState("fulfillment");
+	const [activeTab, setActiveTab] = useState("overview");
 	const [searchQuery, setSearchQuery] = useState("");
 	const [selectedDelivery, setSelectedDelivery] =
 		useState<DeliveryTicket | null>(null);
 	const { data: deliveriesRaw, isLoading: deliveriesLoading } =
 		useGetAllDeliveriesQuery({ searchTerm: searchQuery });
-	const { data: suppliersData } = useGetSuppliersQuery({
+	const { data: warehouses } = useGetWarehousesQuery();
+	const { data: staffData } = useGetStaffQuery({
 		pageNumber: 1,
 		pageSize: 100,
 	});
-	const { users: staffInformation } = useAppSelector((state) => state.users);
+	const staffInformation = useMemo(() => staffData?.data || [], [staffData]);
+
+	const myWarehouseIds = useMemo(() => {
+		if (!user || user.staff_type !== "inventory_manager") return null;
+		return (warehouses || [])
+			.filter((w: any) => w.manager_id === user.staff_id)
+			.map((w: any) => w.warehouse_id);
+	}, [user, warehouses]);
+
+	const activeDeliveries = useMemo(() => {
+		const raw = deliveriesRaw || [];
+		if (!myWarehouseIds || myWarehouseIds.length === 0) return raw;
+
+		return raw.filter((d: any) => {
+			// 1. Direct match on the delivery's main warehouse
+			if (myWarehouseIds.includes(d.warehouse_id)) return true;
+
+			// 2. Check if any items in the order originate from the manager's warehouses
+			const items = d.order_items || d.order?.order_items || [];
+			return items.some((item: any) => {
+				const itemWarehouseId = String(
+					item.warehouse_id || item.warehouseId || "",
+				);
+				return myWarehouseIds.includes(itemWarehouseId);
+			});
+		});
+	}, [deliveriesRaw, myWarehouseIds]);
 
 	const mapRef = useRef<L.Map | null>(null);
 	const mapContainerRef = useRef<HTMLDivElement>(null);
 
-	const activeDeliveries = deliveriesRaw || [];
-
-	// Dynamic Hotspot Aggregator - Refined
+	// Dynamic Hotspot Aggregator - Refined with Purok Granularity
 	const hotspots = useMemo(() => {
-		const counts: Record<string, number> = {};
+		const brgyCounts: Record<string, number> = {};
+		const purokCounts: Record<string, number> = {};
+
 		activeDeliveries.forEach((d: any) => {
 			const loc = (d.location || "").toUpperCase();
+
+			// Detect Barangay
 			Object.keys(BARANGAY_HUBS).forEach((brgy: string) => {
 				if (loc.includes(brgy)) {
-					counts[brgy] = (counts[brgy] || 0) + 1;
+					brgyCounts[brgy] = (brgyCounts[brgy] || 0) + 1;
+
+					// Detect Purok within that Barangay
+					const purokMatch = loc.match(/PUROK\s*(\d+|[A-Z]+)/);
+					if (purokMatch) {
+						const purokKey = `${brgy} - ${purokMatch[0]}`;
+						purokCounts[purokKey] = (purokCounts[purokKey] || 0) + 1;
+					}
 				}
 			});
 		});
 
-		return Object.keys(BARANGAY_HUBS)
+		const brgyResults = Object.keys(BARANGAY_HUBS)
 			.map((brgy) => ({
 				name: brgy,
+				type: "BARANGAY",
 				...BARANGAY_HUBS[brgy],
-				density: counts[brgy] || 0,
+				density: brgyCounts[brgy] || 0,
 			}))
-			.filter((spot) => spot.density > 0)
-			.sort((a, b) => b.density - a.density);
+			.filter((spot) => spot.density > 0);
+
+		const purokResults = Object.keys(purokCounts).map((key) => {
+			const [brgy] = key.split(" - ");
+			return {
+				name: key,
+				type: "PUROK",
+				...BARANGAY_HUBS[brgy],
+				density: purokCounts[key],
+			};
+		});
+
+		return [...brgyResults, ...purokResults].sort((a, b) => b.density - a.density);
 	}, [activeDeliveries]);
 
 	const drivers = useMemo(() => {
@@ -96,9 +148,13 @@ export default function AdminDeliveriesPage() {
 		);
 		return Array.from(unique).map((driverId: any) => {
 			const staff = staffInformation.find((s: any) => s.staff_id === driverId);
+			const displayName = staff
+				? `${staff.firstname} ${staff.lastname}`.trim() || staff.username
+				: driverId || "Unassigned";
+
 			return {
 				id: driverId,
-				name: staff ? staff.username : (driverId || "Unassigned"),
+				name: displayName,
 				load: activeDeliveries.filter((d: any) => d.driver === driverId).length,
 			};
 		});
@@ -122,36 +178,38 @@ export default function AdminDeliveriesPage() {
 				{ maxZoom: 19 },
 			).addTo(map);
 
-			hotspots.forEach((spot: any) => {
-				L.circle([spot.lat, spot.lng], {
-					color: spot.color,
-					fillColor: spot.color,
-					fillOpacity: 0.25,
-					radius: Math.min(spot.density * 450, 1800),
-					stroke: false,
-				}).addTo(map);
+			hotspots
+				.filter((spot: any) => spot.type === "BARANGAY")
+				.forEach((spot: any) => {
+					L.circle([spot.lat, spot.lng], {
+						color: spot.color,
+						fillColor: spot.color,
+						fillOpacity: 0.25,
+						radius: Math.min(spot.density * 450, 1800),
+						stroke: false,
+					}).addTo(map);
 
-				const minRadius = 6;
-				const maxRadius = 25;
-				const calculatedRadius = Math.max(
-					minRadius,
-					Math.min(spot.density * 5, maxRadius),
-				);
+					const minRadius = 6;
+					const maxRadius = 25;
+					const calculatedRadius = Math.max(
+						minRadius,
+						Math.min(spot.density * 5, maxRadius),
+					);
 
-				L.circleMarker([spot.lat, spot.lng], {
-					radius: calculatedRadius,
-					fillColor: spot.color,
-					color: "#fff",
-					weight: 2,
-					opacity: 1,
-					fillOpacity: 1,
-				})
-					.bindTooltip(
-						`<div class="p-2 font-black uppercase text-[9px] tracking-widest">${spot.name}: ${spot.density} Deliveries</div>`,
-						{ direction: "top", className: "premium-map-tooltip" },
-					)
-					.addTo(map);
-			});
+					L.circleMarker([spot.lat, spot.lng], {
+						radius: calculatedRadius,
+						fillColor: spot.color,
+						color: "#fff",
+						weight: 2,
+						opacity: 1,
+						fillOpacity: 1,
+					})
+						.bindTooltip(
+							`<div class="p-2 font-black uppercase text-[9px] tracking-widest">${spot.name}: ${spot.density} Deliveries</div>`,
+							{ direction: "top", className: "premium-map-tooltip" },
+						)
+						.addTo(map);
+				});
 
 			mapRef.current = map;
 		}
@@ -171,106 +229,113 @@ export default function AdminDeliveriesPage() {
 
 	const tabs = [
 		{
-			id: "fulfillment",
-			label: "Fulfillment Desk",
+			id: "overview",
+			label: "Overview",
 			icon: faTruck,
 			content: (
-					<DataTable
-						data={activeDeliveries}
-						isLoading={deliveriesLoading}
-						searchQuery={searchQuery}
-						onSearchChange={setSearchQuery}
-						searchPlaceholder="Filter fulfillment desk..."
-						rightActions={
-							<B.Button
-								variant="outline"
-								onClick={() => {
-									startExport(
-										exportService.exportDeliveriesToPDF,
-										activeDeliveries,
-										"Active Fulfillment Report",
-									);
-								}}
-								className="h-10 px-4 text-[10px] font-black uppercase tracking-widest gap-2"
-							>
-								<FontAwesomeIcon icon={faDownload} className="text-xs" />
-								Export Logistics PDF
-							</B.Button>
-						}
-						columns={[
-							{
-								header: "Delivery ID",
-								accessorKey: "delivery_info_id",
-								sortable: true,
-								cell: ({ row }: any) => (
-									<span className="text-[10px] font-black text-mutedForeground">
-										#{row.delivery_info_id}
-									</span>
-								),
-							},
-							{
-								header: "Order ID",
-								accessorKey: "recipient",
-								sortable: true,
-								cell: ({ row }: any) => (
-									<span className="text-[11px] font-bold text-foreground">
-										{row.recipient}
-									</span>
-								),
-							},
-							{
-								header: "Drop-off Location",
-								accessorKey: "location",
-								sortable: true,
-								cell: ({ row }: any) => (
+				<DataTable
+					data={activeDeliveries}
+					isLoading={deliveriesLoading}
+					searchQuery={searchQuery}
+					onSearchChange={setSearchQuery}
+					searchPlaceholder="Filter logistics chain..."
+					rightActions={
+						<B.Button
+							variant="outline"
+							onClick={() => {
+								startExport(
+									exportService.exportDeliveriesToPDF,
+									activeDeliveries,
+									"Active Logistics Report",
+								);
+							}}
+							className="h-10 px-4 text-[10px] font-black uppercase tracking-widest gap-2"
+						>
+							<FontAwesomeIcon icon={faDownload} className="text-xs" />
+							Export Logistics PDF
+						</B.Button>
+					}
+					columns={[
+						{
+							header: "Delivery ID",
+							accessorKey: "delivery_info_id",
+							sortable: true,
+							cell: ({ row }: any) => (
+								<span className="text-[10px] font-black text-mutedForeground">
+									#{row.delivery_info_id}
+								</span>
+							),
+						},
+						{
+							header: "Order ID",
+							accessorKey: "recipient",
+							sortable: true,
+							cell: ({ row }: any) => (
+								<span className="text-[11px] font-bold text-foreground">
+									{row.recipient}
+								</span>
+							),
+						},
+						{
+							header: "Drop-off Location",
+							accessorKey: "location",
+							sortable: true,
+							cell: ({ row }: any) => (
+								<span className="text-[10px] font-bold uppercase text-mutedForeground">
+									{row.location}
+								</span>
+							),
+						},
+						{
+							header: "Assigned Driver",
+							accessorKey: "driver",
+							sortable: true,
+							cell: ({ row }: any) => {
+								const staff = staffInformation.find(
+									(s: any) => s.staff_id === row.driver,
+								);
+								const displayName = staff
+									? `${staff.firstname} ${staff.lastname}`.trim() ||
+										staff.username
+									: row.driver || "Unassigned";
+
+								return (
 									<span className="text-[10px] font-bold uppercase text-mutedForeground">
-										{row.location}
+										{displayName}
 									</span>
-								),
+								);
 							},
-							{
-								header: "Assigned Driver",
-								accessorKey: "driver",
-								sortable: true,
-								cell: ({ row }: any) => {
-									const staff = staffInformation.find((s: any) => s.staff_id === row.driver);
-									return (
-										<span className="text-[10px] font-bold uppercase text-mutedForeground">
-											{staff ? staff.username : (row.driver || "Unassigned")}
-										</span>
-									);
-								},
-							},
-							{
-								header: "Status",
-								accessorKey: "delivery_status",
-								sortable: true,
-								cell: ({ row }: any) => (
-									<span
-										className={cn(
-											"rounded border px-2 py-0.5 text-[9px] font-black uppercase tracking-widest",
-											row.delivery_status === "in_transit"
-												? "border-primary/20 bg-primary/10 text-primary"
-												: row.delivery_status === "pending"
-													? "border-amber-500/20 bg-amber-500/10 text-amber-600"
-													: row.delivery_status === "delivered"
-														? "border-emerald-500/20 bg-emerald-500/10 text-emerald-600"
-														: "border-border bg-muted text-mutedForeground",
-										)}
-									>
-										{row.delivery_status}
-									</span>
-								),
-							},
-						]}
-						onRowClick={(row) => setSelectedDelivery(row)}
-						className="border-none shadow-none"
-					/>
+						},
+						{
+							header: "Status",
+							accessorKey: "delivery_status",
+							sortable: true,
+							cell: ({ row }: any) => (
+								<span
+									className={cn(
+										"rounded border px-2 py-0.5 text-[9px] font-black uppercase tracking-widest",
+										row.delivery_status === "in_transit"
+											? "border-primary/20 bg-primary/10 text-primary"
+											: row.delivery_status === "pending"
+												? "border-amber-500/20 bg-amber-500/10 text-amber-600"
+												: row.delivery_status === "delivered"
+													? "border-emerald-500/20 bg-emerald-500/10 text-emerald-600"
+													: "border-border bg-muted text-mutedForeground",
+									)}
+								>
+									{row.delivery_status}
+								</span>
+							),
+						},
+					]}
+					onRowClick={(row) => setSelectedDelivery(row)}
+					className="border-none shadow-none"
+				/>
 			),
 		},
 		{
 			id: "hotspots",
-			label: "Logistics Hotspots",
+			label: "Hotspots",
 			icon: faMap,
 			content: (
 				<div className="flex h-full flex-col space-y-8 bg-background/5 p-4 sm:p-8">
@@ -306,27 +371,59 @@ export default function AdminDeliveriesPage() {
 						/>
 
 						{/* Overlay Info Card */}
-						<div className="absolute bottom-4 left-4 z-[1000] max-w-[220px] space-y-3 rounded-2xl border border-border bg-background/90 p-5 shadow-2xl backdrop-blur-xl animate-in slide-in-from-bottom-5 duration-700 sm:bottom-10 sm:left-10 sm:p-6">
+						<div className="absolute bottom-4 left-4 z-[1000] w-[260px] space-y-4 rounded-2xl border border-border bg-background/90 p-5 shadow-2xl backdrop-blur-xl animate-in slide-in-from-bottom-5 duration-700 sm:bottom-10 sm:left-10 sm:p-6">
 							<div className="flex items-center gap-2 text-rose-400">
 								<FontAwesomeIcon icon={faChartLine} className="text-xs" />
 								<span className="text-[10px] font-black uppercase tracking-widest text-foreground">
-									Hotspot Intelligence
+									Density Intelligence
 								</span>
 							</div>
+
 							{hotspots.length > 0 ? (
-								<>
-									<p className="text-[11px] font-black uppercase leading-tight text-foreground">
-										{hotspots[0].name} Hub at Peak Volume
-									</p>
-									<div className="h-1 w-full overflow-hidden rounded-full bg-muted">
-										<div
-											className="h-full bg-rose-500"
-											style={{
-												width: `${Math.min(hotspots[0].density * 20, 100)}%`,
-											}}
-										/>
+								<div className="space-y-4">
+									<div>
+										<p className="text-[9px] font-black uppercase tracking-widest text-mutedForeground mb-2">
+											Primary Hub
+										</p>
+										<p className="text-[11px] font-black uppercase leading-tight text-foreground">
+											{hotspots[0].name}
+										</p>
+										<div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-muted">
+											<div
+												className="h-full bg-rose-500"
+												style={{
+													width: `${Math.min(hotspots[0].density * 20, 100)}%`,
+												}}
+											/>
+										</div>
 									</div>
-								</>
+
+									<div className="border-t border-border pt-3">
+										<p className="text-[9px] font-black uppercase tracking-widest text-mutedForeground mb-3">
+											Top Zones (Brgy & Purok)
+										</p>
+										<div className="max-h-[120px] overflow-auto pr-2 space-y-2 custom-scrollbar">
+											{hotspots.slice(0, 5).map((spot, idx) => (
+												<div key={idx} className="flex items-center justify-between">
+													<div className="flex items-center gap-2 min-w-0">
+														<div
+															className={cn(
+																"h-1.5 w-1.5 shrink-0 rounded-full",
+																spot.type === "BARANGAY" ? "bg-rose-500" : "bg-amber-500"
+															)}
+														/>
+														<span className="truncate text-[10px] font-black uppercase text-foreground/80">
+															{spot.name}
+														</span>
+													</div>
+													<span className="text-[10px] font-black text-primary ml-2">
+														{spot.density}
+													</span>
+												</div>
+											))}
+										</div>
+									</div>
+								</div>
 							) : (
 								<p className="text-[11px] font-black uppercase leading-tight text-foreground">
 									No Active Hotspots Detected
@@ -338,8 +435,8 @@ export default function AdminDeliveriesPage() {
 			),
 		},
 		{
-			id: "fleet",
-			label: "Fleet Oversight",
+			id: "drivers",
+			label: "Drivers",
 			icon: faLocationArrow,
 			content: (
 				<div className="grid h-full auto-rows-max grid-cols-1 gap-4 overflow-auto p-4 custom-scrollbar md:grid-cols-2 md:gap-6 md:p-8 lg:grid-cols-3">
@@ -403,14 +500,33 @@ export default function AdminDeliveriesPage() {
 				title="Delivery Intelligence"
 				description={`Unit Trace: #${selectedDelivery?.delivery_info_id}`}
 			>
-				{selectedDelivery && <DeliveryDetailView delivery={selectedDelivery} />}
+				{selectedDelivery && (
+					<DeliveryDetailView
+						delivery={selectedDelivery}
+						staffInformation={staffInformation}
+					/>
+				)}
 			</RightDrawer>
 			<ExportSignerModal {...signerModalProps} />
 		</>
 	);
 }
 
-const DeliveryDetailView = ({ delivery }: { delivery: DeliveryTicket }) => {
+const DeliveryDetailView = ({
+	delivery,
+	staffInformation,
+}: {
+	delivery: DeliveryTicket;
+	staffInformation: any[];
+}) => {
+	const driverName = useMemo(() => {
+		const staff = staffInformation.find(
+			(s: any) => s.staff_id === delivery.driver,
+		);
+		if (!staff) return delivery.driver || "Unassigned";
+		return `${staff.firstname} ${staff.lastname}`.trim() || staff.username;
+	}, [delivery.driver, staffInformation]);
+
 	return (
 		<div className="space-y-8">
 			{/* Status Header */}
@@ -439,6 +555,65 @@ const DeliveryDetailView = ({ delivery }: { delivery: DeliveryTicket }) => {
 						? new Date(delivery.scheduled_date).toLocaleDateString()
 						: "Unscheduled"}
 				</p>
+				<div className="mt-4 flex items-center gap-2 border-t border-border pt-4">
+					<div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary">
+						<FontAwesomeIcon icon={faTruck} className="text-[10px]" />
+					</div>
+					<div>
+						<p className="text-[9px] font-black uppercase tracking-widest text-mutedForeground">
+							Assigned Personnel
+						</p>
+						<p className="text-[11px] font-black uppercase text-foreground">
+							{driverName}
+						</p>
+					</div>
+				</div>
+			</div>
+
+			{/* Logistics Metadata */}
+			<div className="grid grid-cols-2 gap-3">
+				<div className="rounded-2xl border border-border bg-slate-50/50 p-4">
+					<span className="text-[9px] font-black uppercase tracking-widest text-mutedForeground block mb-2">
+						Drop Location
+					</span>
+					<a
+						href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(delivery.location || "")}`}
+						target="_blank"
+						rel="noopener noreferrer"
+						className="text-[11px] font-black uppercase text-blue-600 hover:underline block truncate"
+					>
+						{delivery.location || "N/A"}
+					</a>
+				</div>
+				<div className="rounded-2xl border border-border bg-slate-50/50 p-4">
+					<span className="text-[9px] font-black uppercase tracking-widest text-mutedForeground block mb-2">
+						Contact Lead
+					</span>
+					<p className="text-[11px] font-black uppercase text-foreground">
+						{delivery.phone || "N/A"}
+					</p>
+				</div>
+			</div>
+
+			<div className="grid grid-cols-2 gap-3">
+				<div className="rounded-2xl border border-border bg-slate-50/50 p-4">
+					<span className="text-[9px] font-black uppercase tracking-widest text-mutedForeground block mb-2">
+						Total Weight
+					</span>
+					<p className="text-[11px] font-black uppercase text-foreground">
+						{delivery.total_weight_kg
+							? `${delivery.total_weight_kg} KG`
+							: "N/A"}
+					</p>
+				</div>
+				<div className="rounded-2xl border border-border bg-slate-50/50 p-4">
+					<span className="text-[9px] font-black uppercase tracking-widest text-mutedForeground block mb-2">
+						Logistics Fee
+					</span>
+					<p className="text-[11px] font-black uppercase text-primary">
+						₱{Number(delivery.delivery_fee || 0).toLocaleString()}
+					</p>
+				</div>
 			</div>
 
 			{/* Order Items */}
@@ -514,7 +689,10 @@ const DeliveryDetailView = ({ delivery }: { delivery: DeliveryTicket }) => {
 							))
 						) : (
 							<div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-8 text-center">
-								<FontAwesomeIcon icon={faCircleCheck} className="mx-auto h-8 w-8 text-emerald-500/40 mb-3" />
+								<FontAwesomeIcon
+									icon={faCircleCheck}
+									className="mx-auto h-8 w-8 text-emerald-500/40 mb-3"
+								/>
 								<p className="text-[10px] font-black uppercase tracking-widest text-emerald-600/60">
 									Marked as Delivered
 								</p>

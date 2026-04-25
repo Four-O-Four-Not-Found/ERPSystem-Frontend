@@ -18,7 +18,7 @@ export default function DeleteUserModal({ target, onConfirm, onCancel }: DeleteU
   if (!target) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 backdrop-blur-[2px] p-4">
+    <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-slate-950/45 backdrop-blur-[2px] p-4">
       <div className="relative w-full max-w-md overflow-hidden rounded-[2.5rem] border border-white/60 bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-100 px-8 py-6">
           <div className="flex items-center gap-3">

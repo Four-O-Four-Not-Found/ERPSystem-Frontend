@@ -34,7 +34,7 @@ export function DeliveriesResolver() {
 	const { user } = useAuth();
 	const { isDesktop } = useDeviceType();
 
-	if (user?.staff_type === "admin" && isDesktop) {
+	if ((user?.staff_type === "admin" || user?.staff_type === "inventory_manager") && isDesktop) {
 		return <AdminDeliveriesPage />;
 	}
 	return <DeliveryBoard />;
