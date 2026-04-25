@@ -41,6 +41,7 @@ import SalesPage from "./SalesPage";
 import ExpensesPage from "./ExpensesPage";
 import FinanceCharts from "../components/FinanceCharts";
 import ExpenseRequestsPage from "./ExpenseRequestsPage";
+import { HammerNailLoading } from "../../../app/components/HammerNailLoading";
 
 // Hooks & API
 import { useFinancePage } from "../hooks/useFinancePage";
@@ -98,36 +99,43 @@ export default function FinancePage() {
 		[liquidityForecast, accountsPayable],
 	);
 
-	const tabs = useMemo(() => [
-		{
-			id: "overview",
-			label: "Overview",
-			icon: LayoutGrid,
-			content: (
-				<div className="p-4 sm:p-8 overflow-auto h-full custom-scrollbar bg-background/5">
-					<div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-8">
-						{summaryData.map((item: any, idx: number) => (
-							<StatCard
-								key={idx}
-								title={item.label}
-								value={item.value}
-								icon={item.icon}
-							/>
-						))}
+	const tabs = useMemo(
+		() => [
+			{
+				id: "overview",
+				label: "Overview",
+				icon: LayoutGrid,
+				content: (
+					<div className="p-4 sm:p-8 overflow-auto h-full custom-scrollbar bg-background/5">
+						<div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-8">
+							{loading ? (
+								<div className="col-span-full flex h-64 items-center justify-center">
+									<HammerNailLoading />
+								</div>
+							) : (
+								summaryData.map((item: any, idx: number) => (
+									<StatCard
+										key={idx}
+										title={item.label}
+										value={item.value}
+										icon={item.icon}
+									/>
+								))
+							)}
+						</div>
+						<ResponsiveHeader
+							title="Fiscal Summary"
+							subtitle="Enterprise Liquidity & Liabilities"
+						/>
+						<FinanceCharts data={revenueExpenseData} loading={loading} />
 					</div>
-					<ResponsiveHeader
-						title="Fiscal Summary"
-						subtitle="Enterprise Liquidity & Liabilities"
-					/>
-					<FinanceCharts data={revenueExpenseData} loading={loading} />
-				</div>
-			),
-		},
-		{
-			id: "payables",
-			label: "Payables",
-			icon: ArrowDownRight,
-			content: (
+				),
+			},
+			{
+				id: "payables",
+				label: "Payables",
+				icon: ArrowDownRight,
+				content: (
 					<div className="flex-1 min-h-0 p-6 overflow-hidden">
 						<DataTable
 							data={accountsPayable}
@@ -151,14 +159,18 @@ export default function FinancePage() {
 									header: "Source",
 									accessorKey: "source",
 									cell: ({ row }: any) => (
-										<span className="font-bold text-slate-900">{row.source}</span>
+										<span className="font-bold text-slate-900">
+											{row.source}
+										</span>
 									),
 								},
 								{
 									header: "Description",
 									accessorKey: "description",
 									cell: ({ row }: any) => (
-										<span className="text-xs text-slate-500 italic">{row.description}</span>
+										<span className="text-xs text-slate-500 italic">
+											{row.description}
+										</span>
 									),
 								},
 								{
@@ -195,21 +207,23 @@ export default function FinancePage() {
 							className="border-none shadow-none h-full"
 						/>
 					</div>
-			),
-		},
-		{
-			id: "sales",
-			label: "Transactions",
-			icon: TrendingUp,
-			content: <SalesPage />,
-		},
-		{
-			id: "requests",
-			label: "Funding Requests",
-			icon: CreditCard,
-			content: <ExpenseRequestsPage />,
-		},
-	], [summaryData, loading, revenueExpenseData, accountsPayable, startExport]);
+				),
+			},
+			{
+				id: "sales",
+				label: "Transactions",
+				icon: TrendingUp,
+				content: <SalesPage />,
+			},
+			{
+				id: "requests",
+				label: "Funding Requests",
+				icon: CreditCard,
+				content: <ExpenseRequestsPage />,
+			},
+		],
+		[summaryData, loading, revenueExpenseData, accountsPayable, startExport],
+	);
 
 	return (
 		<>

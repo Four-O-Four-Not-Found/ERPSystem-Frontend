@@ -71,7 +71,7 @@ const NotificationPopover = () => {
             normalizedMessage.includes("ledger") ||
             normalizedMessage.includes("payment")
         ) {
-            return "/admin/finance?tab=expenses";
+            return "/admin/finance?tab=sales";
         }
 
         if (

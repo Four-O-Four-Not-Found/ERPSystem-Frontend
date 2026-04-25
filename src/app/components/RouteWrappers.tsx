@@ -7,57 +7,71 @@ import { HammerNailLoading } from "./HammerNailLoading";
 import { lazy } from "react";
 
 // Lazy loaded feature pages needed by resolvers
-const AdminInventoryCheckPage = lazy(() => import("../../features/inventory/pages/AdminInventoryCheckPage"));
-const MobileInventoryView = lazy(() => import("../../features/inventory/pages/MobileInventoryView"));
-const AdminDeliveriesPage = lazy(() => import("../../features/delivery/pages/AdminDeliveriesPage"));
-const DeliveryBoard = lazy(() => import("../../features/delivery/pages/DeliveryBoard"));
+const AdminInventoryCheckPage = lazy(
+	() => import("../../features/inventory/pages/AdminInventoryCheckPage"),
+);
+const MobileInventoryView = lazy(
+	() => import("../../features/inventory/pages/MobileInventoryView"),
+);
+const AdminDeliveriesPage = lazy(
+	() => import("../../features/delivery/pages/AdminDeliveriesPage"),
+);
+const DeliveryBoard = lazy(
+	() => import("../../features/delivery/pages/DeliveryBoard"),
+);
 
 export function InventoryCheckResolver() {
-  const { user } = useAuth();
-  const { isDesktop } = useDeviceType();
-  
-  if (user?.staff_type === 'admin' && isDesktop) {
-    return <AdminInventoryCheckPage />;
-  }
-  return <MobileInventoryView />;
+	const { user } = useAuth();
+	const { isDesktop } = useDeviceType();
+
+	if (user?.staff_type === "admin" && isDesktop) {
+		return <AdminInventoryCheckPage />;
+	}
+	return <MobileInventoryView />;
 }
 
 export function DeliveriesResolver() {
-  const { user } = useAuth();
-  const { isDesktop } = useDeviceType();
-  
-  if (user?.staff_type === 'admin' && isDesktop) {
-    return <AdminDeliveriesPage />;
-  }
-  return <DeliveryBoard />;
+	const { user } = useAuth();
+	const { isDesktop } = useDeviceType();
+
+	if (user?.staff_type === "admin" && isDesktop) {
+		return <AdminDeliveriesPage />;
+	}
+	return <DeliveryBoard />;
 }
 
 export function SuspenseLayout() {
-  return (
-    <Suspense fallback={<LoadingBar />}>
-      <Outlet />
-    </Suspense>
-  );
+	return (
+		<Suspense
+			fallback={
+				<div className="flex h-screen w-screen items-center justify-center bg-background">
+					<HammerNailLoading />
+				</div>
+			}
+		>
+			<Outlet />
+		</Suspense>
+	);
 }
 
 export function AuthProviderLayout() {
-  return (
-    <AuthProvider>
-       <AuthWaitResolver />
-    </AuthProvider>
-  );
+	return (
+		<AuthProvider>
+			<AuthWaitResolver />
+		</AuthProvider>
+	);
 }
 
 function AuthWaitResolver() {
-  const { isInitialized } = useAuth();
-  
-  if (!isInitialized) {
-    return (
-      <div className="flex h-screen w-screen items-center justify-center bg-background">
-        <HammerNailLoading />
-      </div>
-    );
-  }
-  
-  return <SuspenseLayout />;
+	const { isInitialized } = useAuth();
+
+	if (!isInitialized) {
+		return (
+			<div className="flex h-screen w-screen items-center justify-center bg-background">
+				<HammerNailLoading />
+			</div>
+		);
+	}
+
+	return <SuspenseLayout />;
 }

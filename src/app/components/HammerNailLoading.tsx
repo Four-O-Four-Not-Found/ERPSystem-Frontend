@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faHammer } from "@fortawesome/free-solid-svg-icons";
 
 interface Spark {
 	id: string | number;
@@ -147,13 +149,18 @@ export function HammerNailLoading({ isComplete, onFinished }: HammerNailLoadingP
 					}}
 					style={{ originX: "75px", originY: "35px" }}
 				>
-					{/* Handle */}
-					<rect x="55" y="32" width="5" height="45" rx="2.5" fill="url(#hammer-handle)" transform="rotate(-90, 55, 32)" />
-					{/* Head Connection */}
-					<rect x="35" y="30" width="4" height="8" rx="1" fill="#1e293b" />
-					{/* Head */}
-					<rect x="30" y="24" width="22" height="14" rx="3" fill="url(#hammer-head)" />
-					<rect x="28" y="26" width="3" height="10" rx="1" fill="#1e293b" />
+					<foreignObject x="25" y="15" width="40" height="40">
+						<div className="flex h-full w-full items-center justify-center -rotate-90">
+							<FontAwesomeIcon 
+								icon={faHammer} 
+								className="h-full w-full text-slate-600 drop-shadow-md"
+								style={{ 
+									filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.3))",
+									color: "var(--primary, #475569)"
+								}}
+							/>
+						</div>
+					</foreignObject>
 				</motion.g>
 
 				{/* Sparks */}

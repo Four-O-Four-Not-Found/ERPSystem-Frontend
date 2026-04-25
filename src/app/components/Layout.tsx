@@ -14,6 +14,7 @@ import MobileBottomNav from "./ui/MobileBottomNav";
 import { PageTabsProvider } from "../context/PageTabsContext";
 
 import { TimeInGate } from "./TimeInGate";
+import { HammerNailLoading } from "./HammerNailLoading";
 
 const LayoutWrapper = motion(S.LayoutWrapper);
 
@@ -59,7 +60,11 @@ const Layout = () => {
 	}, []);
 
 	if (!isInitialized) {
-		return null; // Or show a subtle loading spinner/bar
+		return (
+			<div className="flex h-screen w-screen items-center justify-center bg-background">
+				<HammerNailLoading />
+			</div>
+		);
 	}
 
 	if (!isAuthenticated || !user) {

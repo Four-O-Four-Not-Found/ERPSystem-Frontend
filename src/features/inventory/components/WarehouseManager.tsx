@@ -224,9 +224,9 @@ export default function WarehouseManager({
 						<button
 							onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
 							className={cn(
-								"h-6 w-6 rounded-lg bg-muted text-mutedForeground flex items-center justify-center hover:bg-border transition-colors",
+								"h-8 w-8 rounded-lg bg-muted text-mutedForeground flex items-center justify-center hover:bg-border transition-colors",
 								isSidebarCollapsed &&
-									"absolute -right-3 top-6 z-10 border border-border shadow-sm bg-card",
+									"z-10 border border-border shadow-sm bg-card",
 							)}
 						>
 							{isSidebarCollapsed ? (
@@ -733,7 +733,9 @@ export default function WarehouseManager({
 													accessorKey: "reference_id",
 													cell: ({ row }: any) => (
 														<span className="font-mono text-[10px] font-black text-slate-400">
-															#{row.reference_id || row.transaction_id?.slice(0, 8)}
+															#
+															{row.reference_id ||
+																row.transaction_id?.slice(0, 8)}
 														</span>
 													),
 												},
@@ -764,7 +766,8 @@ export default function WarehouseManager({
 														<span
 															className={cn(
 																"px-2 py-0.5 text-[9px] font-black uppercase tracking-widest rounded border",
-																row.transaction_type === "restock" || row.transaction_type === "return"
+																row.transaction_type === "restock" ||
+																	row.transaction_type === "return"
 																	? "bg-emerald-50 text-emerald-600 border-emerald-100"
 																	: row.transaction_type === "sale"
 																		? "bg-blue-50 text-blue-600 border-blue-100"
@@ -780,7 +783,9 @@ export default function WarehouseManager({
 													accessorKey: "in",
 													cell: ({ row }: any) => (
 														<span className="font-mono font-black text-emerald-500">
-															{row.quantity_change > 0 ? `+${row.quantity_change}` : "-"}
+															{row.quantity_change > 0
+																? `+${row.quantity_change}`
+																: "-"}
 														</span>
 													),
 												},
@@ -789,7 +794,9 @@ export default function WarehouseManager({
 													accessorKey: "out",
 													cell: ({ row }: any) => (
 														<span className="font-mono font-black text-rose-500">
-															{row.quantity_change < 0 ? Math.abs(row.quantity_change) : "-"}
+															{row.quantity_change < 0
+																? Math.abs(row.quantity_change)
+																: "-"}
 														</span>
 													),
 												},

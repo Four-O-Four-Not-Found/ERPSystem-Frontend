@@ -6,6 +6,8 @@ import {
 	useCreateExpenseMutation,
 	useUpdateExpenseStatusMutation,
 	useGetAccountsPayableQuery,
+	useGetExpenseRequestsQuery,
+	ExpenseRequestStatus,
 } from "../api/financeApi";
 import {
 	sanitizeObject,
@@ -31,15 +33,17 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 	const { data: overviewSnapshot, isLoading: overviewLoading } =
 		useGetFinanceOverviewSnapshotQuery(overviewFilter);
 	const { data: transactionsData, isLoading: transactionsLoading } =
-		useGetTransactionsQuery({ 
-			pageNumber: page, 
+		useGetTransactionsQuery({
+			pageNumber: page,
 			pageSize: pageSize,
-			searchQuery: searchTerm 
+			searchQuery: searchTerm,
 		});
 	const { data: expensesData, isLoading: expensesLoading } =
 		useGetExpensesQuery();
 	const { data: accountsPayableData, isLoading: apLoading } =
 		useGetAccountsPayableQuery();
+	const { data: expenseRequestsData, isLoading: erLoading } =
+		useGetExpenseRequestsQuery();
 
 	const [createExpense] = useCreateExpenseMutation();
 	const [updateStatus] = useUpdateExpenseStatusMutation();
@@ -72,34 +76,36 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 
 	const summaryData = [
 		{
-			label: "Total Revenue",
+			label: "Monthly Revenue",
 			value: overviewSnapshot
 				? `PHP ${(overviewSnapshot.summary.total_revenue || 0).toLocaleString()}`
 				: "PHP 0",
 			change: "0%",
 			trend: "up" as const,
 			icon: DollarSign,
-			description: "Aggregated sales volume for the current overview range.",
+			description: "Aggregated sales volume for the current month.",
 		},
 		{
-			label: "Total Expenses",
+			label: "Monthly Expenses",
 			value: overviewSnapshot
 				? `PHP ${(overviewSnapshot.summary.total_expenses || 0).toLocaleString()}`
 				: "PHP 0",
 			change: "0%",
 			trend: "up" as const,
 			icon: CreditCard,
-			description: "Cumulative expense outflow for the current overview range.",
+			description:
+				"Cumulative fiscal commitments (POs + Approved Expenses) for the current month.",
 		},
 		{
-			label: "Net Profit",
+			label: "Monthly Profit",
 			value: overviewSnapshot
 				? `PHP ${(overviewSnapshot.summary.net_profit || 0).toLocaleString()}`
 				: "PHP 0",
 			change: "0%",
 			trend: "up" as const,
 			icon: TrendingUp,
-			description: "Revenue minus expenses for the current overview range.",
+			description:
+				"Revenue minus combined fiscal commitments for the current month.",
 		},
 		{
 			label: "Cash Balance",
@@ -128,6 +134,10 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 		handleUpdateStatus,
 		handleCreateExpense,
 		loading:
-			overviewLoading || transactionsLoading || expensesLoading || apLoading,
+			overviewLoading ||
+			transactionsLoading ||
+			expensesLoading ||
+			apLoading ||
+			erLoading,
 	};
 }

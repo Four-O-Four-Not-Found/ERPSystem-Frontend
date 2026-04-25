@@ -140,25 +140,19 @@ const buildFinanceChartData = (
 			return null;
 		}
 
-		const bucketKey = [
-			date.getFullYear(),
-			String(date.getMonth() + 1).padStart(2, "0"),
-			String(date.getDate()).padStart(2, "0"),
-		].join("-");
+		// Monthly aggregation
+		const bucketKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 		const label = date.toLocaleDateString("en-US", {
 			month: "short",
-			day: "2-digit",
+			year: "numeric",
 		});
+		
 		const current = buckets.get(bucketKey) ?? {
 			month: label,
 			revenue: 0,
 			expenses: 0,
 			profit: 0,
-			sortKey: new Date(
-				date.getFullYear(),
-				date.getMonth(),
-				date.getDate(),
-			).getTime(),
+			sortKey: new Date(date.getFullYear(), date.getMonth(), 1).getTime(),
 		};
 		buckets.set(bucketKey, current);
 		return current;
