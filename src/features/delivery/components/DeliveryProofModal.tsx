@@ -18,6 +18,7 @@ import { toast } from "sonner";
 
 interface DeliveryProofModalProps {
 	deliveryId: string;
+	referenceLabel?: string;
 	status: string;
 	onConfirm: (photo: File, notes: string) => void;
 	onCancel: () => void;
@@ -49,6 +50,7 @@ function isSupportedImageFile(file: File) {
 
 export const DeliveryProofModal: React.FC<DeliveryProofModalProps> = ({
 	deliveryId,
+	referenceLabel,
 	status,
 	onConfirm,
 	onCancel,
@@ -197,7 +199,8 @@ export const DeliveryProofModal: React.FC<DeliveryProofModalProps> = ({
 					<div>
 						<h3 className="text-xl font-bold tracking-tight">Delivery Proof</h3>
 						<p className="text-xs font-medium text-slate-400 capitalize">
-							Status: {status.replace("_", " ")} • Delivery ID: {deliveryId}
+							Status: {status.replace("_", " ")} •{" "}
+							{referenceLabel || `Transaction ID: ${deliveryId}`}
 						</p>
 					</div>
 					<button

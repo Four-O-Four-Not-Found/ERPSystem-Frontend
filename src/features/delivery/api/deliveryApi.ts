@@ -19,6 +19,8 @@ export interface DeliveryTicket {
 	recipient: string;
 	location: string;
 	phone: string;
+	warehouse_id?: string;
+	warehouse_name?: string;
 	delivery_status:
 		| "pending"
 		| "in_transit"
@@ -83,6 +85,19 @@ export const deliveryApi = baseApi.injectEndpoints({
 
 					priority: "normal",
 					driver: String(delivery.driver_id || delivery.driverId || ""),
+					warehouse_id: String(
+						delivery.warehouse_id ||
+							delivery.fulfillment_warehouse_id ||
+							delivery.order?.fulfillment_warehouse_id ||
+							delivery.order?.warehouse_id ||
+							delivery.order?.warehouseId ||
+							"",
+					),
+					warehouse_name:
+						delivery.warehouse_name ||
+						delivery.order?.warehouse_name ||
+						delivery.order?.warehouse?.warehouse_name ||
+						"",
 					created_at: delivery.created_at || delivery.createdAt,
 					latitude: delivery.latitude,
 					longitude: delivery.longitude,
@@ -139,6 +154,19 @@ export const deliveryApi = baseApi.injectEndpoints({
 
 					priority: "normal",
 					driver: String(delivery.driver_id || delivery.driverId || ""),
+					warehouse_id: String(
+						delivery.warehouse_id ||
+							delivery.fulfillment_warehouse_id ||
+							delivery.order?.fulfillment_warehouse_id ||
+							delivery.order?.warehouse_id ||
+							delivery.order?.warehouseId ||
+							"",
+					),
+					warehouse_name:
+						delivery.warehouse_name ||
+						delivery.order?.warehouse_name ||
+						delivery.order?.warehouse?.warehouse_name ||
+						"",
 					created_at: delivery.created_at || delivery.createdAt,
 					latitude: delivery.latitude,
 					longitude: delivery.longitude,

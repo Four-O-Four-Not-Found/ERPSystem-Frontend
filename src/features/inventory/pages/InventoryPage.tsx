@@ -27,10 +27,12 @@ import {
 	useRequestStockVerificationMutation,
 } from "../api/inventoryApi";
 import { useGetStaffQuery } from "../../users/api/staffApi";
+import { useGetAllDeliveriesQuery } from "../../delivery/api/deliveryApi";
 import { toast } from "sonner";
 
 // Decoupled Components
 import InventoryOverview from "../components/InventoryOverview";
+import InventoryManagerOverview from "../components/InventoryManagerOverview";
 import WarehouseManager from "../components/WarehouseManager";
 import ProductManager from "../components/ProductManager";
 import InventoryModals from "../components/InventoryModals";
@@ -180,7 +182,13 @@ export default function GlobalInventoryHub() {
 		pageNumber: 1,
 		pageSize: 1000,
 	});
+	const { data: deliveriesData, isLoading: deliveriesLoading } =
+		useGetAllDeliveriesQuery({
+			pageNumber: 1,
+			pageSize: 1000,
+		});
 	const staffMembers = staffData?.data || [];
+	const deliveryRows = deliveriesData || [];
 
 	// API Mutations
 	const [updatePOStatus] = useUpdatePurchaseOrderStatusMutation();
@@ -343,7 +351,14 @@ export default function GlobalInventoryHub() {
 			id: "overview",
 			label: "Overview",
 			icon: faChartLine,
-			content: (
+			content: isInventoryManager && !isAdmin ? (
+				<InventoryManagerOverview
+					warehouses={warehouses}
+					deliveries={deliveryRows}
+					staffMembers={staffMembers}
+					loading={loading || deliveriesLoading}
+				/>
+			) : (
 				<InventoryOverview
 					inventoryHealth={inventoryHealth}
 					warehouseValuations={warehouseValuations}
@@ -470,7 +485,7 @@ export default function GlobalInventoryHub() {
 				/>
 			),
 		},
-	], [inventoryHealth, warehouseValuations, warehouses, isAdmin, loading, searchParams, isInventoryManager, user, filteredInventoryRows, restockRequests, transactions, restockLoading, inventorySearchQuery, statusFilter, showArchived, historyPage, historyPageSize, historyPagination, healthPage, healthPageSize, healthPagination, restockSort, startDate, endDate, catalogProducts, productPage, productPageSize, productPagination]);
+	], [inventoryHealth, warehouseValuations, warehouses, isAdmin, loading, searchParams, isInventoryManager, deliveriesLoading, deliveryRows, staffMembers, filteredInventoryRows, restockRequests, transactions, restockLoading, inventorySearchQuery, statusFilter, showArchived, historyPage, historyPageSize, historyPagination, healthPage, healthPageSize, healthPagination, restockSort, startDate, endDate, catalogProducts, productPage, productPageSize, productPagination]);
 
 	return (
 		<HubPageLayout tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab}>

@@ -126,6 +126,7 @@ export default function PendingDeliveriesPage() {
 
 	const [activeProof, setActiveProof] = useState<{
 		deliveryId: string;
+		referenceLabel: string;
 		status: DriverDeliveryStatus;
 	} | null>(null);
 
@@ -232,6 +233,7 @@ export default function PendingDeliveriesPage() {
 
 		setActiveProof({
 			deliveryId: internalId,
+			referenceLabel: `Transaction ID: ${internalId} • Order ID: ${orderId}`,
 			status: status,
 		});
 	};
@@ -385,7 +387,7 @@ export default function PendingDeliveriesPage() {
 										<div className="space-y-3">
 											<div className="flex flex-wrap items-center gap-2">
 												<span className="rounded-full bg-black px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white">
-													{delivery.id}
+													Tx #{delivery.id} | Order #{delivery.orderId}
 												</span>
 												<span className="rounded-full bg-black/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-black">
 													{delivery.status}
@@ -823,6 +825,7 @@ export default function PendingDeliveriesPage() {
 			{activeProof && (
 				<DeliveryProofModal
 					deliveryId={activeProof.deliveryId}
+					referenceLabel={activeProof.referenceLabel}
 					status={activeProof.status}
 					isSubmitting={isSubmittingProof}
 					onConfirm={handleProofConfirm}
