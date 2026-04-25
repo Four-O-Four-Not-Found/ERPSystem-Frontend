@@ -72,7 +72,7 @@ export function usePOSPageV3() {
 	);
 	const { taxConfiguration } = useAppSelector((state) => state.finance);
 
-	const [amountReceived, setAmountReceived] = useState("");
+	const [amountGiven, setAmountGiven] = useState("");
 	const [paymentMethod, setPaymentMethod] = useState<"cash" | "card" | null>(
 		null,
 	);
@@ -377,7 +377,7 @@ export function usePOSPageV3() {
 			dispatch(setLastTransaction(result));
 			toast.success("Transaction Complete");
 			dispatch(clearCart());
-			setAmountReceived("");
+			setAmountGiven("");
 			setPaymentMethod(null);
 			return result;
 		} catch (err: any) {
@@ -386,7 +386,10 @@ export function usePOSPageV3() {
 		}
 	};
 
-	const handleVoidReceipt = async (id: string | number, isExchange: boolean = false) => {
+	const handleVoidReceipt = async (
+		id: string | number,
+		isExchange: boolean = false,
+	) => {
 		try {
 			await voidTransaction({ id: String(id), isExchange }).unwrap();
 		} catch (err: any) {
@@ -404,8 +407,8 @@ export function usePOSPageV3() {
 		tax,
 		total,
 		taxPercentage: taxConfiguration?.percentage || 0,
-		amountReceived,
-		setAmountReceived,
+		amountGiven,
+		setAmountGiven,
 		paymentMethod,
 		setPaymentMethod,
 		warehouses: warehousesData || [],

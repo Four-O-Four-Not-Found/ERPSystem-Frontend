@@ -1,4 +1,12 @@
-import { faXmark, faLocationDot, faCalendarDays, faUser, faPhone, faTruck, faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
+import {
+	faXmark,
+	faLocationDot,
+	faCalendarDays,
+	faUser,
+	faPhone,
+	faTruck,
+	faMagnifyingGlass,
+} from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
@@ -259,7 +267,7 @@ export default function DeliveryFormModal({
 									<div className="rounded-[1.25rem] border-2 border-slate-100 bg-slate-50/50 p-4 space-y-3">
 										<div className="flex justify-between items-center">
 											<div className="text-[10px] uppercase font-black tracking-widest text-slate-400">
-												Fee (PHP)
+												Fee (₱)
 											</div>
 											<input
 												required

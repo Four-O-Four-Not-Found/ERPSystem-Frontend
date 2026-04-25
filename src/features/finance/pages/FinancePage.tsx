@@ -82,14 +82,14 @@ export default function FinancePage() {
 		() => [
 			{
 				metric: "Institutional Liquidity",
-				value: `PHP ${liquidityForecast.net_forecast.toLocaleString()}`,
+				value: `₱ ${liquidityForecast.net_forecast.toLocaleString()}`,
 				status: "OPTIMAL",
 				description:
 					"Comprehensive financial health: (Cash Balance minus Pending Liabilities).",
 			},
 			{
 				metric: "Accounts Payable (Total)",
-				value: `PHP ${accountsPayable.reduce((acc: number, currValue: any) => acc + currValue.amount, 0).toLocaleString()}`,
+				value: `₱ ${accountsPayable.reduce((acc: number, currValue: any) => acc + currValue.amount, 0).toLocaleString()}`,
 				status: "LIABILITY",
 				description:
 					"Cumulative fiscal liabilities including open supplier POs and unapproved expense claims.",
@@ -179,7 +179,7 @@ export default function FinancePage() {
 									accessorKey: "amount",
 									cell: ({ row }: any) => (
 										<span className="font-mono font-black text-rose-600">
-											PHP {row.amount.toLocaleString()}
+											₱ {row.amount.toLocaleString()}
 										</span>
 									),
 								},

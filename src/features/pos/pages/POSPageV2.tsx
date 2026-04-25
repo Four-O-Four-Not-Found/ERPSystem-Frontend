@@ -63,8 +63,8 @@ export default function POSTerminalV2() {
 		pendingOrderType,
 		showDeliveryForm,
 		setShowDeliveryForm,
-		amountReceived,
-		setAmountReceived,
+		amountGiven,
+		setAmountGiven,
 		paymentMethod,
 		setPaymentMethod,
 		paymentError,
@@ -684,23 +684,22 @@ export default function POSTerminalV2() {
 					<PaymentModal
 						orderType={pendingOrderType || "instore"}
 						total={subtotal + tax}
-						amountReceived={amountReceived}
+						amountGiven={amountGiven}
 						paymentMethod={paymentMethod}
 						onMethodChange={(method: number) => {
 							setPaymentMethod(method);
 							if (method !== 0) {
-								setAmountReceived((subtotal + tax).toString());
+								setAmountGiven((subtotal + tax).toString());
 							} else {
-								setAmountReceived("");
+								setAmountGiven("");
 							}
 						}}
 						change={Math.max(
 							0,
-							Math.round(Number(amountReceived || "0") * 100) -
-								(subtotal + tax),
+							Number(amountGiven || "0") - (subtotal + tax),
 						)}
 						error={paymentError}
-						onAmountChange={setAmountReceived}
+						onAmountChange={setAmountGiven}
 						onConfirm={async () => {
 							try {
 								const result = await handleFinalizeOrder(

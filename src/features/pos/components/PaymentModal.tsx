@@ -5,7 +5,7 @@ import { useAuth } from "../../../app/auth";
 interface PaymentModalProps {
 	orderType: "instore" | "delivery";
 	total: number;
-	amountReceived: string;
+	amountGiven: string;
 	change: number;
 	paymentMethod: number; // 0: Cash, 1: Card, 2: Online
 	error: string;
@@ -18,7 +18,7 @@ interface PaymentModalProps {
 export default function PaymentModal({
 	orderType,
 	total,
-	amountReceived,
+	amountGiven,
 	change,
 	paymentMethod,
 	error,
@@ -108,7 +108,7 @@ export default function PaymentModal({
 						<>
 							<div className="space-y-3 px-2">
 								<label className="text-xs font-black uppercase tracking-[0.15em] text-slate-400">
-									Amount Received
+									Amount Given
 								</label>
 								<div className="relative">
 									<div className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg font-black text-slate-300 sm:left-5 sm:text-xl">
@@ -117,7 +117,7 @@ export default function PaymentModal({
 									<input
 										type="number"
 										autoFocus
-										value={amountReceived}
+										value={amountGiven}
 										onChange={(e) => onAmountChange(e.target.value)}
 										placeholder="0.00"
 										className="w-full rounded-[1.25rem] border-2 border-slate-100 bg-slate-50 px-9 py-4 text-xl font-black text-slate-900 outline-none transition-all focus:border-blue-400 focus:bg-white focus:ring-8 focus:ring-blue-400/5 placeholder:text-slate-200 sm:rounded-[1.5rem] sm:px-10 sm:py-5 sm:text-2xl"
@@ -140,10 +140,10 @@ export default function PaymentModal({
 						<div className="rounded-[1.5rem] border border-slate-100 bg-slate-50/30 p-6 space-y-4">
 							<div className="flex justify-between items-center">
 								<span className="text-xs font-black uppercase tracking-widest text-slate-400">
-									Tendered
+									Amount Given
 								</span>
 								<span className="text-lg font-black text-slate-900">
-									PHP 0.00
+									₱ {total.toFixed(2)}
 								</span>
 							</div>
 							<div className="flex justify-between items-center pt-4 border-t border-slate-100">
@@ -151,7 +151,7 @@ export default function PaymentModal({
 									Change to Return
 								</span>
 								<span className="text-lg font-black text-slate-400 italic">
-									PHP NaN
+									₱ 0.00
 								</span>
 							</div>
 						</div>
@@ -173,7 +173,7 @@ export default function PaymentModal({
 						<button
 							disabled={
 								paymentMethod === 0 &&
-								(!amountReceived || Number(amountReceived) < total)
+								(!amountGiven || Number(amountGiven) < total)
 							}
 							onClick={onConfirm}
 							className="flex-[1.5] flex items-center justify-center gap-2 rounded-[1.25rem] bg-blue-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-200 transition-all hover:bg-blue-700 hover:shadow-blue-300 disabled:bg-slate-200 disabled:shadow-none disabled:cursor-not-allowed sm:rounded-[1.5rem] sm:py-4"

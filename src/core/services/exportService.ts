@@ -45,7 +45,7 @@ export const exportService = {
 				"Warehouse",
 				"Stock Level",
 				"Status",
-				"Valuation (PHP)",
+				"Valuation (₱)",
 			],
 			rows: data.map((item) => [
 				item.product_id,
@@ -131,9 +131,9 @@ export const exportService = {
 	exportReceivablesToPDF: (data: any[], exporter?: any, signer?: any) => {
 		exportToPDF({
 			title: "Accounts Receivable Ledger",
-			subtitle: `Total Outstanding: PHP ${data.reduce((acc, curr) => acc + curr.amount, 0).toLocaleString()}`,
+			subtitle: `Total Outstanding: ₱ ${data.reduce((acc, curr) => acc + curr.amount, 0).toLocaleString()}`,
 			filename: `Receivables_Report_${new Date().toISOString().split("T")[0]}`,
-			columns: ["Counterparty", "Due Date", "Principal Owed (PHP)", "Status"],
+			columns: ["Counterparty", "Due Date", "Principal Owed (₱)", "Status"],
 			rows: data.map((item) => [
 				item.customer,
 				item.due_date,
@@ -148,9 +148,9 @@ export const exportService = {
 	exportPayablesToPDF: (data: any[], exporter?: any, signer?: any) => {
 		exportToPDF({
 			title: "Accounts Payable Ledger",
-			subtitle: `Total Liabilities: PHP ${data.reduce((acc, curr) => acc + curr.amount, 0).toLocaleString()}`,
+			subtitle: `Total Liabilities: ₱ ${data.reduce((acc, curr) => acc + curr.amount, 0).toLocaleString()}`,
 			filename: `Payables_Report_${new Date().toISOString().split("T")[0]}`,
-			columns: ["Source", "Due Date", "Amount (PHP)", "Description", "Status"],
+			columns: ["Source", "Due Date", "Amount (₱)", "Description", "Status"],
 			rows: data.map((item) => [
 				item.source,
 				item.due_date,
@@ -208,7 +208,7 @@ export const exportService = {
 				"Order ID",
 				"Timestamp",
 				"Type",
-				"Amount (PHP)",
+				"Amount (₱)",
 				"Status",
 				"Cashier",
 			],
@@ -240,7 +240,7 @@ export const exportService = {
 				"Supplier",
 				"Status",
 				"Actual Qty",
-				"Total (PHP)",
+				"Total (₱)",
 			],
 			rows: data.map((po: any) => [
 				po.po_id,
@@ -343,7 +343,7 @@ export const exportService = {
 		);
 		const finalY = (doc as any).lastAutoTable?.finalY ?? 120;
 		doc.setFont("helvetica", "bold");
-		doc.text(`TOTAL COST: PHP ${totalCost.toLocaleString()}`, 14, finalY + 12);
+		doc.text(`TOTAL COST: ₱ ${totalCost.toLocaleString()}`, 14, finalY + 12);
 
 		// Signatures logic integration
 		const sigY = finalY + 30;
@@ -385,8 +385,8 @@ export const exportService = {
 								<tr>
 									<td>${item.product?.product_name || `Product #${item.product_id}`}</td>
 									<td>${item.quantity || 0}</td>
-									<td>PHP ${Number(item.unit_cost || 0).toLocaleString()}</td>
-									<td>PHP ${Number(item.total_cost || 0).toLocaleString()}</td>
+									<td>₱ ${Number(item.unit_cost || 0).toLocaleString()}</td>
+									<td>₱ ${Number(item.total_cost || 0).toLocaleString()}</td>
 								</tr>
 							`,
 						)
@@ -489,7 +489,7 @@ export const exportService = {
 							${rowsHtml}
 						</tbody>
 					</table>
-					<div class="total">Total Cost: PHP ${totalCost.toLocaleString()}</div>
+					<div class="total">Total Cost: ₱ ${totalCost.toLocaleString()}</div>
 					<script>
 						window.onload = function () {
 							window.print();
@@ -521,7 +521,7 @@ export const exportService = {
 
 		await exportToPDF({
 			title: `Financial Ledger - ${period.toUpperCase()}`,
-			subtitle: `Total Count: ${totals.count} | Value: PHP ${(totals.total || 0).toLocaleString()}`,
+			subtitle: `Total Count: ${totals.count} | Value: ₱ ${(totals.total || 0).toLocaleString()}`,
 			filename: `transaction-report-${period}-${Date.now()}`,
 			columns: [
 				"ID",

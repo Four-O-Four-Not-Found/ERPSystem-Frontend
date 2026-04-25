@@ -83,7 +83,7 @@ export const OrderTicketV3: React.FC<OrderTicketV3Props> = ({
 									</td>
 									<td className="py-4 text-right">
 										<div className="text-xs font-bold text-slate-950">
-											PHP {(item.price * item.quantity).toFixed(2)}
+											₱ {(item.price * item.quantity).toFixed(2)}
 										</div>
 										<button
 											onClick={() => onRemoveItem(item.inventory_id)}
@@ -102,16 +102,16 @@ export const OrderTicketV3: React.FC<OrderTicketV3Props> = ({
 			<S.TicketFooter>
 				<S.TotalRow>
 					<span className="text-slate-500">Subtotal</span>
-					<span>PHP {subtotal.toFixed(2)}</span>
+					<span>₱ {subtotal.toFixed(2)}</span>
 				</S.TotalRow>
 				<S.TotalRow>
 					<span className="text-slate-500">Sales Tax</span>
-					<span>PHP {tax.toFixed(2)}</span>
+					<span>₱ {tax.toFixed(2)}</span>
 				</S.TotalRow>
 				<div className="my-4 border-t border-dashed border-slate-300" />
 				<S.TotalRow bold primary>
 					<span>Grand Total</span>
-					<span>PHP {total.toFixed(2)}</span>
+					<span>₱ {total.toFixed(2)}</span>
 				</S.TotalRow>
 			</S.TicketFooter>
 		</S.LeftPanel>

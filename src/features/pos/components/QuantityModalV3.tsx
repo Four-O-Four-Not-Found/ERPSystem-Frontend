@@ -143,7 +143,7 @@ export const QuantityModalV3: React.FC<QuantityModalV3Props> = ({
 					</div>
 
 					<p className="mt-8 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
-						Price Per Unit: PHP {product.price.toFixed(2)}
+						Price Per Unit: ₱ {product.price.toFixed(2)}
 					</p>
 
 					<div className="mt-6 w-full max-w-[240px] text-center">

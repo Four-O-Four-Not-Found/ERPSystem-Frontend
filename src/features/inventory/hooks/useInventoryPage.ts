@@ -32,6 +32,7 @@ import { exportService } from "../../../core/services/exportService";
 import {
 	sanitizeString,
 	sanitizeObject,
+	normalizeCategory,
 } from "../../../core/utils/sanitization";
 import { useExportWithSigner } from "../../../core/hooks/useExportWithSigner";
 
@@ -410,6 +411,11 @@ export function useInventoryPage() {
 		});
 	}, [inventoryRows, statusFilter, inventorySearchQuery]);
 
+	const existingCategories = useMemo(() => {
+		const cats = products.map((p) => p.category).filter(Boolean);
+		return Array.from(new Set(cats));
+	}, [products]);
+
 	const handleSaveProduct = async () => {
 		// 1. Sanitize the form data
 		const sanitizedForm = sanitizeObject(productForm);
@@ -439,7 +445,7 @@ export function useInventoryPage() {
 
 		const productPayload = {
 			product_name: sanitizedForm.product_name,
-			category: sanitizedForm.category,
+			category: normalizeCategory(sanitizedForm.category),
 			price: priceValue,
 			cost_price: costPriceValue,
 			description: sanitizedForm.description || "",
@@ -771,6 +777,7 @@ export function useInventoryPage() {
 		isSignerModalOpen,
 		setIsSignerModalOpen,
 		confirmSigner,
+		existingCategories,
 		error: null,
 	};
 }

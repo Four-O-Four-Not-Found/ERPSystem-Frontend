@@ -66,10 +66,10 @@ export default function ExpensesPage({
 
 	// -- DATA --
 	const { expenses: expenseTransactions, loading: financeLoading } =
-		useFinancePage({ 
-			page: ledgerPage, 
+		useFinancePage({
+			page: ledgerPage,
 			pageSize: ledgerSize,
-			searchTerm: searchQuery 
+			searchTerm: searchQuery,
 		});
 
 	const { purchaseOrders } = useSuppliersPage();
@@ -102,7 +102,11 @@ export default function ExpensesPage({
 				<Tabs.List className="px-4 border-b border-border flex flex-wrap gap-x-6 gap-y-1 bg-glassBackground backdrop-blur-md">
 					{[
 						{ id: "ledger", label: "Operating Ledger", icon: faChartLine },
-						{ id: "vouchers", label: "Voucher History", icon: faClockRotateLeft },
+						{
+							id: "vouchers",
+							label: "Voucher History",
+							icon: faClockRotateLeft,
+						},
 					].map((tab) => (
 						<Tabs.Trigger
 							key={tab.id}
@@ -167,7 +171,10 @@ export default function ExpensesPage({
 									title="Reset Filters"
 									className="h-12 w-12 border border-slate-200"
 								>
-									<FontAwesomeIcon icon={faRotateLeft} style={{ fontSize: "18px" }} />
+									<FontAwesomeIcon
+										icon={faRotateLeft}
+										style={{ fontSize: "18px" }}
+									/>
 								</B.IconButton>
 							</div>
 						}
@@ -228,7 +235,10 @@ export default function ExpensesPage({
 					<>
 						<div className="flex flex-col items-center text-center p-8 bg-background/20 rounded-2xl border border-border">
 							<GlassPanel className="h-24 w-24 rounded-3xl flex items-center justify-center text-rose-500 mb-6">
-								<FontAwesomeIcon icon={faReceipt} style={{ fontSize: "40px" }} />
+								<FontAwesomeIcon
+									icon={faReceipt}
+									style={{ fontSize: "40px" }}
+								/>
 							</GlassPanel>
 							<h3 className="text-xl font-black text-foreground uppercase tracking-tight leading-tight">
 								{selectedExpense.description}
@@ -307,7 +317,7 @@ export default function ExpensesPage({
 					</div>
 					<div className="space-y-3">
 						<label className="text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground">
-							Declared Value (PHP)
+							Declared Value (₱)
 						</label>
 						<Input
 							type="text"
@@ -322,7 +332,11 @@ export default function ExpensesPage({
 						/>
 					</div>
 					<GlassPanel className="p-5 border-amber-500/20 bg-amber-500/5 text-amber-500 text-xs font-bold flex gap-3">
-						<FontAwesomeIcon icon={faWallet} style={{ fontSize: "16px" }} className="shrink-0" />
+						<FontAwesomeIcon
+							icon={faWallet}
+							style={{ fontSize: "16px" }}
+							className="shrink-0"
+						/>
 						<span className="uppercase tracking-wider leading-relaxed">
 							Expense will be initially pending until authorized by
 							administrative personnel.

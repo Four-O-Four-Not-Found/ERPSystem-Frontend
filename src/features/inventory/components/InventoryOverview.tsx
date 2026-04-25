@@ -134,7 +134,7 @@ export default function InventoryOverview({
 										<StandardDetailRow>
 											<span className="label">Total Valuation</span>
 											<span className="value">
-												PHP {valuation?.monetary_value?.toLocaleString() ?? "0"}
+												₱ {valuation?.monetary_value?.toLocaleString() ?? "0"}
 											</span>
 										</StandardDetailRow>
 										<StandardDetailRow>

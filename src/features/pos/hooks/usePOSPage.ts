@@ -58,7 +58,7 @@ export function usePOSPage() {
 		"instore" | "delivery" | null
 	>(null);
 	const [showDeliveryForm, setShowDeliveryForm] = useState(false);
-	const [amountReceived, setAmountReceived] = useState("");
+	const [amountGiven, setAmountGiven] = useState("");
 	const [paymentError, setPaymentError] = useState("");
 	const [showHistoryModal, setShowHistoryModal] = useState(false);
 	const [selectedWarehouseId, setSelectedWarehouseId] = useState<string | null>(
@@ -294,13 +294,13 @@ export function usePOSPage() {
 				total_amount: subtotal + tax + (deliveryData?.delivery_fee || 0),
 				amount_given:
 					paymentMethod === 0
-						? Number(amountReceived || "0")
+						? Number(amountGiven || "0")
 						: subtotal + tax + (deliveryData?.delivery_fee || 0),
 				change_amount:
 					paymentMethod === 0
 						? Math.max(
 								0,
-								Number(amountReceived || "0") -
+								Number(amountGiven || "0") -
 									(subtotal + tax + (deliveryData?.delivery_fee || 0)),
 							)
 						: 0,
@@ -365,7 +365,7 @@ export function usePOSPage() {
 			toast.success("Order completed successfully");
 			setShowPaymentModal(false);
 			dispatch(clearCart());
-			setAmountReceived("");
+			setAmountGiven("");
 			setPaymentMethod(0);
 			setPendingOrderType(null);
 			return result;
@@ -393,8 +393,8 @@ export function usePOSPage() {
 		pendingOrderType,
 		showDeliveryForm,
 		setShowDeliveryForm,
-		amountReceived,
-		setAmountReceived,
+		amountGiven,
+		setAmountGiven,
 		paymentMethod,
 		setPaymentMethod,
 		paymentError,

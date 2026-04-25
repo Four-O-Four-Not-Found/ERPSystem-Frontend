@@ -111,6 +111,7 @@ export default function GlobalInventoryHub() {
 		isSignerModalOpen,
 		setIsSignerModalOpen,
 		confirmSigner,
+		existingCategories,
 	} = useInventoryPage();
 
 	// Local UI State
@@ -634,6 +635,7 @@ export default function GlobalInventoryHub() {
 				setInventoryForm={setInventoryForm}
 				handleSaveInventory={handleSaveInventory}
 				isAdmin={isAdmin}
+				existingCategories={existingCategories}
 			/>
 
 			<ExportSignerModal

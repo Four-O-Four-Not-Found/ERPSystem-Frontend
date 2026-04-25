@@ -169,7 +169,7 @@ export default function ExpenseRequestsPage() {
 						accessorKey: "amount",
 						cell: ({ row }: any) => (
 							<span className="text-[11px] font-black text-primary tracking-tighter">
-								PHP {row.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+								₱ {row.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
 							</span>
 						),
 					},
@@ -315,7 +315,7 @@ export default function ExpenseRequestsPage() {
 					</div>
 					<div className="space-y-2">
 						<label className="text-[10px] font-black uppercase tracking-widest text-mutedForeground">
-							Amount (PHP)
+							Amount (₱)
 						</label>
 						<B.Input
 							type="number"
@@ -363,7 +363,7 @@ export default function ExpenseRequestsPage() {
 								{getStatusBadge(selectedRequest.status)}
 							</div>
 							<div className="text-3xl font-black text-primary mb-2">
-								PHP {selectedRequest.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+								₱ {selectedRequest.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
 							</div>
 							<p className="text-sm font-medium text-mutedForeground leading-relaxed">
 								{selectedRequest.description || "No description provided."}

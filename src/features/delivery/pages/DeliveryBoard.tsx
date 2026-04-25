@@ -114,7 +114,7 @@ export default function DeliveryBoard() {
 	}, [poRaw]);
 
 	const salesItems: DeliveryItem[] = useMemo(() => {
-		return deliveries.map((d) => ({
+		return deliveries.map((d: any) => ({
 			id: d.order_id,
 			orderId: d.order_id,
 			customer: d.recipient,
@@ -137,7 +137,9 @@ export default function DeliveryBoard() {
 	}, [deliveries]);
 
 	const poItems: DeliveryItem[] = useMemo(() => {
-		const getProcurementStatus = (purchaseOrder: any): DeliveryItem["status"] => {
+		const getProcurementStatus = (
+			purchaseOrder: any,
+		): DeliveryItem["status"] => {
 			const statusCode = Number(purchaseOrder.status_int);
 			if (!Number.isNaN(statusCode)) {
 				switch (statusCode) {
@@ -172,7 +174,7 @@ export default function DeliveryBoard() {
 			return "pending";
 		};
 
-		return purchaseOrders.map((p) => ({
+		return purchaseOrders.map((p: any) => ({
 			id: p.po_id || "NEW",
 			customer: p.supplier?.supplier_name || "Unknown Supplier",
 			address:
@@ -181,7 +183,7 @@ export default function DeliveryBoard() {
 				"Warehouse Node",
 			status: getProcurementStatus(p),
 			priority: "normal",
-			weight: `${p.total_amount.toLocaleString()} PHP`,
+			weight: `${p.total_amount.toLocaleString()} ₱`,
 		}));
 	}, [purchaseOrders]);
 
@@ -266,7 +268,11 @@ export default function DeliveryBoard() {
 										className="px-4 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 data-[state=active]:bg-white data-[state=active]:shadow-sm dark:text-[#a6b4c8] dark:data-[state=active]:bg-[rgba(120,167,255,0.16)] dark:data-[state=active]:text-[#e8eef8] dark:data-[state=active]:shadow-none"
 									>
 										<div className="flex items-center gap-2">
-											<FontAwesomeIcon icon={col.icon} className={col.color} style={{ fontSize: "12px" }} />
+											<FontAwesomeIcon
+												icon={col.icon}
+												className={col.color}
+												style={{ fontSize: "12px" }}
+											/>
 											{col.label}
 										</div>
 									</TabsTrigger>
@@ -331,7 +337,7 @@ export default function DeliveryBoard() {
 																	? "bg-amber-50 text-amber-600 border-amber-200"
 																	: row.status === "cancelled"
 																		? "bg-rose-50 text-rose-600 border-rose-200"
-																: "bg-slate-100 text-slate-400 border-slate-200",
+																		: "bg-slate-100 text-slate-400 border-slate-200",
 													)}
 												>
 													{row.status}
@@ -353,7 +359,7 @@ export default function DeliveryBoard() {
 					title={selectedItem?.id || "Shipment Detail"}
 					description="Delivery Logistics Context"
 					footer={
-							<div className="flex gap-2 w-full">
+						<div className="flex gap-2 w-full">
 							<div className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-black uppercase text-slate-500 dark:border-[rgba(120,167,255,0.18)] dark:bg-[rgba(18,30,48,0.94)] dark:text-[#b6c6dc]">
 								Driver assignment not available in current API
 							</div>
@@ -368,7 +374,7 @@ export default function DeliveryBoard() {
 				>
 					{selectedItem && (
 						<div className="space-y-4">
-								<div className="flex items-center gap-3 rounded-lg border border-slate-100 bg-white p-4 dark:border-[rgba(120,167,255,0.18)] dark:bg-[rgba(18,30,48,0.94)]">
+							<div className="flex items-center gap-3 rounded-lg border border-slate-100 bg-white p-4 dark:border-[rgba(120,167,255,0.18)] dark:bg-[rgba(18,30,48,0.94)]">
 								<div>
 									<h3 className="text-xs font-black text-slate-900 uppercase tracking-tight truncate max-w-[200px]">
 										{selectedItem.customer}
@@ -397,7 +403,10 @@ export default function DeliveryBoard() {
 									rel="noopener noreferrer"
 									className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-blue-600 text-white rounded-lg text-[10px] font-black uppercase tracking-widest shadow-lg shadow-blue-500/20 hover:bg-blue-700 transition-all"
 								>
-									<FontAwesomeIcon icon={faLocationArrow} style={{ fontSize: "14px" }} />
+									<FontAwesomeIcon
+										icon={faLocationArrow}
+										style={{ fontSize: "14px" }}
+									/>
 									Get Directions
 								</a>
 							</div>
@@ -408,7 +417,11 @@ export default function DeliveryBoard() {
 										Distance
 									</span>
 									<div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-xs">
-										<FontAwesomeIcon icon={faLocationDot} className="text-blue-500" style={{ fontSize: "14px" }} />
+										<FontAwesomeIcon
+											icon={faLocationDot}
+											className="text-blue-500"
+											style={{ fontSize: "14px" }}
+										/>
 										{selectedItem.distance_km
 											? `${selectedItem.distance_km} km`
 											: "N/A"}
@@ -419,10 +432,14 @@ export default function DeliveryBoard() {
 										Gas Market Price
 									</span>
 									<div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-xs">
-										<FontAwesomeIcon icon={faCircleCheck} className="text-emerald-500" style={{ fontSize: "14px" }} />
+										<FontAwesomeIcon
+											icon={faCircleCheck}
+											className="text-emerald-500"
+											style={{ fontSize: "14px" }}
+										/>
 										{selectedItem.gas_price
-											? `${selectedItem.gas_price.toLocaleString()} PHP/L`
-											: "62.40 PHP/L"}
+											? `${selectedItem.gas_price.toLocaleString()} ₱/L`
+											: "62.40 ₱/L"}
 									</div>
 								</div>
 								<div className="rounded-lg border border-slate-100 bg-white p-3 dark:border-[rgba(120,167,255,0.18)] dark:bg-[rgba(18,30,48,0.94)]">
@@ -430,7 +447,11 @@ export default function DeliveryBoard() {
 										Assigned Agent
 									</span>
 									<div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-xs">
-										<FontAwesomeIcon icon={faPhone} className="text-blue-500" style={{ fontSize: "14px" }} />
+										<FontAwesomeIcon
+											icon={faPhone}
+											className="text-blue-500"
+											style={{ fontSize: "14px" }}
+										/>
 										{selectedItem.driver || "Unassigned"}
 									</div>
 								</div>
@@ -439,7 +460,11 @@ export default function DeliveryBoard() {
 										Contact Detail
 									</span>
 									<div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-xs">
-										<FontAwesomeIcon icon={faPhone} className="text-blue-500" style={{ fontSize: "14px" }} />
+										<FontAwesomeIcon
+											icon={faPhone}
+											className="text-blue-500"
+											style={{ fontSize: "14px" }}
+										/>
 										{selectedItem.phone || "N/A"}
 									</div>
 								</div>
@@ -448,7 +473,11 @@ export default function DeliveryBoard() {
 										Preferred Window
 									</span>
 									<div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-xs">
-										<FontAwesomeIcon icon={faClock} className="text-blue-500" style={{ fontSize: "14px" }} />
+										<FontAwesomeIcon
+											icon={faClock}
+											className="text-blue-500"
+											style={{ fontSize: "14px" }}
+										/>
 										{selectedItem.preferred_window || "14:00 - 16:00"}
 									</div>
 								</div>

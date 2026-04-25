@@ -99,7 +99,7 @@ export const ProductCatalogV3: React.FC<ProductCatalogV3Props> = ({
 									{product.category}
 								</div>
 								<S.TileName>{product.product_name}</S.TileName>
-								<S.TilePrice>PHP {product.price.toFixed(2)}</S.TilePrice>
+								<S.TilePrice>₱ {product.price.toFixed(2)}</S.TilePrice>
 								<div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-[9px] font-bold uppercase tracking-[0.16em]">
 									<span className="rounded-full bg-slate-100 px-2 py-1 text-slate-600">
 										{stock} {product.unit_of_measure}

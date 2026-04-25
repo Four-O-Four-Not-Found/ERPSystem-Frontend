@@ -19,3 +19,12 @@ export const sanitizeObject = <T extends Record<string, any>>(obj: T): T => {
   }
   return newObj;
 };
+export const normalizeCategory = (value: string): string => {
+  if (!value) return "";
+  return value
+    .toLowerCase()
+    .trim()
+    .split(/\s+/)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+};

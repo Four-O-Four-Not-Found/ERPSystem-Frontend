@@ -167,8 +167,8 @@ const Dashboard = () => {
 			{
 				metric: "Revenue today",
 				value: stats
-					? `PHP ${(stats.revenue_today || 0).toLocaleString()}`
-					: "PHP 0",
+					? `₱ ${(stats.revenue_today || 0).toLocaleString()}`
+					: "₱ 0",
 				change: stats?.revenue_change,
 				icon: faDollarSign,
 				description:
@@ -178,8 +178,8 @@ const Dashboard = () => {
 			{
 				metric: "Net Profit",
 				value: stats
-					? `PHP ${(stats.net_profit || 0).toLocaleString()}`
-					: "PHP 0",
+					? `₱ ${(stats.net_profit || 0).toLocaleString()}`
+					: "₱ 0",
 				change: stats ? `${stats.profit_loss_percentage.toFixed(1)}%` : "0%",
 				icon: faWallet,
 				description:
@@ -188,8 +188,8 @@ const Dashboard = () => {
 			{
 				metric: "Cash on Hand",
 				value: stats
-					? `PHP ${(stats.cash_balance || 0).toLocaleString()}`
-					: "PHP 0",
+					? `₱ ${(stats.cash_balance || 0).toLocaleString()}`
+					: "₱ 0",
 				icon: faReceipt,
 				description:
 					"Total aggregated cash availability across all institutional accounts.",
@@ -197,8 +197,8 @@ const Dashboard = () => {
 			{
 				metric: "Aggregate Revenue",
 				value: stats
-					? `PHP ${(stats.total_revenue || 0).toLocaleString()}`
-					: "PHP 0",
+					? `₱ ${(stats.total_revenue || 0).toLocaleString()}`
+					: "₱ 0",
 				icon: faTableCellsLarge,
 				description:
 					"Cumulative gross revenue recorded across the entire system history.",
@@ -207,8 +207,8 @@ const Dashboard = () => {
 			{
 				metric: "Accounts Payable",
 				value: stats
-					? `PHP ${(stats.accounts_payable || 0).toLocaleString()}`
-					: "PHP 0",
+					? `₱ ${(stats.accounts_payable || 0).toLocaleString()}`
+					: "₱ 0",
 				icon: faClockRotateLeft,
 				description: "Outstanding obligations and pending supplier invoices.",
 			},
@@ -274,8 +274,8 @@ const Dashboard = () => {
 			{
 				metric: "Walk-in Revenue",
 				value: stats
-					? `PHP ${(stats.walk_in_revenue_today || 0).toLocaleString()}`
-					: "PHP 0",
+					? `₱ ${(stats.walk_in_revenue_today || 0).toLocaleString()}`
+					: "₱ 0",
 				icon: faUser,
 				description:
 					"Total revenue generated from walk-in retail transactions today.",
@@ -283,8 +283,8 @@ const Dashboard = () => {
 			{
 				metric: "Delivery Revenue",
 				value: stats
-					? `PHP ${(stats.delivery_revenue_today || 0).toLocaleString()}`
-					: "PHP 0",
+					? `₱ ${(stats.delivery_revenue_today || 0).toLocaleString()}`
+					: "₱ 0",
 				icon: faTruck,
 				description:
 					"Total revenue generated from delivery-based orders today.",
@@ -299,8 +299,8 @@ const Dashboard = () => {
 		{
 			label: "Revenue today",
 			value: stats
-				? `PHP ${(stats.revenue_today || 0).toLocaleString()}`
-				: "PHP 0",
+				? `₱ ${(stats.revenue_today || 0).toLocaleString()}`
+				: "₱ 0",
 			icon: faArrowTrendUp,
 		},
 		{
@@ -394,7 +394,7 @@ const Dashboard = () => {
 													Cash snapshot
 												</div>
 												<div className="mt-1 text-sm font-bold text-slate-950">
-													PHP {(stats?.cash_balance || 0).toLocaleString()}{" "}
+													₱ {(stats?.cash_balance || 0).toLocaleString()}{" "}
 													available against current expense load.
 												</div>
 											</div>
@@ -422,7 +422,7 @@ const Dashboard = () => {
 														</div>
 														<div className="text-right">
 															<div className="text-sm font-black text-[#0f2747] dark:text-white">
-																PHP {transaction.amount.toLocaleString()}
+																₱ {transaction.amount.toLocaleString()}
 															</div>
 															<div className="mt-1 text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">
 																{transaction.status}
@@ -527,7 +527,7 @@ const Dashboard = () => {
 															</div>
 															<div className="sm:text-right">
 																<div className="text-sm font-black text-[#0f2747] dark:text-white">
-																	PHP {transaction.amount.toLocaleString()}
+																	₱ {transaction.amount.toLocaleString()}
 																</div>
 																<div className="mt-1 text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">
 																	{transaction.status}

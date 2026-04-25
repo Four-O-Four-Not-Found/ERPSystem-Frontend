@@ -1,5 +1,10 @@
 import React, { useState, useMemo } from "react";
-import { faCreditCard, faMoneyBill, faCircleCheck, faWallet } from "@fortawesome/free-solid-svg-icons";
+import {
+	faCreditCard,
+	faMoneyBill,
+	faCircleCheck,
+	faWallet,
+} from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { cn } from "../../../app/components/ui/utils";
 import {
@@ -13,6 +18,8 @@ interface PaymentModalV3Props {
 	isOpen: boolean;
 	onClose: () => void;
 	total: number;
+	amountGiven: string;
+	onAmountGivenChange: (val: string) => void;
 	onFinalize: () => void;
 }
 
@@ -20,21 +27,22 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 	isOpen,
 	onClose,
 	total,
+	amountGiven,
+	onAmountGivenChange,
 	onFinalize,
 }) => {
-	const [tendered, setTendered] = useState("");
 	const [method, setMethod] = useState<"cash" | "card" | "ewallet">("cash");
 
 	const denominations = [20, 50, 100, 200, 500, 1000];
 
 	const change = useMemo(() => {
-		const t = parseFloat(tendered) * 100;
+		const t = parseFloat(amountGiven || "0");
 		return Math.max(0, t - total);
-	}, [tendered, total]);
+	}, [amountGiven, total]);
 
 	const handleDenomination = (val: number) => {
-		const current = parseFloat(tendered || "0");
-		setTendered((current + val).toString());
+		const current = parseFloat(amountGiven || "0");
+		onAmountGivenChange((current + val).toString());
 	};
 
 	return (
@@ -56,15 +64,32 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 										onClick={() => setMethod(m)}
 										className={cn(
 											"flex-1 flex flex-col items-center gap-1 py-3 rounded-lg transition-all",
-											method === m 
-												? "bg-white text-slate-950 shadow-sm" 
-												: "text-slate-400 hover:text-slate-600"
+											method === m
+												? "bg-white text-slate-950 shadow-sm"
+												: "text-slate-400 hover:text-slate-600",
 										)}
 									>
-										{m === "cash" && <FontAwesomeIcon icon={faMoneyBill} style={{ fontSize: "20px" }} />}
-										{m === "card" && <FontAwesomeIcon icon={faCreditCard} style={{ fontSize: "20px" }} />}
-										{m === "ewallet" && <FontAwesomeIcon icon={faWallet} style={{ fontSize: "20px" }} />}
-										<span className="text-[10px] font-black uppercase tracking-widest">{m}</span>
+										{m === "cash" && (
+											<FontAwesomeIcon
+												icon={faMoneyBill}
+												style={{ fontSize: "20px" }}
+											/>
+										)}
+										{m === "card" && (
+											<FontAwesomeIcon
+												icon={faCreditCard}
+												style={{ fontSize: "20px" }}
+											/>
+										)}
+										{m === "ewallet" && (
+											<FontAwesomeIcon
+												icon={faWallet}
+												style={{ fontSize: "20px" }}
+											/>
+										)}
+										<span className="text-[10px] font-black uppercase tracking-widest">
+											{m}
+										</span>
 									</button>
 								))}
 							</div>
@@ -81,11 +106,11 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 												onClick={() => handleDenomination(d)}
 												className="rounded-lg border border-slate-200 bg-white px-3 py-3 text-xs font-bold text-slate-950 transition-all hover:border-[#1a4677] hover:bg-[#eef4fb] active:scale-95"
 											>
-												+PHP {d}
+												+₱ {d}
 											</button>
 										))}
 										<button
-											onClick={() => setTendered("")}
+											onClick={() => onAmountGivenChange("")}
 											className="col-span-3 mt-2 rounded-lg border border-slate-950 bg-black py-3 text-[10px] font-black uppercase tracking-widest text-white hover:bg-slate-950"
 										>
 											Reset Input
@@ -96,9 +121,15 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 								<div className="rounded-2xl border border-dashed border-slate-200 p-10 text-center animate-in zoom-in-95 duration-300">
 									<div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 text-blue-600">
 										{method === "card" ? (
-											<FontAwesomeIcon icon={faCreditCard} style={{ fontSize: "32px" }} />
+											<FontAwesomeIcon
+												icon={faCreditCard}
+												style={{ fontSize: "32px" }}
+											/>
 										) : (
-											<FontAwesomeIcon icon={faWallet} style={{ fontSize: "32px" }} />
+											<FontAwesomeIcon
+												icon={faWallet}
+												style={{ fontSize: "32px" }}
+											/>
 										)}
 									</div>
 									<p className="text-sm font-bold text-slate-900 uppercase tracking-tight">
@@ -119,7 +150,7 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 									Amount Due
 								</p>
 								<p className="text-4xl font-black tabular-nums text-slate-950">
-									PHP {total.toFixed(2)}
+									₱ {total.toFixed(2)}
 								</p>
 							</div>
 
@@ -127,16 +158,16 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 								<>
 									<div>
 										<p className="mb-1 text-[10px] font-black uppercase tracking-widest text-slate-500">
-											Tendered
+											Amount Given
 										</p>
 										<div className="relative rounded-xl border border-slate-200 bg-white px-4 py-3">
 											<span className="absolute left-4 top-1/2 -translate-y-1/2 text-3xl font-black text-slate-950">
-												PHP
+												₱
 											</span>
 											<input
 												type="number"
-												value={tendered}
-												onChange={(e) => setTendered(e.target.value)}
+												value={amountGiven}
+												onChange={(e) => onAmountGivenChange(e.target.value)}
 												className="w-full bg-transparent border-none pl-16 text-4xl font-black tabular-nums text-slate-950 focus:ring-0"
 												placeholder="0.00"
 												autoFocus
@@ -149,7 +180,7 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 											Change to Return
 										</p>
 										<p className="text-4xl font-black tabular-nums text-[#0b1b33]">
-											PHP {change.toFixed(2)}
+											₱ {change.toFixed(2)}
 										</p>
 									</div>
 								</>
@@ -157,10 +188,10 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 								<>
 									<div>
 										<p className="mb-1 text-[10px] font-black uppercase tracking-widest text-slate-500">
-											Tendered
+											Amount Given
 										</p>
-										<p className="text-4xl font-black tabular-nums text-slate-950 opacity-20">
-											PHP 0.00
+										<p className="text-4xl font-black tabular-nums text-slate-950">
+											₱ {total.toFixed(2)}
 										</p>
 									</div>
 
@@ -169,7 +200,7 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 											Change to Return
 										</p>
 										<p className="text-4xl font-black tabular-nums text-[#0b1b33] italic opacity-40">
-											PHP NaN
+											₱ 0.00
 										</p>
 									</div>
 								</>

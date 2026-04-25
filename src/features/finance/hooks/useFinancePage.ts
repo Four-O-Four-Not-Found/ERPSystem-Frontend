@@ -78,8 +78,8 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 		{
 			label: "Monthly Revenue",
 			value: overviewSnapshot
-				? `PHP ${(overviewSnapshot.summary.total_revenue || 0).toLocaleString()}`
-				: "PHP 0",
+				? `₱ ${(overviewSnapshot.summary.total_revenue || 0).toLocaleString()}`
+				: "₱ 0",
 			change: "0%",
 			trend: "up" as const,
 			icon: DollarSign,
@@ -88,8 +88,8 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 		{
 			label: "Monthly Expenses",
 			value: overviewSnapshot
-				? `PHP ${(overviewSnapshot.summary.total_expenses || 0).toLocaleString()}`
-				: "PHP 0",
+				? `₱ ${(overviewSnapshot.summary.total_expenses || 0).toLocaleString()}`
+				: "₱ 0",
 			change: "0%",
 			trend: "up" as const,
 			icon: CreditCard,
@@ -99,8 +99,8 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 		{
 			label: "Monthly Profit",
 			value: overviewSnapshot
-				? `PHP ${(overviewSnapshot.summary.net_profit || 0).toLocaleString()}`
-				: "PHP 0",
+				? `₱ ${(overviewSnapshot.summary.net_profit || 0).toLocaleString()}`
+				: "₱ 0",
 			change: "0%",
 			trend: "up" as const,
 			icon: TrendingUp,
@@ -110,8 +110,8 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 		{
 			label: "Cash Balance",
 			value: overviewSnapshot
-				? `PHP ${(overviewSnapshot.summary.cash_balance || 0).toLocaleString()}`
-				: "PHP 0",
+				? `₱ ${(overviewSnapshot.summary.cash_balance || 0).toLocaleString()}`
+				: "₱ 0",
 			change: "0%",
 			trend: "down" as const,
 			icon: Wallet,

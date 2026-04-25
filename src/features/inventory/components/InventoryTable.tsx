@@ -15,13 +15,15 @@ import { cn } from "../../../app/components/ui/utils";
 
 const getStatusColor = (quantity: number, capacity: number) => {
 	if (quantity <= 0) return "danger";
-	if (quantity <= Math.max(5, Math.floor((capacity || 100) * 0.2))) return "warning";
+	if (quantity <= Math.max(5, Math.floor((capacity || 100) * 0.2)))
+		return "warning";
 	return "success";
 };
 
 const getStatusLabel = (quantity: number, capacity: number) => {
 	if (quantity <= 0) return "Out of Stock";
-	if (quantity <= Math.max(5, Math.floor((capacity || 100) * 0.2))) return "Low Stock";
+	if (quantity <= Math.max(5, Math.floor((capacity || 100) * 0.2)))
+		return "Low Stock";
 	return "In Stock";
 };
 
@@ -60,7 +62,11 @@ export default function InventoryTable({
 			cell: ({ row }) => (
 				<div className="flex items-center gap-4 py-1">
 					<div className="flex h-12 w-12 items-center justify-center rounded-[1.5rem] border bg-primary/10 border-primary/20 shadow-sm">
-						<FontAwesomeIcon icon={faBox} style={{ fontSize: "22px" }} className="text-primary" />
+						<FontAwesomeIcon
+							icon={faBox}
+							style={{ fontSize: "22px" }}
+							className="text-primary"
+						/>
 					</div>
 					<div>
 						<div className="flex items-center gap-2">
@@ -112,7 +118,7 @@ export default function InventoryTable({
 						{row.category || "Uncategorized"}
 					</span>
 					<span className="text-[10px] font-bold text-mutedForeground">
-						{row.price ? `PHP ${row.price.toLocaleString()}` : "No price linked"}
+						{row.price ? `₱ ${row.price.toLocaleString()}` : "No price linked"}
 					</span>
 				</div>
 			),
@@ -123,9 +129,7 @@ export default function InventoryTable({
 			sortable: true,
 			cell: ({ row }) => (
 				<div className="flex flex-col gap-1">
-					<Badge
-						variant={getStatusColor(row.quantity, row.capacity) as any}
-					>
+					<Badge variant={getStatusColor(row.quantity, row.capacity) as any}>
 						{getStatusLabel(row.quantity, row.capacity)}
 					</Badge>
 				</div>
@@ -153,7 +157,11 @@ export default function InventoryTable({
 										: "Request restock"
 								}
 							>
-								<FontAwesomeIcon icon={faCirclePlus} className="mr-2" style={{ fontSize: "14px" }} />
+								<FontAwesomeIcon
+									icon={faCirclePlus}
+									className="mr-2"
+									style={{ fontSize: "14px" }}
+								/>
 								Restock
 							</B.Button>
 							<B.Button
@@ -164,7 +172,11 @@ export default function InventoryTable({
 									onOpenEditModal(row);
 								}}
 							>
-								<FontAwesomeIcon icon={faPencil} className="mr-2" style={{ fontSize: "14px" }} />
+								<FontAwesomeIcon
+									icon={faPencil}
+									className="mr-2"
+									style={{ fontSize: "14px" }}
+								/>
 								Edit
 							</B.Button>
 							<B.Button
@@ -175,7 +187,11 @@ export default function InventoryTable({
 									onDeleteProduct(row.product_id);
 								}}
 							>
-								<FontAwesomeIcon icon={faTrashCan} className="mr-2" style={{ fontSize: "14px" }} />
+								<FontAwesomeIcon
+									icon={faTrashCan}
+									className="mr-2"
+									style={{ fontSize: "14px" }}
+								/>
 								Archive
 							</B.Button>
 						</>
@@ -189,7 +205,11 @@ export default function InventoryTable({
 								onRestoreProduct(row.product_id);
 							}}
 						>
-							<FontAwesomeIcon icon={faBagShopping} className="mr-2" style={{ fontSize: "14px" }} />
+							<FontAwesomeIcon
+								icon={faBagShopping}
+								className="mr-2"
+								style={{ fontSize: "14px" }}
+							/>
 							Restore
 						</B.Button>
 					)}

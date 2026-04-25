@@ -50,6 +50,9 @@ export default function POSTerminalV3() {
 		setFilters,
 		showHistoryModal,
 		setShowHistoryModal,
+		amountGiven,
+		setAmountGiven,
+		setPaymentMethod,
 	} = usePOSPageV3();
 
 	const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -141,25 +144,31 @@ export default function POSTerminalV3() {
 
 			if (result) {
 				// Normalize items for printing - Fallback to current cart if result items are empty
-				const itemsToPrint = (result.order_items && result.order_items.length > 0)
-					? result.order_items.map((item: any) => ({
-							product_name: item.product_name || "Unknown Product",
-							quantity: item.quantity,
-							price: item.unit_price,
-						}))
-					: cart.map((item: any) => ({
-							product_name: item.product_name,
-							quantity: item.quantity,
-							price: item.price,
-						}));
+				const itemsToPrint =
+					result.order_items && result.order_items.length > 0
+						? result.order_items.map((item: any) => ({
+								product_name: item.product_name || "Unknown Product",
+								quantity: item.quantity,
+								price: item.unit_price,
+							}))
+						: cart.map((item: any) => ({
+								product_name: item.product_name,
+								quantity: item.quantity,
+								price: item.price,
+							}));
 
 				const printData = {
 					...result,
 					items: itemsToPrint,
 					subtotal: result.subtotal || subtotal,
 					tax_amount: result.tax_amount || tax,
-					total_amount: result.total_amount || (total + (pendingOrderType === "delivery" ? deliveryForm.delivery_fee : 0)),
-					delivery_fee: result.delivery_fee || (pendingOrderType === "delivery" ? deliveryForm.delivery_fee : 0),
+					total_amount:
+						result.total_amount ||
+						total +
+							(pendingOrderType === "delivery" ? deliveryForm.delivery_fee : 0),
+					delivery_fee:
+						result.delivery_fee ||
+						(pendingOrderType === "delivery" ? deliveryForm.delivery_fee : 0),
 					isAutoPrint: true,
 				};
 				executePrint(printData);
@@ -178,6 +187,7 @@ export default function POSTerminalV3() {
 			setShowDeliveryForm(true);
 			return;
 		}
+		setPaymentMethod("cash");
 		setShowPaymentModal(true);
 	};
 
@@ -197,7 +207,8 @@ export default function POSTerminalV3() {
 			product_name:
 				item.product?.product_name ||
 				item.product_name ||
-				products.find((p: any) => p.product_id === item.product_id)?.product_name ||
+				products.find((p: any) => p.product_id === item.product_id)
+					?.product_name ||
 				"Unknown Product",
 		}));
 
@@ -247,12 +258,17 @@ export default function POSTerminalV3() {
 	};
 
 	const executePrint = (data: any) => {
-		const subtotalAmount = data.subtotal ?? data.items.reduce(
-			(sum: number, item: any) => sum + item.price * item.quantity,
-			0,
-		);
-		const taxAmount = data.tax_amount ?? Math.round(subtotalAmount * (taxPercentage / 100));
-		const totalAmount = data.total_amount ?? (subtotalAmount + taxAmount + (data.delivery_fee || 0));
+		const subtotalAmount =
+			data.subtotal ??
+			data.items.reduce(
+				(sum: number, item: any) => sum + item.price * item.quantity,
+				0,
+			);
+		const taxAmount =
+			data.tax_amount ?? Math.round(subtotalAmount * (taxPercentage / 100));
+		const totalAmount =
+			data.total_amount ??
+			subtotalAmount + taxAmount + (data.delivery_fee || 0);
 
 		const printWindow = window.open("", "_blank", "width=400,height=600");
 		if (!printWindow) {
@@ -318,12 +334,12 @@ export default function POSTerminalV3() {
 						</thead>
 						<tbody>${rows}</tbody>
 					</table>
-					<div class="summary">
-						<div><span>Subtotal</span><span>PHP ${(subtotalAmount).toFixed(2)}</span></div>
-						<div><span>Tax (${taxPercentage}%)</span><span>PHP ${(taxAmount).toFixed(2)}</span></div>
-						${data.delivery_fee ? `<div><span>Delivery Fee</span><span>PHP ${(data.delivery_fee).toFixed(2)}</span></div>` : ""}
-						<div class="total"><span>TOTAL</span><span>PHP ${(totalAmount).toFixed(2)}</span></div>
-					</div>
+						<div style="margin-top: 10px; border-top: 1px solid #eee; padding-top: 10px;">
+							<div><span>Subtotal</span><span>₱ ${subtotalAmount.toFixed(2)}</span></div>
+							<div><span>Tax ({taxPercentage}%)</span><span>₱ ${taxAmount.toFixed(2)}</span></div>
+							${data.delivery_fee ? `<div><span>Delivery Fee</span><span>₱ ${data.delivery_fee.toFixed(2)}</span></div>` : ""}
+							<div class="total"><span>TOTAL</span><span>₱ ${totalAmount.toFixed(2)}</span></div>
+						</div>
 					<div class="footer center">
 						<p>Thank you for shopping with us!</p>
 						<p>Please keep this receipt for your records.</p>
@@ -376,9 +392,7 @@ export default function POSTerminalV3() {
 		<DeviceGuard allowed="any">
 			<S.POSLayout>
 				<SystemStatusHeaderV3
-					cashierName={
-						user ? user.username : "Unknown Cashier"
-					}
+					cashierName={user ? user.username : "Unknown Cashier"}
 					terminalId="WS-TERM-01"
 					onLogout={() => logout()}
 					onTimeOut={handleTimeOut}
@@ -410,7 +424,10 @@ export default function POSTerminalV3() {
 							onClick={() => navigate("/pos-history")}
 							className="h-[46px] px-6 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white transition-all border border-blue-100 flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest mb-0.5"
 						>
-							<FontAwesomeIcon icon={faRotateLeft} style={{ fontSize: "16px" }} />
+							<FontAwesomeIcon
+								icon={faRotateLeft}
+								style={{ fontSize: "16px" }}
+							/>
 							<span>History</span>
 						</button>
 					</div>
@@ -463,6 +480,8 @@ export default function POSTerminalV3() {
 							? deliveryForm.delivery_fee || 0
 							: 0)
 					}
+					amountGiven={amountGiven}
+					onAmountGivenChange={setAmountGiven}
 					onFinalize={handlePaymentFinalize}
 				/>
 
@@ -493,7 +512,6 @@ export default function POSTerminalV3() {
 						onClose={() => setShowDeliveryForm(false)}
 					/>
 				)}
-
 			</S.POSLayout>
 		</DeviceGuard>
 	);

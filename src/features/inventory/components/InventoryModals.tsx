@@ -6,6 +6,7 @@ import CSVImporter from "../../../app/components/ui/CSVImporter";
 import { ProductView, Warehouse } from "../../../core/types/inventory";
 import WarehouseLocationSearch from "./WarehouseLocationSearch";
 import WarehouseMap from "./WarehouseMap";
+import { CategoryCombobox } from "./CategoryCombobox";
 
 interface InventoryModalsProps {
 	// Product Modal
@@ -54,6 +55,7 @@ interface InventoryModalsProps {
 	setInventoryForm: (f: any) => void;
 	handleSaveInventory: () => void;
 	isAdmin: boolean;
+	existingCategories: string[];
 }
 
 export default function InventoryModals({
@@ -86,6 +88,7 @@ export default function InventoryModals({
 	setInventoryForm,
 	handleSaveInventory,
 	isAdmin,
+	existingCategories,
 }: InventoryModalsProps) {
 	return (
 		<>
@@ -181,13 +184,13 @@ export default function InventoryModals({
 							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
 								Category
 							</label>
-							<B.Input
-								placeholder="e.g. Raw Materials"
+							<CategoryCombobox
 								value={productForm.category}
-								disabled={!!productForm.product_id && !editingTarget}
-								onChange={(e: any) =>
-									setProductForm({ ...productForm, category: e.target.value })
+								onChange={(val) =>
+									setProductForm({ ...productForm, category: val })
 								}
+								existingCategories={existingCategories}
+								disabled={!!productForm.product_id && !editingTarget}
 							/>
 						</div>
 						<div className="space-y-2">
