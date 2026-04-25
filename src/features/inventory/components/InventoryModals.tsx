@@ -7,6 +7,7 @@ import { ProductView, Warehouse } from "../../../core/types/inventory";
 import WarehouseLocationSearch from "./WarehouseLocationSearch";
 import WarehouseMap from "./WarehouseMap";
 import { CategoryCombobox } from "./CategoryCombobox";
+import { UOMCombobox } from "./UOMCombobox";
 
 interface InventoryModalsProps {
 	// Product Modal
@@ -118,53 +119,6 @@ export default function InventoryModals({
 				}
 			>
 				<div className="space-y-6">
-					{!productForm.product_id && (
-						<div className="space-y-2">
-							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-								Select Existing Resource (Optional)
-							</label>
-							<select
-								className="w-full h-12 px-4 border border-slate-100 rounded-2xl bg-slate-50 text-[11px] font-black uppercase outline-none focus:border-blue-400 transition-colors"
-								value={productForm.product_id || ""}
-								onChange={(e: any) => {
-									const selectedId = e.target.value;
-									if (!selectedId) {
-										setProductForm({
-											...productForm,
-											product_id: "",
-											product_name: "",
-											category: "",
-											price: "",
-											supplier_id: "",
-										});
-										return;
-									}
-									const p = catalogProducts.find(
-										(item) => String(item.product_id) === String(selectedId),
-									);
-									if (p) {
-										setProductForm({
-											...productForm,
-											product_id: String(p.product_id),
-											product_name: p.product_name,
-											category: p.category,
-											price: String(p.price),
-											cost_price: String(p.cost_price || 0),
-											description: p.description || "",
-										});
-									}
-								}}
-							>
-								<option value="">-- Initialize New Resource --</option>
-								{catalogProducts.map((p) => (
-									<option key={p.product_id} value={p.product_id}>
-										{p.product_name} (ID: {p.product_id})
-									</option>
-								))}
-							</select>
-						</div>
-					)}
-
 					<div className="space-y-2">
 						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
 							Product Name
@@ -197,14 +151,13 @@ export default function InventoryModals({
 							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
 								Unit of Measure
 							</label>
-							<B.Input
-								placeholder="e.g. kg, pc, box"
+							<UOMCombobox
 								value={productForm.unit_of_measure}
 								disabled={!!productForm.product_id && !editingTarget}
-								onChange={(e: any) =>
+								onChange={(val) =>
 									setProductForm({
 										...productForm,
-										unit_of_measure: e.target.value,
+										unit_of_measure: val,
 									})
 								}
 							/>

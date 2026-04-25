@@ -1,30 +1,31 @@
-import styled from "@emotion/styled";
 import { MousePointer2 } from "lucide-react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import styled from "@emotion/styled";
 
 const EmptyContainer = styled.div<{ $plain?: boolean }>`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: ${(props) => (props.$plain ? "0" : "3rem")};
-  background-color: ${(props: any) =>
-		props.$plain 
-			? "transparent" 
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	padding: ${(props) => (props.$plain ? "0" : "3rem")};
+	background-color: ${(props: any) =>
+		props.$plain
+			? "transparent"
 			: props.theme.mode === "dark"
 				? "rgba(28, 37, 50, 0.92)"
 				: props.theme.colors.slate[50]};
-  border: ${(props: any) =>
+	border: ${(props: any) =>
 		props.$plain
 			? "none"
 			: props.theme.mode === "dark"
 				? `2px dashed rgba(148, 163, 184, 0.18)`
 				: `2px dashed ${props.theme.colors.slate[200]}`};
-  border-radius: ${(props: any) => props.theme.borderRadius.xl};
-  height: 100%;
-  width: 100%;
-  min-height: ${(props) => (props.$plain ? "none" : "300px")};
-  user-select: none;
+	border-radius: ${(props: any) => props.theme.borderRadius.xl};
+	height: 100%;
+	width: 100%;
+	min-height: ${(props) => (props.$plain ? "none" : "300px")};
+	user-select: none;
 `;
 
 const IconWrapper = styled.div`
@@ -77,10 +78,17 @@ const EmptyState = ({
 	description,
 	plain,
 }: EmptyStateProps) => {
+	const isFontAwesome =
+		typeof Icon === "object" && Icon !== null && "iconName" in Icon;
+
 	return (
 		<EmptyContainer $plain={plain}>
 			<IconWrapper>
-				<Icon size={32} />
+				{isFontAwesome ? (
+					<FontAwesomeIcon icon={Icon} style={{ fontSize: "32px" }} />
+				) : (
+					<Icon size={32} />
+				)}
 			</IconWrapper>
 			<Title>{title}</Title>
 			<Description>{description}</Description>
