@@ -73,6 +73,7 @@ interface WarehouseManagerProps {
 	handleDeliverRestock: (request: any) => void;
 	onSelectProduct: (p: any) => void;
 	onSelectAuditLog: (l: any) => void;
+	onVerifyStock?: (id: string) => void;
 
 	// Date Filters
 	startDate: string;
@@ -141,6 +142,7 @@ export default function WarehouseManager({
 	handleDeliverRestock,
 	onSelectProduct,
 	onSelectAuditLog,
+	onVerifyStock,
 	restockSort,
 	onRestockSort,
 	startDate,
@@ -476,6 +478,7 @@ export default function WarehouseManager({
 												openAddProduct(selectedWarehouseId || undefined)
 											}
 											onSelect={onSelectProduct}
+											onVerifyStock={onVerifyStock}
 											loading={loading}
 											currentPage={healthPage}
 											onPageChange={onHealthPageChange}
@@ -773,7 +776,9 @@ export default function WarehouseManager({
 																	? "bg-emerald-50 text-emerald-600 border-emerald-100"
 																	: row.transaction_type === "sale"
 																		? "bg-blue-50 text-blue-600 border-blue-100"
-																		: "bg-orange-50 text-orange-600 border-orange-100",
+																		: row.transaction_type === "adjustment"
+																			? "bg-amber-50 text-amber-600 border-amber-100"
+																			: "bg-orange-50 text-orange-600 border-orange-100",
 															)}
 														>
 															{row.transaction_type}

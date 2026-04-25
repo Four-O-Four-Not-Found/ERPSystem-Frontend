@@ -14,6 +14,9 @@ import {
 	useArchiveProductMutation,
 	useCreateInventoryMutation,
 	useUpdateInventoryMutation,
+	useRequestStockVerificationMutation,
+	useUpdateWarehouseMutation,
+	useCreateWarehouseMutation,
 } from "../api/inventoryApi";
 import {
 	useGetSuppliersQuery,
@@ -105,6 +108,9 @@ export function useInventoryPage() {
 	const [updateRestockStatus] = useUpdateRestockRequestStatusMutation();
 	const [archiveProduct] = useArchiveProductMutation();
 	const [createInventory] = useCreateInventoryMutation();
+	const [updateWarehouse] = useUpdateWarehouseMutation();
+	const [createWarehouse] = useCreateWarehouseMutation();
+	const [requestVerification] = useRequestStockVerificationMutation();
 	const {
 		isSignerModalOpen,
 		setIsSignerModalOpen,
@@ -563,6 +569,15 @@ export function useInventoryPage() {
 		}
 	};
 
+	const handleVerifyStock = async (id: string) => {
+		try {
+			await requestVerification(id).unwrap();
+			toast.success("Verification request sent to manager");
+		} catch (err: any) {
+			toast.error("Failed to send verification request");
+		}
+	};
+
 	const handleRestoreProduct = async (id: string) => {
 		toast.info("Restore is not available in the current API.");
 	};
@@ -737,6 +752,10 @@ export function useInventoryPage() {
 		handleRestoreProduct,
 		handleApproveProduct,
 		handleRejectProduct,
+		handleVerifyStock,
+		updateWarehouse,
+		createWarehouse,
+		updateRestockStatus,
 		productPage,
 		setProductPage,
 		productPageSize,

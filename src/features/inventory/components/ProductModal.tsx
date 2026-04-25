@@ -50,7 +50,7 @@ export default function ProductModal({
     "Not assigned";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3">
+    <div className="fixed inset-0 z-[2000] flex items-center justify-center p-3">
       <div className="absolute inset-0 bg-black/45" onClick={onClose} />
       <div className="relative w-full max-w-4xl overflow-hidden rounded-lg border border-white/60 bg-white shadow-[0_30px_80px_rgba(15,23,42,0.24)]">
         <div className="grid lg:grid-cols-[0.95fr_1.35fr]">

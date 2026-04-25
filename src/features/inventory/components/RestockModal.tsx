@@ -55,7 +55,7 @@ export default function RestockModal({
 	);
 	const [quantity, setQuantity] = useState<string>("100");
 	const [unitCost, setUnitCost] = useState<string>(
-		product.price.toFixed(2),
+		(product.cost_price || 0).toFixed(2),
 	);
 	const [notes, setNotes] = useState<string>("");
 	const [targetDate, setTargetDate] = useState<string>("");
@@ -81,7 +81,9 @@ export default function RestockModal({
 	}, [selectedSupplierId, suppliers]);
 
 	useEffect(() => {
-		setSelectedSupplierId(product.supplier_id ? String(product.supplier_id) : "");
+		setSelectedSupplierId(
+			product.supplier_id ? String(product.supplier_id) : "",
+		);
 	}, [product.supplier_id]);
 
 	const totalCost = Number(quantity) * Number(unitCost);
@@ -103,12 +105,15 @@ export default function RestockModal({
 	};
 
 	return (
-		<div className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/40 p-2 backdrop-blur-sm animate-in fade-in duration-300 sm:items-center sm:p-3">
+		<div className="fixed inset-0 z-[2000] flex items-end justify-center bg-slate-900/40 p-2 backdrop-blur-sm animate-in fade-in duration-300 sm:items-center sm:p-3">
 			<div className="w-full max-w-4xl animate-in zoom-in-95 duration-300 rounded-t-[1.25rem] bg-white p-4 shadow-2xl shadow-slate-200/50 sm:rounded-[1.25rem] sm:p-5">
 				<div className="mb-4 flex items-center justify-between sm:mb-5">
 					<div className="flex items-center gap-3">
 						<div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-							<FontAwesomeIcon icon={faBagShopping} style={{ fontSize: "18px" }} />
+							<FontAwesomeIcon
+								icon={faBagShopping}
+								style={{ fontSize: "18px" }}
+							/>
 						</div>
 						<div>
 							<h2 className="text-sm font-black leading-none text-slate-900 sm:text-base">
@@ -134,18 +139,16 @@ export default function RestockModal({
 								{product.product_name}
 							</h3>
 							<div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">
-								<span>ID #{product.product_id}</span>
-								<span>Stock {product.stocks} units</span>
+								<span>{product.category}</span>
+								<span>•</span>
+								<span>{product.stocks} units in stock</span>
 							</div>
 						</div>
 						{inventory && (
 							<div className="flex shrink-0 flex-col items-end gap-1">
 								<div className="flex flex-wrap justify-end gap-2 text-[9px] font-black uppercase tracking-[0.14em] text-emerald-700">
 									<span className="rounded-full bg-emerald-100 px-2 py-1">
-										Inv #{inventory.inventory_id}
-									</span>
-									<span className="rounded-full bg-emerald-100 px-2 py-1">
-										WH #{inventory.warehouse_id}
+										{inventory.quantity} / {inventory.capacity} Available
 									</span>
 								</div>
 								{inventory.warehouse?.warehouse_name && (
@@ -169,10 +172,7 @@ export default function RestockModal({
 									<div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-slate-700">
 										<div className="flex flex-wrap items-center gap-2 text-[9px] font-black uppercase tracking-[0.14em]">
 											<span className="rounded-full bg-emerald-100 px-2 py-1">
-												Inv #{inventory.inventory_id}
-											</span>
-											<span className="rounded-full bg-emerald-100 px-2 py-1">
-												WH #{inventory.warehouse_id}
+												Capacity: {inventory.capacity} {product.unit_of_measure}
 											</span>
 										</div>
 										{inventory.warehouse?.warehouse_name && (
@@ -181,7 +181,8 @@ export default function RestockModal({
 											</p>
 										)}
 										<p className="mt-1 text-[10px] font-black uppercase tracking-[0.14em]">
-											{inventory.quantity} available, capacity {inventory.capacity}
+											{inventory.quantity} available, capacity{" "}
+											{inventory.capacity}
 										</p>
 									</div>
 								) : (
@@ -195,7 +196,10 @@ export default function RestockModal({
 								<div className="flex items-center justify-between gap-3">
 									<div className="flex items-center gap-2">
 										<div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10">
-											<FontAwesomeIcon icon={faCalculator} style={{ fontSize: "16px" }} />
+											<FontAwesomeIcon
+												icon={faCalculator}
+												style={{ fontSize: "16px" }}
+											/>
 										</div>
 										<div>
 											<p className="text-[9px] font-bold uppercase tracking-widest text-white/60">
@@ -214,7 +218,10 @@ export default function RestockModal({
 											Flow Type
 										</p>
 										<div className="mt-0.5 flex items-center gap-1 text-[10px] font-black uppercase tracking-widest">
-											<FontAwesomeIcon icon={faCalculator} style={{ fontSize: "12px" }} />
+											<FontAwesomeIcon
+												icon={faCalculator}
+												style={{ fontSize: "12px" }}
+											/>
 											<span>Admin Auto-Approve</span>
 										</div>
 									</div>
@@ -247,20 +254,25 @@ export default function RestockModal({
 										/>
 										<button
 											type="button"
-											onClick={() => setShowSupplierDropdown(!showSupplierDropdown)}
+											onClick={() =>
+												setShowSupplierDropdown(!showSupplierDropdown)
+											}
 											className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
 										>
-											<FontAwesomeIcon icon={faChevronDown} style={{ fontSize: "16px" }} />
+											<FontAwesomeIcon
+												icon={faChevronDown}
+												style={{ fontSize: "16px" }}
+											/>
 										</button>
 									</div>
 
 									{showSupplierDropdown && (
 										<>
-											<div 
-												className="fixed inset-0 z-[65]" 
+											<div
+												className="fixed inset-0 z-[2001]"
 												onClick={() => setShowSupplierDropdown(false)}
 											/>
-											<div className="absolute top-full left-0 right-0 z-[70] mt-1 max-h-[200px] overflow-auto rounded-xl border border-slate-100 bg-white p-1 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200 custom-scrollbar">
+											<div className="absolute top-full left-0 right-0 z-[2002] mt-1 max-h-[200px] overflow-auto rounded-xl border border-slate-100 bg-white p-1 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200 custom-scrollbar">
 												{filteredSuppliers.length > 0 ? (
 													filteredSuppliers.map((s) => (
 														<button
@@ -281,7 +293,9 @@ export default function RestockModal({
 																	{s.supplier_name}
 																</p>
 																<p className="text-[9px] font-medium text-slate-400 uppercase tracking-wider">
-																	ID: {s.supplier_id}
+																	{s.email ||
+																		s.phone_number ||
+																		"Contact Supplier"}
 																</p>
 															</div>
 														</button>

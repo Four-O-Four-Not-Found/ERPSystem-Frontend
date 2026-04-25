@@ -31,7 +31,7 @@ export default function ExportModal({
 	getStatusLabel,
 }: ExportModalProps) {
 	return (
-		<div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+		<div className="fixed inset-0 z-[2000] flex items-center justify-center p-4">
 			<div className="absolute inset-0 bg-black/45" onClick={onClose} />
 			<div className="relative flex max-h-[86vh] w-full max-w-6xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl">
 				<div className="flex items-center justify-between border-b border-slate-200 px-6 py-5">

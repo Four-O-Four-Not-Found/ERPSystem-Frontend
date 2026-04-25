@@ -44,5 +44,6 @@ export interface InventoryTableProps {
   onRejectProduct?: (id: string) => void;
   onOpenAddModal: () => void;
   onSelect?: (row: InventoryRowView) => void;
+  onVerifyStock?: (id: string) => void;
   loading?: boolean;
 }

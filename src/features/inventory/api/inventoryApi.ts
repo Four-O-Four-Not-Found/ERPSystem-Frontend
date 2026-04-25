@@ -765,6 +765,12 @@ export const inventoryApi = baseApi.injectEndpoints({
 			}),
 			invalidatesTags: ["Inventory"],
 		}),
+		requestStockVerification: builder.mutation<void, string>({
+			query: (id: string) => ({
+				url: `inventories/${id}/request-verification`,
+				method: "POST",
+			}),
+		}),
 	}),
 });
 
@@ -786,4 +792,5 @@ export const {
 	useCreateInventoryMutation,
 	useUpdateInventoryMutation,
 	useUpdatePurchaseOrderStatusMutation,
+	useRequestStockVerificationMutation,
 } = inventoryApi;

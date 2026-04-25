@@ -24,6 +24,7 @@ import {
 	useUpdateWarehouseMutation,
 	useUpdateProductMutation,
 	useBulkUploadProductsMutation,
+	useRequestStockVerificationMutation,
 } from "../api/inventoryApi";
 import { useGetStaffQuery } from "../../users/api/staffApi";
 import { toast } from "sonner";
@@ -70,6 +71,7 @@ export default function GlobalInventoryHub() {
 		handleRestoreProduct,
 		handleApproveProduct,
 		handleRejectProduct,
+		handleVerifyStock,
 		suppliers,
 		warehouseValuations,
 		selectedWarehouseId,
@@ -112,6 +114,9 @@ export default function GlobalInventoryHub() {
 		setIsSignerModalOpen,
 		confirmSigner,
 		existingCategories,
+		updateWarehouse,
+		createWarehouse,
+		updateRestockStatus,
 	} = useInventoryPage();
 
 	// Local UI State
@@ -178,9 +183,6 @@ export default function GlobalInventoryHub() {
 	const staffMembers = staffData?.data || [];
 
 	// API Mutations
-	const [createWarehouse] = useCreateWarehouseMutation();
-	const [updateWarehouse] = useUpdateWarehouseMutation();
-	const [updateRestockStatus] = useUpdateRestockRequestStatusMutation();
 	const [updatePOStatus] = useUpdatePurchaseOrderStatusMutation();
 
 	const managerOptions = (staffData?.data || [])
@@ -429,6 +431,7 @@ export default function GlobalInventoryHub() {
 					onRestockSort={(key, direction) =>
 						setRestockSort({ sortBy: key, sortDirection: direction })
 					}
+					onVerifyStock={handleVerifyStock}
 					startDate={startDate}
 					setStartDate={setStartDate}
 					endDate={endDate}

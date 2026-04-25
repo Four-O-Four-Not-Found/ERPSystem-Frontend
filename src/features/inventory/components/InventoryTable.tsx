@@ -4,6 +4,7 @@ import {
 	faTrashCan,
 	faBagShopping,
 	faCirclePlus,
+	faBell,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { ProductStatus } from "../../../core/types/inventory";
@@ -46,6 +47,7 @@ export default function InventoryTable({
 	onRestoreProduct,
 	onApproveProduct,
 	onRejectProduct,
+	onVerifyStock,
 	onSelect,
 	loading,
 	currentPage,
@@ -164,6 +166,24 @@ export default function InventoryTable({
 								/>
 								Restock
 							</B.Button>
+							{isAdmin && getStatusLabel(row.quantity, row.capacity) !== "In Stock" && (
+								<B.Button
+									variant="secondary"
+									className="h-9 px-3 text-[10px] bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100"
+									onClick={(e: any) => {
+										e.stopPropagation();
+										onVerifyStock?.(row.inventory_id);
+									}}
+									title="Request manager to verify stock accuracy"
+								>
+									<FontAwesomeIcon
+										icon={faBell}
+										className="mr-2"
+										style={{ fontSize: "14px" }}
+									/>
+									Notify
+								</B.Button>
+							)}
 							<B.Button
 								variant="secondary"
 								className="h-9 px-3 text-[10px]"
