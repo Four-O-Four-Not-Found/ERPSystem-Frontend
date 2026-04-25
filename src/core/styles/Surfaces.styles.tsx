@@ -1,6 +1,7 @@
 import React from "react";
 import { motion } from "motion/react";
 import styled from "@emotion/styled";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { cn } from "../../app/components/ui/utils";
 
 export const UnifiedCard = styled.div<{ padding?: string; elevated?: boolean }>`
@@ -151,11 +152,8 @@ export const StatCard = ({
 	children,
 	...props
 }: StatCardProps) => {
-	// Logic to keep labels as single words or extremely short on mobile
 	const displayTitle = React.useMemo(() => {
 		if (!title) return "";
-		// On desktop, keep original. On mobile, try to get the most important word.
-		// For simplicity, we'll use the first word or common abbreviations
 		const words = title.split(" ");
 		if (words.length === 1) return title;
 
@@ -185,7 +183,13 @@ export const StatCard = ({
 						<span className="label sm:hidden">{displayTitle}</span>
 						<span className="label hidden sm:block">{title}</span>
 						{Icon && (
-							<Icon size={16} className="text-mutedForeground opacity-30" />
+							<div className="text-mutedForeground opacity-30">
+								{typeof Icon === "function" ? (
+									<Icon size={16} />
+								) : (
+									<FontAwesomeIcon icon={Icon} style={{ fontSize: "16px" }} />
+								)}
+							</div>
 						)}
 					</div>
 					<div className="flex flex-col gap-1">

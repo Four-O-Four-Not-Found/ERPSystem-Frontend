@@ -1,4 +1,5 @@
-import { Plus, Search, Filter, Download } from "lucide-react";
+import { faPlus, faMagnifyingGlass, faFilter, faDownload } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import * as S from "../pages/InventoryPage.styles";
 import ProductTable from "./ProductTable";
@@ -53,9 +54,10 @@ export default function ProductManager({
 			{/* Toolbar */}
 			<div className="flex items-center gap-3 w-full">
 				<div className="relative flex-1 min-w-0">
-					<Search
+					<FontAwesomeIcon
+						icon={faMagnifyingGlass}
 						className="absolute left-4 top-1/2 -translate-y-1/2 text-mutedForeground"
-						size={16}
+						style={{ fontSize: "16px" }}
 					/>
 					<input
 						type="text"
@@ -67,7 +69,7 @@ export default function ProductManager({
 				</div>
 				
 				<div className="flex items-center gap-2 rounded-2xl border border-border bg-card px-4 h-11 shrink-0">
-					<Filter size={14} className="text-mutedForeground" />
+					<FontAwesomeIcon icon={faFilter} style={{ fontSize: "14px" }} className="text-mutedForeground" />
 					<select
 						className="bg-transparent text-[10px] font-black uppercase tracking-widest text-foreground outline-none cursor-pointer"
 						value={statusFilter}
@@ -86,14 +88,14 @@ export default function ProductManager({
 							onClick={onImportProducts}
 							title="Import CSV"
 						>
-							<Download size={18} className="rotate-0" />
+							<FontAwesomeIcon icon={faDownload} style={{ fontSize: "18px" }} className="rotate-0" />
 						</B.IconButton>
 						<B.IconButton
 							className="h-11 w-11 bg-primary text-white hover:bg-primary/90"
 							onClick={onOpenAddProduct}
 							title="Add Product"
 						>
-							<Plus size={20} />
+							<FontAwesomeIcon icon={faPlus} style={{ fontSize: "20px" }} />
 						</B.IconButton>
 					</div>
 				)}

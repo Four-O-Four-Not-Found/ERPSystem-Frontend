@@ -2,13 +2,14 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useLocation } from "react-router";
 import {
-	Menu,
-	ChevronLeft,
-	ChevronDown,
-	Eye,
-	LogOut,
-	Settings,
-} from "lucide-react";
+	faBars,
+	faChevronLeft,
+	faChevronDown,
+	faEye,
+	faRightFromBracket,
+	faGear,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useAuth } from "../auth";
 import { useNavigate } from "react-router";
 import * as S from "./layout/Sidebar.styles";
@@ -69,13 +70,13 @@ const Sidebar = ({
 						onClick={onToggle}
 						className={cn(
 							"rounded-lg p-2 text-foreground transition-colors hover:bg-primary/10 hover:text-primary",
-							isEffectiveCollapsed && "w-full flex justify-center"
+							isEffectiveCollapsed && "w-full flex justify-center",
 						)}
 					>
 						{isEffectiveCollapsed ? (
-							<Menu size={20} />
+							<FontAwesomeIcon icon={faBars} className="text-lg" />
 						) : (
-							<ChevronLeft size={20} />
+							<FontAwesomeIcon icon={faChevronLeft} className="text-lg" />
 						)}
 					</button>
 				</S.SidebarHeader>
@@ -91,7 +92,7 @@ const Sidebar = ({
 								$active={isActive}
 								$collapsed={isEffectiveCollapsed}
 							>
-								<Icon size={20} />
+								<FontAwesomeIcon icon={item.icon} className="text-lg" />
 								{!isEffectiveCollapsed && <span>{item.label}</span>}
 							</S.StyledNavLink>
 						);
@@ -111,7 +112,15 @@ const Sidebar = ({
 									<S.UserRole>{getRoleDisplayName(user.staff_type)}</S.UserRole>
 								</div>
 							)}
-							{!isEffectiveCollapsed && <S.RoleChevron size={16} />}
+							{!isEffectiveCollapsed && (
+								<FontAwesomeIcon
+									icon={faChevronDown}
+									className={cn(
+										"ml-auto text-xs transition-transform opacity-40",
+										roleDropdownOpen && "rotate-180",
+									)}
+								/>
+							)}
 						</S.RoleButton>
 
 						<AnimatePresence>
@@ -128,7 +137,11 @@ const Sidebar = ({
 										transition={{ duration: 0.2, ease: "easeOut" }}
 										$direction="up"
 										$alignment={isEffectiveCollapsed ? "left" : "left"}
-										style={isEffectiveCollapsed ? { left: "100%", bottom: "0", marginLeft: "0.5rem" } : {}}
+										style={
+											isEffectiveCollapsed
+												? { left: "100%", bottom: "0", marginLeft: "0.5rem" }
+												: {}
+										}
 									>
 										{user.staff_type === "admin" && (
 											<S.DropdownItem
@@ -137,7 +150,7 @@ const Sidebar = ({
 													setRoleDropdownOpen(false);
 												}}
 											>
-												<Settings size={16} />
+												<FontAwesomeIcon icon={faGear} className="w-4" />
 												System Settings
 											</S.DropdownItem>
 										)}
@@ -147,7 +160,7 @@ const Sidebar = ({
 												setRoleDropdownOpen(false);
 											}}
 										>
-											<Eye size={16} />
+											<FontAwesomeIcon icon={faEye} className="w-4" />
 											View Profile
 										</S.DropdownItem>
 										<S.DropdownItem
@@ -157,7 +170,10 @@ const Sidebar = ({
 												setRoleDropdownOpen(false);
 											}}
 										>
-											<LogOut size={16} />
+											<FontAwesomeIcon
+												icon={faRightFromBracket}
+												className="w-4"
+											/>
 											Sign out
 										</S.DropdownItem>
 									</MotionDropdownMenu>

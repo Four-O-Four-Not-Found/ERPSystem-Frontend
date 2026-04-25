@@ -1,12 +1,13 @@
 import { useMemo } from "react";
 import {
-	Briefcase,
-	IdCard,
-	KeyRound,
-	Mail,
-	Phone,
-	ShieldCheck,
-} from "lucide-react";
+	faBriefcase,
+	faIdCard,
+	faKey,
+	faEnvelope,
+	faPhone,
+	faShieldHalved,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useAuth } from "../auth";
 import { useAppSelector } from "../store";
 import { Badge, UnifiedCard } from "@/core/styles/Surfaces.styles";
@@ -111,7 +112,7 @@ export default function ProfileScreen() {
 						<UnifiedCard>
 							<div className="flex items-center gap-4 mb-8">
 								<div className="p-3 rounded-2xl bg-blue-50 text-blue-600">
-									<ShieldCheck size={20} />
+									<FontAwesomeIcon icon={faShieldHalved} style={{ fontSize: "20px" }} />
 								</div>
 								<div>
 									<h3 className="text-sm font-black uppercase tracking-widest text-slate-900">
@@ -133,7 +134,7 @@ export default function ProfileScreen() {
 												{user?.staff_id || "N/A"}
 											</div>
 										</div>
-										<IdCard size={14} className="text-slate-300" />
+										<FontAwesomeIcon icon={faIdCard} style={{ fontSize: "14px" }} className="text-slate-300" />
 									</div>
 								</div>
 								<div className="rounded-2xl border border-slate-100 bg-slate-50/50 p-4">
@@ -146,7 +147,7 @@ export default function ProfileScreen() {
 												{user?.email || staff?.email || "No email linked"}
 											</div>
 										</div>
-										<Mail size={14} className="text-slate-300" />
+										<FontAwesomeIcon icon={faEnvelope} style={{ fontSize: "14px" }} className="text-slate-300" />
 									</div>
 								</div>
 								<div className="rounded-2xl border border-slate-100 bg-slate-50/50 p-4">
@@ -159,7 +160,7 @@ export default function ProfileScreen() {
 												{getRoleLabel(user?.staff_type ?? "")}
 											</div>
 										</div>
-										<Briefcase size={14} className="text-slate-300" />
+										<FontAwesomeIcon icon={faBriefcase} style={{ fontSize: "14px" }} className="text-slate-300" />
 									</div>
 								</div>
 								<div className="rounded-2xl border border-slate-100 bg-slate-50/50 p-4">
@@ -172,7 +173,7 @@ export default function ProfileScreen() {
 												{info?.phone_number || "N/A"}
 											</div>
 										</div>
-										<Phone size={14} className="text-slate-300" />
+										<FontAwesomeIcon icon={faPhone} style={{ fontSize: "14px" }} className="text-slate-300" />
 									</div>
 								</div>
 							</div>
@@ -181,7 +182,7 @@ export default function ProfileScreen() {
 						<UnifiedCard>
 							<div className="flex items-center gap-4 mb-8">
 								<div className="p-3 rounded-2xl bg-amber-50 text-amber-600">
-									<KeyRound size={20} />
+									<FontAwesomeIcon icon={faKey} style={{ fontSize: "20px" }} />
 								</div>
 								<div>
 									<h3 className="text-sm font-black uppercase tracking-widest text-slate-900">

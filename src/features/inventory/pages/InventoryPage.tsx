@@ -1,14 +1,15 @@
 import { useState, useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router";
 import {
-	Box,
-	ShoppingBag,
-	TrendingUp,
-	Warehouse as WarehouseIcon,
-	Edit,
-	RotateCcw,
-	Trash2,
-} from "lucide-react";
+	faBox,
+	faShoppingBag,
+	faChartLine,
+	faWarehouse,
+	faPenToSquare,
+	faRotateLeft,
+	faTrashCan,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useInventoryPage } from "../hooks/useInventoryPage";
 import { Warehouse } from "../../../core/types/inventory";
 import { useAuth } from "../../../app/auth";
@@ -338,7 +339,7 @@ export default function GlobalInventoryHub() {
 		{
 			id: "overview",
 			label: "Overview",
-			icon: TrendingUp,
+			icon: faChartLine,
 			content: (
 				<InventoryOverview
 					inventoryHealth={inventoryHealth}
@@ -363,7 +364,7 @@ export default function GlobalInventoryHub() {
 		{
 			id: "warehouses",
 			label: "Warehouses",
-			icon: WarehouseIcon,
+			icon: faWarehouse,
 			content: (
 				<WarehouseManager
 					initialSubTab={searchParams.get("subtab") || "inventory"}
@@ -440,7 +441,7 @@ export default function GlobalInventoryHub() {
 		{
 			id: "products",
 			label: "Products",
-			icon: Box,
+			icon: faBox,
 			content: (
 				<ProductManager
 					products={catalogProducts}
@@ -480,7 +481,7 @@ export default function GlobalInventoryHub() {
 					<div className="space-y-8">
 						<div className="flex flex-col items-center text-center p-8 bg-background/20 rounded-3xl border border-border">
 							<div className="h-24 w-24 rounded-2xl bg-card border border-border flex items-center justify-center text-mutedForeground/40 mb-6 shadow-sm">
-								<Box size={40} />
+								<FontAwesomeIcon icon={faBox} className="text-4xl" />
 							</div>
 							<h3 className="text-xl font-black text-foreground uppercase tracking-tight">
 								{selectedProduct.product_name}
@@ -528,7 +529,7 @@ export default function GlobalInventoryHub() {
 										}
 										className="w-full py-5 text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-primary/10 disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed"
 									>
-										<ShoppingBag size={16} className="mr-3" />
+										<FontAwesomeIcon icon={faShoppingBag} className="mr-3 text-sm" />
 										Restock
 									</B.Button>
 								)}
@@ -542,7 +543,7 @@ export default function GlobalInventoryHub() {
 									}}
 									className="w-full py-5 text-[10px] font-black uppercase tracking-[0.2em]"
 								>
-									<Edit size={16} className="mr-3" />
+									<FontAwesomeIcon icon={faPenToSquare} className="mr-3 text-sm" />
 									Update
 								</B.Button>
 							)}
@@ -562,12 +563,12 @@ export default function GlobalInventoryHub() {
 								>
 									{selectedProduct.is_deleted ? (
 										<>
-											<RotateCcw size={16} className="mr-3" />
+											<FontAwesomeIcon icon={faRotateLeft} className="mr-3 text-sm" />
 											Restore_Resource
 										</>
 									) : (
 										<>
-											<Trash2 size={16} className="mr-3" />
+											<FontAwesomeIcon icon={faTrashCan} className="mr-3 text-sm" />
 											Archive_Resource
 										</>
 									)}

@@ -1,5 +1,12 @@
 import React from 'react';
-import { Calendar, Download, Package, PackageCheck, Truck } from "lucide-react";
+import {
+	faCalendarDays,
+	faDownload,
+	faBox,
+	faCircleCheck,
+	faTruck,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import SlidePanel from "../../../app/components/ui/SlidePanel";
 
 interface PODetailDrawerProps {
@@ -55,7 +62,7 @@ const PODetailDrawer: React.FC<PODetailDrawerProps> = ({
         <div className="grid grid-cols-2 gap-4">
           <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
             <div className="flex items-center gap-2 text-slate-400 mb-2">
-              <Truck size={14} />
+              <FontAwesomeIcon icon={faTruck} style={{ fontSize: "14px" }} />
               <span className="text-[9px] font-black uppercase tracking-widest">
                 Warehouse
               </span>
@@ -66,7 +73,7 @@ const PODetailDrawer: React.FC<PODetailDrawerProps> = ({
           </div>
           <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
             <div className="flex items-center gap-2 text-slate-400 mb-2">
-              <Calendar size={14} />
+              <FontAwesomeIcon icon={faCalendarDays} style={{ fontSize: "14px" }} />
               <span className="text-[9px] font-black uppercase tracking-widest">
                 Created Date
               </span>
@@ -79,7 +86,7 @@ const PODetailDrawer: React.FC<PODetailDrawerProps> = ({
 
         <div className="space-y-4">
           <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
-            <Package size={14} />
+            <FontAwesomeIcon icon={faBox} style={{ fontSize: "14px" }} />
             Manifest Details
           </h4>
           <div className="border border-slate-100 rounded-2xl overflow-hidden divide-y divide-slate-100">
@@ -113,13 +120,13 @@ const PODetailDrawer: React.FC<PODetailDrawerProps> = ({
               className="w-full py-4 rounded-2xl bg-emerald-600 text-white font-black text-xs uppercase tracking-[0.2em] shadow-lg shadow-emerald-100 hover:bg-emerald-700 transition-all active:scale-[0.98]"
             >
               <span className="inline-flex items-center gap-2">
-                <PackageCheck size={16} />
+                <FontAwesomeIcon icon={faCircleCheck} style={{ fontSize: "16px" }} />
                 Confirm Receipt
               </span>
             </button>
           ) : null}
           <button className="flex items-center justify-center gap-2 py-3 px-4 rounded-xl border border-slate-200 text-slate-600 font-bold hover:bg-slate-50 transition-all">
-            <Download size={16} />
+            <FontAwesomeIcon icon={faDownload} style={{ fontSize: "16px" }} />
             <span className="text-xs">Export PDF</span>
           </button>
         </div>

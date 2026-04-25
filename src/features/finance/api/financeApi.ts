@@ -72,8 +72,8 @@ export interface ExpenseRequest {
 	category: string;
 	requested_by_id: string;
 	requested_by_name: string;
-	approved_by_id?: string;
-	approved_by_name?: string;
+	handled_by_id?: string;
+	handled_by_name?: string;
 	status: ExpenseRequestStatus;
 	admin_notes?: string;
 	created_at: string;

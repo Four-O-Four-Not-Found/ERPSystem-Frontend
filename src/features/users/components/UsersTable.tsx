@@ -1,14 +1,10 @@
 import { useState, useMemo } from "react";
 import {
-	UserCog,
-	UserPlus,
-	FileUp,
-	RotateCcw,
-	Shield,
-	Users as UsersIcon,
-	LayoutGrid,
-	User as UserIcon,
-} from "lucide-react";
+	faUserPlus,
+	faFileImport,
+	faRotateLeft,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { DataTable } from "../../../app/components/ui/DataTable";
 import { Badge } from "../../../core/styles/Surfaces.styles";
 import * as B from "../../../core/styles/BaseComponents.styles";
@@ -145,7 +141,7 @@ export default function UsersTable({
 						className="h-9 w-9 p-0"
 						title="Reset"
 					>
-						<RotateCcw size={14} />
+						<FontAwesomeIcon icon={faRotateLeft} style={{ fontSize: "14px" }} />
 					</B.Button>
 					<B.Button
 						variant="secondary"
@@ -154,7 +150,7 @@ export default function UsersTable({
 						className="h-9 w-9 p-0"
 						title="Import"
 					>
-						<FileUp size={14} />
+						<FontAwesomeIcon icon={faFileImport} style={{ fontSize: "14px" }} />
 					</B.Button>
 					<B.Button
 						variant="primary"
@@ -162,7 +158,7 @@ export default function UsersTable({
 						onClick={onAdd}
 						className="h-9 px-4 gap-2 text-[10px] font-black uppercase tracking-widest"
 					>
-						<UserPlus size={14} />
+						<FontAwesomeIcon icon={faUserPlus} style={{ fontSize: "14px" }} />
 						Add
 					</B.Button>
 				</div>

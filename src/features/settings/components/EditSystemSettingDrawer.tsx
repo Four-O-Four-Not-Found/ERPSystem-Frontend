@@ -1,8 +1,17 @@
 import React, { useState, useEffect } from "react";
-import { Settings, Save, AlertCircle, Loader2 } from "lucide-react";
+import {
+	faGear,
+	faFloppyDisk,
+	faCircleExclamation,
+	faSpinner,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
-import { SystemSetting, useUpdateSystemSettingMutation } from "../api/settingsApi";
+import {
+	SystemSetting,
+	useUpdateSystemSettingMutation,
+} from "../api/settingsApi";
 
 interface EditSystemSettingDrawerProps {
 	setting: SystemSetting | null;
@@ -42,7 +51,9 @@ const EditSystemSettingDrawer: React.FC<EditSystemSettingDrawerProps> = ({
 			await updateSetting({
 				key: setting.setting_key,
 				setting: {
-					setting_value: isStringSetting(setting.setting_key) ? 0 : Number(value),
+					setting_value: isStringSetting(setting.setting_key)
+						? 0
+						: Number(value),
 					string_value: stringValue,
 					description: description,
 				},
@@ -76,9 +87,17 @@ const EditSystemSettingDrawer: React.FC<EditSystemSettingDrawerProps> = ({
 						disabled={isLoading}
 					>
 						{isLoading ? (
-							<Loader2 className="h-4 w-4 animate-spin" />
+							<FontAwesomeIcon
+								icon={faSpinner}
+								spin
+								className="h-4 w-4"
+								style={{ fontSize: "16px" }}
+							/>
 						) : (
-							<Save size={16} />
+							<FontAwesomeIcon
+								icon={faFloppyDisk}
+								style={{ fontSize: "16px" }}
+							/>
 						)}
 						Save Changes
 					</B.Button>
@@ -87,7 +106,11 @@ const EditSystemSettingDrawer: React.FC<EditSystemSettingDrawerProps> = ({
 		>
 			<form onSubmit={handleSave} className="space-y-6">
 				<div className="p-4 bg-primary/[0.03] border border-primary/10 rounded-2xl flex items-start gap-3">
-					<Settings className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+					<FontAwesomeIcon
+						icon={faGear}
+						className="w-5 h-5 text-primary shrink-0 mt-0.5"
+						style={{ fontSize: "20px" }}
+					/>
 					<div>
 						<p className="text-[10px] font-black text-primary uppercase tracking-widest mb-1">
 							Internal Identifier
@@ -100,7 +123,9 @@ const EditSystemSettingDrawer: React.FC<EditSystemSettingDrawerProps> = ({
 
 				<div className="space-y-2">
 					<label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block px-1">
-						{isStringSetting(setting?.setting_key) ? "Text Content" : "Parameter Value"}
+						{isStringSetting(setting?.setting_key)
+							? "Text Content"
+							: "Parameter Value"}
 					</label>
 					{isStringSetting(setting?.setting_key) ? (
 						<input
@@ -137,9 +162,14 @@ const EditSystemSettingDrawer: React.FC<EditSystemSettingDrawerProps> = ({
 				</div>
 
 				<div className="flex items-start gap-3 p-4 bg-amber-50/50 border border-amber-100 rounded-2xl">
-					<AlertCircle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+					<FontAwesomeIcon
+						icon={faCircleExclamation}
+						className="w-5 h-5 text-amber-500 shrink-0 mt-0.5"
+						style={{ fontSize: "20px" }}
+					/>
 					<p className="text-[10px] font-medium text-amber-800 leading-relaxed">
-						Careful: Changes to global parameters take effect immediately across all system nodes and transactions.
+						Careful: Changes to global parameters take effect immediately across
+						all system nodes and transactions.
 					</p>
 				</div>
 			</form>

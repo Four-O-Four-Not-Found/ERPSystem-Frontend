@@ -1,5 +1,17 @@
 import { useState, useEffect, useRef, useMemo } from "react";
-import { Truck, Map as MapIcon, Navigation, History, Activity, Clock, MapPin, CheckCircle2, AlertCircle, Download } from "lucide-react";
+import {
+	faTruck,
+	faMap,
+	faLocationArrow,
+	faClockRotateLeft,
+	faChartLine,
+	faClock,
+	faMapPin,
+	faCircleCheck,
+	faCircleExclamation,
+	faDownload,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { toast } from "sonner";
 import { useAppSelector } from "../../../app/store";
 import { exportService } from "../../../core/services/exportService";
@@ -161,7 +173,7 @@ export default function AdminDeliveriesPage() {
 		{
 			id: "fulfillment",
 			label: "Fulfillment Desk",
-			icon: Truck,
+			icon: faTruck,
 			content: (
 					<DataTable
 						data={activeDeliveries}
@@ -181,7 +193,7 @@ export default function AdminDeliveriesPage() {
 								}}
 								className="h-10 px-4 text-[10px] font-black uppercase tracking-widest gap-2"
 							>
-								<Download size={14} />
+								<FontAwesomeIcon icon={faDownload} className="text-xs" />
 								Export Logistics PDF
 							</B.Button>
 						}
@@ -259,7 +271,7 @@ export default function AdminDeliveriesPage() {
 		{
 			id: "hotspots",
 			label: "Logistics Hotspots",
-			icon: MapIcon,
+			icon: faMap,
 			content: (
 				<div className="flex h-full flex-col space-y-8 bg-background/5 p-4 sm:p-8">
 					<div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -296,7 +308,7 @@ export default function AdminDeliveriesPage() {
 						{/* Overlay Info Card */}
 						<div className="absolute bottom-4 left-4 z-[1000] max-w-[220px] space-y-3 rounded-2xl border border-border bg-background/90 p-5 shadow-2xl backdrop-blur-xl animate-in slide-in-from-bottom-5 duration-700 sm:bottom-10 sm:left-10 sm:p-6">
 							<div className="flex items-center gap-2 text-rose-400">
-								<Activity size={14} />
+								<FontAwesomeIcon icon={faChartLine} className="text-xs" />
 								<span className="text-[10px] font-black uppercase tracking-widest text-foreground">
 									Hotspot Intelligence
 								</span>
@@ -328,7 +340,7 @@ export default function AdminDeliveriesPage() {
 		{
 			id: "fleet",
 			label: "Fleet Oversight",
-			icon: Navigation,
+			icon: faLocationArrow,
 			content: (
 				<div className="grid h-full auto-rows-max grid-cols-1 gap-4 overflow-auto p-4 custom-scrollbar md:grid-cols-2 md:gap-6 md:p-8 lg:grid-cols-3">
 					{/* Driver Oversight Cards */}
@@ -339,7 +351,7 @@ export default function AdminDeliveriesPage() {
 						>
 							<div className="flex items-center justify-between mb-4">
 								<div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-									<MapPin size={20} />
+									<FontAwesomeIcon icon={faMapPin} className="text-lg" />
 								</div>
 								<span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[9px] font-black uppercase text-emerald-600">
 									Deployment Active
@@ -502,7 +514,7 @@ const DeliveryDetailView = ({ delivery }: { delivery: DeliveryTicket }) => {
 							))
 						) : (
 							<div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-8 text-center">
-								<CheckCircle2 className="mx-auto h-8 w-8 text-emerald-500/40 mb-3" />
+								<FontAwesomeIcon icon={faCircleCheck} className="mx-auto h-8 w-8 text-emerald-500/40 mb-3" />
 								<p className="text-[10px] font-black uppercase tracking-widest text-emerald-600/60">
 									Marked as Delivered
 								</p>
@@ -517,7 +529,7 @@ const DeliveryDetailView = ({ delivery }: { delivery: DeliveryTicket }) => {
 
 			<div className="rounded-2xl border border-border bg-slate-50 p-6">
 				<div className="flex items-center gap-3 text-amber-500 mb-2">
-					<AlertCircle size={14} />
+					<FontAwesomeIcon icon={faCircleExclamation} className="text-xs" />
 					<span className="text-[10px] font-black uppercase tracking-widest">
 						Logistics Warning
 					</span>

@@ -1,4 +1,5 @@
-import { X } from "lucide-react";
+import { faXmark } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Product, ProductStatus } from "../../../core/types/inventory";
 import { Supplier } from "../../../core/types/supplier";
 import { Staff } from "../../../core/types/auth";
@@ -72,7 +73,7 @@ export default function ProductModal({
                 onClick={onClose}
                 className="rounded-lg border border-white/20 bg-white/10 p-2 text-white transition hover:bg-white/20"
               >
-                <X size={20} />
+                <FontAwesomeIcon icon={faXmark} style={{ fontSize: "20px" }} />
               </button>
             </div>
             <div className="mt-6 space-y-3">

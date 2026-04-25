@@ -1,16 +1,17 @@
 import { useState, useMemo } from "react";
 import {
-	Receipt,
-	TrendingUp,
-	CreditCard,
-	Banknote,
-	Package,
-	Calendar,
-	ArrowLeft,
-	Download,
-	BarChart3,
-	Clock,
-} from "lucide-react";
+	faReceipt,
+	faArrowTrendUp,
+	faCreditCard,
+	faMoneyBill,
+	faBox,
+	faCalendarDays,
+	faArrowLeft,
+	faDownload,
+	faChartSimple,
+	faClock,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { History } from "../components/History";
 import { usePOSPageV3 } from "../hooks/usePOSPageV3";
 import { useAuth } from "../../../app/auth";
@@ -160,7 +161,7 @@ export default function HistoryPage() {
 						onClick={handleBack}
 						className="h-10 w-10 flex items-center justify-center rounded-xl border border-slate-100 text-slate-400 hover:bg-slate-50 hover:text-slate-900 transition-all"
 					>
-						<ArrowLeft size={20} />
+						<FontAwesomeIcon icon={faArrowLeft} className="text-base" />
 					</button>
 					<div>
 						<h1 className="text-xl font-black text-slate-900 uppercase tracking-tight">
@@ -207,7 +208,7 @@ export default function HistoryPage() {
 							<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
 								<div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-5">
 									<div className="h-14 w-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-inner">
-										<TrendingUp size={28} />
+										<FontAwesomeIcon icon={faArrowTrendUp} className="text-2xl" />
 									</div>
 									<div>
 										<p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
@@ -221,7 +222,7 @@ export default function HistoryPage() {
 
 								<div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-5">
 									<div className="h-14 w-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shadow-inner">
-										<Receipt size={28} />
+										<FontAwesomeIcon icon={faReceipt} className="text-2xl" />
 									</div>
 									<div>
 										<p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
@@ -235,7 +236,7 @@ export default function HistoryPage() {
 
 								<div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-5">
 									<div className="h-14 w-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shadow-inner">
-										<Package size={28} />
+										<FontAwesomeIcon icon={faBox} className="text-2xl" />
 									</div>
 									<div>
 										<p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
@@ -249,7 +250,7 @@ export default function HistoryPage() {
 
 								<div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-5">
 									<div className="h-14 w-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shadow-inner">
-										<CreditCard size={28} />
+										<FontAwesomeIcon icon={faCreditCard} className="text-2xl" />
 									</div>
 									<div>
 										<p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
@@ -267,7 +268,7 @@ export default function HistoryPage() {
 								<div className="lg:col-span-2 space-y-6">
 									<div className="flex items-center justify-between">
 										<h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
-											<Clock size={16} className="text-blue-600" /> Today's
+											<FontAwesomeIcon icon={faClock} className="text-blue-600 text-sm" /> Today's
 											Activity
 										</h3>
 										<span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">

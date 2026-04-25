@@ -1,4 +1,14 @@
-import { X, LoaderCircle, User, Phone, Mail, Shield, Lock, Fingerprint } from "lucide-react";
+import {
+	faXmark,
+	faSpinner,
+	faUser,
+	faPhone,
+	faEnvelope,
+	faShieldHalved,
+	faLock,
+	faFingerprint,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { formatPhoneNumber } from "../../../app/components/ui/utils";
 
 interface UserFormModalProps {
@@ -35,7 +45,7 @@ export default function UserFormModal({
             </p>
           </div>
           <button onClick={onClose} className="rounded-2xl border border-slate-100 p-2 text-slate-400 hover:bg-slate-50 hover:text-slate-600">
-            <X size={20} />
+            <FontAwesomeIcon icon={faXmark} style={{ fontSize: "20px" }} />
           </button>
         </div>
 
@@ -73,8 +83,8 @@ export default function UserFormModal({
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6">
             <div className="space-y-2">
                 <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">Phone Number</div>
-                <div className="relative">
-                    <Phone className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                 <div className="relative">
+                    <FontAwesomeIcon icon={faPhone} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" style={{ fontSize: "18px" }} />
                     <input
                         value={formValues.phone || ""}
                         onChange={(e) => onFieldChange("phone", formatPhoneNumber(e.target.value))}
@@ -87,8 +97,8 @@ export default function UserFormModal({
 
             <div className="space-y-2">
                 <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">Clearance Level</div>
-                <div className="relative">
-                    <Shield className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                 <div className="relative">
+                    <FontAwesomeIcon icon={faShieldHalved} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" style={{ fontSize: "18px" }} />
                     <select
                         value={formValues.role}
                         onChange={(e) => onFieldChange("role", e.target.value)}
@@ -106,8 +116,8 @@ export default function UserFormModal({
 
           <div className="space-y-2">
             <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">Digital Address</div>
-            <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+             <div className="relative">
+                <FontAwesomeIcon icon={faEnvelope} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" style={{ fontSize: "18px" }} />
                 <input
                     type="email"
                     value={formValues.email}
@@ -123,8 +133,8 @@ export default function UserFormModal({
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6">
               <div className="space-y-2">
                 <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">Security Username</div>
-                <div className="relative">
-                    <Fingerprint className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                 <div className="relative">
+                    <FontAwesomeIcon icon={faFingerprint} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" style={{ fontSize: "18px" }} />
                     <input
                         value={formValues.username || ""}
                         onChange={(e) => onFieldChange("username", e.target.value)}
@@ -137,8 +147,8 @@ export default function UserFormModal({
 
               <div className="space-y-2">
                 <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">Access Password</div>
-                <div className="relative">
-                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                 <div className="relative">
+                    <FontAwesomeIcon icon={faLock} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" style={{ fontSize: "18px" }} />
                     <input
                         type="password"
                         value={formValues.password || ""}
@@ -165,7 +175,7 @@ export default function UserFormModal({
                 disabled={isSaving} 
                 className="inline-flex items-center justify-center gap-2 rounded-2xl bg-blue-600 px-8 py-3.5 text-sm font-black text-white shadow-lg shadow-blue-200 transition-all hover:bg-blue-700 hover:shadow-blue-300 disabled:opacity-50 disabled:cursor-not-allowed sm:px-10 sm:py-4"
             >
-                {isSaving ? <LoaderCircle size={20} className="animate-spin" /> : null}
+                {isSaving ? <FontAwesomeIcon icon={faSpinner} spin style={{ fontSize: "20px" }} /> : null}
                 {isEditing ? "Update" : "Add"}
             </button>
           </div>

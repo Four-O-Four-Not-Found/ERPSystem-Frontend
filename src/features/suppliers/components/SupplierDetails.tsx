@@ -1,4 +1,12 @@
-import { TrendingUp, Clock, Mail, Phone, Package, ExternalLink } from "lucide-react";
+import {
+	faArrowTrendUp,
+	faClock,
+	faEnvelope,
+	faPhone,
+	faBox,
+	faArrowUpRightFromSquare,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 interface SupplierDetailsProps {
   supplier: any;
@@ -28,7 +36,7 @@ export default function SupplierDetails({
             <h2 className="text-4xl font-black text-slate-900 tracking-tighter leading-none">{supplier.supplier_name}</h2>
           </div>
           <button className="flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-100 text-slate-300 transition-colors hover:bg-blue-50 hover:text-blue-600">
-            <ExternalLink size={24} />
+            <FontAwesomeIcon icon={faArrowUpRightFromSquare} style={{ fontSize: "24px" }} />
           </button>
         </div>
 
@@ -36,14 +44,14 @@ export default function SupplierDetails({
           <div className="space-y-4">
             <div className="space-y-1.5 border-l-2 border-slate-100 pl-4">
               <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
-                  <Mail size={12} />
+                  <FontAwesomeIcon icon={faEnvelope} style={{ fontSize: "12px" }} />
                   Contact Email
               </div>
               <div className="text-sm font-bold text-slate-900 break-all">{supplier.email}</div>
             </div>
             <div className="space-y-1.5 border-l-2 border-slate-100 pl-4">
               <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
-                  <Phone size={12} />
+                  <FontAwesomeIcon icon={faPhone} style={{ fontSize: "12px" }} />
                   Contact Line
               </div>
               <div className="text-sm font-bold text-slate-900">{supplier.phone_number}</div>
@@ -52,7 +60,7 @@ export default function SupplierDetails({
 
           <div className="space-y-1.5 border-l-2 border-slate-100 pl-4">
             <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
-                <TrendingUp size={12} />
+                <FontAwesomeIcon icon={faArrowTrendUp} style={{ fontSize: "12px" }} />
                 Linked Assets
             </div>
             <div className="flex flex-wrap gap-2 mt-2">
@@ -80,7 +88,7 @@ export default function SupplierDetails({
               <h4 className="text-3xl font-black text-slate-900">{performance?.avg_delivery_days ?? 0} <span className="text-sm text-slate-400">Days</span></h4>
             </div>
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 transition-colors group-hover:bg-blue-600 group-hover:text-white">
-              <Clock size={24} />
+              <FontAwesomeIcon icon={faClock} style={{ fontSize: "24px" }} />
             </div>
           </div>
           <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-slate-50">
@@ -95,7 +103,7 @@ export default function SupplierDetails({
               <h4 className="text-3xl font-black text-slate-900">{performance?.fulfillment_rate ?? 0}%</h4>
             </div>
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 transition-colors group-hover:bg-emerald-600 group-hover:text-white">
-              <TrendingUp size={24} />
+              <FontAwesomeIcon icon={faArrowTrendUp} style={{ fontSize: "24px" }} />
             </div>
           </div>
           <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-slate-50">

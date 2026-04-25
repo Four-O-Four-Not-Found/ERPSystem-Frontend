@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { RotateCcw } from "lucide-react";
+import { faRotateLeft } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import * as S from "./POSTerminalV3.styles";
 import { SystemStatusHeaderV3 } from "../components/SystemStatusHeaderV3";
 import { OrderTicketV3 } from "../components/OrderTicketV3";
@@ -406,7 +407,7 @@ export default function POSTerminalV3() {
 							onClick={() => navigate("/pos-history")}
 							className="h-[46px] px-6 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white transition-all border border-blue-100 flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest mb-0.5"
 						>
-							<RotateCcw size={16} />
+							<FontAwesomeIcon icon={faRotateLeft} style={{ fontSize: "16px" }} />
 							<span>History</span>
 						</button>
 					</div>

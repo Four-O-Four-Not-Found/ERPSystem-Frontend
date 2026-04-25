@@ -1,10 +1,11 @@
 import React from 'react';
-import { 
-  Plus, 
-  Download,
-  ArrowDownRight,
-  MoreHorizontal
-} from "lucide-react";
+import {
+	faPlus,
+	faDownload,
+	faArrowDown,
+	faEllipsis,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { Transaction as FinanceTransaction } from "../api/financeApi";
 import { DataTable } from '@/app/components/ui/DataTable';
@@ -89,7 +90,7 @@ export default function ExpenseLedger({
             accessorKey: "amount",
             cell: ({ row }: any) => (
                 <div className="flex items-center gap-1.5 text-rose-600">
-                  <ArrowDownRight size={12} className="text-rose-500" />
+                  <FontAwesomeIcon icon={faArrowDown} style={{ fontSize: "12px" }} className="text-rose-500" />
                   <span className="text-[10px] font-black uppercase">₱{parseFloat(row.amount ?? 0).toLocaleString()}</span>
                 </div>
             )
@@ -130,7 +131,7 @@ export default function ExpenseLedger({
                     </>
                   )}
                   <button className="p-2 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors">
-                    <MoreHorizontal size={16} />
+                    <FontAwesomeIcon icon={faEllipsis} style={{ fontSize: "16px" }} />
                   </button>
                 </div>
             )
@@ -156,7 +157,7 @@ export default function ExpenseLedger({
                 className="h-9 gap-2 bg-white text-[10px] font-black uppercase tracking-widest"
                 onClick={onExportClick}
               >
-                <Download size={14} />
+                <FontAwesomeIcon icon={faDownload} style={{ fontSize: "14px" }} />
                 Export
               </B.Button>
               <B.Button 
@@ -165,7 +166,7 @@ export default function ExpenseLedger({
                 className="h-9 gap-2 text-[10px] font-black uppercase tracking-widest"
                 onClick={onCreateClick}
               >
-                <Plus size={14} />
+                <FontAwesomeIcon icon={faPlus} style={{ fontSize: "14px" }} />
                 Add Record
               </B.Button>
             </div>

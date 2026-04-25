@@ -1,4 +1,12 @@
-import { Check, Copy, Mail, MailCheck, MailWarning, X } from 'lucide-react';
+import {
+	faCheck,
+	faCopy,
+	faEnvelope,
+	faEnvelopeCircleCheck,
+	faTriangleExclamation,
+	faXmark,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -46,7 +54,7 @@ export default function UserCredentialsModal({
             onClick={onClose}
             className="rounded-2xl border border-slate-100 p-2 text-slate-400 hover:bg-slate-50 hover:text-slate-600"
           >
-            <X size={20} />
+            <FontAwesomeIcon icon={faXmark} style={{ fontSize: "20px" }} />
           </button>
         </div>
 
@@ -54,7 +62,7 @@ export default function UserCredentialsModal({
           {credentials.emailSent === false && (
             <div className="rounded-2xl border border-yellow-200 bg-yellow-50 p-4">
               <div className="flex items-start gap-3">
-                <MailWarning className="mt-0.5 h-5 w-5 flex-shrink-0 text-yellow-600" />
+                <FontAwesomeIcon icon={faTriangleExclamation} className="mt-0.5 h-5 w-5 flex-shrink-0 text-yellow-600" style={{ fontSize: "20px" }} />
                 <div className="flex-1">
                   <p className="text-sm font-bold text-yellow-800">
                     Email Not Sent
@@ -79,7 +87,7 @@ export default function UserCredentialsModal({
           {credentials.emailSent === true && (
             <div className="rounded-2xl border border-green-200 bg-green-50 p-4">
               <div className="flex items-center gap-3">
-                <MailCheck className="h-5 w-5 text-green-600" />
+                <FontAwesomeIcon icon={faEnvelopeCircleCheck} className="h-5 w-5 text-green-600" style={{ fontSize: "20px" }} />
                 <p className="text-sm font-medium text-green-800">
                   Welcome email sent to {credentials.email}
                 </p>
@@ -102,9 +110,9 @@ export default function UserCredentialsModal({
                 className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-slate-600"
               >
                 {copiedField === 'Staff ID' ? (
-                  <Check size={16} />
+                  <FontAwesomeIcon icon={faCheck} style={{ fontSize: "16px" }} />
                 ) : (
-                  <Copy size={16} />
+                  <FontAwesomeIcon icon={faCopy} style={{ fontSize: "16px" }} />
                 )}
               </button>
             </div>
@@ -125,9 +133,9 @@ export default function UserCredentialsModal({
                 className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-slate-600"
               >
                 {copiedField === 'Username' ? (
-                  <Check size={16} />
+                  <FontAwesomeIcon icon={faCheck} style={{ fontSize: "16px" }} />
                 ) : (
-                  <Copy size={16} />
+                  <FontAwesomeIcon icon={faCopy} style={{ fontSize: "16px" }} />
                 )}
               </button>
             </div>
@@ -148,9 +156,9 @@ export default function UserCredentialsModal({
                 className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-slate-600"
               >
                 {copiedField === 'Password' ? (
-                  <Check size={16} />
+                  <FontAwesomeIcon icon={faCheck} style={{ fontSize: "16px" }} />
                 ) : (
-                  <Copy size={16} />
+                  <FontAwesomeIcon icon={faCopy} style={{ fontSize: "16px" }} />
                 )}
               </button>
             </div>
@@ -169,7 +177,7 @@ export default function UserCredentialsModal({
 
           <div className="rounded-2xl border border-blue-100 bg-blue-50 p-4">
             <div className="flex gap-3">
-              <Mail className="h-5 w-5 flex-shrink-0 text-blue-600" />
+              <FontAwesomeIcon icon={faEnvelope} className="h-5 w-5 flex-shrink-0 text-blue-600" style={{ fontSize: "20px" }} />
               <div>
                 <p className="text-xs font-bold uppercase tracking-wide text-blue-800">
                   Security Notice

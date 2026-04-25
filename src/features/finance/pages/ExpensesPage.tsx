@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
-import { TrendingDown, Receipt, Wallet, Activity, History, RotateCcw } from "lucide-react";
+import {
+	faArrowTrendDown,
+	faReceipt,
+	faWallet,
+	faChartLine,
+	faClockRotateLeft,
+	faRotateLeft,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import * as Tabs from "@radix-ui/react-tabs";
 import { toast } from "sonner";
 
@@ -93,8 +101,8 @@ export default function ExpensesPage({
 			<Tabs.Root defaultValue="ledger" className="flex-1 flex flex-col min-h-0">
 				<Tabs.List className="px-4 border-b border-border flex flex-wrap gap-x-6 gap-y-1 bg-glassBackground backdrop-blur-md">
 					{[
-						{ id: "ledger", label: "Operating Ledger", icon: Activity },
-						{ id: "vouchers", label: "Voucher History", icon: History },
+						{ id: "ledger", label: "Operating Ledger", icon: faChartLine },
+						{ id: "vouchers", label: "Voucher History", icon: faClockRotateLeft },
 					].map((tab) => (
 						<Tabs.Trigger
 							key={tab.id}
@@ -102,7 +110,7 @@ export default function ExpensesPage({
 							title={tab.label}
 							className="py-3 px-6 transition-all data-[state=active]:text-primary data-[state=active]:border-b-2 data-[state=active]:border-primary text-slate-500 hover:text-slate-900"
 						>
-							<tab.icon size={18} />
+							<FontAwesomeIcon icon={tab.icon} style={{ fontSize: "18px" }} />
 							<span className="sr-only">{tab.label}</span>
 						</Tabs.Trigger>
 					))}
@@ -159,7 +167,7 @@ export default function ExpensesPage({
 									title="Reset Filters"
 									className="h-12 w-12 border border-slate-200"
 								>
-									<RotateCcw size={18} />
+									<FontAwesomeIcon icon={faRotateLeft} style={{ fontSize: "18px" }} />
 								</B.IconButton>
 							</div>
 						}
@@ -220,7 +228,7 @@ export default function ExpensesPage({
 					<>
 						<div className="flex flex-col items-center text-center p-8 bg-background/20 rounded-2xl border border-border">
 							<GlassPanel className="h-24 w-24 rounded-3xl flex items-center justify-center text-rose-500 mb-6">
-								<Receipt size={40} />
+								<FontAwesomeIcon icon={faReceipt} style={{ fontSize: "40px" }} />
 							</GlassPanel>
 							<h3 className="text-xl font-black text-foreground uppercase tracking-tight leading-tight">
 								{selectedExpense.description}
@@ -314,7 +322,7 @@ export default function ExpensesPage({
 						/>
 					</div>
 					<GlassPanel className="p-5 border-amber-500/20 bg-amber-500/5 text-amber-500 text-xs font-bold flex gap-3">
-						<Wallet size={16} className="shrink-0" />
+						<FontAwesomeIcon icon={faWallet} style={{ fontSize: "16px" }} className="shrink-0" />
 						<span className="uppercase tracking-wider leading-relaxed">
 							Expense will be initially pending until authorized by
 							administrative personnel.

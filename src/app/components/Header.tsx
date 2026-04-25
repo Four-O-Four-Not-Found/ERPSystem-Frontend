@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { Clock, Menu } from "lucide-react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faClock, faBars } from "@fortawesome/free-solid-svg-icons";
 import { useAuth } from "../auth";
 import * as S from "./layout/Header.styles";
 import ThemeToggle from "./ui/ThemeToggle";
@@ -67,7 +68,7 @@ const Header = ({
 	return (
 		<S.Header>
 			<S.MobileHamburger onClick={onMenuClick}>
-				<Menu size={20} />
+				<FontAwesomeIcon icon={faBars} className="text-lg" />
 			</S.MobileHamburger>
 
 			<div className="min-w-0 flex-1 pr-2 sm:pr-4 flex items-center gap-4 lg:gap-8">
@@ -89,7 +90,10 @@ const Header = ({
 										)}
 									>
 										{tab.icon && (
-											<tab.icon size={14} className="mr-2 hidden sm:inline" />
+											<FontAwesomeIcon
+												icon={tab.icon}
+												className="mr-2 hidden sm:inline"
+											/>
 										)}
 										{tab.label}
 									</TabsTrigger>
@@ -103,7 +107,7 @@ const Header = ({
 			<div className="flex items-center gap-2 sm:gap-6">
 				{/* System Clock */}
 				<div className="flex items-center gap-2 px-4 py-2 bg-secondary/30 rounded-lg border border-border hidden lg:flex">
-					<Clock size={14} className="text-primary" />
+					<FontAwesomeIcon icon={faClock} className="text-primary text-xs" />
 					<span className="text-[11px] font-semibold text-foreground tracking-widest tabular-nums">
 						{formatTime(currentTime)}
 					</span>

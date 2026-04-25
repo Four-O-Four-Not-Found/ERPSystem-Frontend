@@ -1,16 +1,17 @@
 import { useMemo, useState } from "react";
 import {
-	Calendar,
-	CalendarRange,
-	CheckCircle2,
-	Clock3,
-	Loader2,
-	MapPinned,
-	PackageCheck,
-	Phone,
-	Truck,
-	XCircle,
-} from "lucide-react";
+	faCalendar,
+	faCalendarDays,
+	faCircleCheck,
+	faClock,
+	faSpinner,
+	faMapPin,
+	faBox,
+	faPhone,
+	faTruck,
+	faCircleXmark,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useAuth } from "../../../app/auth";
 import {
 	useGetAllDeliveriesQuery,
@@ -192,19 +193,19 @@ export default function PendingDeliveriesPage() {
 			label: "Pending Delivery",
 			value: metricValues.pending.toString().padStart(2, "0"),
 			desc: "Queued for dispatch",
-			icon: Truck,
+			icon: faTruck,
 		},
 		{
 			label: "Delivered Today",
 			value: metricValues.deliveredToday.toString().padStart(2, "0"),
 			desc: "Completed drop-offs",
-			icon: CheckCircle2,
+			icon: faCircleCheck,
 		},
 		{
 			label: "Delivered This Month",
 			value: metricValues.deliveredThisMonth.toString(),
 			desc: "Monthly completed loads",
-			icon: CalendarRange,
+			icon: faCalendarDays,
 		},
 	];
 
@@ -286,7 +287,7 @@ export default function PendingDeliveriesPage() {
 									</div>
 								</div>
 								<div className="flex h-9 w-9 items-center justify-center rounded-xl bg-black/5 text-black dark:bg-[rgba(120,167,255,0.14)] dark:text-[#d5e4ff]">
-									<item.icon size={16} />
+									<FontAwesomeIcon icon={item.icon} className="text-base" />
 								</div>
 							</div>
 						</div>
@@ -342,9 +343,9 @@ export default function PendingDeliveriesPage() {
 									className="flex w-full items-center justify-center gap-2 rounded-xl bg-black px-4 py-3 text-sm font-bold uppercase tracking-[0.18em] text-white transition hover:bg-slate-900 disabled:opacity-50 dark:bg-[rgba(120,167,255,0.18)] dark:text-[#e8eef8] dark:hover:bg-[rgba(120,167,255,0.24)]"
 								>
 									{isBatching ? (
-										<Loader2 size={18} className="animate-spin" />
+										<FontAwesomeIcon icon={faSpinner} spin className="text-base" />
 									) : (
-										<Truck size={18} />
+										<FontAwesomeIcon icon={faTruck} className="text-base" />
 									)}
 									Start All Deliveries (To Transit)
 								</button>
@@ -353,7 +354,7 @@ export default function PendingDeliveriesPage() {
 						{isLoading && (
 							<div className="flex min-h-[180px] items-center justify-center rounded-xl border border-black/8 bg-[#fcfcfc]">
 								<div className="flex items-center gap-3 text-sm font-medium text-slate-500">
-									<Loader2 size={18} className="animate-spin text-black" />
+									<FontAwesomeIcon icon={faSpinner} spin className="text-black text-base" />
 									Loading assigned deliveries...
 								</div>
 							</div>
@@ -399,7 +400,7 @@ export default function PendingDeliveriesPage() {
 													</div>
 
 													<div className="flex items-center gap-1.5 rounded-full bg-blue-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-blue-600">
-														<Calendar size={10} />
+														<FontAwesomeIcon icon={faCalendar} className="text-[9px]" />
 														Deliver on{" "}
 														{delivery.deliveryDate.toLocaleDateString()}
 													</div>
@@ -415,9 +416,9 @@ export default function PendingDeliveriesPage() {
 											<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
 												<div className="rounded-xl bg-[#f4f4f4] px-3 py-2.5">
 													<div className="flex items-start gap-3">
-														<MapPinned
-															size={16}
-															className="mt-0.5 shrink-0 text-black"
+														<FontAwesomeIcon
+															icon={faMapPin}
+															className="mt-1 shrink-0 text-black text-sm"
 														/>
 														<div>
 															<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
@@ -442,9 +443,9 @@ export default function PendingDeliveriesPage() {
 
 												<div className="rounded-xl bg-[#f4f4f4] px-3 py-2.5">
 													<div className="flex items-start gap-3">
-														<Clock3
-															size={16}
-															className="mt-0.5 shrink-0 text-black"
+														<FontAwesomeIcon
+															icon={faClock}
+															className="mt-1 shrink-0 text-black text-sm"
 														/>
 														<div>
 															<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
@@ -459,9 +460,9 @@ export default function PendingDeliveriesPage() {
 
 												<div className="rounded-xl bg-[#f4f4f4] px-3 py-2.5">
 													<div className="flex items-start gap-3">
-														<Phone
-															size={16}
-															className="mt-0.5 shrink-0 text-black"
+														<FontAwesomeIcon
+															icon={faPhone}
+															className="mt-1 shrink-0 text-black text-sm"
 														/>
 														<div>
 															<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
@@ -476,9 +477,9 @@ export default function PendingDeliveriesPage() {
 
 												<div className="rounded-xl bg-[#f4f4f4] px-3 py-2.5">
 													<div className="flex items-start gap-3">
-														<Truck
-															size={16}
-															className="mt-0.5 shrink-0 text-black"
+														<FontAwesomeIcon
+															icon={faTruck}
+															className="mt-1 shrink-0 text-black text-sm"
 														/>
 														<div>
 															<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
@@ -566,7 +567,7 @@ export default function PendingDeliveriesPage() {
 											{delivery.proofs && delivery.proofs.length > 0 && (
 												<div className="w-full rounded-xl border border-blue-100 bg-blue-50/30 p-4">
 													<div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-blue-600">
-														<PackageCheck size={14} />
+														<FontAwesomeIcon icon={faBox} className="text-xs" />
 														Delivery Proofs
 													</div>
 													<div className="mt-4 space-y-4">
@@ -652,7 +653,7 @@ export default function PendingDeliveriesPage() {
 																			/>
 																		</div>
 																		<div className="flex items-center gap-2 text-[10px] font-bold text-green-600">
-																			<CheckCircle2 size={14} />
+																			<FontAwesomeIcon icon={faCircleCheck} style={{ fontSize: "14px" }} />
 																			COMPLETED
 																		</div>
 																		{deliveredProof?.notes && (
@@ -714,8 +715,9 @@ export default function PendingDeliveriesPage() {
 
 															return (
 																<div className="flex flex-col items-center justify-center py-6 text-center">
-																	<PackageCheck
-																		size={32}
+																	<FontAwesomeIcon
+																		icon={faCircleCheck}
+																		style={{ fontSize: "32px" }}
 																		className="text-green-500/50"
 																	/>
 																	<p className="mt-2 text-[10px] font-bold uppercase text-green-600">
@@ -736,7 +738,7 @@ export default function PendingDeliveriesPage() {
 											) : (
 												<div className="w-full rounded-xl border border-slate-200 bg-white p-4 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(22,30,42,0.92)]">
 													<div className="flex h-9 w-9 items-center justify-center rounded-xl bg-black/5 text-black dark:bg-[rgba(120,167,255,0.14)] dark:text-[#d5e4ff]">
-														<PackageCheck size={18} />
+														<FontAwesomeIcon icon={faCircleCheck} style={{ fontSize: "18px" }} />
 													</div>
 													<div className="mt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
 														Actions
@@ -759,7 +761,7 @@ export default function PendingDeliveriesPage() {
 															disabled={delivery.rawStatus === "delivered"}
 															className="flex w-full items-center justify-center gap-2 rounded-xl border border-black/12 bg-white px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-black transition hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(28,37,50,0.92)] dark:text-[#e8eef8] dark:hover:bg-[rgba(120,167,255,0.12)]"
 														>
-															<Truck size={14} />
+															<FontAwesomeIcon icon={faTruck} style={{ fontSize: "14px" }} />
 															In Transit
 														</button>
 														<button
@@ -774,7 +776,7 @@ export default function PendingDeliveriesPage() {
 															disabled={delivery.rawStatus === "delivered"}
 															className="flex w-full items-center justify-center gap-2 rounded-xl border border-black/12 bg-white px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-black transition hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(28,37,50,0.92)] dark:text-[#e8eef8] dark:hover:bg-[rgba(120,167,255,0.12)]"
 														>
-															<CalendarRange size={14} />
+															<FontAwesomeIcon icon={faCalendarDays} style={{ fontSize: "14px" }} />
 															Reschedule
 														</button>
 														<button
@@ -789,7 +791,7 @@ export default function PendingDeliveriesPage() {
 															disabled={delivery.rawStatus === "delivered"}
 															className="flex w-full items-center justify-center gap-2 rounded-xl bg-black px-4 py-2.5 text-sm font-semibold uppercase tracking-[0.14em] text-white disabled:bg-slate-300 disabled:cursor-not-allowed dark:bg-[rgba(120,167,255,0.18)] dark:text-[#e8eef8] dark:hover:bg-[rgba(120,167,255,0.24)]"
 														>
-															<CheckCircle2 size={16} />
+															<FontAwesomeIcon icon={faCircleCheck} style={{ fontSize: "16px" }} />
 															Delivered
 														</button>
 														<button
@@ -804,7 +806,7 @@ export default function PendingDeliveriesPage() {
 															disabled={delivery.rawStatus === "delivered"}
 															className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-red-600 disabled:opacity-50 disabled:cursor-not-allowed dark:border-[rgba(248,113,113,0.28)] dark:bg-[rgba(127,29,29,0.24)] dark:text-[#fda4af]"
 														>
-															<XCircle size={16} />
+															<FontAwesomeIcon icon={faCircleXmark} style={{ fontSize: "16px" }} />
 															Cancel
 														</button>
 													</div>

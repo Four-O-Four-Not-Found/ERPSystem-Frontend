@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from "react-router";
 import styled from "@emotion/styled";
 import { theme } from "../../../core/styles/theme";
 import { navItems } from "../layout/layoutConfig";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 const BottomNavContainer = styled.nav`
   position: fixed;
@@ -78,7 +79,7 @@ const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ role }) => {
             active={isActive}
             onClick={() => navigate(item.path)}
           >
-            <Icon />
+            <FontAwesomeIcon icon={Icon} style={{ fontSize: "20px" }} />
             <span>{item.label.split(' ')[0]}</span>
           </NavButton>
         );

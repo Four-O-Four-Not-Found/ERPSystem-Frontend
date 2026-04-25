@@ -1,14 +1,15 @@
 import React, { useState, useMemo } from "react";
 import {
-	History,
-	Download,
-	Calendar,
-	User,
-	RotateCcw,
-	LogIn,
-	LogOut,
-	Clock,
-} from "lucide-react";
+	faClockRotateLeft,
+	faDownload,
+	faCalendarDays,
+	faUser,
+	faRotateLeft,
+	faRightToBracket,
+	faRightFromBracket,
+	faClock,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { DataTable } from "../../../app/components/ui/DataTable";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { cn } from "../../../app/components/ui/utils";
@@ -75,8 +76,8 @@ export default function UserLogManager() {
 			<div className="px-4 border-b border-border flex flex-wrap items-center justify-between min-h-[2.5rem] h-auto bg-card shrink-0">
 				<div className="flex flex-wrap h-full">
 					{[
-						{ id: "overview", label: "Overview", icon: Clock },
-						{ id: "logs", label: "Activity Logs", icon: History },
+						{ id: "overview", label: "Overview", icon: faClock },
+						{ id: "logs", label: "Activity Logs", icon: faClockRotateLeft },
 					].map((tab) => (
 						<button
 							key={tab.id}
@@ -88,7 +89,7 @@ export default function UserLogManager() {
 									: "text-slate-500 hover:text-slate-900",
 							)}
 						>
-							<tab.icon size={12} strokeWidth={2} />
+							<FontAwesomeIcon icon={tab.icon} style={{ fontSize: "12px" }} />
 							{tab.label}
 							{activeSubTab === tab.id && (
 								<div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-t-full" />
@@ -104,7 +105,7 @@ export default function UserLogManager() {
 						<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 							<div className="bg-card border border-border rounded-[2rem] p-8 shadow-sm flex flex-col items-center text-center group hover:border-primary/20 transition-all">
 								<div className="h-16 w-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-									<Clock size={32} />
+									<FontAwesomeIcon icon={faClock} style={{ fontSize: "32px" }} />
 								</div>
 								<p className="text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground mb-2">
 									Aggregate Sessions
@@ -119,7 +120,7 @@ export default function UserLogManager() {
 
 							<div className="bg-card border border-border rounded-[2rem] p-8 shadow-sm flex flex-col items-center text-center group hover:border-emerald-500/20 transition-all">
 								<div className="h-16 w-16 rounded-2xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-									<LogIn size={32} />
+									<FontAwesomeIcon icon={faRightToBracket} style={{ fontSize: "32px" }} />
 								</div>
 								<p className="text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground mb-2">
 									Time-In Events
@@ -134,7 +135,7 @@ export default function UserLogManager() {
 
 							<div className="bg-card border border-border rounded-[2rem] p-8 shadow-sm flex flex-col items-center text-center group hover:border-rose-500/20 transition-all">
 								<div className="h-16 w-16 rounded-2xl bg-rose-500/10 text-rose-600 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-									<LogOut size={32} />
+									<FontAwesomeIcon icon={faRightFromBracket} style={{ fontSize: "32px" }} />
 								</div>
 								<p className="text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground mb-2">
 									Time-Out Events
@@ -147,7 +148,7 @@ export default function UserLogManager() {
 						</div>
 
 						<div className="bg-primary/5 border border-primary/10 rounded-3xl p-6 flex items-start gap-4">
-							<History size={20} className="text-primary mt-1 shrink-0" />
+							<FontAwesomeIcon icon={faClockRotateLeft} className="text-primary mt-1 shrink-0" style={{ fontSize: "20px" }} />
 							<div>
 								<h4 className="text-xs font-black uppercase tracking-widest text-primary mb-1">
 									Operational Intel
@@ -171,8 +172,9 @@ export default function UserLogManager() {
 					<div className="px-4 py-2 border-b border-border bg-card/50 shrink-0">
 						<div className="flex items-center gap-3">
 							<div className="flex-1 relative">
-								<User
-									size={12}
+								<FontAwesomeIcon
+									icon={faUser}
+									style={{ fontSize: "12px" }}
 									className="absolute left-3 top-1/2 -translate-y-1/2 text-mutedForeground"
 								/>
 								<input
@@ -185,8 +187,9 @@ export default function UserLogManager() {
 							</div>
 
 							<div className="w-[140px] relative">
-								<Calendar
-									size={12}
+								<FontAwesomeIcon
+									icon={faCalendarDays}
+									style={{ fontSize: "12px" }}
 									className="absolute left-3 top-1/2 -translate-y-1/2 text-mutedForeground"
 								/>
 								<input
@@ -198,8 +201,9 @@ export default function UserLogManager() {
 							</div>
 
 							<div className="w-[140px] relative">
-								<History
-									size={12}
+								<FontAwesomeIcon
+									icon={faClockRotateLeft}
+									style={{ fontSize: "12px" }}
 									className="absolute left-3 top-1/2 -translate-y-1/2 text-mutedForeground"
 								/>
 								<select
@@ -220,7 +224,7 @@ export default function UserLogManager() {
 									onClick={handleExport}
 									title="Export to PDF"
 								>
-									<Download size={14} className="text-primary" />
+									<FontAwesomeIcon icon={faDownload} className="text-primary" style={{ fontSize: "14px" }} />
 								</B.Button>
 								<B.Button
 									variant="secondary"
@@ -232,7 +236,7 @@ export default function UserLogManager() {
 									}}
 									title="Reset Filters"
 								>
-									<RotateCcw size={14} className="text-mutedForeground" />
+									<FontAwesomeIcon icon={faRotateLeft} className="text-mutedForeground" style={{ fontSize: "14px" }} />
 								</B.Button>
 							</div>
 						</div>

@@ -1,15 +1,16 @@
 import { useState, useEffect, useMemo } from "react";
 import {
-	Search,
-	RotateCcw,
-	Keyboard,
-	Truck,
-	Store,
-	CheckCircle2,
-	ShoppingCart,
-	List,
-	LogOut,
-} from "lucide-react";
+	faMagnifyingGlass,
+	faRotateLeft,
+	faKeyboard,
+	faTruck,
+	faStore,
+	faCircleCheck,
+	faCartShopping,
+	faList,
+	faRightFromBracket,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import ProductGrid from "../components/ProductGrid";
 import CartSidebar from "../components/CartSidebar";
 import OrderTypeModal from "../components/OrderTypeModal";
@@ -421,7 +422,7 @@ export default function POSTerminalV2() {
 									: "text-slate-500 bg-slate-100",
 							)}
 						>
-							<List size={14} /> Catalog
+							<FontAwesomeIcon icon={faList} className="text-xs" /> Catalog
 						</button>
 						<button
 							onClick={() => setActiveTab("cart")}
@@ -432,7 +433,7 @@ export default function POSTerminalV2() {
 									: "text-slate-500 bg-slate-100",
 							)}
 						>
-							<ShoppingCart size={14} /> Checkout
+							<FontAwesomeIcon icon={faCartShopping} className="text-xs" /> Checkout
 							{cartItemCount > 0 && (
 								<span className="bg-red-500 text-white px-2 py-0.5 rounded-lg text-[8px]">
 									{cartItemCount}
@@ -453,7 +454,7 @@ export default function POSTerminalV2() {
 							<div className="flex items-center justify-between mb-8">
 								<div className="flex items-center gap-4">
 									<div className="h-12 w-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-sm border border-blue-100">
-										<Keyboard size={24} />
+										<FontAwesomeIcon icon={faKeyboard} className="text-xl" />
 									</div>
 
 								</div>
@@ -463,21 +464,21 @@ export default function POSTerminalV2() {
 										title="History"
 										className="p-3 bg-slate-50 h-10 w-10 border border-slate-100 rounded-lg text-slate-400 hover:text-slate-900 transition-colors flex items-center justify-center"
 									>
-										<RotateCcw size={18} />
+										<FontAwesomeIcon icon={faRotateLeft} className="text-base" />
 									</button>
 									<button
 										onClick={() => logout()}
 										title="Sign Out"
 										className="p-3 bg-rose-50 h-10 w-10 border border-rose-100 rounded-lg text-rose-500 hover:bg-rose-500 hover:text-white transition-all flex items-center justify-center"
 									>
-										<LogOut size={18} />
+										<FontAwesomeIcon icon={faRightFromBracket} className="text-base" />
 									</button>
 								</div>
 							</div>
 							<S.SearchBox className="relative">
-								<Search
-									size={20}
-									className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400"
+								<FontAwesomeIcon
+									icon={faMagnifyingGlass}
+									className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-400 text-lg"
 								/>
 								<input
 									type="text"
@@ -545,7 +546,7 @@ export default function POSTerminalV2() {
 						<S.CartFooter className="p-8 bg-slate-50 border-t border-slate-100 shadow-[0_-4px_20px_0_rgba(0,0,0,0.02)]">
 							<div className="flex items-center justify-between mb-6 px-1">
 								<div className="flex items-center gap-2">
-									<Truck size={12} className="text-slate-400" />
+									<FontAwesomeIcon icon={faTruck} className="text-[10px] text-slate-400" />
 									<span className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">
 										Order Protocol
 									</span>
@@ -578,7 +579,7 @@ export default function POSTerminalV2() {
 									onClick={() => navigate("/pos-history")}
 									className="px-6 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white transition-all border border-blue-100 flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest"
 								>
-									<RotateCcw size={16} />
+									<FontAwesomeIcon icon={faRotateLeft} className="text-sm" />
 									<span>History</span>
 								</button>
 							</div>
@@ -586,7 +587,7 @@ export default function POSTerminalV2() {
 								onClick={() => onClearCart()}
 								className="w-full mt-4 py-3 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white transition-all border border-rose-100 flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest"
 							>
-								<LogOut size={16} />
+								<FontAwesomeIcon icon={faRightFromBracket} className="text-sm" />
 								<span>Clear Order</span>
 							</button>
 							<button

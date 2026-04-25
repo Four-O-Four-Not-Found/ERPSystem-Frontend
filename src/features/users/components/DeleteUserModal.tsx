@@ -1,4 +1,9 @@
-import { X, Trash2, AlertTriangle } from "lucide-react";
+import {
+	faXmark,
+	faTrashCan,
+	faTriangleExclamation,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 interface DeleteUserModalProps {
   target: {
@@ -18,7 +23,7 @@ export default function DeleteUserModal({ target, onConfirm, onCancel }: DeleteU
         <div className="flex items-center justify-between border-b border-slate-100 px-8 py-6">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
-                <Trash2 size={20} />
+                <FontAwesomeIcon icon={faTrashCan} style={{ fontSize: "20px" }} />
             </div>
             <div>
                 <h2 className="text-xl font-black text-slate-900 uppercase tracking-tight">Revoke Access</h2>
@@ -26,14 +31,14 @@ export default function DeleteUserModal({ target, onConfirm, onCancel }: DeleteU
             </div>
           </div>
           <button onClick={onCancel} className="rounded-2xl border border-slate-100 p-2 text-slate-400 hover:bg-slate-50 hover:text-slate-600">
-            <X size={20} />
+            <FontAwesomeIcon icon={faXmark} style={{ fontSize: "20px" }} />
           </button>
         </div>
 
         <div className="p-8 space-y-6">
           <div className="rounded-[1.5rem] bg-rose-50 p-6 flex items-start gap-4">
             <div className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-600">
-                <AlertTriangle size={14} />
+                <FontAwesomeIcon icon={faTriangleExclamation} style={{ fontSize: "14px" }} />
             </div>
             <div className="text-sm font-bold text-rose-900 leading-relaxed">
                 You are about to permanently delete <span className="font-black underline">{target.name}</span>. This will revoke all system credentials and cannot be undone.

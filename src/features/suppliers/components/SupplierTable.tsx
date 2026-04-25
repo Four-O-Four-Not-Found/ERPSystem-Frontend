@@ -2,7 +2,8 @@ import * as React from "react";
 import { DataTable, Column } from "../../../app/components/ui/DataTable";
 import { Supplier } from "../../../core/types/supplier";
 import { Badge } from "../../../app/components/ui/badge";
-import { Eye, Plus, MoreVertical, Download } from "lucide-react";
+import { faPlus, faDownload } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { useExportWithSigner } from "../../../core/hooks/useExportWithSigner";
 import ExportSignerModal from "../../../core/components/ExportSignerModal";
@@ -88,7 +89,7 @@ export default function SupplierTable({
 				}}
 				className="h-9 px-3.5 text-[10px] uppercase font-black tracking-widest gap-2"
 			>
-				<Download size={14} />
+				<FontAwesomeIcon icon={faDownload} style={{ fontSize: "14px" }} />
 				Export PDF
 			</B.Button>
 			<B.Button
@@ -97,7 +98,7 @@ export default function SupplierTable({
 				onClick={onOnboardClick}
 				className="h-9 px-3.5 text-[10px] shadow-sm uppercase font-black tracking-widest"
 			>
-				<Plus size={14} />
+				<FontAwesomeIcon icon={faPlus} style={{ fontSize: "14px" }} />
 				Onboard Vendor
 			</B.Button>
 		</div>

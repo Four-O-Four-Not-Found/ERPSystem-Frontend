@@ -1,9 +1,10 @@
 import React, { createContext, useContext, useState, ReactNode } from "react";
+import { IconProp } from "@fortawesome/fontawesome-svg-core";
 
 export interface TabConfig {
 	id: string;
 	label: string;
-	icon?: React.ElementType;
+	icon?: IconProp;
 }
 
 interface PageTabsContextType {

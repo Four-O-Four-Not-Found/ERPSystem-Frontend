@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from "react";
-import { Search } from "lucide-react";
+import { faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import * as S from "../pages/POSTerminalV3.styles";
 import { Product } from "../../../core/types/inventory";
 
@@ -35,9 +36,10 @@ export const ProductCatalogV3: React.FC<ProductCatalogV3Props> = ({
 		<S.RightPanel>
 			<S.CatalogArea>
 				<div className="relative">
-					<Search
+					<FontAwesomeIcon
+						icon={faMagnifyingGlass}
 						className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
-						size={18}
+						style={{ fontSize: "18px" }}
 					/>
 					<input
 						type="text"

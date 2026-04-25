@@ -1,7 +1,8 @@
 import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Loader2, LucideIcon } from "lucide-react";
+import { faSpinner } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import { cn } from "./utils";
 
@@ -10,22 +11,12 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // Primary: Solid Matte Dark Blue
         default: "bg-primary text-white shadow-[0_10px_24px_rgba(15,43,87,0.18)] hover:bg-primary-hover hover:shadow-[0_14px_32px_rgba(15,43,87,0.24)]",
         primary: "bg-primary text-white shadow-[0_10px_24px_rgba(15,43,87,0.18)] hover:bg-primary-hover hover:shadow-[0_14px_32px_rgba(15,43,87,0.24)]",
-        
-        // Secondary: Translucent Water Morphism Pill
         secondary: "bg-card backdrop-blur-md text-foreground border border-border hover:border-primary/30 hover:bg-white/90",
-        
-        // Outline: Glass Border-only
         outline: "bg-transparent border border-border text-foreground hover:bg-card hover:border-primary/30",
-        
-        // Ghost: Low Profile
         ghost: "bg-transparent text-foreground hover:bg-muted",
-        
-        // Destructive: Matte Red
         destructive: "bg-destructive text-white shadow-sm hover:brightness(110%)",
-        
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
@@ -47,7 +38,7 @@ export interface ButtonProps
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
   loading?: boolean;
-  icon?: LucideIcon;
+  icon?: any;
   iconPosition?: "start" | "end";
 }
 
@@ -69,13 +60,25 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ) => {
     const Comp = asChild ? Slot : "button";
     
-    // Determine the final content to render
+    const renderIcon = (icon: any) => {
+      if (React.isValidElement(icon)) return icon;
+      if (typeof icon === 'function' || (typeof icon === 'object' && icon !== null)) {
+        // This handles both components and FontAwesome icon definitions
+        if (icon.prefix && icon.iconName) {
+           return <FontAwesomeIcon icon={icon} />;
+        }
+        const IconComp = icon as any;
+        return <IconComp />;
+      }
+      return null;
+    };
+
     const content = (
       <>
-        {loading && <Loader2 className="animate-spin" />}
-        {!loading && Icon && iconPosition === "start" && <Icon />}
+        {loading && <FontAwesomeIcon icon={faSpinner} spin className="animate-spin" />}
+        {!loading && Icon && iconPosition === "start" && renderIcon(Icon)}
         {children}
-        {!loading && Icon && iconPosition === "end" && <Icon />}
+        {!loading && Icon && iconPosition === "end" && renderIcon(Icon)}
       </>
     );
 

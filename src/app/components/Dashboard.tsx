@@ -1,21 +1,24 @@
 import { useState, useMemo, useEffect } from "react";
 import { useNavigate } from "react-router";
 import {
-	DollarSign,
-	Truck,
-	Receipt,
-	Wallet,
-	Bell,
-	History,
-	Box,
-	User as UserIcon,
-	LayoutGrid,
-	Terminal,
-	ShieldCheck,
-	TrendingUp,
-	Boxes,
-	ChevronRight,
-} from "lucide-react";
+	faDollarSign,
+	faTruck,
+	faReceipt,
+	faWallet,
+	faBell,
+	faClockRotateLeft,
+	faBox,
+	faUser,
+	faTableCellsLarge,
+	faTerminal,
+	faShieldHalved,
+	faArrowTrendUp,
+	faBoxesStacked,
+	faChevronRight,
+	faCircleExclamation,
+	faCircleInfo,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import HubPageLayout from "./layout/HubPageLayout";
 import AuditLogDrawer from "../../features/audit/components/AuditLogDrawer";
 import {
@@ -29,7 +32,6 @@ import {
 import { useGetAccountsPayableQuery } from "../../features/finance/api/financeApi";
 import * as B from "../../core/styles/BaseComponents.styles";
 import { Alert, AlertTitle, AlertDescription } from "./ui/alert";
-import { AlertCircle } from "lucide-react";
 import { Skeleton } from "./ui/skeleton";
 import MessageDrawer from "./ui/MessageDrawer";
 import { DataTable } from "./ui/DataTable";
@@ -39,7 +41,6 @@ import {
 	TooltipTrigger,
 	TooltipProvider,
 } from "./ui/tooltip";
-import { Info } from "lucide-react";
 import * as S from "./Dashboard.styles";
 import { useAuth } from "../auth";
 import { HammerNailLoading } from "./HammerNailLoading";
@@ -79,7 +80,7 @@ const MetricCard = ({ item }: { item: MetricItem }) => {
 			<div className="space-y-4 w-full">
 				<div className="flex items-center justify-between gap-3">
 					<div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 text-[#0f2747] transition-all duration-300 group-hover:scale-105 group-hover:bg-[#eef5fc] dark:border-[rgba(120,167,255,0.22)] dark:bg-[rgba(120,167,255,0.14)] dark:text-[#d5e4ff] dark:group-hover:bg-[rgba(120,167,255,0.2)]">
-						<Icon size={16} />
+						<FontAwesomeIcon icon={item.icon} className="text-base" />
 					</div>
 					{item.change && (
 						<B.Badge
@@ -95,9 +96,9 @@ const MetricCard = ({ item }: { item: MetricItem }) => {
 						<TooltipProvider>
 							<Tooltip>
 								<TooltipTrigger asChild>
-									<Info
-										size={10}
-										className="cursor-help opacity-40 hover:opacity-100 transition-opacity"
+									<FontAwesomeIcon
+										icon={faCircleInfo}
+										className="cursor-help opacity-40 hover:opacity-100 transition-opacity text-[10px]"
 									/>
 								</TooltipTrigger>
 								<TooltipContent side="top">
@@ -171,7 +172,7 @@ const Dashboard = () => {
 					? `PHP ${(stats.revenue_today || 0).toLocaleString()}`
 					: "PHP 0",
 				change: stats?.revenue_change,
-				icon: DollarSign,
+				icon: faDollarSign,
 				description:
 					"Gross value of all non-voided sales transactions recorded today.",
 				href: "/admin/finance?tab=sales",
@@ -182,7 +183,7 @@ const Dashboard = () => {
 					? `PHP ${(stats.net_profit || 0).toLocaleString()}`
 					: "PHP 0",
 				change: stats ? `${stats.profit_loss_percentage.toFixed(1)}%` : "0%",
-				icon: Wallet,
+				icon: faWallet,
 				description:
 					"Actual income remaining after subtracting all operating expenses, taxes, and costs from revenue.",
 			},
@@ -191,7 +192,7 @@ const Dashboard = () => {
 				value: stats
 					? `PHP ${(stats.cash_balance || 0).toLocaleString()}`
 					: "PHP 0",
-				icon: Receipt,
+				icon: faReceipt,
 				description:
 					"Total aggregated cash availability across all institutional accounts.",
 			},
@@ -200,7 +201,7 @@ const Dashboard = () => {
 				value: stats
 					? `PHP ${(stats.total_revenue || 0).toLocaleString()}`
 					: "PHP 0",
-				icon: LayoutGrid,
+				icon: faTableCellsLarge,
 				description:
 					"Cumulative gross revenue recorded across the entire system history.",
 				href: "/admin/finance?tab=sales",
@@ -210,7 +211,7 @@ const Dashboard = () => {
 				value: stats
 					? `PHP ${(stats.accounts_payable || 0).toLocaleString()}`
 					: "PHP 0",
-				icon: History,
+				icon: faClockRotateLeft,
 				description: "Outstanding obligations and pending supplier invoices.",
 			},
 		],
@@ -223,7 +224,7 @@ const Dashboard = () => {
 				metric: "Logistics Queue",
 				value: (stats?.orders_today || 0).toString(),
 				change: stats?.orders_change,
-				icon: Truck,
+				icon: faTruck,
 				description:
 					"Real-time count of active orders currently in the fulfillment pipeline.",
 			},
@@ -231,7 +232,7 @@ const Dashboard = () => {
 				metric: "Inventory Scarcity",
 				value: (stats?.low_stock_items || 0).toString(),
 				change: stats?.stock_change,
-				icon: Box,
+				icon: faBox,
 				color: (stats?.low_stock_items || 0) > 0 ? "red" : undefined,
 				description:
 					"Count of products whose inventory has fallen below the critical threshold.",
@@ -240,7 +241,7 @@ const Dashboard = () => {
 			{
 				metric: "Restock Requests",
 				value: (stats?.pending_restock_requests || 0).toString(),
-				icon: Bell,
+				icon: faBell,
 				description:
 					"Total number of pending restock requests awaiting administrative approval.",
 				href: "/admin/inventory?tab=warehouses&subtab=request_orders",
@@ -248,7 +249,7 @@ const Dashboard = () => {
 			{
 				metric: "Inbound POs",
 				value: (stats?.inbound_purchase_orders || 0).toString(),
-				icon: History,
+				icon: faClockRotateLeft,
 				description:
 					"Total number of active purchase orders currently in 'Ordered' status.",
 			},
@@ -261,14 +262,14 @@ const Dashboard = () => {
 			{
 				metric: "Active Warehouses",
 				value: (stats?.warehouses_count || 0).toString(),
-				icon: LayoutGrid,
+				icon: faTableCellsLarge,
 				description:
 					"Total number of operational warehouses currently active in the system.",
 			},
 			{
 				metric: "Registered Products",
 				value: (stats?.products_count || 0).toString(),
-				icon: Box,
+				icon: faBox,
 				description:
 					"Total number of unique products registered in the inventory registry.",
 			},
@@ -277,7 +278,7 @@ const Dashboard = () => {
 				value: stats
 					? `PHP ${(stats.walk_in_revenue_today || 0).toLocaleString()}`
 					: "PHP 0",
-				icon: UserIcon,
+				icon: faUser,
 				description:
 					"Total revenue generated from walk-in retail transactions today.",
 			},
@@ -286,7 +287,7 @@ const Dashboard = () => {
 				value: stats
 					? `PHP ${(stats.delivery_revenue_today || 0).toLocaleString()}`
 					: "PHP 0",
-				icon: Truck,
+				icon: faTruck,
 				description:
 					"Total revenue generated from delivery-based orders today.",
 			},
@@ -302,17 +303,17 @@ const Dashboard = () => {
 			value: stats
 				? `PHP ${(stats.revenue_today || 0).toLocaleString()}`
 				: "PHP 0",
-			icon: TrendingUp,
+			icon: faArrowTrendUp,
 		},
 		{
 			label: "Low stock alerts",
 			value: String(stats?.low_stock_items || 0),
-			icon: Boxes,
+			icon: faBoxesStacked,
 		},
 		{
 			label: "Pending approvals",
 			value: String(stats?.pending_restock_requests || 0),
-			icon: ShieldCheck,
+			icon: faShieldHalved,
 		},
 	];
 
@@ -329,7 +330,7 @@ const Dashboard = () => {
 			{
 				id: "overview",
 				label: "Overview",
-				icon: LayoutGrid,
+				icon: faTableCellsLarge,
 				content: (
 					<div className="h-full overflow-auto custom-scrollbar bg-[linear-gradient(180deg,#f8fbff_0%,#eef4fb_100%)] p-4 dark:bg-[linear-gradient(180deg,#121923_0%,#0f131a_100%)] sm:p-6 lg:p-8">
 						<div className="space-y-6 lg:space-y-8">
@@ -339,7 +340,7 @@ const Dashboard = () => {
 								<div className="relative z-10 grid gap-5 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
 									<div className="space-y-4">
 										<div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-[rgba(9,20,38,0.42)] px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-white">
-											<ShieldCheck size={12} />
+											<FontAwesomeIcon icon={faShieldHalved} style={{ fontSize: "12px" }} />
 											Admin command summary
 										</div>
 										<div className="space-y-2">
@@ -437,7 +438,7 @@ const Dashboard = () => {
 							<div className="space-y-6">
 								{statsError && (
 									<Alert variant="destructive" className="mb-6">
-										<AlertCircle className="h-4 w-4" />
+										<FontAwesomeIcon icon={faCircleExclamation} className="h-4 w-4" />
 										<AlertTitle>Critical Hub Failure</AlertTitle>
 										<AlertDescription>
 											Unable to synchronize with core financial metrics.
@@ -593,7 +594,7 @@ const Dashboard = () => {
 			{
 				id: "audit",
 				label: "Audit",
-				icon: Terminal,
+				icon: faTerminal,
 				content: (
 					<div className="h-full">
 						<DataTable

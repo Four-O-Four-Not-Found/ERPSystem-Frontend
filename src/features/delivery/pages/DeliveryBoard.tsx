@@ -1,20 +1,20 @@
 import React, { useState, useEffect, useMemo } from "react";
 import {
-	Truck,
-	MapPin,
-	Phone,
-	PackageCheck,
-	Clock,
-	Navigation,
-	CheckCircle2,
-	Calendar,
-	ChevronRight,
-	LayoutGrid,
-	List,
-	AlertCircle,
-	CheckCircle,
-	Package,
-} from "lucide-react";
+	faTruck,
+	faLocationDot,
+	faPhone,
+	faSquareCheck,
+	faClock,
+	faLocationArrow,
+	faCircleCheck,
+	faCalendar,
+	faChevronRight,
+	faTableCellsLarge,
+	faList,
+	faCircleExclamation,
+	faBox,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
 	Tabs,
 	TabsContent,
@@ -57,29 +57,29 @@ interface DeliveryItem {
 }
 
 const STATUS_TABS = [
-	{ id: "pending", label: "Pending", icon: Clock, color: "text-slate-400" },
+	{ id: "pending", label: "Pending", icon: faClock, color: "text-slate-400" },
 	{
 		id: "in_transit",
 		label: "In Transit",
-		icon: Navigation,
+		icon: faLocationArrow,
 		color: "text-blue-500",
 	},
 	{
 		id: "delivered",
 		label: "Received",
-		icon: CheckCircle2,
+		icon: faCircleCheck,
 		color: "text-emerald-500",
 	},
 	{
 		id: "rescheduled",
 		label: "Rescheduled",
-		icon: Calendar,
+		icon: faCalendar,
 		color: "text-amber-500",
 	},
 	{
 		id: "cancelled",
 		label: "Cancelled",
-		icon: AlertCircle,
+		icon: faCircleExclamation,
 		color: "text-rose-500",
 	},
 ] as const;
@@ -226,7 +226,7 @@ export default function DeliveryBoard() {
 										: "text-slate-400 hover:text-slate-600 dark:text-[#8ea2bf] dark:hover:text-[#d5e4ff]",
 								)}
 							>
-								<Package size={14} />
+								<FontAwesomeIcon icon={faBox} style={{ fontSize: "14px" }} />
 								<span className="hidden xs:inline">Fulfillment</span>
 							</button>
 							<button
@@ -238,7 +238,7 @@ export default function DeliveryBoard() {
 										: "text-slate-400 hover:text-slate-600 dark:text-[#8ea2bf] dark:hover:text-[#d5e4ff]",
 								)}
 							>
-								<Truck size={14} />
+								<FontAwesomeIcon icon={faTruck} style={{ fontSize: "14px" }} />
 								<span className="hidden xs:inline">Inbound</span>
 							</button>
 						</div>
@@ -266,7 +266,7 @@ export default function DeliveryBoard() {
 										className="px-4 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 data-[state=active]:bg-white data-[state=active]:shadow-sm dark:text-[#a6b4c8] dark:data-[state=active]:bg-[rgba(120,167,255,0.16)] dark:data-[state=active]:text-[#e8eef8] dark:data-[state=active]:shadow-none"
 									>
 										<div className="flex items-center gap-2">
-											<col.icon size={12} className={col.color} />
+											<FontAwesomeIcon icon={col.icon} className={col.color} style={{ fontSize: "12px" }} />
 											{col.label}
 										</div>
 									</TabsTrigger>
@@ -397,7 +397,7 @@ export default function DeliveryBoard() {
 									rel="noopener noreferrer"
 									className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-blue-600 text-white rounded-lg text-[10px] font-black uppercase tracking-widest shadow-lg shadow-blue-500/20 hover:bg-blue-700 transition-all"
 								>
-									<Navigation size={14} />
+									<FontAwesomeIcon icon={faLocationArrow} style={{ fontSize: "14px" }} />
 									Get Directions
 								</a>
 							</div>
@@ -408,7 +408,7 @@ export default function DeliveryBoard() {
 										Distance
 									</span>
 									<div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-xs">
-										<MapPin size={14} className="text-blue-500" />
+										<FontAwesomeIcon icon={faLocationDot} className="text-blue-500" style={{ fontSize: "14px" }} />
 										{selectedItem.distance_km
 											? `${selectedItem.distance_km} km`
 											: "N/A"}
@@ -419,7 +419,7 @@ export default function DeliveryBoard() {
 										Gas Market Price
 									</span>
 									<div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-xs">
-										<CheckCircle size={14} className="text-emerald-500" />
+										<FontAwesomeIcon icon={faCircleCheck} className="text-emerald-500" style={{ fontSize: "14px" }} />
 										{selectedItem.gas_price
 											? `${selectedItem.gas_price.toLocaleString()} PHP/L`
 											: "62.40 PHP/L"}
@@ -430,7 +430,7 @@ export default function DeliveryBoard() {
 										Assigned Agent
 									</span>
 									<div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-xs">
-										<Phone size={14} className="text-blue-500" />
+										<FontAwesomeIcon icon={faPhone} className="text-blue-500" style={{ fontSize: "14px" }} />
 										{selectedItem.driver || "Unassigned"}
 									</div>
 								</div>
@@ -439,7 +439,7 @@ export default function DeliveryBoard() {
 										Contact Detail
 									</span>
 									<div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-xs">
-										<Phone size={14} className="text-blue-500" />
+										<FontAwesomeIcon icon={faPhone} className="text-blue-500" style={{ fontSize: "14px" }} />
 										{selectedItem.phone || "N/A"}
 									</div>
 								</div>
@@ -448,7 +448,7 @@ export default function DeliveryBoard() {
 										Preferred Window
 									</span>
 									<div className="flex items-center gap-2 text-slate-900 font-bold uppercase text-xs">
-										<Clock size={14} className="text-blue-500" />
+										<FontAwesomeIcon icon={faClock} className="text-blue-500" style={{ fontSize: "14px" }} />
 										{selectedItem.preferred_window || "14:00 - 16:00"}
 									</div>
 								</div>

@@ -1,10 +1,16 @@
 import * as React from "react";
 import { motion } from "motion/react";
-import { Search, ArrowUpDown, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+	faMagnifyingGlass,
+	faArrowsUpDown,
+	faChevronLeft,
+	faChevronRight,
+	faCircleExclamation,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { cn, resolveValue, formatTimestamp } from "./utils";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { Alert, AlertTitle, AlertDescription } from "./alert";
-import { AlertCircle } from "lucide-react";
 import EmptyState from "./EmptyState";
 import * as S from "./DataTable.styles";
 import { useDataTable } from "./hooks/useDataTable";
@@ -153,9 +159,10 @@ export function DataTable<T>({
 					<div className="flex min-w-0 flex-1 items-center gap-3">
 						{onSearchChange && (
 							<div className="relative flex-1 sm:max-w-md group">
-								<Search
+								<FontAwesomeIcon
+									icon={faMagnifyingGlass}
 									className="absolute left-4 top-1/2 -translate-y-1/2 text-mutedForeground transition-colors group-focus-within:text-primary"
-									size={18}
+									style={{ fontSize: "18px" }}
 								/>
 								<B.Input
 									placeholder={searchPlaceholder}
@@ -230,8 +237,9 @@ export function DataTable<T>({
 									<div className="flex items-center gap-2">
 										{column.header}
 										{column.sortable !== false && (
-											<ArrowUpDown
-												size={12}
+											<FontAwesomeIcon
+												icon={faArrowsUpDown}
+												style={{ fontSize: "12px" }}
 												className={cn(
 													"transition-opacity",
 													sortConfig?.key === column.accessorKey
@@ -253,7 +261,7 @@ export function DataTable<T>({
 										variant="destructive"
 										className="mx-auto max-w-md bg-red-500/10 border-red-500/20 text-red-500"
 									>
-										<AlertCircle className="h-4 w-4" />
+										<FontAwesomeIcon icon={faCircleExclamation} className="h-4 w-4" style={{ fontSize: "16px" }} />
 										<AlertTitle className="font-bold">SYNC_FAILURE</AlertTitle>
 										<AlertDescription>{errorMessage}</AlertDescription>
 									</Alert>
@@ -390,7 +398,7 @@ export function DataTable<T>({
 						<EmptyState
 							title="No records found"
 							description=""
-							icon={Search}
+							icon={faMagnifyingGlass}
 							plain
 						/>
 					</div>
@@ -439,7 +447,7 @@ export function DataTable<T>({
 							className="h-10 w-10"
 							title="Previous Page"
 						>
-							<ChevronLeft size={18} />
+							<FontAwesomeIcon icon={faChevronLeft} style={{ fontSize: "18px" }} />
 							<span className="sr-only">Prev</span>
 						</B.IconButton>
 						<B.IconButton
@@ -453,7 +461,7 @@ export function DataTable<T>({
 							title="Next Page"
 						>
 							<span className="sr-only">Next</span>
-							<ChevronRight size={18} />
+							<FontAwesomeIcon icon={faChevronRight} style={{ fontSize: "18px" }} />
 						</B.IconButton>
 					</div>
 				</S.Footer>

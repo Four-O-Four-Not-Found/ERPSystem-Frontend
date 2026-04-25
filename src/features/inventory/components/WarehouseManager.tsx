@@ -1,18 +1,19 @@
 import { useState, useEffect } from "react";
 import {
-	Warehouse as WarehouseIcon,
-	ChevronLeft,
-	ChevronRight,
-	Plus,
-	Search as SearchIcon,
-	Edit,
-	Download,
-	RotateCcw,
-	Check,
-	Box,
-	ClipboardList,
-	Activity,
-} from "lucide-react";
+	faWarehouse,
+	faChevronLeft,
+	faChevronRight,
+	faPlus,
+	faMagnifyingGlass,
+	faPencil,
+	faDownload,
+	faRotateLeft,
+	faCheck,
+	faBox,
+	faClipboardList,
+	faChartLine,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { cn } from "../../../app/components/ui/utils";
 import UniversalTableHeader from "../../../app/components/ui/UniversalTableHeader";
@@ -230,9 +231,9 @@ export default function WarehouseManager({
 							)}
 						>
 							{isSidebarCollapsed ? (
-								<ChevronRight size={14} />
+								<FontAwesomeIcon icon={faChevronRight} style={{ fontSize: "14px" }} />
 							) : (
-								<ChevronLeft size={14} />
+								<FontAwesomeIcon icon={faChevronLeft} style={{ fontSize: "14px" }} />
 							)}
 						</button>
 						{!isSidebarCollapsed && isAdmin && (
@@ -240,15 +241,16 @@ export default function WarehouseManager({
 								onClick={onOpenAddWarehouse}
 								className="hover:text-primary ml-2"
 							>
-								<Plus size={14} />
+								<FontAwesomeIcon icon={faPlus} style={{ fontSize: "14px" }} />
 							</button>
 						)}
 					</div>
 					{!isSidebarCollapsed && (
 						<div className="relative">
-							<SearchIcon
+							<FontAwesomeIcon
+								icon={faMagnifyingGlass}
+								style={{ fontSize: "14px" }}
 								className="absolute left-3 top-1/2 -translate-y-1/2 text-mutedForeground/60"
-								size={14}
 							/>
 							<input
 								type="text"
@@ -281,7 +283,7 @@ export default function WarehouseManager({
 										: "bg-muted text-mutedForeground",
 								)}
 							>
-								<WarehouseIcon size={18} />
+								<FontAwesomeIcon icon={faWarehouse} style={{ fontSize: "18px" }} />
 							</div>
 							{!isSidebarCollapsed && (
 								<div className="min-w-0">
@@ -310,7 +312,7 @@ export default function WarehouseManager({
 				{!selectedWarehouseId ? (
 					<div className="h-full flex flex-col items-center justify-center text-center p-12 bg-background/20">
 						<div className="h-32 w-32 rounded-3xl bg-card border border-border flex items-center justify-center text-mutedForeground/20 mb-8 shadow-sm">
-							<WarehouseIcon size={64} strokeWidth={1} />
+							<FontAwesomeIcon icon={faWarehouse} style={{ fontSize: "64px" }} />
 						</div>
 						<h3 className="text-xl font-black text-foreground tracking-tight uppercase mb-2">
 							Select Hub
@@ -343,11 +345,11 @@ export default function WarehouseManager({
 										}
 									>
 										{tab === "request_orders" ? (
-											<ClipboardList size={18} />
+											<FontAwesomeIcon icon={faClipboardList} style={{ fontSize: "18px" }} />
 										) : tab === "inventory" ? (
-											<Box size={18} />
+											<FontAwesomeIcon icon={faBox} style={{ fontSize: "18px" }} />
 										) : (
-											<Activity size={18} />
+											<FontAwesomeIcon icon={faChartLine} style={{ fontSize: "18px" }} />
 										)}
 										{warehouseSubTab === tab && (
 											<div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-t-full" />
@@ -364,7 +366,7 @@ export default function WarehouseManager({
 										onClick={() => onOpenEditWarehouse(selectedWarehouse)}
 										title="Configure Hub"
 									>
-										<Edit size={16} />
+										<FontAwesomeIcon icon={faPencil} style={{ fontSize: "16px" }} />
 									</B.IconButton>
 								)}
 							</div>
@@ -397,7 +399,7 @@ export default function WarehouseManager({
 													onClick={() => setShowArchived(!showArchived)}
 												>
 													{showArchived && (
-														<Check size={10} className="text-background" />
+														<FontAwesomeIcon icon={faCheck} style={{ fontSize: "10px" }} className="text-background" />
 													)}
 												</div>
 												<span className="text-[10px] font-black uppercase tracking-widest text-mutedForeground group-hover:text-foreground">
@@ -453,7 +455,7 @@ export default function WarehouseManager({
 													}}
 													title="Reset Filters"
 												>
-													<RotateCcw size={16} />
+													<FontAwesomeIcon icon={faRotateLeft} style={{ fontSize: "16px" }} />
 												</B.IconButton>
 											</div>
 										</div>
@@ -529,7 +531,7 @@ export default function WarehouseManager({
 														setIsRegistryFilterOpen(false);
 													}}
 												>
-													<RotateCcw size={14} className="mr-2" />
+													<FontAwesomeIcon icon={faRotateLeft} style={{ fontSize: "14px" }} className="mr-2" />
 													Reset
 												</B.Button>
 											</div>
@@ -712,7 +714,7 @@ export default function WarehouseManager({
 														setIsRegistryFilterOpen(false);
 													}}
 												>
-													<RotateCcw size={14} className="mr-2" />
+													<FontAwesomeIcon icon={faRotateLeft} style={{ fontSize: "14px" }} className="mr-2" />
 													Reset
 												</B.Button>
 											</div>
@@ -832,7 +834,7 @@ export default function WarehouseManager({
 					<div className="space-y-8">
 						<div className="p-6 bg-muted/20 border border-border rounded-2xl flex flex-col items-center text-center">
 							<div className="h-16 w-16 rounded-2xl bg-card border border-border flex items-center justify-center text-primary mb-4 shadow-sm">
-								<Plus size={32} />
+								<FontAwesomeIcon icon={faPlus} style={{ fontSize: "32px" }} />
 							</div>
 							<h4 className="text-lg font-black text-foreground uppercase tracking-tight">
 								{selectedRestock.product?.product_name ||

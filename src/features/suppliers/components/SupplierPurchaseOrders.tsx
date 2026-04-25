@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
-import { Search, ArrowUpDown } from "lucide-react";
+import { faMagnifyingGlass, faArrowsUpDown } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { formatTimestamp } from "../../../app/components/ui/utils";
 
 import { PurchaseOrder } from "../../../core/types/supplier";
@@ -50,7 +51,7 @@ export default function SupplierPurchaseOrders({
         </div>
         <div className="flex items-center gap-3">
           <div className="relative">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <FontAwesomeIcon icon={faMagnifyingGlass} style={{ fontSize: "16px" }} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input 
               type="text"
               placeholder="Filter vouchers..."
@@ -87,7 +88,7 @@ export default function SupplierPurchaseOrders({
                     className="group flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-slate-900 transition-colors"
                   >
                     {column.label}
-                    <ArrowUpDown size={12} className={`transition-opacity ${sortConfig?.key === column.key ? "opacity-100" : "opacity-30 group-hover:opacity-60"}`} />
+                     <FontAwesomeIcon icon={faArrowsUpDown} style={{ fontSize: "12px" }} className={`transition-opacity ${sortConfig?.key === column.key ? "opacity-100" : "opacity-30 group-hover:opacity-60"}`} />
                   </button>
                 </th>
               ))}

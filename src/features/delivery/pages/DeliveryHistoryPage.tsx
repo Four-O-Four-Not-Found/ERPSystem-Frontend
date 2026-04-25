@@ -1,19 +1,20 @@
 import { useMemo, useState } from "react";
 import {
-  CalendarRange,
-  CheckCircle2,
-  Clock3,
-  MapPinned,
-  Package,
-  Phone,
-  ReceiptText,
-  Truck,
-  XCircle,
-} from "lucide-react";
+	faCalendarDays,
+	faCircleCheck,
+	faClock,
+	faMapPin,
+	faBox,
+	faPhone,
+	faReceipt,
+	faTruck,
+	faCircleXmark,
+	faDownload,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useAuth } from "../../../app/auth";
 import { useGetProductsQuery } from "../../inventory/api/inventoryApi";
 import { useGetAllDeliveriesQuery } from "../api/deliveryApi";
-import { Download } from "lucide-react";
 import { toast } from "sonner";
 import { exportService } from "../../../core/services/exportService";
 import * as B from "../../../core/styles/BaseComponents.styles";
@@ -88,19 +89,19 @@ export default function DeliveryHistoryPage() {
               label: "Delivered Records",
               value: topStats.delivered,
               desc: "Completed deliveries",
-              icon: CheckCircle2,
+              icon: faCircleCheck,
             },
             {
               label: "Undeliverable",
               value: topStats.failed,
               desc: "Failed delivery attempts",
-              icon: XCircle,
+              icon: faCircleXmark,
             },
             {
               label: "Materials Delivered",
               value: topStats.totalMaterials,
               desc: "Total item quantity moved",
-              icon: Package,
+              icon: faBox,
             },
           ].map((item) => (
             <div
@@ -120,7 +121,7 @@ export default function DeliveryHistoryPage() {
                   </div>
                 </div>
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-black/5 text-black dark:bg-[rgba(120,167,255,0.14)] dark:text-[#d5e4ff]">
-                  <item.icon size={16} />
+                  <FontAwesomeIcon icon={item.icon} className="text-base" />
                 </div>
               </div>
             </div>
@@ -138,7 +139,7 @@ export default function DeliveryHistoryPage() {
                   Delivered Orders
                 </h2>
               </div>
-            <div className="mt-6 space-y-4">
+            </div>
               <div className="flex gap-3">
                 <div className="relative flex-1">
                   <input
@@ -160,10 +161,9 @@ export default function DeliveryHistoryPage() {
                   title="Export History PDF"
                   className="h-11 w-11 border border-black/8 bg-white"
                 >
-                  <Download size={18} />
-                </B.IconButton>
+                   <FontAwesomeIcon icon={faDownload} className="text-base" />
+                 </B.IconButton>
               </div>
-            </div>
 
               <div className="space-y-2.5">
                 {historyLoading && (
@@ -234,7 +234,6 @@ export default function DeliveryHistoryPage() {
                 })}
               </div>
             </div>
-          </div>
 
           <div className="rounded-xl border border-black/8 bg-white p-4 shadow-[0_16px_45px_rgba(15,23,42,0.06)] sm:p-4">
             {selectedDelivery ? (
@@ -260,9 +259,9 @@ export default function DeliveryHistoryPage() {
                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                   <div className="rounded-2xl bg-[#f4f4f4] px-4 py-3 dark:bg-[rgba(28,37,50,0.92)]">
                     <div className="flex items-start gap-3">
-                      <MapPinned
-                        size={18}
-                        className="mt-0.5 shrink-0 text-black"
+                       <FontAwesomeIcon
+                        icon={faMapPin}
+                        className="mt-1 shrink-0 text-black text-sm"
                       />
                       <div>
                         <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
@@ -277,7 +276,7 @@ export default function DeliveryHistoryPage() {
 
                   <div className="rounded-2xl bg-[#f4f4f4] px-4 py-3 dark:bg-[rgba(28,37,50,0.92)]">
                     <div className="flex items-start gap-3">
-                      <Phone size={18} className="mt-0.5 shrink-0 text-black" />
+                       <FontAwesomeIcon icon={faPhone} className="mt-1 shrink-0 text-black text-sm" />
                       <div>
                         <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
                           Receiver
@@ -291,9 +290,9 @@ export default function DeliveryHistoryPage() {
 
                   <div className="rounded-2xl bg-[#f4f4f4] px-4 py-3 dark:bg-[rgba(28,37,50,0.92)]">
                     <div className="flex items-start gap-3">
-                      <Clock3
-                        size={18}
-                        className="mt-0.5 shrink-0 text-black"
+                       <FontAwesomeIcon
+                        icon={faClock}
+                        className="mt-1 shrink-0 text-black text-sm"
                       />
                       <div>
                         <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
@@ -311,18 +310,18 @@ export default function DeliveryHistoryPage() {
 
                   <div className="rounded-2xl bg-[#f4f4f4] px-4 py-3 dark:bg-[rgba(28,37,50,0.92)]">
                     <div className="flex items-start gap-3">
-                      <Truck size={18} className="mt-0.5 shrink-0 text-black" />
-                      <div>
-                        <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-                          Status
-                        </div>
-                        <div className="mt-1 text-sm font-semibold text-slate-900">
-                          {selectedDelivery.delivery_status === "delivered"
-                            ? "Delivered"
-                            : "Undeliverable"}
-                        </div>
+                    <FontAwesomeIcon icon={faTruck} className="mt-1 shrink-0 text-black text-sm" />
+                    <div>
+                      <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                        Status
+                      </div>
+                      <div className="mt-1 text-sm font-semibold text-slate-900">
+                        {selectedDelivery.delivery_status === "delivered"
+                          ? "Delivered"
+                          : "Undeliverable"}
                       </div>
                     </div>
+                  </div>
                   </div>
                 </div>
 
@@ -331,9 +330,9 @@ export default function DeliveryHistoryPage() {
                   "delivered" ||
                   (selectedDelivery as any).status === 2) && (
                   <div className="overflow-hidden rounded-3xl border border-green-100 bg-green-50/30 p-1 shadow-sm dark:border-[rgba(52,211,153,0.22)] dark:bg-[rgba(6,95,70,0.18)]">
-                    <div className="flex items-center justify-between rounded-t-[1.3rem] border-b border-green-100 bg-green-100/50 px-4 py-2 dark:border-[rgba(52,211,153,0.22)] dark:bg-[rgba(6,95,70,0.28)]">
+                     <div className="flex items-center justify-between rounded-t-[1.3rem] border-b border-green-100 bg-green-100/50 px-4 py-2 dark:border-[rgba(52,211,153,0.22)] dark:bg-[rgba(6,95,70,0.28)]">
                       <div className="flex items-center gap-2">
-                        <CheckCircle2 size={14} className="text-green-600" />
+                        <FontAwesomeIcon icon={faCircleCheck} className="text-green-600 text-sm" />
                         <span className="text-[10px] font-bold uppercase tracking-widest text-green-700">
                           Verified Delivery Proof
                         </span>
@@ -381,8 +380,8 @@ export default function DeliveryHistoryPage() {
                             );
                           }
                           return (
-                            <div className="flex aspect-square w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-100 text-slate-400 dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(28,37,50,0.92)] dark:text-[#8ea2bf]">
-                              <Package size={40} className="opacity-20" />
+                             <div className="flex aspect-square w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-100 text-slate-400 dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(28,37,50,0.92)] dark:text-[#8ea2bf]">
+                              <FontAwesomeIcon icon={faBox} className="opacity-20 text-4xl" />
                               <span className="mt-2 text-[10px] font-bold uppercase">
                                 No Image Logged
                               </span>
@@ -416,10 +415,10 @@ export default function DeliveryHistoryPage() {
                   </div>
                 )}
 
-                <div className="rounded-[1.5rem] border border-black/8 bg-[#fcfcfc] p-4 dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(28,37,50,0.92)]">
+                 <div className="rounded-[1.5rem] border border-black/8 bg-[#fcfcfc] p-4 dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(28,37,50,0.92)]">
                   <div className="flex items-center gap-3">
                     <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-black/5 text-black dark:bg-[rgba(120,167,255,0.14)] dark:text-[#d5e4ff]">
-                      <Package size={20} />
+                      <FontAwesomeIcon icon={faBox} className="text-xl" />
                     </div>
                     <div>
                       <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">

@@ -1,5 +1,6 @@
 import React from "react";
-import { Pause, Trash2, CreditCard, Banknote } from "lucide-react";
+import { faPause, faTrashCan, faCreditCard, faMoneyBill } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import * as S from "../pages/POSTerminalV3.styles";
 
 interface ActionPanelV3Props {
@@ -18,7 +19,7 @@ export const ActionPanelV3: React.FC<ActionPanelV3Props> = ({
 	return (
 		<S.ActionFooter>
 			<S.PrimaryAction variant="danger" onClick={onClear} disabled={cartEmpty}>
-				<Trash2 size={20} />
+				<FontAwesomeIcon icon={faTrashCan} style={{ fontSize: "20px" }} />
 				Void Order
 			</S.PrimaryAction>
 
@@ -27,13 +28,13 @@ export const ActionPanelV3: React.FC<ActionPanelV3Props> = ({
 				onClick={onSuspend}
 				disabled={cartEmpty}
 			>
-				<Pause size={20} />
+				<FontAwesomeIcon icon={faPause} style={{ fontSize: "20px" }} />
 				Suspend
 			</S.PrimaryAction>
 
 
 			<S.CheckoutButton onClick={onCheckout} disabled={cartEmpty}>
-				<CreditCard size={24} />
+				<FontAwesomeIcon icon={faCreditCard} style={{ fontSize: "24px" }} />
 				Pay
 			</S.CheckoutButton>
 		</S.ActionFooter>

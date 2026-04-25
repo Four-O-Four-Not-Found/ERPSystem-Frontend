@@ -1,4 +1,5 @@
-import { History, ShieldAlert } from "lucide-react";
+import { faClockRotateLeft, faShieldExclamation } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
 	InventoryHistoryEntry,
 	RestockRequest,
@@ -33,7 +34,7 @@ export default function InventorySidebar({
 			{isAdmin ? (
 				<>
 					<div className="flex items-center gap-2 border-b border-gray-200 p-5">
-						<ShieldAlert size={18} className="text-slate-600" />
+						<FontAwesomeIcon icon={faShieldExclamation} style={{ fontSize: "18px" }} className="text-slate-600" />
 						<h3 className="font-medium text-gray-900">Restock Requests</h3>
 					</div>
 					<div className="max-h-[70vh] space-y-3 overflow-y-auto p-5">
@@ -128,7 +129,7 @@ export default function InventorySidebar({
 			) : (
 				<>
 					<div className="flex items-center gap-2 border-b border-gray-200 p-5">
-						<History size={18} className="text-slate-600" />
+						<FontAwesomeIcon icon={faClockRotateLeft} style={{ fontSize: "18px" }} className="text-slate-600" />
 						<h3 className="font-medium text-gray-900">Inventory History</h3>
 					</div>
 					<div className="max-h-[70vh] space-y-3 overflow-y-auto p-5">

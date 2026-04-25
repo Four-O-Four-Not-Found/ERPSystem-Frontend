@@ -1,4 +1,11 @@
-import { Package, Pencil, Trash2, ShoppingBag, PlusCircle } from "lucide-react";
+import {
+	faBox,
+	faPencil,
+	faTrashCan,
+	faBagShopping,
+	faCirclePlus,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { ProductStatus } from "../../../core/types/inventory";
 import { InventoryTableProps } from "./InventoryTable.types";
 import { DataTable, Column } from "../../../app/components/ui/DataTable";
@@ -53,7 +60,7 @@ export default function InventoryTable({
 			cell: ({ row }) => (
 				<div className="flex items-center gap-4 py-1">
 					<div className="flex h-12 w-12 items-center justify-center rounded-[1.5rem] border bg-primary/10 border-primary/20 shadow-sm">
-						<Package size={22} className="text-primary" />
+						<FontAwesomeIcon icon={faBox} style={{ fontSize: "22px" }} className="text-primary" />
 					</div>
 					<div>
 						<div className="flex items-center gap-2">
@@ -146,7 +153,7 @@ export default function InventoryTable({
 										: "Request restock"
 								}
 							>
-								<PlusCircle size={14} className="mr-2" />
+								<FontAwesomeIcon icon={faCirclePlus} className="mr-2" style={{ fontSize: "14px" }} />
 								Restock
 							</B.Button>
 							<B.Button
@@ -157,7 +164,7 @@ export default function InventoryTable({
 									onOpenEditModal(row);
 								}}
 							>
-								<Pencil size={14} className="mr-2" />
+								<FontAwesomeIcon icon={faPencil} className="mr-2" style={{ fontSize: "14px" }} />
 								Edit
 							</B.Button>
 							<B.Button
@@ -168,7 +175,7 @@ export default function InventoryTable({
 									onDeleteProduct(row.product_id);
 								}}
 							>
-								<Trash2 size={14} className="mr-2" />
+								<FontAwesomeIcon icon={faTrashCan} className="mr-2" style={{ fontSize: "14px" }} />
 								Archive
 							</B.Button>
 						</>
@@ -182,7 +189,7 @@ export default function InventoryTable({
 								onRestoreProduct(row.product_id);
 							}}
 						>
-							<ShoppingBag size={14} className="mr-2" />
+							<FontAwesomeIcon icon={faBagShopping} className="mr-2" style={{ fontSize: "14px" }} />
 							Restore
 						</B.Button>
 					)}

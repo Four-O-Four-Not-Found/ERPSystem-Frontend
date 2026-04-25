@@ -3,7 +3,8 @@ import { DataTable } from "../../../app/components/ui/DataTable";
 import { PurchaseOrder } from "../../../core/types/supplier";
 import { Badge } from "../../../core/styles/Surfaces.styles";
 import { cn } from "../../../app/components/ui/utils";
-import { Download } from "lucide-react";
+import { faDownload } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { exportService } from "../../../core/services/exportService";
 import { useExportWithSigner } from "../../../core/hooks/useExportWithSigner";
@@ -114,7 +115,7 @@ export const POTable: React.FC<POTableProps> = ({
 						}}
 						className="h-9 px-3.5 text-[10px] uppercase font-black tracking-widest gap-2"
 					>
-						<Download size={14} />
+						<FontAwesomeIcon icon={faDownload} style={{ fontSize: "14px" }} />
 						Export PDF
 					</B.Button>
 				}

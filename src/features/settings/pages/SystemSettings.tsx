@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import * as B from "../../../core/styles/BaseComponents.styles";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import { DataTable } from "../../../app/components/ui/DataTable";
-import { Settings, Edit } from "lucide-react";
+import { faGear, faPencil } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useGetSystemSettingsQuery, SystemSetting } from "../api/settingsApi";
 import EditSystemSettingDrawer from "../components/EditSystemSettingDrawer";
 
@@ -16,7 +17,7 @@ export default function SystemSettings() {
     {
       id: "settings",
       label: "Global Parameters",
-      icon: Settings,
+      icon: faGear,
       content: (
         <div className="h-full flex flex-col p-8 bg-slate-50/20 overflow-auto">
           <div className="flex justify-between items-center mb-6">
@@ -44,7 +45,7 @@ export default function SystemSettings() {
                     onClick={() => setEditingSetting(row)}
                     className="p-2 text-slate-400 hover:text-primary transition-colors"
                   >
-                    <Edit size={16} />
+                    <FontAwesomeIcon icon={faPencil} style={{ fontSize: "16px" }} />
                   </button>
                 )
               }

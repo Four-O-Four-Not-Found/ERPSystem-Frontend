@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { DollarSign, Receipt, TrendingUp, Printer, Ban, RotateCcw } from "lucide-react";
+import {
+	faDollarSign,
+	faReceipt,
+	faArrowTrendUp,
+	faPrint,
+	faBan,
+	faRotateLeft,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useAppSelector, useAppDispatch } from "../../../app/store";
 import { useAuth } from "../../../app/auth";
 import { toast } from "sonner";
@@ -331,7 +339,10 @@ export default function SalesPage() {
 								}}
 								title="Reset Filters"
 							>
-								<RotateCcw size={18} />
+								<FontAwesomeIcon
+									icon={faRotateLeft}
+									style={{ fontSize: "18px" }}
+								/>
 							</B.IconButton>
 						</div>
 					}
@@ -360,7 +371,7 @@ export default function SalesPage() {
 							disabled={filteredTransactions.length === 0}
 							title="Export Transactions"
 						>
-							<Printer size={18} />
+							<FontAwesomeIcon icon={faPrint} style={{ fontSize: "18px" }} />
 						</B.IconButton>
 					}
 				/>
@@ -379,7 +390,11 @@ export default function SalesPage() {
 							className="flex-1"
 							onClick={() => toast.info("Printing receipt...")}
 						>
-							<Printer size={16} />
+							<FontAwesomeIcon
+								icon={faPrint}
+								className="mr-2"
+								style={{ fontSize: "16px" }}
+							/>
 							Print Receipt
 						</Button>
 						{user?.staff_type === "admin" &&
@@ -391,7 +406,11 @@ export default function SalesPage() {
 									onClick={() => setIsVoiding(true)}
 									disabled={isVoidingTxn}
 								>
-									<Ban size={16} />
+									<FontAwesomeIcon
+										icon={faBan}
+										className="mr-2"
+										style={{ fontSize: "16px" }}
+									/>
 									{isVoidingTxn ? "Voiding..." : "Void"}
 								</Button>
 							)}

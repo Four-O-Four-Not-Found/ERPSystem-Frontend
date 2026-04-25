@@ -10,12 +10,23 @@ import {
 import { Badge } from "../../../core/styles/Surfaces.styles";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { useAuth } from "../../../app/auth";
-import { Check, X, Plus, Clock, FileText } from "lucide-react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+	faCheck,
+	faXmark,
+	faPlus,
+	faClock,
+	faFileLines,
+} from "@fortawesome/free-solid-svg-icons";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
+import { HammerNailLoading } from "../../../app/components/HammerNailLoading";
 
 export default function ExpenseRequestsPage() {
 	const { user } = useAuth();
-	const isAdmin = user?.staff_type === "admin";
+	const isAdmin =
+		user?.staff_type?.toLowerCase() === "admin" ||
+		(user as any)?.role?.toLowerCase() === "admin" ||
+		(user as any)?.staff_type === "Admin";
 	const [searchQuery, setSearchQuery] = useState("");
 
 	const { data: requests, isLoading, refetch } = useGetExpenseRequestsQuery();
@@ -64,39 +75,55 @@ export default function ExpenseRequestsPage() {
 		}
 	};
 
-	const getStatusBadge = (status: ExpenseRequestStatus) => {
-		switch (status) {
-			case ExpenseRequestStatus.Pending:
-				return (
-					<Badge
-						variant="warning"
-						className="text-[9px] uppercase tracking-widest font-black"
-					>
-						Pending
-					</Badge>
-				);
-			case ExpenseRequestStatus.Approved:
-				return (
-					<Badge
-						variant="success"
-						className="text-[9px] uppercase tracking-widest font-black"
-					>
-						Approved
-					</Badge>
-				);
-			case ExpenseRequestStatus.Rejected:
-				return (
-					<Badge
-						variant="danger"
-						className="text-[9px] uppercase tracking-widest font-black"
-					>
-						Rejected
-					</Badge>
-				);
-			default:
-				return null;
+	const getStatusBadge = (statusValue: any) => {
+		const val = statusValue !== undefined ? statusValue : "";
+		const s = Number(val);
+		const sStr = String(val).toLowerCase();
+
+		if (val === 0 || s === 0 || sStr === "pending") {
+			return (
+				<Badge
+					variant="warning"
+					className="text-[9px] uppercase tracking-widest font-black"
+				>
+					Pending
+				</Badge>
+			);
 		}
+		if (val === 1 || s === 1 || sStr === "approved") {
+			return (
+				<Badge
+					variant="success"
+					className="text-[9px] uppercase tracking-widest font-black"
+				>
+					Approved
+				</Badge>
+			);
+		}
+		if (val === 2 || s === 2 || sStr === "rejected") {
+			return (
+				<Badge
+					variant="danger"
+					className="text-[9px] uppercase tracking-widest font-black"
+				>
+					Rejected
+				</Badge>
+			);
+		}
+		return (
+			<span className="text-[10px] text-mutedForeground">
+				{String(val) || "Unknown"}
+			</span>
+		);
 	};
+
+	if (isLoading) {
+		return (
+			<div className="flex h-full min-h-[400px] items-center justify-center bg-background/50 backdrop-blur-sm rounded-3xl border border-white/10">
+				<HammerNailLoading />
+			</div>
+		);
+	}
 
 	return (
 		<div className="h-full flex flex-col">
@@ -114,7 +141,7 @@ export default function ExpenseRequestsPage() {
 						className="h-9 px-4 gap-2"
 						onClick={() => setIsCreateModalOpen(true)}
 					>
-						<Plus size={14} />
+						<FontAwesomeIcon icon={faPlus} className="text-[10px]" />
 						<span className="text-[10px] font-black uppercase tracking-widest">
 							New Request
 						</span>
@@ -156,58 +183,73 @@ export default function ExpenseRequestsPage() {
 					{
 						header: "Status",
 						accessorKey: "status",
-						cell: ({ row }: any) => getStatusBadge(row.status),
+						cell: ({ row }: any) =>
+							getStatusBadge(row.status ?? (row as any).Status),
+					},
+					{
+						header: "Handled By",
+						accessorKey: "handled_by_name",
+						cell: ({ row }: any) => {
+							const name = row.handled_by_name ?? (row as any).HandledByName;
+							return (
+								<span className="text-[10px] font-bold text-mutedForeground">
+									{name || "Up for Approval"}
+								</span>
+							);
+						},
 					},
 					{
 						header: "Actions",
 						accessorKey: "id",
-						cell: ({ row }: any) => (
-							<div className="flex gap-2">
-								<B.Button
-									variant="outline"
-									size="sm"
-									className="h-7 w-7 p-0"
-									onClick={(e) => {
-										e.stopPropagation();
-										setSelectedRequest(row);
-									}}
-								>
-									<FileText size={12} />
-								</B.Button>
-								{isAdmin && row.status === ExpenseRequestStatus.Pending && (
-									<>
-										<B.Button
-											variant="outline"
-											size="sm"
-											className="h-7 w-7 p-0 text-emerald-500 hover:text-emerald-600 hover:bg-emerald-50"
-											onClick={(e) => {
-												e.stopPropagation();
-												handleStatusUpdate(
-													row.id,
-													ExpenseRequestStatus.Approved,
-												);
-											}}
-										>
-											<Check size={12} />
-										</B.Button>
-										<B.Button
-											variant="outline"
-											size="sm"
-											className="h-7 w-7 p-0 text-red-500 hover:text-red-600 hover:bg-red-50"
-											onClick={(e) => {
-												e.stopPropagation();
-												handleStatusUpdate(
-													row.id,
-													ExpenseRequestStatus.Rejected,
-												);
-											}}
-										>
-											<X size={12} />
-										</B.Button>
-									</>
-								)}
-							</div>
-						),
+						cell: ({ row }: any) => {
+							const status = row.status ?? (row as any).Status;
+							return isAdmin &&
+								(Number(status) === 0 ||
+									String(status).toLowerCase() === "pending") ? (
+								<div className="flex gap-2">
+									<B.Button
+										variant="primary"
+										size="sm"
+										className="h-8 w-8 p-0 flex items-center justify-center !bg-emerald-600 !text-white hover:!bg-emerald-700 border-none shadow-sm disabled:opacity-30 disabled:cursor-not-allowed"
+										disabled={row.requested_by_id === user?.staff_id}
+										title={
+											row.requested_by_id === user?.staff_id
+												? "You cannot approve your own request"
+												: "Approve Funding"
+										}
+										onClick={(e) => {
+											e.stopPropagation();
+											handleStatusUpdate(row.id, ExpenseRequestStatus.Approved);
+										}}
+									>
+										<FontAwesomeIcon
+											icon={faCheck}
+											className="text-white text-sm"
+										/>
+									</B.Button>
+									<B.Button
+										variant="primary"
+										size="sm"
+										className="h-8 w-8 p-0 flex items-center justify-center !bg-red-600 !text-white hover:!bg-red-700 border-none shadow-sm disabled:opacity-30 disabled:cursor-not-allowed"
+										disabled={row.requested_by_id === user?.staff_id}
+										title={
+											row.requested_by_id === user?.staff_id
+												? "You cannot reject your own request"
+												: "Reject Request"
+										}
+										onClick={(e) => {
+											e.stopPropagation();
+											handleStatusUpdate(row.id, ExpenseRequestStatus.Rejected);
+										}}
+									>
+										<FontAwesomeIcon
+											icon={faXmark}
+											className="text-white text-sm"
+										/>
+									</B.Button>
+								</div>
+							) : null;
+						},
 					},
 				]}
 				onRowClick={(row) => setSelectedRequest(row)}
@@ -333,7 +375,10 @@ export default function ExpenseRequestsPage() {
 							<div className="space-y-3">
 								<div className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border">
 									<div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center">
-										<Plus size={14} className="text-primary" />
+										<FontAwesomeIcon
+											icon={faPlus}
+											className="text-primary text-xs"
+										/>
 									</div>
 									<div>
 										<div className="text-xs font-black uppercase text-foreground">
@@ -345,32 +390,37 @@ export default function ExpenseRequestsPage() {
 										</div>
 									</div>
 								</div>
-								{selectedRequest.status !== ExpenseRequestStatus.Pending && (
-									<div className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border">
-										<div
-											className={`h-8 w-8 rounded-lg ${selectedRequest.status === ExpenseRequestStatus.Approved ? "bg-emerald-100 text-emerald-600" : "bg-red-100 text-red-600"} flex items-center justify-center`}
-										>
-											{selectedRequest.status ===
-											ExpenseRequestStatus.Approved ? (
-												<Check size={14} />
-											) : (
-												<X size={14} />
-											)}
+								<div className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border">
+									<div
+										className={`h-8 w-8 rounded-lg ${
+											Number(selectedRequest.status) ===
+											ExpenseRequestStatus.Approved
+												? "bg-emerald-100 text-emerald-600"
+												: Number(selectedRequest.status) ===
+													  ExpenseRequestStatus.Pending
+													? "bg-amber-100 text-amber-600"
+													: "bg-red-100 text-red-600"
+										} flex items-center justify-center`}
+									>
+										{Number(selectedRequest.status) ===
+										ExpenseRequestStatus.Approved ? (
+											<FontAwesomeIcon icon={faCheck} className="text-xs" />
+										) : Number(selectedRequest.status) ===
+										  ExpenseRequestStatus.Pending ? (
+											<FontAwesomeIcon icon={faClock} className="text-xs" />
+										) : (
+											<FontAwesomeIcon icon={faXmark} className="text-xs" />
+										)}
+									</div>
+									<div>
+										<div className="text-xs font-black uppercase text-foreground">
+											Handled By
 										</div>
-										<div>
-											<div className="text-xs font-black uppercase text-foreground">
-												{selectedRequest.status ===
-												ExpenseRequestStatus.Approved
-													? "Approved"
-													: "Rejected"}{" "}
-												By
-											</div>
-											<div className="text-[10px] font-bold text-mutedForeground">
-												{selectedRequest.approved_by_name || "Admin"}
-											</div>
+										<div className="text-[10px] font-bold text-mutedForeground">
+											{selectedRequest.handled_by_name || "Up for Approval"}
 										</div>
 									</div>
-								)}
+								</div>
 								{selectedRequest.admin_notes && (
 									<div className="p-4 rounded-xl bg-amber-50 border border-amber-100">
 										<div className="text-[10px] font-black uppercase text-amber-700 mb-1">
@@ -385,11 +435,15 @@ export default function ExpenseRequestsPage() {
 						</div>
 
 						{isAdmin &&
-							selectedRequest.status === ExpenseRequestStatus.Pending && (
+							(Number(selectedRequest.status) === 0 ||
+								String(selectedRequest.status).toLowerCase() === "pending") && (
 								<div className="flex gap-3 pt-6">
 									<B.Button
 										variant="outline"
-										className="flex-1 border-red-200 text-red-600 hover:bg-red-50"
+										className="flex-1 border-red-200 text-red-600 hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed disabled:border-slate-200"
+										disabled={
+											selectedRequest.requested_by_id === user?.staff_id
+										}
 										onClick={() =>
 											handleStatusUpdate(
 												selectedRequest.id,
@@ -397,11 +451,16 @@ export default function ExpenseRequestsPage() {
 											)
 										}
 									>
-										Reject Request
+										{selectedRequest.requested_by_id === user?.staff_id
+											? "Own Request"
+											: "Reject Request"}
 									</B.Button>
 									<B.Button
 										variant="primary"
-										className="flex-1 !bg-emerald-600 !hover:bg-emerald-700 !border-emerald-600"
+										className="flex-1 !bg-emerald-600 !hover:bg-emerald-700 !border-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed"
+										disabled={
+											selectedRequest.requested_by_id === user?.staff_id
+										}
 										onClick={() =>
 											handleStatusUpdate(
 												selectedRequest.id,
@@ -409,7 +468,9 @@ export default function ExpenseRequestsPage() {
 											)
 										}
 									>
-										Approve Funding
+										{selectedRequest.requested_by_id === user?.staff_id
+											? "Own Request"
+											: "Approve Funding"}
 									</B.Button>
 								</div>
 							)}

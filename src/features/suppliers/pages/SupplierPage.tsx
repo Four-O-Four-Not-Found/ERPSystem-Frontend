@@ -1,6 +1,18 @@
 import { useState, useMemo, useEffect } from "react";
 import { useSearchParams } from "react-router";
-import { LayoutGrid, History, Users, ClipboardList } from "lucide-react";
+import {
+	faTableCellsLarge,
+	faClockRotateLeft,
+	faUsers,
+	faClipboardList,
+	faTruck,
+	faShoppingCart,
+	faBox,
+	faDownload,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+
+import { useAuth } from "../../../app/auth";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import { AuditLog } from "../../audit/api/auditApi";
 import {
@@ -19,9 +31,6 @@ import RightDrawer from "../../../app/components/ui/RightDrawer";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { toast } from "sonner";
 import { exportService } from "../../../core/services/exportService";
-import { Truck, ShoppingCart, Package, Download } from "lucide-react";
-
-import { useAuth } from "../../../app/auth";
 
 export default function ProcurementPage() {
 	const { user } = useAuth();
@@ -136,13 +145,13 @@ export default function ProcurementPage() {
 		{
 			id: "overview",
 			label: "Overview",
-			icon: LayoutGrid,
+			icon: faTableCellsLarge,
 			content: <SupplierOverview vendorSummary={vendorSummary} />,
 		},
 		{
 			id: "registry",
 			label: "Vendors",
-			icon: Users,
+			icon: faUsers,
 			content: (
 				<div className="h-full space-y-4">
 					<SupplierTable
@@ -167,7 +176,7 @@ export default function ProcurementPage() {
 		{
 			id: "kanban",
 			label: "Orders",
-			icon: ClipboardList,
+			icon: faClipboardList,
 			content: (
 				<div className="h-full space-y-4">
 					<POTable

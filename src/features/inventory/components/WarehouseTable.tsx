@@ -1,4 +1,5 @@
-import { MapPin, User, CheckCircle2, XCircle } from "lucide-react";
+import { faLocationDot, faUser, faCircleCheck, faCircleXmark } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Warehouse } from "../../../core/types/inventory";
 import { DataTable, Column } from "../../../app/components/ui/DataTable";
 
@@ -15,7 +16,7 @@ export default function WarehouseTable({ warehouses, loading }: WarehouseTablePr
       cell: ({ row }) => (
         <div className="flex items-center gap-3">
           <div className="flex h-8 w-8 items-center justify-center rounded bg-blue-50">
-            <MapPin size={16} className="text-blue-500" />
+            <FontAwesomeIcon icon={faLocationDot} style={{ fontSize: "16px" }} className="text-blue-500" />
           </div>
           <span className="block text-sm font-bold text-slate-900 leading-none">
             {row.warehouse_name}
@@ -37,7 +38,7 @@ export default function WarehouseTable({ warehouses, loading }: WarehouseTablePr
       accessorKey: "manager_id",
       cell: ({ row }) => (
         <div className="flex items-center gap-2 text-xs font-bold text-slate-500">
-          <User size={14} />
+          <FontAwesomeIcon icon={faUser} style={{ fontSize: "14px" }} />
           {row.manager_id || "No Manager Assigned"}
         </div>
       )
@@ -48,12 +49,12 @@ export default function WarehouseTable({ warehouses, loading }: WarehouseTablePr
       cell: ({ row }) => (
         row.is_active ? (
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-green-200 bg-green-50 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-green-700">
-            <CheckCircle2 size={12} />
+            <FontAwesomeIcon icon={faCircleCheck} style={{ fontSize: "12px" }} />
             Active
           </span>
         ) : (
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-red-700">
-            <XCircle size={12} />
+            <FontAwesomeIcon icon={faCircleXmark} style={{ fontSize: "12px" }} />
             Inactive
           </span>
         )

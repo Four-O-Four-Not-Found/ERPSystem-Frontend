@@ -1,4 +1,5 @@
-import { Reply } from "lucide-react";
+import { faReply } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { DataTable } from "../../../app/components/ui/DataTable";
 
 interface SupplierCommsProps {
@@ -66,7 +67,7 @@ export default function SupplierComms({ messages, isLoading, onReply }: Supplier
 									className="h-8 w-8 rounded-lg border border-slate-200 text-slate-400 hover:text-blue-500 hover:border-blue-200 flex items-center justify-center transition-colors"
 									title="Reply"
 								>
-									<Reply size={16} />
+									<FontAwesomeIcon icon={faReply} style={{ fontSize: "16px" }} />
 								</button>
 							</div>
 						),

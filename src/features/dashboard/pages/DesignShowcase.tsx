@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Plus, Download } from "lucide-react";
+import { faPlus, faDownload } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
 	Card,
 	CardHeader,
@@ -84,8 +85,8 @@ export default function DesignShowcase() {
 						Order_Registry_Module
 					</h2>
 					<div className="flex gap-3">
-						<Button icon={Plus}>Add New Order</Button>
-						<Button variant="secondary" icon={Download}>
+						<Button icon={faPlus}>Add New Order</Button>
+						<Button variant="secondary" icon={faDownload}>
 							Export Registry
 						</Button>
 					</div>

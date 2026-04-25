@@ -6,13 +6,14 @@ import React, {
 	useEffect,
 } from "react";
 import {
-	Camera,
-	RefreshCw,
-	Check,
-	X,
-	Loader2,
-	ShieldAlert,
-} from "lucide-react";
+	faCamera,
+	faArrowsRotate,
+	faCheck,
+	faXmark,
+	faSpinner,
+	faShieldExclamation,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { toast } from "sonner";
 
 interface DeliveryProofModalProps {
@@ -203,7 +204,7 @@ export const DeliveryProofModal: React.FC<DeliveryProofModalProps> = ({
 						onClick={onCancel}
 						className="p-2 hover:bg-white/10 rounded-full transition-colors"
 					>
-						<X size={20} />
+						<FontAwesomeIcon icon={faXmark} style={{ fontSize: "20px" }} />
 					</button>
 				</div>
 
@@ -239,7 +240,7 @@ export const DeliveryProofModal: React.FC<DeliveryProofModalProps> = ({
 								/>
 								{cameraError ? (
 									<div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-										<ShieldAlert className="h-10 w-10 text-red-500 mb-2" />
+										<FontAwesomeIcon icon={faShieldExclamation} className="h-10 w-10 text-red-500 mb-2" style={{ fontSize: "40px" }} />
 										<p className="text-sm font-semibold text-slate-900">
 											{cameraError}
 										</p>
@@ -270,7 +271,7 @@ export const DeliveryProofModal: React.FC<DeliveryProofModalProps> = ({
 									onClick={retake}
 									className="absolute top-4 right-4 flex items-center gap-2 rounded-full bg-black/50 px-4 py-2 text-xs font-bold text-white backdrop-blur-md hover:bg-black/70 transition-colors"
 								>
-									<RefreshCw size={14} />
+									<FontAwesomeIcon icon={faArrowsRotate} style={{ fontSize: "14px" }} />
 									Retake
 								</button>
 							</div>
@@ -309,10 +310,10 @@ export const DeliveryProofModal: React.FC<DeliveryProofModalProps> = ({
 								className="flex-[2] flex items-center justify-center gap-2 rounded-2xl bg-black py-3.5 text-sm font-bold text-white shadow-lg active:scale-[0.98] disabled:opacity-50 transition-all"
 							>
 								{isUploading || isSubmitting ? (
-									<Loader2 className="h-5 w-5 animate-spin" />
+									<FontAwesomeIcon icon={faSpinner} spin className="h-5 w-5" style={{ fontSize: "20px" }} />
 								) : (
 									<>
-										<Check size={18} />
+										<FontAwesomeIcon icon={faCheck} style={{ fontSize: "18px" }} />
 										<span>Add</span>
 									</>
 								)}

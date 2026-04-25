@@ -1,5 +1,12 @@
 import React, { useEffect, useState, useMemo } from "react";
-import { X, ShoppingBag, Calculator, Search, ChevronDown } from "lucide-react";
+import {
+	faXmark,
+	faBagShopping,
+	faCalculator,
+	faMagnifyingGlass,
+	faChevronDown,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { ProductView } from "../../../core/types/inventory";
 import { Supplier } from "../../../core/types/supplier";
 
@@ -101,7 +108,7 @@ export default function RestockModal({
 				<div className="mb-4 flex items-center justify-between sm:mb-5">
 					<div className="flex items-center gap-3">
 						<div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-							<ShoppingBag size={18} />
+							<FontAwesomeIcon icon={faBagShopping} style={{ fontSize: "18px" }} />
 						</div>
 						<div>
 							<h2 className="text-sm font-black leading-none text-slate-900 sm:text-base">
@@ -116,7 +123,7 @@ export default function RestockModal({
 						onClick={onClose}
 						className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-50 hover:text-slate-900"
 					>
-						<X size={16} />
+						<FontAwesomeIcon icon={faXmark} style={{ fontSize: "16px" }} />
 					</button>
 				</div>
 
@@ -188,7 +195,7 @@ export default function RestockModal({
 								<div className="flex items-center justify-between gap-3">
 									<div className="flex items-center gap-2">
 										<div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10">
-											<Calculator size={16} />
+											<FontAwesomeIcon icon={faCalculator} style={{ fontSize: "16px" }} />
 										</div>
 										<div>
 											<p className="text-[9px] font-bold uppercase tracking-widest text-white/60">
@@ -207,7 +214,7 @@ export default function RestockModal({
 											Flow Type
 										</p>
 										<div className="mt-0.5 flex items-center gap-1 text-[10px] font-black uppercase tracking-widest">
-											<Calculator size={12} />
+											<FontAwesomeIcon icon={faCalculator} style={{ fontSize: "12px" }} />
 											<span>Admin Auto-Approve</span>
 										</div>
 									</div>
@@ -222,8 +229,9 @@ export default function RestockModal({
 								</label>
 								<div className="relative">
 									<div className="relative">
-										<Search
-											size={14}
+										<FontAwesomeIcon
+											icon={faMagnifyingGlass}
+											style={{ fontSize: "14px" }}
 											className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
 										/>
 										<input
@@ -242,7 +250,7 @@ export default function RestockModal({
 											onClick={() => setShowSupplierDropdown(!showSupplierDropdown)}
 											className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
 										>
-											<ChevronDown size={16} />
+											<FontAwesomeIcon icon={faChevronDown} style={{ fontSize: "16px" }} />
 										</button>
 									</div>
 

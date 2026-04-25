@@ -1,18 +1,17 @@
 import { useState, useMemo, useEffect } from "react";
 import { useSearchParams } from "react-router";
 import {
-	BarChart3,
-	TrendingUp,
-	TrendingDown,
-	ArrowUpRight,
-	ArrowDownRight,
-	History,
-	LayoutGrid,
-	Wallet,
-	Info,
-	CreditCard,
-	Download,
-} from "lucide-react";
+	faChartSimple,
+	faArrowTrendUp,
+	faArrowTrendDown,
+	faClockRotateLeft,
+	faTableCellsLarge,
+	faWallet,
+	faCircleInfo,
+	faCreditCard,
+	faDownload,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { toast } from "sonner";
 import { exportService } from "../../../core/services/exportService";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
@@ -104,7 +103,7 @@ export default function FinancePage() {
 			{
 				id: "overview",
 				label: "Overview",
-				icon: LayoutGrid,
+				icon: faTableCellsLarge,
 				content: (
 					<div className="p-4 sm:p-8 overflow-auto h-full custom-scrollbar bg-background/5">
 						<div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-8">
@@ -134,7 +133,7 @@ export default function FinancePage() {
 			{
 				id: "payables",
 				label: "Payables",
-				icon: ArrowDownRight,
+				icon: faArrowTrendDown,
 				content: (
 					<div className="flex-1 min-h-0 p-6 overflow-hidden">
 						<DataTable
@@ -151,7 +150,7 @@ export default function FinancePage() {
 									title="Export Payables Report"
 									className="h-10 w-10 border border-border bg-card"
 								>
-									<Download size={18} />
+									<FontAwesomeIcon icon={faDownload} className="text-sm" />
 								</B.IconButton>
 							}
 							columns={[
@@ -212,13 +211,13 @@ export default function FinancePage() {
 			{
 				id: "sales",
 				label: "Transactions",
-				icon: TrendingUp,
+				icon: faArrowTrendUp,
 				content: <SalesPage />,
 			},
 			{
 				id: "requests",
 				label: "Funding Requests",
-				icon: CreditCard,
+				icon: faCreditCard,
 				content: <ExpenseRequestsPage />,
 			},
 		],

@@ -1,7 +1,11 @@
-import { ShoppingCart, Trash2, Minus, Plus } from "lucide-react";
-import { useEffect, useState } from "react";
-import { useAuth } from "../../../app/auth";
-import { User } from "lucide-react";
+import {
+	faCartShopping,
+	faTrashCan,
+	faMinus,
+	faPlus,
+	faUser,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 interface CartItem {
 	product_id: string;
@@ -49,7 +53,7 @@ export default function CartSidebar({
 		<div className="flex h-full flex-col bg-transparent">
 			<div className="px-6 py-4 border-b border-border bg-muted/20 flex items-center gap-3">
 				<div className="h-8 w-8 rounded-lg bg-white border border-border flex items-center justify-center text-slate-400">
-					<User size={14} />
+					<FontAwesomeIcon icon={faUser} style={{ fontSize: "14px" }} />
 				</div>
 				<div className="flex flex-col">
 					<span className="text-[9px] font-black uppercase tracking-[0.2em] text-mutedForeground">
@@ -66,7 +70,7 @@ export default function CartSidebar({
 				{cart.length === 0 ? (
 					<div className="flex h-full flex-col items-center justify-center text-center p-8 opacity-40">
 						<div className="mb-6 flex h-16 w-16 items-center justify-center rounded-xl bg-card border border-border text-mutedForeground">
-							<ShoppingCart size={32} />
+							<FontAwesomeIcon icon={faCartShopping} style={{ fontSize: "32px" }} />
 						</div>
 						<h3 className="text-[10px] font-black uppercase tracking-widest text-mutedForeground">
 							Terminal Idle
@@ -120,7 +124,7 @@ export default function CartSidebar({
 													}
 													className="text-mutedForeground hover:text-foreground active:scale-90"
 												>
-													<Minus size={10} />
+													<FontAwesomeIcon icon={faMinus} style={{ fontSize: "10px" }} />
 												</button>
 												<span className="text-[10px] font-black text-foreground w-4 text-center">
 													{item.quantity}
@@ -132,7 +136,7 @@ export default function CartSidebar({
 													}
 													className="text-mutedForeground hover:text-foreground active:scale-90"
 												>
-													<Plus size={10} />
+													<FontAwesomeIcon icon={faPlus} style={{ fontSize: "10px" }} />
 												</button>
 											</div>
 										</td>
@@ -148,7 +152,7 @@ export default function CartSidebar({
 												}
 												className="text-slate-600 hover:text-rose-500 transition-colors"
 											>
-												<Trash2 size={16} />
+												<FontAwesomeIcon icon={faTrashCan} style={{ fontSize: "16px" }} />
 											</button>
 										</td>
 									</tr>

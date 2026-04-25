@@ -1,12 +1,12 @@
 import React from 'react';
-import { 
-  Truck, 
-  PackageCheck, 
-  Plus, 
-  MoreVertical,
-  Calendar,
-  Layers
-} from "lucide-react";
+import {
+	faTruck,
+	faCircleCheck,
+	faPlus,
+	faEllipsisVertical,
+	faLayerGroup,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import * as B from "../../../core/styles/BaseComponents.styles";
 
 interface PurchaseOrder {
@@ -42,7 +42,7 @@ const POColumn: React.FC<POColumnProps> = ({ title, status, orders, icon, colorC
           </div>
         </div>
         <button className="h-8 w-8 rounded-lg hover:bg-white transition-colors flex items-center justify-center text-slate-300">
-          <Plus size={16} />
+          <FontAwesomeIcon icon={faPlus} style={{ fontSize: "16px" }} />
         </button>
       </div>
 
@@ -59,13 +59,13 @@ const POColumn: React.FC<POColumnProps> = ({ title, status, orders, icon, colorC
                   {po.id}
                 </span>
                 <button className="text-slate-200 group-hover:text-slate-400 transition-colors">
-                  <MoreVertical size={14} />
+                  <FontAwesomeIcon icon={faEllipsisVertical} style={{ fontSize: "14px" }} />
                 </button>
              </div>
 
              <h4 className="text-xs font-black text-slate-900 mb-1 truncate">{po.supplier_name}</h4>
              <div className="flex items-center gap-2 mb-4">
-                <Layers size={12} className="text-slate-300" />
+                <FontAwesomeIcon icon={faLayerGroup} style={{ fontSize: "12px" }} className="text-slate-300" />
                 <span className="text-[10px] font-medium text-slate-400">{po.item_count} Items Manifested</span>
              </div>
 
@@ -106,14 +106,12 @@ interface POKanbanBoardProps {
 
 const POKanbanBoard: React.FC<POKanbanBoardProps> = ({ orders, onOrderClick }) => {
   const columns: { title: string; status: PurchaseOrder['status']; icon: any; color: string }[] = [
-    { title: 'Pending', status: 'pending', icon: <Truck size={16} />, color: 'bg-blue-50 text-blue-600 border border-blue-100' },
-    { title: 'Received', status: 'received', icon: <PackageCheck size={16} />, color: 'bg-emerald-50 text-emerald-600 border border-emerald-100' }
+    { title: 'Pending', status: 'pending', icon: <FontAwesomeIcon icon={faTruck} style={{ fontSize: "16px" }} />, color: 'bg-blue-50 text-blue-600 border border-blue-100' },
+    { title: 'Received', status: 'received', icon: <FontAwesomeIcon icon={faCircleCheck} style={{ fontSize: "16px" }} />, color: 'bg-emerald-50 text-emerald-600 border border-emerald-100' }
   ];
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 h-full pb-8">
-      {columns.map((col) => (
-        <POColumn 
           key={col.status}
           title={col.title}
           status={col.status}

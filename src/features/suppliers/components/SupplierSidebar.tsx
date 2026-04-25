@@ -1,4 +1,9 @@
-import { Search, Clock, Plus } from "lucide-react";
+import {
+	faMagnifyingGlass,
+	faClock,
+	faPlus,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import { SupplierSidebarProps } from "./SupplierSidebar.types";
 
@@ -15,7 +20,7 @@ export default function SupplierSidebar({
     <div className="flex h-full flex-col gap-6">
       <div className="flex items-center gap-3">
         <div className="group relative flex-1">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors" size={18} />
+          <FontAwesomeIcon icon={faMagnifyingGlass} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors" style={{ fontSize: "18px" }} />
           <input 
             type="text" 
             placeholder="Search partners..." 
@@ -28,7 +33,7 @@ export default function SupplierSidebar({
           onClick={onAddSupplier}
           className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-white shadow-lg active:scale-95 transition-all"
         >
-          <Plus size={20} />
+          <FontAwesomeIcon icon={faPlus} style={{ fontSize: "20px" }} />
         </button>
       </div>
 
@@ -61,7 +66,7 @@ export default function SupplierSidebar({
               </div>
               <div className="flex items-center gap-4 border-t border-slate-100/50 pt-4">
                 <div className="flex items-center gap-1.5 rounded-full bg-slate-50 px-2.5 py-1">
-                  <Clock size={12} className="text-slate-400" />
+                  <FontAwesomeIcon icon={faClock} style={{ fontSize: "12px" }} className="text-slate-400" />
                   <span className="text-[10px] font-black text-slate-700">{getLeadTime(sid)}D LEAD</span>
                 </div>
               </div>

@@ -1,4 +1,5 @@
-import { X } from "lucide-react";
+import { faXmark } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Supplier } from "../../../core/types/supplier";
 import { Product } from "../../../core/types/inventory";
 
@@ -47,7 +48,7 @@ export default function ExportModal({
 						onClick={onClose}
 						className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
 					>
-						<X size={20} />
+						<FontAwesomeIcon icon={faXmark} style={{ fontSize: "20px" }} />
 					</button>
 				</div>
 				<div className="grid min-h-0 flex-1 lg:grid-cols-[22rem_minmax(0,1fr)]">

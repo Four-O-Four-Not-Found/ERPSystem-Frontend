@@ -1,4 +1,5 @@
-import { Package, Pencil, Trash2, ShoppingBag } from "lucide-react";
+import { faBox, faPencil, faTrashCan, faBagShopping } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { DataTable, Column } from "../../../app/components/ui/DataTable";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { Badge } from "../../../core/styles/Surfaces.styles";
@@ -43,7 +44,7 @@ export default function ProductTable({
 			cell: ({ row }) => (
 				<div className="flex items-center gap-4 py-1">
 					<div className="flex h-12 w-12 items-center justify-center rounded-[1.5rem] border bg-primary/10 border-primary/20 shadow-sm">
-						<Package size={22} className="text-primary" />
+						<FontAwesomeIcon icon={faBox} style={{ fontSize: "22px" }} className="text-primary" />
 					</div>
 					<div>
 						<div className="flex items-center gap-2">
@@ -112,7 +113,7 @@ export default function ProductTable({
 									onOpenEditModal(row);
 								}}
 							>
-								<Pencil size={14} className="mr-2" />
+								<FontAwesomeIcon icon={faPencil} style={{ fontSize: "14px" }} className="mr-2" />
 								Edit
 							</B.Button>
 							<B.Button
@@ -123,7 +124,7 @@ export default function ProductTable({
 									onArchiveProduct(row.product_id);
 								}}
 							>
-								<Trash2 size={14} className="mr-2" />
+								<FontAwesomeIcon icon={faTrashCan} style={{ fontSize: "14px" }} className="mr-2" />
 								Archive
 							</B.Button>
 						</>
@@ -137,7 +138,7 @@ export default function ProductTable({
 								onRestoreProduct(row.product_id);
 							}}
 						>
-							<ShoppingBag size={14} className="mr-2" />
+							<FontAwesomeIcon icon={faBagShopping} style={{ fontSize: "14px" }} className="mr-2" />
 							Restore
 						</B.Button>
 					)}

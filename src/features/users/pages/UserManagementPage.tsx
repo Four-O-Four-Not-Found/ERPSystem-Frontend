@@ -1,17 +1,18 @@
 import React, { useMemo, useState, useEffect } from "react";
 import { useSearchParams } from "react-router";
 import {
-	User,
-	Shield,
-	Phone,
-	Mail,
-	History,
-	Users as UsersIcon,
-	LayoutGrid,
-	Download,
-	LogIn,
-	UserX,
-} from "lucide-react";
+	faUser,
+	faShieldHalved,
+	faPhone,
+	faEnvelope,
+	faClockRotateLeft,
+	faUsers,
+	faTableCellsLarge,
+	faDownload,
+	faRightToBracket,
+	faUserSlash,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import UsersTable from "../components/UsersTable";
 import UserFormModal from "../components/UserFormModal";
 import UserCredentialsModal from "../components/UserCredentialsModal";
@@ -133,7 +134,7 @@ export default function UserManagementPage(): React.ReactElement {
 		{
 			id: "overview",
 			label: "Overview",
-			icon: LayoutGrid,
+			icon: faTableCellsLarge,
 			content: (
 				<div className="h-full flex flex-col bg-background/5 overflow-auto custom-scrollbar">
 					<div className="px-6 py-8 space-y-8 max-w-6xl mx-auto w-full">
@@ -141,7 +142,7 @@ export default function UserManagementPage(): React.ReactElement {
 						<div className="grid grid-cols-1 md:grid-cols-4 gap-4">
 							<div className="bg-card border border-border rounded-2xl p-5 shadow-sm group hover:border-primary/20 transition-all">
 								<div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-4">
-									<UsersIcon size={20} />
+									<FontAwesomeIcon icon={faUsers} style={{ fontSize: "20px" }} />
 								</div>
 								<p className="text-[10px] font-black uppercase tracking-widest text-mutedForeground">
 									Total
@@ -152,7 +153,7 @@ export default function UserManagementPage(): React.ReactElement {
 							</div>
 							<div className="bg-card border border-border rounded-2xl p-5 shadow-sm group hover:border-emerald-500/20 transition-all">
 								<div className="h-10 w-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center mb-4">
-									<LogIn size={20} />
+									<FontAwesomeIcon icon={faRightToBracket} className="text-lg" />
 								</div>
 								<p className="text-[10px] font-black uppercase tracking-widest text-mutedForeground">
 									Online
@@ -166,7 +167,7 @@ export default function UserManagementPage(): React.ReactElement {
 							</div>
 							<div className="bg-card border border-border rounded-2xl p-5 shadow-sm group hover:border-primary/20 transition-all">
 								<div className="h-10 w-10 rounded-xl bg-blue-500/10 text-blue-600 flex items-center justify-center mb-4">
-									<Shield size={20} />
+									<FontAwesomeIcon icon={faShieldHalved} className="text-lg" />
 								</div>
 								<p className="text-[10px] font-black uppercase tracking-widest text-mutedForeground">
 									Active
@@ -177,7 +178,7 @@ export default function UserManagementPage(): React.ReactElement {
 							</div>
 							<div className="bg-card border border-border rounded-2xl p-5 shadow-sm group hover:border-rose-500/20 transition-all">
 								<div className="h-10 w-10 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center mb-4">
-									<UserX size={20} />
+									<FontAwesomeIcon icon={faUserSlash} className="text-lg" />
 								</div>
 								<p className="text-[10px] font-black uppercase tracking-widest text-mutedForeground">
 									Inactive
@@ -192,7 +193,7 @@ export default function UserManagementPage(): React.ReactElement {
 						<div className="space-y-4">
 							<div className="flex items-center justify-between border-b border-border pb-2">
 								<h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground flex items-center gap-2">
-									<LayoutGrid size={12} />
+									<FontAwesomeIcon icon={faTableCellsLarge} className="text-[10px]" />
 									Breakdown
 								</h3>
 							</div>
@@ -241,7 +242,7 @@ export default function UserManagementPage(): React.ReactElement {
 		{
 			id: "registry",
 			label: "Staff",
-			icon: UsersIcon,
+			icon: faUsers,
 			content: (
 				<div className="h-full flex flex-col overflow-hidden">
 					<UsersTable
@@ -267,12 +268,12 @@ export default function UserManagementPage(): React.ReactElement {
 		{
 			id: "governance",
 			label: "Stats",
-			icon: Shield,
+			icon: faShieldHalved,
 			content: (
 				<div className="h-full flex flex-col bg-background/5">
 					<div className="px-4 py-2 border-b border-border bg-card/50">
 						<h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground flex items-center gap-2">
-							<Shield size={12} />
+							<FontAwesomeIcon icon={faShieldHalved} className="text-[10px]" />
 							Governance
 						</h3>
 					</div>
@@ -333,27 +334,27 @@ export default function UserManagementPage(): React.ReactElement {
 										label: "Admins",
 										value: users.filter((user: any) => user.role === "Admin")
 											.length,
-										icon: Shield,
+										icon: faShieldHalved,
 									},
 									{
 										label: "Cashiers",
 										value: users.filter((user: any) => user.role === "Cashier")
 											.length,
-										icon: User,
+										icon: faUser,
 									},
 									{
 										label: "Managers",
 										value: users.filter(
 											(user: any) => user.role === "Inventory Manager",
 										).length,
-										icon: LayoutGrid,
+										icon: faTableCellsLarge,
 									},
 									{
 										label: "Logistics",
 										value: users.filter(
 											(user: any) => user.role === "Logistics Driver",
 										).length,
-										icon: History,
+										icon: faClockRotateLeft,
 									},
 								].map((item, idx) => (
 									<div
@@ -361,7 +362,7 @@ export default function UserManagementPage(): React.ReactElement {
 										className="bg-card border border-border rounded-2xl p-5 shadow-sm group hover:border-primary/20 transition-all flex items-center gap-4"
 									>
 										<div className="h-10 w-10 rounded-xl bg-primary/5 text-primary flex items-center justify-center shrink-0">
-											<item.icon size={18} />
+											<FontAwesomeIcon icon={item.icon} style={{ fontSize: "18px" }} />
 										</div>
 										<div>
 											<p className="text-[9px] font-black uppercase tracking-widest text-mutedForeground mb-0.5">
@@ -382,7 +383,7 @@ export default function UserManagementPage(): React.ReactElement {
 		{
 			id: "audit",
 			label: "Logs",
-			icon: History,
+			icon: faClockRotateLeft,
 			content: <UserLogManager />,
 		},
 	], [stats, onlineUsersCount, users, isLoading, pageNumber, pageSize, totalPages, searchTerm, onStatusToggle, setDeleteTarget, setSelectedUser, setPageNumber, setPageSize, setSearchTerm]);
@@ -435,7 +436,7 @@ export default function UserManagementPage(): React.ReactElement {
 					<div className="space-y-8">
 						<div className="flex flex-col items-center text-center p-8 bg-background/20 rounded-xl border border-border">
 							<div className="h-24 w-24 rounded-xl bg-card border border-border flex items-center justify-center text-mutedForeground mb-6 shadow-sm">
-								<User size={48} />
+								<FontAwesomeIcon icon={faUser} className="text-5xl" />
 							</div>
 							<h3 className="text-xl font-black text-foreground uppercase tracking-tight">
 								{selectedUser.fullname}
@@ -451,7 +452,7 @@ export default function UserManagementPage(): React.ReactElement {
 									Primary Role
 								</span>
 								<div className="flex items-center gap-2 text-foreground font-bold uppercase text-xs">
-									<Shield size={14} className="text-primary" />
+									<FontAwesomeIcon icon={faShieldHalved} className="text-primary" style={{ fontSize: "14px" }} />
 									{selectedUser.role}
 								</div>
 							</div>
@@ -476,11 +477,11 @@ export default function UserManagementPage(): React.ReactElement {
 							</h4>
 							<div className="space-y-4 text-xs font-bold text-foreground">
 								<div className="flex items-center gap-4 pl-2">
-									<Phone size={16} className="text-mutedForeground" />
+									<FontAwesomeIcon icon={faPhone} className="text-mutedForeground" style={{ fontSize: "16px" }} />
 									<p>{selectedUser.phone || "No contact provided"}</p>
 								</div>
 								<div className="flex items-center gap-4 pl-2">
-									<Mail size={16} className="text-mutedForeground" />
+									<FontAwesomeIcon icon={faEnvelope} className="text-mutedForeground" style={{ fontSize: "16px" }} />
 									<p className="truncate">{selectedUser.email}</p>
 								</div>
 							</div>
@@ -491,7 +492,7 @@ export default function UserManagementPage(): React.ReactElement {
 								Session History
 							</h4>
 							<div className="flex items-center gap-4 pl-2 text-mutedForeground italic text-[10px] border-l-2 border-border">
-								<History size={14} />
+								<FontAwesomeIcon icon={faClockRotateLeft} style={{ fontSize: "14px" }} />
 								No active session logs found for this cycle.
 							</div>
 						</div>

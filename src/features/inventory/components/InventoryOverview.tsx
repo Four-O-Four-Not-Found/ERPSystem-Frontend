@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { Box, TrendingUp, Warehouse as WarehouseIcon, Plus } from "lucide-react";
+import { faBox, faArrowTrendUp, faWarehouse, faPlus } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { Button } from "../../../core/styles/Controls.styles";
 import {
@@ -72,7 +73,7 @@ export default function InventoryOverview({
 						key={idx}
 						title={stat.category}
 						value={stat.count?.toLocaleString() ?? "0"}
-						icon={Box}
+						icon={faBox}
 						trend={{
 							value: 0,
 							isUp: true,
@@ -92,7 +93,7 @@ export default function InventoryOverview({
 							title="Add Warehouse"
 							className="bg-primary text-white hover:bg-primary/90 rounded-xl"
 						>
-							<Plus size={20} />
+							<FontAwesomeIcon icon={faPlus} style={{ fontSize: "20px" }} />
 						</B.IconButton>
 					)
 				}
@@ -118,7 +119,7 @@ export default function InventoryOverview({
 								>
 									<div className="flex items-start gap-3 mb-4">
 										<div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300">
-											<WarehouseIcon size={20} />
+											<FontAwesomeIcon icon={faWarehouse} style={{ fontSize: "20px" }} />
 										</div>
 										<div>
 											<h5 className="font-black text-foreground group-hover:text-primary transition-colors leading-tight">

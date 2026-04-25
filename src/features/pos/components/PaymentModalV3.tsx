@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from "react";
-import { CreditCard, Banknote, CheckCircle2, Wallet } from "lucide-react";
+import { faCreditCard, faMoneyBill, faCircleCheck, faWallet } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { cn } from "../../../app/components/ui/utils";
 import {
 	Dialog,
@@ -60,9 +61,9 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 												: "text-slate-400 hover:text-slate-600"
 										)}
 									>
-										{m === "cash" && <Banknote size={20} />}
-										{m === "card" && <CreditCard size={20} />}
-										{m === "ewallet" && <Wallet size={20} />}
+										{m === "cash" && <FontAwesomeIcon icon={faMoneyBill} style={{ fontSize: "20px" }} />}
+										{m === "card" && <FontAwesomeIcon icon={faCreditCard} style={{ fontSize: "20px" }} />}
+										{m === "ewallet" && <FontAwesomeIcon icon={faWallet} style={{ fontSize: "20px" }} />}
 										<span className="text-[10px] font-black uppercase tracking-widest">{m}</span>
 									</button>
 								))}
@@ -94,7 +95,11 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 							) : (
 								<div className="rounded-2xl border border-dashed border-slate-200 p-10 text-center animate-in zoom-in-95 duration-300">
 									<div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 text-blue-600">
-										{method === "card" ? <CreditCard size={32} /> : <Wallet size={32} />}
+										{method === "card" ? (
+											<FontAwesomeIcon icon={faCreditCard} style={{ fontSize: "32px" }} />
+										) : (
+											<FontAwesomeIcon icon={faWallet} style={{ fontSize: "32px" }} />
+										)}
 									</div>
 									<p className="text-sm font-bold text-slate-900 uppercase tracking-tight">
 										{method === "card" ? "Terminal Ready" : "Scan QR Code"}

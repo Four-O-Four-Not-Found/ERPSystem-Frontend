@@ -1,4 +1,5 @@
-import { X, MapPin, Calendar, User, Phone, Truck, Search } from "lucide-react";
+import { faXmark, faLocationDot, faCalendarDays, faUser, faPhone, faTruck, faMagnifyingGlass } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import DeliveryMapSelector from "./DeliveryMapSelector";
@@ -147,7 +148,7 @@ export default function DeliveryFormModal({
 						onClick={onClose}
 						className="rounded-2xl border border-slate-100 p-2 text-slate-400 transition-colors hover:bg-slate-50 hover:text-slate-600"
 					>
-						<X size={20} />
+						<FontAwesomeIcon icon={faXmark} style={{ fontSize: "20px" }} />
 					</button>
 				</div>
 
@@ -166,9 +167,10 @@ export default function DeliveryFormModal({
 										</div>
 										<div className="space-y-3">
 											<div className="relative">
-												<Truck
+												<FontAwesomeIcon
+													icon={faTruck}
 													className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-													size={18}
+													style={{ fontSize: "18px" }}
 												/>
 												<select
 													required
@@ -197,9 +199,10 @@ export default function DeliveryFormModal({
 											Delivery Date
 										</div>
 										<div className="relative">
-											<Calendar
+											<FontAwesomeIcon
+												icon={faCalendarDays}
 												className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 z-10"
-												size={18}
+												style={{ fontSize: "18px" }}
 											/>
 											<DatePicker
 												selected={selectedDateTime}
@@ -283,9 +286,10 @@ export default function DeliveryFormModal({
 										Landmark / Address
 									</div>
 									<div className="relative">
-										<Search
+										<FontAwesomeIcon
+											icon={faMagnifyingGlass}
 											className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-											size={18}
+											style={{ fontSize: "18px" }}
 										/>
 										<input
 											type="text"
