@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
 	faCreditCard,
 	faMoneyBill,
@@ -13,6 +13,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "../../../app/components/ui/dialog";
+import { POSPaymentDetails } from "../hooks/usePOSPageV3";
 
 interface PaymentModalV3Props {
 	isOpen: boolean;
@@ -20,7 +21,7 @@ interface PaymentModalV3Props {
 	total: number;
 	amountGiven: string;
 	onAmountGivenChange: (val: string) => void;
-	onFinalize: () => void;
+	onFinalize: (payment: POSPaymentDetails) => void;
 }
 
 export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
@@ -31,9 +32,22 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 	onAmountGivenChange,
 	onFinalize,
 }) => {
-	const [method, setMethod] = useState<"cash" | "card" | "ewallet">("cash");
+	const [method, setMethod] = useState<"cash" | "card" | "online">("cash");
 
 	const denominations = [20, 50, 100, 200, 500, 1000];
+
+	useEffect(() => {
+		if (!isOpen) {
+			onAmountGivenChange("");
+			setMethod("cash");
+		}
+	}, [isOpen, onAmountGivenChange]);
+
+	const amountGivenValue = useMemo(() => {
+		if (method !== "cash") return total;
+		const parsed = parseFloat(amountGiven || "0");
+		return Number.isFinite(parsed) ? parsed : 0;
+	}, [method, amountGiven, total]);
 
 	const change = useMemo(() => {
 		const t = parseFloat(amountGiven || "0");
@@ -43,6 +57,14 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 	const handleDenomination = (val: number) => {
 		const current = parseFloat(amountGiven || "0");
 		onAmountGivenChange((current + val).toString());
+	};
+
+	const handleFinalize = () => {
+		onFinalize({
+			amountGiven: amountGivenValue,
+			changeAmount: change,
+			paymentMethod: method === "cash" ? 0 : method === "card" ? 1 : 2,
+		});
 	};
 
 	return (
@@ -58,7 +80,7 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 
 						<div className="space-y-6">
 							<div className="flex p-1 bg-slate-100 rounded-xl">
-								{(["cash", "card", "ewallet"] as const).map((m) => (
+								{(["cash", "card", "online"] as const).map((m) => (
 									<button
 										key={m}
 										onClick={() => setMethod(m)}
@@ -81,7 +103,7 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 												style={{ fontSize: "20px" }}
 											/>
 										)}
-										{m === "ewallet" && (
+										{m === "online" && (
 											<FontAwesomeIcon
 												icon={faWallet}
 												style={{ fontSize: "20px" }}
@@ -208,8 +230,8 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 						</div>
 
 						<button
-							onClick={onFinalize}
-							disabled={method === "cash" && change < 0}
+							onClick={handleFinalize}
+							disabled={method === "cash" && amountGivenValue < total}
 							className="w-full rounded-2xl bg-black py-5 text-sm font-black uppercase tracking-[0.2em] text-white shadow-xl transition-all hover:bg-[#0b1b33] active:scale-95 disabled:opacity-50"
 						>
 							Finalize Sale

@@ -140,6 +140,113 @@ export default function HistoryPage() {
 		);
 	};
 
+	const handlePrintReceipt = () => {
+		if (!editData) {
+			toast.error("Select a receipt first");
+			return;
+		}
+
+		const printWindow = window.open("", "_blank", "width=400,height=600");
+		if (!printWindow) {
+			toast.error("Unable to open print window");
+			return;
+		}
+
+		const items = (editData.items || []).map((item: any) => ({
+			product_name: item.product_name || `Product #${item.product_id}`,
+			quantity: Number(item.quantity ?? 0),
+			price: Number(item.price ?? item.unit_price ?? 0),
+		}));
+		const subtotal =
+			editData.subtotal ??
+			items.reduce(
+				(sum: number, item: any) => sum + item.price * item.quantity,
+				0,
+			);
+		const tax =
+			editData.tax_amount ?? Math.round(subtotal * (taxPercentage / 100));
+		const deliveryFee = Number(editData.delivery_fee || 0);
+		const total = editData.total_amount ?? subtotal + tax + deliveryFee;
+		const amountGiven = Number(editData.amount_given ?? total);
+		const changeAmount = Number(
+			editData.change_amount ?? Math.max(0, amountGiven - total),
+		);
+		const paymentLabels = ["Cash", "Card", "Online"];
+		const paymentMethod =
+			typeof editData.payment_method === "number"
+				? paymentLabels[editData.payment_method] || "Cash"
+				: String(editData.payment_method || "Cash");
+
+		const rows = items
+			.map(
+				(item: any) => `
+					<tr>
+						<td style="padding: 4px 0;">${item.product_name}</td>
+						<td style="text-align:center; padding: 4px 0;">${item.quantity}</td>
+						<td style="text-align:right; padding: 4px 0;">${(item.price * item.quantity).toFixed(2)}</td>
+					</tr>`,
+			)
+			.join("");
+
+		printWindow.document.write(`
+			<html>
+				<head>
+					<title>Receipt ${editData.id || editData.order_id}</title>
+					<style>
+						@page { size: 80mm auto; margin: 0; }
+						body { width: 72mm; margin: 0 auto; font-family: 'Courier New', Courier, monospace; padding: 4mm 0; color: #000; font-size: 11px; line-height: 1.2; }
+						.center { text-align: center; }
+						.header { margin-bottom: 15px; border-bottom: 1px dashed #000; padding-bottom: 10px; }
+						.header h1 { font-size: 18px; margin: 0 0 5px 0; text-transform: uppercase; }
+						.header p { margin: 2px 0; font-size: 10px; }
+						table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+						th { border-bottom: 1px solid #000; padding: 5px 0; font-size: 10px; text-align: left; }
+						.footer { margin-top: 15px; border-top: 1px dashed #000; padding-top: 10px; font-size: 10px; }
+						.summary { margin-top: 10px; }
+						.summary div { display: flex; justify-content: space-between; margin-bottom: 3px; }
+						.total { font-size: 14px; font-weight: bold; margin-top: 5px; border-top: 1px double #000; padding-top: 5px; }
+						.badge { display: block; margin: 10px auto; padding: 4px; border: 1px solid #000; font-weight: bold; font-size: 10px; }
+					</style>
+				</head>
+				<body onload="window.print();">
+					<div class="header center">
+						<h1>WareSense</h1>
+						<p>INVENTORY & POS SYSTEM</p>
+						<p>${new Date(editData.created_at || editData.date_time || Date.now()).toLocaleString()}</p>
+						<p>Receipt No: ${editData.id || editData.order_id}</p>
+						<p>Cashier: ${editData.cashier_id || user?.staff_id || "SYSTEM"}</p>
+						<div class="badge">REPRINT COPY</div>
+					</div>
+					<table>
+						<thead>
+							<tr>
+								<th style="width: 50%;">ITEM</th>
+								<th style="width: 15%; text-align: center;">QTY</th>
+								<th style="width: 35%; text-align: right;">AMT</th>
+							</tr>
+						</thead>
+						<tbody>${rows}</tbody>
+					</table>
+					<div class="summary">
+						<div><span>Subtotal</span><span>PHP ${subtotal.toFixed(2)}</span></div>
+						<div><span>Tax (${taxPercentage}%)</span><span>PHP ${tax.toFixed(2)}</span></div>
+						${deliveryFee ? `<div><span>Delivery Fee</span><span>PHP ${deliveryFee.toFixed(2)}</span></div>` : ""}
+						<div class="total"><span>TOTAL</span><span>PHP ${total.toFixed(2)}</span></div>
+						<div><span>Payment</span><span>${paymentMethod}</span></div>
+						<div><span>Amount Given</span><span>PHP ${amountGiven.toFixed(2)}</span></div>
+						<div><span>Change</span><span>PHP ${changeAmount.toFixed(2)}</span></div>
+					</div>
+					<div class="footer center">
+						<p>Thank you for shopping with us!</p>
+						<p>Please keep this receipt for your records.</p>
+					</div>
+				</body>
+			</html>
+		`);
+		printWindow.document.close();
+		printWindow.focus();
+	};
+
 	const handleBack = () => {
 		setIsExiting(true);
 		setTimeout(() => navigate("/pos"), 400); // Wait for animation
@@ -553,6 +660,9 @@ export default function HistoryPage() {
 											tax_amount: tax,
 											delivery_fee: deliveryFee || 0,
 											total_amount: total,
+											amount_given: total,
+											change_amount: 0,
+											payment_method: editData.payment_method || 0,
 											order_items: items.map((item: any) => ({
 												inventory_id: item.inventory_id,
 												product_id: item.product_id,
@@ -579,7 +689,7 @@ export default function HistoryPage() {
 									);
 								}
 							}}
-							onPrint={() => {}}
+							onPrint={handlePrintReceipt}
 							onExport={handleExport} // Current filtered view
 							onImport={() => {}}
 							onClose={() => {}} // No close needed as it's a page

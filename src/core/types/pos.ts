@@ -59,5 +59,14 @@ export interface Order {
 	cashier_name?: string;
 	amount_given?: number;
 	change_amount?: number;
-	payment_method?: "Cash" | "Card" | "Online";
+	payment_method?:
+		| 0
+		| 1
+		| 2
+		| "Cash"
+		| "Card"
+		| "Online"
+		| "cash"
+		| "card"
+		| "online";
 }

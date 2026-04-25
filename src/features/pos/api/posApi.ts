@@ -3,6 +3,18 @@ import { normalizePaginatedResponse } from "../../../core/api/pagination";
 import { PaginatedResponse, PaginationParams } from "../../../core/api/types";
 import { Order, DeliveryInformation } from "../../../core/types/pos";
 
+const normalizePaymentMethod = (method: Order["payment_method"] | undefined) => {
+	if (typeof method === "number") return method;
+	switch (String(method || "cash").toLowerCase()) {
+		case "card":
+			return 1;
+		case "online":
+			return 2;
+		default:
+			return 0;
+	}
+};
+
 export const posApi = baseApi.injectEndpoints({
 	endpoints: (builder) => ({
 		getTransactionHistory: builder.query<PaginatedResponse<Order>, any>({
@@ -36,6 +48,9 @@ export const posApi = baseApi.injectEndpoints({
 						tax_amount: Number(order.tax ?? 0),
 						delivery_fee: Number(order.delivery_fee ?? 0),
 						total_amount: Number(order.total_amount ?? 0),
+						amount_given: Number(order.amount_given ?? 0),
+						change_amount: Number(order.change_amount ?? 0),
+						payment_method: order.payment_method ?? "cash",
 						status:
 							Number(order.status) === 1
 								? "voided"
@@ -74,6 +89,9 @@ export const posApi = baseApi.injectEndpoints({
 					subtotal: order.subtotal ?? 0,
 					tax: order.tax_amount ?? 0,
 					total_amount: order.total_amount ?? 0,
+					amount_given: order.amount_given ?? order.total_amount ?? 0,
+					change_amount: order.change_amount ?? 0,
+					payment_method: normalizePaymentMethod(order.payment_method),
 					items: (order.order_items || []).map((item) => {
 						const inventoryId = String(item.inventory_id || "").trim();
 						const normalizedInventoryId = inventoryId.toLowerCase();
@@ -88,11 +106,14 @@ export const posApi = baseApi.injectEndpoints({
 							);
 						}
 
+						const unitPrice = Number(item.unit_price ?? 0);
+						const quantity = Number(item.quantity ?? 0);
+
 						return {
 							inventory_id: inventoryId,
-							quantity: item.quantity,
-							unit_price: item.unit_price,
-							total_price: item.line_total ?? item.unit_price * item.quantity,
+							quantity,
+							unit_price: unitPrice,
+							total_price: item.line_total ?? unitPrice * quantity,
 						};
 					}),
 				};
@@ -110,8 +131,8 @@ export const posApi = baseApi.injectEndpoints({
 			},
 			transformResponse: (response: any) => ({
 				...response,
-				order_id: String(response.id),
-				id: String(response.id), // Add both for safety
+				order_id: String(response.id ?? response.order_id),
+				id: String(response.id ?? response.order_id), // Add both for safety
 			}),
 			invalidatesTags: ["POS", "Inventory"],
 		}),
@@ -139,6 +160,9 @@ export const posApi = baseApi.injectEndpoints({
 					tax_amount: Number(order.tax ?? 0),
 					delivery_fee: Number(order.delivery_fee ?? 0),
 					total_amount: Number(order.total_amount ?? 0),
+					amount_given: Number(order.amount_given ?? 0),
+					change_amount: Number(order.change_amount ?? 0),
+					payment_method: order.payment_method ?? "cash",
 					is_void: !!order.is_archived,
 					date_time: order.created_at,
 					created_at: order.created_at,

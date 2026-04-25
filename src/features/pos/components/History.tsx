@@ -921,7 +921,7 @@ export function History({
 											Original Total
 										</p>
 										<p className="text-xl font-black text-slate-400 tabular-nums">
-											₱{(editData.original_total / 100).toFixed(2)}
+											₱{editData.original_total.toFixed(2)}
 										</p>
 									</div>
 									<div
@@ -942,7 +942,7 @@ export function History({
 													hasChanges ? "text-amber-600" : "text-emerald-600",
 												)}
 											>
-												₱{(total / 100).toFixed(2)}
+												₱{total.toFixed(2)}
 											</p>
 											{hasChanges && (
 												<div className="h-6 px-2 rounded-full bg-amber-100 text-amber-700 text-[8px] font-black flex items-center gap-1">

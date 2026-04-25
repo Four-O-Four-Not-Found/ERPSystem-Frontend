@@ -15,7 +15,7 @@ import DeviceGuard from "../../../app/components/layout/DeviceGuard";
 import { Product } from "../../../core/types/inventory";
 import { toast } from "sonner";
 import { useAuth } from "@/app/auth";
-import { usePOSPageV3 } from "../hooks/usePOSPageV3";
+import { POSPaymentDetails, usePOSPageV3 } from "../hooks/usePOSPageV3";
 import OrderTypeModal from "../components/OrderTypeModal";
 import DeliveryFormModal from "../components/DeliveryFormModal";
 import { useGetDeliveryHotspotsQuery } from "../api/posApi";
@@ -125,7 +125,7 @@ export default function POSTerminalV3() {
 		}
 	};
 
-	const handlePaymentFinalize = async () => {
+	const handlePaymentFinalize = async (payment: POSPaymentDetails) => {
 		try {
 			const result = await handleFinalizeOrder(
 				user?.staff_id || "SYSTEM",
@@ -140,6 +140,7 @@ export default function POSTerminalV3() {
 							driver: deliveryForm.driver_id,
 						}
 					: { order_type: "instore", warehouse_id: selectedWarehouseId },
+				payment,
 			);
 
 			if (result) {
@@ -482,7 +483,7 @@ export default function POSTerminalV3() {
 					}
 					amountGiven={amountGiven}
 					onAmountGivenChange={setAmountGiven}
-					onFinalize={handlePaymentFinalize}
+					onFinalize={(payment) => handlePaymentFinalize(payment)}
 				/>
 
 				{showOrderTypeModal && (
