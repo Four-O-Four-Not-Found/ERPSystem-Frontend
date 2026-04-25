@@ -20,7 +20,12 @@ interface DeliveryMapSelectorProps {
 		distance: number,
 		coordinates: { lat: number; lng: number },
 	) => void;
-	hotspots?: { lat: number; lng: number }[];
+	hotspots?: {
+		lat: number;
+		lng: number;
+		name?: string;
+		isMonitored?: boolean;
+	}[];
 	currentLocation?: { lat: number; lng: number };
 }
 
@@ -167,14 +172,28 @@ const DeliveryMapSelector = ({
 
 		if (hotspots && hotspots.length > 0) {
 			hotspots.forEach((spot) => {
-				L.circleMarker([spot.lat, spot.lng], {
-					radius: 6,
-					fillColor: "#3b82f6", // Blue-500
+				const isMonitored = spot.isMonitored;
+				const marker = L.circleMarker([spot.lat, spot.lng], {
+					radius: isMonitored ? 8 : 5,
+					fillColor: isMonitored ? "#ef4444" : "#3b82f6", // Red for monitored, Blue for others
 					color: "#fff",
-					weight: 1,
-					opacity: 0.3,
-					fillOpacity: 0.1,
-				}).addTo(hotspotsLayerRef.current!);
+					weight: isMonitored ? 2 : 1,
+					opacity: 1,
+					fillOpacity: isMonitored ? 0.8 : 0.4,
+				});
+
+				if (spot.name) {
+					marker.bindTooltip(
+						`<b>${spot.name}</b>${isMonitored ? " <span style='color:red;'>(Monitored)</span>" : ""}`,
+						{
+							permanent: false,
+							direction: "top",
+							className: "custom-hotspot-tooltip",
+						},
+					);
+				}
+
+				marker.addTo(hotspotsLayerRef.current!);
 			});
 		}
 	}, [hotspots]);

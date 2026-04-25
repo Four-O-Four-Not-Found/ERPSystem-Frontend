@@ -1,5 +1,6 @@
 import * as React from "react";
 import { useEffect } from "react";
+import { motion, AnimatePresence } from "motion/react";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { cn } from "../../../app/components/ui/utils";
 import { usePageTabs, type TabConfig } from "../../context/PageTabsContext";
@@ -47,10 +48,7 @@ export default function HubPageLayout({
 		
 		setContextActiveTab(activeTab);
 
-		return () => {
-			// Only clear if we are unmounting or if this specific instance is done
-			// But careful with clearTabs() as it might clear tabs for a new page mounting
-		};
+		return () => {};
 	}, [tabs, onTabChange, setTabs, setContextActiveTab, activeTab]);
 
 	return (
@@ -63,19 +61,25 @@ export default function HubPageLayout({
 				</div>
 			)}
 
-			<div className="flex-1 min-h-0 overflow-hidden">
-				{tabs.map(
-					(tab, idx) =>
-						(tab.id || `tab-${idx}`) === activeTab && (
-							<div
-								key={tab.id || `tab-${idx}`}
-								className="h-full"
-								style={{ containerType: "inline-size" }}
-							>
-								{tab.content}
-							</div>
-						),
-				)}
+			<div className="flex-1 min-h-0 overflow-hidden relative">
+				<AnimatePresence mode="wait">
+					{tabs.map(
+						(tab, idx) =>
+							(tab.id || `tab-${idx}`) === activeTab && (
+								<motion.div
+									key={tab.id || `tab-${idx}`}
+									initial={{ opacity: 0, x: 20 }}
+									animate={{ opacity: 1, x: 0 }}
+									exit={{ opacity: 0, x: -20 }}
+									transition={{ duration: 0.3, ease: "easeInOut" }}
+									className="h-full w-full"
+									style={{ containerType: "inline-size" }}
+								>
+									{tab.content}
+								</motion.div>
+							),
+					)}
+				</AnimatePresence>
 			</div>
 			{children}
 		</B.PageContainer>

@@ -5,8 +5,12 @@ import {
 	faBagShopping,
 	faCirclePlus,
 	faBell,
+	faTriangleExclamation,
+	faCheckCircle,
+	faCircleXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { motion, AnimatePresence } from "motion/react";
 import { ProductStatus } from "../../../core/types/inventory";
 import { InventoryTableProps } from "./InventoryTable.types";
 import { DataTable, Column } from "../../../app/components/ui/DataTable";
@@ -26,6 +30,13 @@ const getStatusLabel = (quantity: number, capacity: number) => {
 	if (quantity <= Math.max(5, Math.floor((capacity || 100) * 0.2)))
 		return "Low Stock";
 	return "In Stock";
+};
+
+const getStatusIcon = (quantity: number, capacity: number) => {
+	if (quantity <= 0) return faCircleXmark;
+	if (quantity <= Math.max(5, Math.floor((capacity || 100) * 0.2)))
+		return faTriangleExclamation;
+	return faCheckCircle;
 };
 
 interface FullInventoryTableProps extends InventoryTableProps {
@@ -62,21 +73,24 @@ export default function InventoryTable({
 			accessorKey: "inventory_id",
 			sortable: true,
 			cell: ({ row }) => (
-				<div className="flex items-center gap-4 py-1">
-					<div className="flex h-12 w-12 items-center justify-center rounded-[1.5rem] border bg-primary/10 border-primary/20 shadow-sm">
+				<div className="flex items-center gap-4 py-2">
+					<div className="flex h-12 w-12 items-center justify-center rounded-2xl border bg-primary/10 border-primary/20 shadow-sm transition-transform group-hover:scale-110 duration-300">
 						<FontAwesomeIcon
 							icon={faBox}
-							style={{ fontSize: "22px" }}
+							style={{ fontSize: "20px" }}
 							className="text-primary"
 						/>
 					</div>
 					<div>
 						<div className="flex items-center gap-2">
-							<span className="block text-sm font-black text-foreground uppercase tracking-tight leading-none">
+							<span className="block text-sm font-black text-foreground uppercase tracking-tight leading-none group-hover:text-primary transition-colors">
 								{row.product_name}
 							</span>
 							{row.is_deleted && <Badge variant="secondary">Archived</Badge>}
 						</div>
+						<p className="text-[9px] font-black uppercase tracking-widest text-mutedForeground mt-1.5 opacity-60">
+							ID: #{row.inventory_id}
+						</p>
 					</div>
 				</div>
 			),
@@ -94,17 +108,26 @@ export default function InventoryTable({
 							{row.unit_of_measure || "Units"}
 						</span>
 					</span>
-					<div className="flex items-center gap-2 mt-1.5">
-						<div className="h-1 w-12 bg-muted rounded-full overflow-hidden">
-							<div
-								className="h-full bg-primary"
-								style={{
+					<div className="flex items-center gap-2 mt-2">
+						<div className="h-1.5 w-16 bg-muted/40 rounded-full overflow-hidden border border-border/20">
+							<motion.div
+								initial={{ width: 0 }}
+								animate={{
 									width: `${Math.min(100, (row.quantity / (row.capacity || 100)) * 100)}%`,
 								}}
+								transition={{ duration: 1, ease: "easeOut" }}
+								className={cn(
+									"h-full rounded-full",
+									getStatusColor(row.quantity, row.capacity) === "danger"
+										? "bg-rose-500"
+										: getStatusColor(row.quantity, row.capacity) === "warning"
+											? "bg-amber-500"
+											: "bg-emerald-500",
+								)}
 							/>
 						</div>
-						<span className="text-[9px] font-bold text-mutedForeground uppercase tracking-widest">
-							Cap: {row.capacity}
+						<span className="text-[9px] font-black text-mutedForeground uppercase tracking-widest opacity-60">
+							{row.capacity} MAX
 						</span>
 					</div>
 				</div>
@@ -116,10 +139,10 @@ export default function InventoryTable({
 			responsiveHidden: true,
 			cell: ({ row }) => (
 				<div className="flex flex-col gap-1">
-					<span className="text-xs font-black text-foreground">
+					<span className="text-[10px] font-black text-mutedForeground uppercase tracking-widest mb-1 opacity-60">
 						{row.category || "Uncategorized"}
 					</span>
-					<span className="text-[10px] font-bold text-mutedForeground">
+					<span className="text-xs font-black text-foreground">
 						{row.price ? `₱ ${row.price.toLocaleString()}` : "No price linked"}
 					</span>
 				</div>
@@ -131,7 +154,14 @@ export default function InventoryTable({
 			sortable: true,
 			cell: ({ row }) => (
 				<div className="flex flex-col gap-1">
-					<Badge variant={getStatusColor(row.quantity, row.capacity) as any}>
+					<Badge
+						variant={getStatusColor(row.quantity, row.capacity) as any}
+						className="gap-2 px-3"
+					>
+						<FontAwesomeIcon
+							icon={getStatusIcon(row.quantity, row.capacity)}
+							className="text-[10px]"
+						/>
 						{getStatusLabel(row.quantity, row.capacity)}
 					</Badge>
 				</div>
@@ -147,7 +177,7 @@ export default function InventoryTable({
 						<>
 							<B.Button
 								variant="secondary"
-								className="h-9 px-3 text-[10px] disabled:opacity-40 disabled:cursor-not-allowed"
+								className="h-9 px-3 text-[10px] font-black uppercase tracking-widest disabled:opacity-40 disabled:cursor-not-allowed border-none bg-muted/40 hover:bg-primary/10 hover:text-primary transition-all"
 								disabled={row.quantity >= (row.capacity || 100)}
 								onClick={(e: any) => {
 									e.stopPropagation();
@@ -169,7 +199,7 @@ export default function InventoryTable({
 							{isAdmin && getStatusLabel(row.quantity, row.capacity) !== "In Stock" && (
 								<B.Button
 									variant="secondary"
-									className="h-9 px-3 text-[10px] bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100"
+									className="h-9 px-3 text-[10px] font-black uppercase tracking-widest bg-amber-500/10 text-amber-600 border border-amber-500/20 hover:bg-amber-500/20 transition-all"
 									onClick={(e: any) => {
 										e.stopPropagation();
 										onVerifyStock?.(row.inventory_id);
@@ -186,7 +216,7 @@ export default function InventoryTable({
 							)}
 							<B.Button
 								variant="secondary"
-								className="h-9 px-3 text-[10px]"
+								className="h-9 px-3 text-[10px] font-black uppercase tracking-widest border-none bg-muted/40 hover:bg-foreground hover:text-background transition-all"
 								onClick={(e: any) => {
 									e.stopPropagation();
 									onOpenEditModal(row);
@@ -201,7 +231,7 @@ export default function InventoryTable({
 							</B.Button>
 							<B.Button
 								variant="danger"
-								className="h-9 px-3 text-[10px]"
+								className="h-9 px-3 text-[10px] font-black uppercase tracking-widest bg-rose-500/10 text-rose-600 border border-rose-500/20 hover:bg-rose-500 hover:text-white transition-all"
 								onClick={(e: any) => {
 									e.stopPropagation();
 									onDeleteProduct(row.product_id);
@@ -219,7 +249,7 @@ export default function InventoryTable({
 					{row.is_deleted && (
 						<B.Button
 							variant="secondary"
-							className="h-9 px-3 text-[10px]"
+							className="h-9 px-3 text-[10px] font-black uppercase tracking-widest bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 hover:bg-emerald-500 hover:text-white transition-all"
 							onClick={(e: any) => {
 								e.stopPropagation();
 								onRestoreProduct(row.product_id);
@@ -239,19 +269,21 @@ export default function InventoryTable({
 	];
 
 	return (
-		<DataTable
-			data={inventoryRows}
-			columns={columns}
-			isLoading={loading}
-			onRowClick={onSelect}
-			searchPlaceholder="Search inventory rows..."
-			className="border-none shadow-none"
-			rowIdAccessor="inventory_id"
-			currentPage={currentPage}
-			onPageChange={onPageChange}
-			pageSize={pageSize}
-			onPageSizeChange={onPageSizeChange}
-			totalPages={totalPages}
-		/>
+		<div className="relative">
+			<DataTable
+				data={inventoryRows}
+				columns={columns}
+				isLoading={loading}
+				onRowClick={onSelect}
+				searchPlaceholder="Search inventory rows..."
+				className="border-none shadow-none"
+				rowIdAccessor="inventory_id"
+				currentPage={currentPage}
+				onPageChange={onPageChange}
+				pageSize={pageSize}
+				onPageSizeChange={onPageSizeChange}
+				totalPages={totalPages}
+			/>
+		</div>
 	);
 }

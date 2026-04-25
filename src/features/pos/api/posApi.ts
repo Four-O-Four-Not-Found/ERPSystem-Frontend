@@ -193,8 +193,77 @@ export const posApi = baseApi.injectEndpoints({
 			}),
 			invalidatesTags: ["POS", "Inventory", "Finance"],
 		}),
-		getDeliveryHotspots: builder.query<{ lat: number; lng: number }[], void>({
-			queryFn: async () => ({ data: [] }),
+		getDeliveryHotspots: builder.query<
+			{ lat: number; lng: number; name: string; isMonitored: boolean }[],
+			void
+		>({
+			async queryFn(_arg, _api, _extraOptions, fetchWithBQ) {
+				try {
+					// 1. Fetch delivery fees to identify registered barangays and puroks
+					const feesResult = await fetchWithBQ("deliveryfees");
+					const dbLocations = new Set<string>();
+
+					if (!feesResult.error && feesResult.data) {
+						// Normalize the response to extract the data array correctly
+						const normalizedFees = normalizePaginatedResponse<any>(
+							feesResult.data as any,
+						);
+						normalizedFees.data.forEach((f: any) => {
+							if (f.barangay) dbLocations.add(f.barangay.trim().toLowerCase());
+							if (f.purok) dbLocations.add(f.purok.trim().toLowerCase());
+						});
+					}
+
+					// 2. Query Overpass API for Carcar City subdivisions
+					// Carcar City admin_level is 6. Barangays are admin_level 8.
+					// Puroks/Sitios are typically place=neighbourhood, suburb, or quarter.
+					const overpassQuery = `
+						[out:json][timeout:25];
+						area["name"="Carcar City"]["admin_level"="6"]->.searchArea;
+						(
+							node["place"~"neighbourhood|suburb|quarter|village"](area.searchArea);
+							node["place:PH"~"purok|sitio"](area.searchArea);
+							relation["admin_level"="8"]["boundary"="administrative"](area.searchArea);
+						);
+						out center;
+					`;
+
+					const response = await fetch(
+						`https://overpass-api.de/api/interpreter?data=${encodeURIComponent(overpassQuery)}`,
+					);
+
+					if (!response.ok) {
+						throw new Error("Overpass API request failed");
+					}
+
+					const osmData = await response.json();
+
+					// 3. Process OSM elements into hotspot markers
+					const hotspots = (osmData.elements || [])
+						.map((el: any) => {
+							const name = el.tags?.name || el.tags?.["name:en"] || "Unknown";
+							const lat = el.lat || el.center?.lat;
+							const lng = el.lon || el.center?.lon;
+
+							// Check if this location exists in our delivery fees database
+							const isMonitored = dbLocations.has(name.trim().toLowerCase());
+
+							return {
+								lat,
+								lng,
+								name,
+								isMonitored,
+							};
+						})
+						.filter((h: any) => h.lat && h.lng);
+
+					return { data: hotspots };
+				} catch (error: any) {
+					console.error("Error fetching delivery hotspots:", error);
+					// Return empty array as fallback to avoid breaking the UI
+					return { data: [] };
+				}
+			},
 			providesTags: ["POS"],
 		}),
 		createDelivery: builder.mutation<any, Partial<DeliveryInformation>>({

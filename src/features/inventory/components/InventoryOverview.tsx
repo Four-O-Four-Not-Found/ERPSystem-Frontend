@@ -1,8 +1,15 @@
 import { useMemo } from "react";
-import { faBox, faArrowTrendUp, faWarehouse, faPlus } from "@fortawesome/free-solid-svg-icons";
+import {
+	faBox,
+	faArrowTrendUp,
+	faWarehouse,
+	faPlus,
+	faTriangleExclamation,
+	faCheckCircle,
+} from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { motion } from "motion/react";
 import * as B from "../../../core/styles/BaseComponents.styles";
-import { Button } from "../../../core/styles/Controls.styles";
 import {
 	StatCard,
 	InteractiveCard,
@@ -10,6 +17,7 @@ import {
 } from "../../../core/styles/Surfaces.styles";
 import { Skeleton } from "../../../app/components/ui/skeleton";
 import ResponsiveHeader from "../../../app/components/ui/ResponsiveHeader";
+import { cn } from "../../../app/components/ui/utils";
 
 interface InventoryOverviewProps {
 	inventoryHealth: any[];
@@ -21,6 +29,29 @@ interface InventoryOverviewProps {
 	isAdmin: boolean;
 	loading: boolean;
 }
+
+const containerVariants = {
+	hidden: { opacity: 0 },
+	visible: {
+		opacity: 1,
+		transition: {
+			staggerChildren: 0.1,
+		},
+	},
+} as const;
+
+const itemVariants = {
+	hidden: { opacity: 0, y: 20 },
+	visible: {
+		opacity: 1,
+		y: 0,
+		transition: {
+			type: "spring",
+			stiffness: 260,
+			damping: 20,
+		},
+	},
+} as const;
 
 export default function InventoryOverview({
 	inventoryHealth,
@@ -36,10 +67,11 @@ export default function InventoryOverview({
 		() => [
 			{
 				category: "Products In Stock",
-				count: inventoryHealth.filter(
-					(p: any) => p.health_status === "in_stock",
-				).length,
+				count: inventoryHealth.filter((p: any) => p.health_status === "in_stock")
+					.length,
 				status: "Healthy",
+				icon: faCheckCircle,
+				color: "emerald",
 			},
 			{
 				category: "Low Stock Products",
@@ -47,6 +79,8 @@ export default function InventoryOverview({
 					(p: any) => p.health_status === "low_stock",
 				).length,
 				status: "Needs Restock",
+				icon: faTriangleExclamation,
+				color: "amber",
 			},
 			{
 				category: "Out of Stock Products",
@@ -54,100 +88,127 @@ export default function InventoryOverview({
 					(p: any) => p.health_status === "out_of_stock",
 				).length,
 				status: "Critical",
+				icon: faTriangleExclamation,
+				color: "rose",
 			},
 			{
 				category: "Active Warehouses",
-				count: warehouses.filter((warehouse: any) => warehouse.is_active)
-					.length,
+				count: warehouses.filter((warehouse: any) => warehouse.is_active).length,
 				status: "Network",
+				icon: faWarehouse,
+				color: "primary",
 			},
 		],
 		[inventoryHealth, warehouses],
 	);
 
 	return (
-		<div className="p-3 sm:p-5 overflow-auto h-full custom-scrollbar bg-background/5">
-			<div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4">
+		<motion.div
+			variants={containerVariants}
+			initial="hidden"
+			animate="visible"
+			className="p-3 sm:p-5 overflow-auto h-full custom-scrollbar bg-background/5"
+		>
+			<div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
 				{stockSummaryData.map((stat, idx) => (
-					<StatCard
-						key={idx}
-						title={stat.category}
-						value={stat.count?.toLocaleString() ?? "0"}
-						icon={faBox}
-						trend={{
-							value: 0,
-							isUp: true,
-							label: stat.status,
-						}}
-					/>
+					<motion.div key={idx} variants={itemVariants}>
+						<StatCard
+							title={stat.category}
+							value={stat.count?.toLocaleString() ?? "0"}
+							icon={stat.icon}
+							className={cn(
+								"relative overflow-hidden transition-all duration-500",
+								(stat.color === "rose" || stat.color === "amber") &&
+									stat.count > 0 &&
+									"ring-1 ring-offset-2 animate-pulse",
+								stat.color === "rose" && stat.count > 0 && "ring-rose-500/20",
+								stat.color === "amber" && stat.count > 0 && "ring-amber-500/20",
+							)}
+							trend={{
+								value: 0,
+								isUp: stat.color === "emerald",
+								label: stat.status,
+							}}
+						/>
+					</motion.div>
 				))}
 			</div>
 
-			<ResponsiveHeader
-				title="Warehouse Overview"
-				subtitle="Stock value and item counts by warehouse"
-				actions={
-					isAdmin && (
-						<B.IconButton 
-							onClick={onOpenAddWarehouse} 
-							title="Add Warehouse"
-							className="bg-primary text-white hover:bg-primary/90 rounded-xl"
-						>
-							<FontAwesomeIcon icon={faPlus} style={{ fontSize: "20px" }} />
-						</B.IconButton>
-					)
-				}
-			/>
+			<motion.div variants={itemVariants}>
+				<ResponsiveHeader
+					title="Warehouse Overview"
+					subtitle="Stock value and item counts by warehouse"
+					actions={
+						isAdmin && (
+							<B.IconButton
+								onClick={onOpenAddWarehouse}
+								title="Add Warehouse"
+								className="bg-primary text-white hover:bg-primary/90 rounded-xl shadow-lg shadow-primary/20"
+							>
+								<FontAwesomeIcon icon={faPlus} style={{ fontSize: "20px" }} />
+							</B.IconButton>
+						)
+					}
+				/>
+			</motion.div>
 
-			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+			<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-4">
 				{loading
 					? Array.from({ length: 3 }).map((_, i) => (
-							<Skeleton key={i} className="h-40 w-full rounded-2xl" />
+							<Skeleton key={i} className="h-48 w-full rounded-3xl" />
 						))
 					: warehouses.map((w: any) => {
 							const valuation = warehouseValuations.find(
 								(v: any) => v.warehouse_id === w.warehouse_id,
 							);
 							return (
-								<InteractiveCard
-									key={w.warehouse_id}
-									onClick={() => {
-										setSelectedWarehouseId(w.warehouse_id);
-										setActiveTab("warehouses");
-									}}
-									className="p-4"
-								>
-									<div className="flex items-start gap-3 mb-4">
-										<div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300">
-											<FontAwesomeIcon icon={faWarehouse} style={{ fontSize: "20px" }} />
+								<motion.div key={w.warehouse_id} variants={itemVariants}>
+									<InteractiveCard
+										onClick={() => {
+											setSelectedWarehouseId(w.warehouse_id);
+											setActiveTab("warehouses");
+										}}
+										className="group relative p-6 bg-card/40 backdrop-blur-md border border-border/50 hover:border-primary/50 transition-all duration-500 rounded-[2rem]"
+									>
+										<div className="flex items-start gap-4 mb-6">
+											<div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-500 shadow-inner">
+												<FontAwesomeIcon
+													icon={faWarehouse}
+													style={{ fontSize: "22px" }}
+												/>
+											</div>
+											<div className="min-w-0 flex-1">
+												<h5 className="font-black text-foreground group-hover:text-primary transition-colors leading-none uppercase tracking-tight">
+													{w.warehouse_name}
+												</h5>
+												<p className="text-[10px] font-black text-mutedForeground truncate mt-2 uppercase tracking-[0.2em] opacity-60">
+													{w.location_address || "Physical Warehouse"}
+												</p>
+											</div>
 										</div>
-										<div>
-											<h5 className="font-black text-foreground group-hover:text-primary transition-colors leading-tight">
-												{w.warehouse_name}
-											</h5>
-											<p className="text-[10px] font-bold text-mutedForeground truncate max-w-[150px] mt-1 uppercase tracking-widest">
-												{w.location_address || "Physical Warehouse"}
-											</p>
+										<div className="space-y-3">
+											<div className="flex justify-between items-center bg-muted/20 p-3 rounded-xl border border-border/30">
+												<span className="text-[9px] font-black uppercase tracking-widest text-mutedForeground">
+													Valuation
+												</span>
+												<span className="text-xs font-black text-primary">
+													₱ {valuation?.monetary_value?.toLocaleString() ?? "0"}
+												</span>
+											</div>
+											<div className="flex justify-between items-center bg-muted/20 p-3 rounded-xl border border-border/30">
+												<span className="text-[9px] font-black uppercase tracking-widest text-mutedForeground">
+													Capacity
+												</span>
+												<span className="text-xs font-black text-foreground">
+													{valuation?.total_items ?? 0} Items
+												</span>
+											</div>
 										</div>
-									</div>
-									<div className="space-y-0">
-										<StandardDetailRow>
-											<span className="label">Total Valuation</span>
-											<span className="value">
-												₱ {valuation?.monetary_value?.toLocaleString() ?? "0"}
-											</span>
-										</StandardDetailRow>
-										<StandardDetailRow>
-											<span className="label">Resource Count</span>
-											<span className="value">
-												{valuation?.total_items ?? 0} Items
-											</span>
-										</StandardDetailRow>
-									</div>
-								</InteractiveCard>
+									</InteractiveCard>
+								</motion.div>
 							);
 						})}
 			</div>
-		</div>
+		</motion.div>
 	);
 }

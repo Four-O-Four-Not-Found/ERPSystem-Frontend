@@ -29,7 +29,12 @@ interface DeliveryFormModalProps {
 		longitude?: number;
 	};
 	selectedDateTime: Date | null;
-	hotspots?: { lat: number; lng: number }[];
+	hotspots?: {
+		lat: number;
+		lng: number;
+		name?: string;
+		isMonitored?: boolean;
+	}[];
 	drivers?: Array<{ staff_id: string; name: string }>;
 	warehouses?: Array<{ warehouse_id: number; warehouse_name: string }>;
 	onFormChange: (form: any) => void;
