@@ -239,7 +239,7 @@ const TransactionHistory = () => {
 							orders total
 						</p>
 						<p className="text-xl font-black text-slate-900">
-							₱ {(totalRevenue / 100).toFixed(2)}
+							₱ {totalRevenue.toFixed(2)}
 						</p>
 					</div>
 					<div className="icon-wrapper bg-green-50 h-10 w-10">

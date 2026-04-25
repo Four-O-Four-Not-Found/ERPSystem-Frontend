@@ -119,7 +119,7 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 									Amount Due
 								</p>
 								<p className="text-4xl font-black tabular-nums text-slate-950">
-									PHP {(total / 100).toFixed(2)}
+									PHP {total.toFixed(2)}
 								</p>
 							</div>
 
@@ -149,7 +149,7 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 											Change to Return
 										</p>
 										<p className="text-4xl font-black tabular-nums text-[#0b1b33]">
-											PHP {(change / 100).toFixed(2)}
+											PHP {change.toFixed(2)}
 										</p>
 									</div>
 								</>

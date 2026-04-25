@@ -264,13 +264,11 @@ export default function DeliveryFormModal({
 											<input
 												required
 												type="number"
-												value={form.delivery_fee / 100}
+												value={form.delivery_fee}
 												onChange={(e) =>
 													onFormChange({
 														...form,
-														delivery_fee: Math.round(
-															Number(e.target.value) * 100,
-														),
+														delivery_fee: Number(e.target.value),
 													})
 												}
 												className="w-24 text-right bg-transparent border-b border-slate-300 focus:border-blue-500 outline-none text-base font-black text-blue-600"

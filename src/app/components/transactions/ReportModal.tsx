@@ -102,7 +102,7 @@ const ReportModal = ({
                 </div>
                 <div className="bg-white p-2 rounded border border-gray-200 text-center">
                   <div className="text-[10px] text-gray-500 uppercase">Amount</div>
-                  <div className="text-lg font-bold">{(reportTotals.total / 100).toFixed(0)}</div>
+                  <div className="text-lg font-bold">{reportTotals.total.toFixed(0)}</div>
                 </div>
               </div>
 
@@ -113,7 +113,7 @@ const ReportModal = ({
                       <span className="font-mono font-semibold">{txn.id}</span>
                       <span className="ml-2 text-gray-500">{txn.type}</span>
                     </div>
-                    <span className="font-semibold">{(txn.total / 100).toFixed(2)}</span>
+                    <span className="font-semibold">{txn.total.toFixed(2)}</span>
                   </div>
                 ))}
               </div>

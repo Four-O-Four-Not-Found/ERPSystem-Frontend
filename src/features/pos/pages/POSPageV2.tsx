@@ -341,7 +341,7 @@ export default function POSTerminalV2() {
 								<tr>
 									<td>${item.quantity}</td>
 									<td>${item.product_name || `Product #${item.product_id}`}</td>
-									<td class="right">${((item.quantity * (item.price || item.unit_price || 0)) / 100).toFixed(2)}</td>
+									<td class="right">${(item.quantity * (item.price || item.unit_price || 0)).toFixed(2)}</td>
 								</tr>
 							`,
 								)
@@ -354,15 +354,15 @@ export default function POSTerminalV2() {
 					<div class="totals">
 						<div class="total-row">
 							<span>Subtotal (Net of VAT):</span>
-							<span>₱ ${((subtotal - vatAmount) / 100).toFixed(2)}</span>
+							<span>₱ ${(subtotal - vatAmount).toFixed(2)}</span>
 						</div>
 						<div class="total-row">
 							<span>${taxPercentage}% VAT:</span>
-							<span>₱ ${(vatAmount / 100).toFixed(2)}</span>
+							<span>₱ ${vatAmount.toFixed(2)}</span>
 						</div>
 						<div class="total-row grand-total">
 							<span>TOTAL AMOUNT:</span>
-							<span>₱ ${(totalAmount / 100).toFixed(2)}</span>
+							<span>₱ ${totalAmount.toFixed(2)}</span>
 						</div>
 						
 						<div style="margin-top: 10px;">
@@ -689,7 +689,7 @@ export default function POSTerminalV2() {
 						onMethodChange={(method: number) => {
 							setPaymentMethod(method);
 							if (method !== 0) {
-								setAmountReceived(((subtotal + tax) / 100).toString());
+								setAmountReceived((subtotal + tax).toString());
 							} else {
 								setAmountReceived("");
 							}

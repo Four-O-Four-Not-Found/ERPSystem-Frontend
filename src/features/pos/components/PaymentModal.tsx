@@ -62,7 +62,7 @@ export default function PaymentModal({
 								Grand Total
 							</span>
 							<span className="text-2xl font-black text-slate-900 sm:text-3xl">
-								₱ {(total / 100).toFixed(2)}
+								₱ {total.toFixed(2)}
 							</span>
 						</div>
 					</div>
@@ -131,7 +131,7 @@ export default function PaymentModal({
 										Change Due
 									</span>
 									<span className="text-xl font-black">
-										₱ {(change / 100).toFixed(2)}
+										₱ {change.toFixed(2)}
 									</span>
 								</div>
 							</div>
@@ -173,7 +173,7 @@ export default function PaymentModal({
 						<button
 							disabled={
 								paymentMethod === 0 &&
-								(!amountReceived || Number(amountReceived) < total / 100)
+								(!amountReceived || Number(amountReceived) < total)
 							}
 							onClick={onConfirm}
 							className="flex-[1.5] flex items-center justify-center gap-2 rounded-[1.25rem] bg-blue-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-200 transition-all hover:bg-blue-700 hover:shadow-blue-300 disabled:bg-slate-200 disabled:shadow-none disabled:cursor-not-allowed sm:rounded-[1.5rem] sm:py-4"

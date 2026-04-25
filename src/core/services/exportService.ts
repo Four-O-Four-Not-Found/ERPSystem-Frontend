@@ -28,7 +28,7 @@ export const buildInventoryPdfRows = (products: ExportInventoryRow[]) => {
 			String(product.category ?? "Uncategorized"),
 			String(stocks),
 			String(status),
-			(price / 100).toFixed(2),
+			price.toFixed(2),
 		];
 	});
 };
@@ -216,7 +216,7 @@ export const exportService = {
 				t.id,
 				new Date(t.created_at).toLocaleString(),
 				t.order_type.toUpperCase(),
-				(t.total_amount / 100).toLocaleString(undefined, {
+				t.total_amount.toLocaleString(undefined, {
 					minimumFractionDigits: 2,
 				}),
 				t.is_void ? "VOIDED" : "ACTIVE",
@@ -515,7 +515,7 @@ export const exportService = {
 			["CASH", "CARD", "ONLINE"][t.payment_method] || "CASH",
 			(t.amount_given || 0).toFixed(2),
 			(t.change_amount || 0).toFixed(2),
-			((t.total_amount || t.total) / 100).toFixed(2),
+			(t.total_amount || t.total).toFixed(2),
 			t.is_void ? "Void" : "Active",
 		]);
 

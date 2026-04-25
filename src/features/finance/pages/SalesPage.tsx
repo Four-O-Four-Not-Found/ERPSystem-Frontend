@@ -185,7 +185,7 @@ export default function SalesPage() {
 							accessorKey: "amount",
 							cell: ({ row }: any) => (
 								<span className="text-[11px] font-black text-primary">
-									₱{(row.amount ?? 0).toLocaleString()}
+									₱{(row.amount ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
 								</span>
 							),
 						},

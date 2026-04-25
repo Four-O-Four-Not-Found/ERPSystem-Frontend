@@ -55,7 +55,7 @@ export default function RestockModal({
 	);
 	const [quantity, setQuantity] = useState<string>("100");
 	const [unitCost, setUnitCost] = useState<string>(
-		(product.price / 100).toFixed(2),
+		product.price.toFixed(2),
 	);
 	const [notes, setNotes] = useState<string>("");
 	const [targetDate, setTargetDate] = useState<string>("");
@@ -94,7 +94,7 @@ export default function RestockModal({
 		onSubmit({
 			supplierId: selectedSupplierId,
 			quantity: Number(quantity),
-			unitCost: Number(unitCost) * 100,
+			unitCost: Number(unitCost),
 			warehouseId: inventory.warehouse_id,
 			notes,
 			targetDate: targetDate || undefined,

@@ -549,7 +549,7 @@ export function History({
 													<td className="px-6 py-4 text-right">
 														<span className="text-xs font-black text-slate-900">
 															₱
-															{(receipt.total_amount / 100).toLocaleString(
+															{receipt.total_amount.toLocaleString(
 																undefined,
 																{ minimumFractionDigits: 2 },
 															)}
@@ -790,7 +790,7 @@ export function History({
 																	</div>
 																	<div className="flex items-center justify-between mt-0.5">
 																		<span className="text-[10px] font-bold text-blue-600 uppercase tracking-widest">
-																			₱{(p.price / 100).toFixed(2)}
+																			₱{p.price.toFixed(2)}
 																		</span>
 																		<span className="text-[9px] font-black text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-100 uppercase tracking-[0.2em]">
 																			In Stock
@@ -838,7 +838,7 @@ export function History({
 													{item.product_name}
 												</div>
 												<div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
-													₱{(item.price / 100).toFixed(2)} / Unit
+													₱{item.price.toFixed(2)} / Unit
 												</div>
 											</div>
 											{!editData.is_void && (

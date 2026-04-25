@@ -92,7 +92,7 @@ export default function HistoryPage() {
 		const voidedCount = todayTransactions.filter((t) => t.is_void).length;
 
 		return {
-			totalSales: totalSales / 100,
+			totalSales: totalSales,
 			count,
 			inStoreCount,
 			deliveryCount,
@@ -329,7 +329,7 @@ export default function HistoryPage() {
 															</td>
 															<td className="px-6 py-4 text-right text-xs font-black text-slate-900">
 																₱
-																{(t.total_amount / 100).toLocaleString(
+																{t.total_amount.toLocaleString(
 																	undefined,
 																	{ minimumFractionDigits: 2 },
 																)}

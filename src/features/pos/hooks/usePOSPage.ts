@@ -45,7 +45,7 @@ export function usePOSPage() {
 	const { data: historyData, isLoading: historyLoading } =
 		useGetTransactionHistoryQuery({
 			...filters,
-			searchQuery: filters.searchTerm
+			searchQuery: filters.searchTerm,
 		});
 	const { cart, loading: posLoading } = useAppSelector((state) => state.pos);
 	const { taxConfiguration } = useAppSelector((state) => state.finance);
@@ -294,15 +294,15 @@ export function usePOSPage() {
 				total_amount: subtotal + tax + (deliveryData?.delivery_fee || 0),
 				amount_given:
 					paymentMethod === 0
-						? Number(amountReceived)
-						: (subtotal + tax + (deliveryData?.delivery_fee || 0)) / 100,
+						? Number(amountReceived || "0")
+						: subtotal + tax + (deliveryData?.delivery_fee || 0),
 				change_amount:
 					paymentMethod === 0
 						? Math.max(
 								0,
-								Math.round(Number(amountReceived || "0") * 100) -
+								Number(amountReceived || "0") -
 									(subtotal + tax + (deliveryData?.delivery_fee || 0)),
-							) / 100
+							)
 						: 0,
 				payment_method: paymentMethod,
 				is_void: false,
@@ -415,8 +415,10 @@ export function usePOSPage() {
 			dispatch(removeFromCart({ inventory_id: inventoryId })),
 		onClearCart: () => dispatch(clearCart()),
 		handleVoidReceipt,
-		transactions:
-			(historyData?.data || []).map((o: any) => ({ ...o, id: o.order_id })),
+		transactions: (historyData?.data || []).map((o: any) => ({
+			...o,
+			id: o.order_id,
+		})),
 		filters,
 		setFilters,
 		loading: inventoryLoading || posLoading || historyLoading,

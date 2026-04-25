@@ -70,7 +70,7 @@ export default function ProductGrid({
 								</td>
 								<td className="px-5 py-4 text-right">
 									<div className="text-[11px] font-black text-blue-600">
-										₱{(product.price / 100).toFixed(2)}
+										₱{product.price.toFixed(2)}
 									</div>
 								</td>
 								<td className="px-5 py-4 text-right">

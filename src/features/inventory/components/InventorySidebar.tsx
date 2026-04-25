@@ -1,4 +1,4 @@
-import { faClockRotateLeft, faShieldExclamation } from "@fortawesome/free-solid-svg-icons";
+import { faClockRotateLeft, faCircleExclamation } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
 	InventoryHistoryEntry,
@@ -34,7 +34,7 @@ export default function InventorySidebar({
 			{isAdmin ? (
 				<>
 					<div className="flex items-center gap-2 border-b border-gray-200 p-5">
-						<FontAwesomeIcon icon={faShieldExclamation} style={{ fontSize: "18px" }} className="text-slate-600" />
+						<FontAwesomeIcon icon={faCircleExclamation} style={{ fontSize: "18px" }} className="text-slate-600" />
 						<h3 className="font-medium text-gray-900">Restock Requests</h3>
 					</div>
 					<div className="max-h-[70vh] space-y-3 overflow-y-auto p-5">
@@ -96,7 +96,7 @@ export default function InventorySidebar({
 											</span>
 											<span>Quantity: {request.quantity}</span>
 											<span>
-												Amount: {((request.amount || 0) / 100).toFixed(2)}
+												Amount: {(request.amount || 0).toFixed(2)}
 											</span>
 											<span>
 												Supplier:{" "}

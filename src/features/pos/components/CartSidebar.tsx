@@ -1,3 +1,5 @@
+import React, { useState, useEffect } from "react";
+import { useAuth } from "../../../app/auth";
 import {
 	faCartShopping,
 	faTrashCan,
@@ -70,7 +72,10 @@ export default function CartSidebar({
 				{cart.length === 0 ? (
 					<div className="flex h-full flex-col items-center justify-center text-center p-8 opacity-40">
 						<div className="mb-6 flex h-16 w-16 items-center justify-center rounded-xl bg-card border border-border text-mutedForeground">
-							<FontAwesomeIcon icon={faCartShopping} style={{ fontSize: "32px" }} />
+							<FontAwesomeIcon
+								icon={faCartShopping}
+								style={{ fontSize: "32px" }}
+							/>
 						</div>
 						<h3 className="text-[10px] font-black uppercase tracking-widest text-mutedForeground">
 							Terminal Idle
@@ -124,7 +129,10 @@ export default function CartSidebar({
 													}
 													className="text-mutedForeground hover:text-foreground active:scale-90"
 												>
-													<FontAwesomeIcon icon={faMinus} style={{ fontSize: "10px" }} />
+													<FontAwesomeIcon
+														icon={faMinus}
+														style={{ fontSize: "10px" }}
+													/>
 												</button>
 												<span className="text-[10px] font-black text-foreground w-4 text-center">
 													{item.quantity}
@@ -136,13 +144,16 @@ export default function CartSidebar({
 													}
 													className="text-mutedForeground hover:text-foreground active:scale-90"
 												>
-													<FontAwesomeIcon icon={faPlus} style={{ fontSize: "10px" }} />
+													<FontAwesomeIcon
+														icon={faPlus}
+														style={{ fontSize: "10px" }}
+													/>
 												</button>
 											</div>
 										</td>
 										<td className="px-5 py-3 text-right">
 											<div className="text-[10px] font-black text-primary">
-												₱{((item.price * item.quantity) / 100).toFixed(2)}
+												₱{(item.price * item.quantity).toFixed(2)}
 											</div>
 										</td>
 										<td className="px-5 py-4 text-center">
@@ -152,7 +163,10 @@ export default function CartSidebar({
 												}
 												className="text-slate-600 hover:text-rose-500 transition-colors"
 											>
-												<FontAwesomeIcon icon={faTrashCan} style={{ fontSize: "16px" }} />
+												<FontAwesomeIcon
+													icon={faTrashCan}
+													style={{ fontSize: "16px" }}
+												/>
 											</button>
 										</td>
 									</tr>
@@ -166,22 +180,18 @@ export default function CartSidebar({
 			<div className="p-8 border-t border-border space-y-3 bg-muted/30">
 				<div className="flex justify-between items-center text-[9px] font-black uppercase tracking-widest">
 					<span className="text-mutedForeground">Net Ledger (Subtotal)</span>
-					<span className="text-foreground">
-						₱{(subtotal / 100).toFixed(2)}
-					</span>
+					<span className="text-foreground">₱{subtotal.toFixed(2)}</span>
 				</div>
 				<div className="flex justify-between items-center text-[9px] font-black uppercase tracking-widest">
 					<span className="text-mutedForeground">
 						Fiscal Contribution ({taxPercentage}%)
 					</span>
-					<span className="text-foreground">₱{(tax / 100).toFixed(2)}</span>
+					<span className="text-foreground">₱{tax.toFixed(2)}</span>
 				</div>
 				{deliveryFee > 0 && (
 					<div className="flex justify-between items-center text-[9px] font-black uppercase tracking-widest">
 						<span className="text-mutedForeground">Logistics Levy</span>
-						<span className="text-foreground">
-							₱{(deliveryFee / 100).toFixed(2)}
-						</span>
+						<span className="text-foreground">₱{deliveryFee.toFixed(2)}</span>
 					</div>
 				)}
 			</div>
