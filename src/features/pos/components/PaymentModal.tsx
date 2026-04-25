@@ -143,15 +143,15 @@ export default function PaymentModal({
 									Tendered
 								</span>
 								<span className="text-lg font-black text-slate-900">
-									PHP 0.00
+									PHP {total.toFixed(2)}
 								</span>
 							</div>
 							<div className="flex justify-between items-center pt-4 border-t border-slate-100">
 								<span className="text-xs font-black uppercase tracking-widest text-slate-400">
 									Change to Return
 								</span>
-								<span className="text-lg font-black text-slate-400 italic">
-									PHP NaN
+								<span className="text-lg font-black text-slate-900">
+									PHP 0.00
 								</span>
 							</div>
 						</div>

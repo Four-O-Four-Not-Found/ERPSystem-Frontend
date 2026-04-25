@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { faCreditCard, faMoneyBill, faCircleCheck, faWallet } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { cn } from "../../../app/components/ui/utils";
@@ -13,7 +13,11 @@ interface PaymentModalV3Props {
 	isOpen: boolean;
 	onClose: () => void;
 	total: number;
-	onFinalize: () => void;
+	onFinalize: (payment: {
+		amountGiven: number;
+		changeAmount: number;
+		paymentMethod: 0 | 1 | 2;
+	}) => void;
 }
 
 export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
@@ -23,18 +27,40 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 	onFinalize,
 }) => {
 	const [tendered, setTendered] = useState("");
-	const [method, setMethod] = useState<"cash" | "card" | "ewallet">("cash");
+	const [method, setMethod] = useState<"cash" | "card" | "online">("cash");
 
 	const denominations = [20, 50, 100, 200, 500, 1000];
 
+	useEffect(() => {
+		if (!isOpen) {
+			setTendered("");
+			setMethod("cash");
+		}
+	}, [isOpen]);
+
+	const tenderedAmount = useMemo(() => {
+		if (method !== "cash") return total;
+		const parsed = parseFloat(tendered || "0");
+		return Number.isFinite(parsed) ? parsed : 0;
+	}, [method, tendered, total]);
+
 	const change = useMemo(() => {
-		const t = parseFloat(tendered) * 100;
-		return Math.max(0, t - total);
-	}, [tendered, total]);
+		return Math.max(0, tenderedAmount - total);
+	}, [tenderedAmount, total]);
 
 	const handleDenomination = (val: number) => {
 		const current = parseFloat(tendered || "0");
 		setTendered((current + val).toString());
+	};
+
+	const handleFinalize = () => {
+		if (method === "cash" && tenderedAmount < total) return;
+
+		onFinalize({
+			amountGiven: tenderedAmount,
+			changeAmount: change,
+			paymentMethod: method === "cash" ? 0 : method === "card" ? 1 : 2,
+		});
 	};
 
 	return (
@@ -50,7 +76,7 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 
 						<div className="space-y-6">
 							<div className="flex p-1 bg-slate-100 rounded-xl">
-								{(["cash", "card", "ewallet"] as const).map((m) => (
+								{(["cash", "card", "online"] as const).map((m) => (
 									<button
 										key={m}
 										onClick={() => setMethod(m)}
@@ -63,7 +89,7 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 									>
 										{m === "cash" && <FontAwesomeIcon icon={faMoneyBill} style={{ fontSize: "20px" }} />}
 										{m === "card" && <FontAwesomeIcon icon={faCreditCard} style={{ fontSize: "20px" }} />}
-										{m === "ewallet" && <FontAwesomeIcon icon={faWallet} style={{ fontSize: "20px" }} />}
+										{m === "online" && <FontAwesomeIcon icon={faWallet} style={{ fontSize: "20px" }} />}
 										<span className="text-[10px] font-black uppercase tracking-widest">{m}</span>
 									</button>
 								))}
@@ -159,8 +185,8 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 										<p className="mb-1 text-[10px] font-black uppercase tracking-widest text-slate-500">
 											Tendered
 										</p>
-										<p className="text-4xl font-black tabular-nums text-slate-950 opacity-20">
-											PHP 0.00
+										<p className="text-4xl font-black tabular-nums text-slate-950">
+											PHP {total.toFixed(2)}
 										</p>
 									</div>
 
@@ -168,8 +194,8 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 										<p className="mb-1 text-[10px] font-black uppercase tracking-widest text-slate-500">
 											Change to Return
 										</p>
-										<p className="text-4xl font-black tabular-nums text-[#0b1b33] italic opacity-40">
-											PHP NaN
+										<p className="text-4xl font-black tabular-nums text-[#0b1b33]">
+											PHP 0.00
 										</p>
 									</div>
 								</>
@@ -177,8 +203,8 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 						</div>
 
 						<button
-							onClick={onFinalize}
-							disabled={method === "cash" && change < 0}
+							onClick={handleFinalize}
+							disabled={method === "cash" && tenderedAmount < total}
 							className="w-full rounded-2xl bg-black py-5 text-sm font-black uppercase tracking-[0.2em] text-white shadow-xl transition-all hover:bg-[#0b1b33] active:scale-95 disabled:opacity-50"
 						>
 							Finalize Sale

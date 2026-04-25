@@ -262,17 +262,27 @@ export default function POSTerminalV2() {
 			? `${user.firstname || ""} ${user.lastname || ""}`.trim() || user.staff_id
 			: "SYSTEM";
 
-		const itemsToPrint = data.items || data.order_items || [];
-		const subtotal = itemsToPrint.reduce(
+		const rawItems = data.order_items || data.items || [];
+		const itemsToPrint = rawItems
+			.map((item: any) => ({
+				...item,
+				quantity: Number(item.quantity ?? 0),
+				price: Number(item.price ?? item.unit_price ?? 0),
+			}))
+			.filter((item: any) => item.quantity > 0);
+		const subtotal = data.subtotal ?? itemsToPrint.reduce(
 			(acc: number, item: any) =>
-				acc + item.quantity * (item.price || item.unit_price || 0),
+				acc + item.quantity * item.price,
 			0,
 		);
-		const vatAmount = subtotal * (taxPercentage / 100);
-		const totalAmount = subtotal; // VAT Inclusive as per PH standard
+		const vatAmount = data.tax_amount ?? data.tax ?? subtotal * (taxPercentage / 100);
+		const totalAmount = data.total_amount ?? subtotal + vatAmount;
 
 		const paymentMethods = ["CASH", "CARD", "ONLINE"];
-		const methodLabel = paymentMethods[data.payment_method] || "CASH";
+		const methodLabel =
+			typeof data.payment_method === "number"
+				? paymentMethods[data.payment_method] || "CASH"
+				: String(data.payment_method || "CASH").toUpperCase();
 
 		printWindow.document.write(`
 			<html>
@@ -341,7 +351,7 @@ export default function POSTerminalV2() {
 								<tr>
 									<td>${item.quantity}</td>
 									<td>${item.product_name || `Product #${item.product_id}`}</td>
-									<td class="right">${(item.quantity * (item.price || item.unit_price || 0)).toFixed(2)}</td>
+									<td class="right">${(item.quantity * item.price).toFixed(2)}</td>
 								</tr>
 							`,
 								)
@@ -696,8 +706,7 @@ export default function POSTerminalV2() {
 						}}
 						change={Math.max(
 							0,
-							Math.round(Number(amountReceived || "0") * 100) -
-								(subtotal + tax),
+							Number(amountReceived || "0") - (subtotal + tax),
 						)}
 						error={paymentError}
 						onAmountChange={setAmountReceived}
@@ -708,7 +717,28 @@ export default function POSTerminalV2() {
 									pendingOrderType === "delivery" ? deliveryForm : undefined,
 								);
 								if (result) {
-									executePrint({ ...result, isAutoPrint: true });
+									executePrint({
+										...result,
+										items:
+											result.order_items && result.order_items.length > 0
+												? result.order_items
+												: cart.map((item: any) => ({
+														product_id: item.product_id,
+														product_name: item.product_name,
+														quantity: item.quantity,
+														price: item.price,
+													})),
+										subtotal: result.subtotal ?? subtotal,
+										tax_amount: result.tax_amount ?? tax,
+										total_amount: result.total_amount ?? subtotal + tax,
+										amount_given:
+											result.amount_given ?? Number(amountReceived || "0"),
+										change_amount:
+											result.change_amount ??
+											Math.max(0, Number(amountReceived || "0") - (subtotal + tax)),
+										payment_method: result.payment_method ?? paymentMethod,
+										isAutoPrint: true,
+									});
 								}
 							} catch (err) {
 								console.error("Order finalization failed:", err);

@@ -15,7 +15,7 @@ import DeviceGuard from "../../../app/components/layout/DeviceGuard";
 import { Product } from "../../../core/types/inventory";
 import { toast } from "sonner";
 import { useAuth } from "@/app/auth";
-import { usePOSPageV3 } from "../hooks/usePOSPageV3";
+import { POSPaymentDetails, usePOSPageV3 } from "../hooks/usePOSPageV3";
 import OrderTypeModal from "../components/OrderTypeModal";
 import DeliveryFormModal from "../components/DeliveryFormModal";
 import { useGetDeliveryHotspotsQuery } from "../api/posApi";
@@ -122,7 +122,7 @@ export default function POSTerminalV3() {
 		}
 	};
 
-	const handlePaymentFinalize = async () => {
+	const handlePaymentFinalize = async (payment: POSPaymentDetails) => {
 		try {
 			const result = await handleFinalizeOrder(
 				user?.staff_id || "SYSTEM",
@@ -137,6 +137,7 @@ export default function POSTerminalV3() {
 							driver: deliveryForm.driver_id,
 						}
 					: { order_type: "instore", warehouse_id: selectedWarehouseId },
+				payment,
 			);
 
 			if (result) {
@@ -156,10 +157,13 @@ export default function POSTerminalV3() {
 				const printData = {
 					...result,
 					items: itemsToPrint,
-					subtotal: result.subtotal || subtotal,
-					tax_amount: result.tax_amount || tax,
-					total_amount: result.total_amount || (total + (pendingOrderType === "delivery" ? deliveryForm.delivery_fee : 0)),
-					delivery_fee: result.delivery_fee || (pendingOrderType === "delivery" ? deliveryForm.delivery_fee : 0),
+					subtotal: result.subtotal ?? subtotal,
+					tax_amount: result.tax_amount ?? tax,
+					total_amount: result.total_amount ?? (total + (pendingOrderType === "delivery" ? deliveryForm.delivery_fee : 0)),
+					delivery_fee: result.delivery_fee ?? (pendingOrderType === "delivery" ? deliveryForm.delivery_fee : 0),
+					amount_given: result.amount_given ?? payment.amountGiven,
+					change_amount: result.change_amount ?? payment.changeAmount,
+					payment_method: result.payment_method ?? payment.paymentMethod,
 					isAutoPrint: true,
 				};
 				executePrint(printData);
@@ -247,12 +251,24 @@ export default function POSTerminalV3() {
 	};
 
 	const executePrint = (data: any) => {
-		const subtotalAmount = data.subtotal ?? data.items.reduce(
+		const items = (data.items || data.order_items || []).map((item: any) => ({
+			...item,
+			price: Number(item.price ?? item.unit_price ?? 0),
+			quantity: Number(item.quantity ?? 0),
+		}));
+		const subtotalAmount = data.subtotal ?? items.reduce(
 			(sum: number, item: any) => sum + item.price * item.quantity,
 			0,
 		);
 		const taxAmount = data.tax_amount ?? Math.round(subtotalAmount * (taxPercentage / 100));
 		const totalAmount = data.total_amount ?? (subtotalAmount + taxAmount + (data.delivery_fee || 0));
+		const amountGiven = Number(data.amount_given ?? totalAmount);
+		const changeAmount = Number(data.change_amount ?? Math.max(0, amountGiven - totalAmount));
+		const paymentLabels = ["Cash", "Card", "Online"];
+		const paymentMethod =
+			typeof data.payment_method === "number"
+				? paymentLabels[data.payment_method] || "Cash"
+				: String(data.payment_method || "Cash");
 
 		const printWindow = window.open("", "_blank", "width=400,height=600");
 		if (!printWindow) {
@@ -260,7 +276,7 @@ export default function POSTerminalV3() {
 			return;
 		}
 
-		const rows = data.items
+		const rows = items
 			.map(
 				(item: any) => `
 					<tr>
@@ -323,6 +339,9 @@ export default function POSTerminalV3() {
 						<div><span>Tax (${taxPercentage}%)</span><span>PHP ${(taxAmount).toFixed(2)}</span></div>
 						${data.delivery_fee ? `<div><span>Delivery Fee</span><span>PHP ${(data.delivery_fee).toFixed(2)}</span></div>` : ""}
 						<div class="total"><span>TOTAL</span><span>PHP ${(totalAmount).toFixed(2)}</span></div>
+						<div><span>Payment</span><span>${paymentMethod}</span></div>
+						<div><span>Amount Given</span><span>PHP ${(amountGiven).toFixed(2)}</span></div>
+						<div><span>Change</span><span>PHP ${(changeAmount).toFixed(2)}</span></div>
 					</div>
 					<div class="footer center">
 						<p>Thank you for shopping with us!</p>

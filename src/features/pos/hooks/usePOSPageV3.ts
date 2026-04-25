@@ -24,6 +24,12 @@ import { Product } from "../../../core/types/inventory";
 import { Order } from "../../../core/types/pos";
 import { toast } from "sonner";
 
+export interface POSPaymentDetails {
+	amountGiven: number;
+	changeAmount: number;
+	paymentMethod: 0 | 1 | 2;
+}
+
 export function usePOSPageV3() {
 	const { user } = useAuth();
 	const dispatch = useAppDispatch();
@@ -284,13 +290,25 @@ export function usePOSPageV3() {
 		useVoidTransactionMutation();
 	const [createDelivery] = useCreateDeliveryMutation();
 
-	const handleFinalizeOrder = async (cashierId: string, deliveryData?: any) => {
+	const handleFinalizeOrder = async (
+		cashierId: string,
+		deliveryData?: any,
+		paymentDetails?: POSPaymentDetails,
+	) => {
 		if (cart.length === 0) return;
 
 		try {
 			const isDelivery = deliveryData?.order_type === "delivery";
 			const fulfillmentWarehouseId = String(
 				deliveryData?.warehouse_id || selectedWarehouseId || "1",
+			);
+			const deliveryFee = Number(deliveryData?.delivery_fee || 0);
+			const orderTotal = total + deliveryFee;
+			const amountGiven = Number(
+				paymentDetails?.amountGiven ?? orderTotal,
+			);
+			const changeAmount = Number(
+				paymentDetails?.changeAmount ?? Math.max(0, amountGiven - orderTotal),
 			);
 			const resolvedOrderItems = cart.map((item) => {
 				const exactInventory = findLiveInventoryById(item.inventory_id);
@@ -330,8 +348,11 @@ export function usePOSPageV3() {
 				cashier_id: cashierId,
 				subtotal,
 				tax_amount: tax,
-				delivery_fee: deliveryData?.delivery_fee || 0,
-				total_amount: total + (deliveryData?.delivery_fee || 0),
+				delivery_fee: deliveryFee,
+				total_amount: orderTotal,
+				amount_given: amountGiven,
+				change_amount: changeAmount,
+				payment_method: paymentDetails?.paymentMethod ?? 0,
 				is_void: false,
 				created_at: new Date().toISOString(),
 				order_items: resolvedOrderItems,
