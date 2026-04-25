@@ -123,7 +123,9 @@ export default function LoginScreen() {
 		if (pageLoading) return;
 
 		const featureTimer = window.setInterval(() => {
-			setFeatureSetIndex((current) => (current + 1) % rotatingFeatureSets.length);
+			setFeatureSetIndex(
+				(current) => (current + 1) % rotatingFeatureSets.length,
+			);
 		}, 2800);
 
 		return () => window.clearInterval(featureTimer);
@@ -138,8 +140,8 @@ export default function LoginScreen() {
 	if (!isInitialized || pageLoading || (isSubmitting && !errorMessage)) {
 		return (
 			<div className="flex min-h-screen items-center justify-center bg-background">
-				<HammerNailLoading 
-					isComplete={isInitialized && !pageLoading && !isSubmitting} 
+				<HammerNailLoading
+					isComplete={isInitialized && !pageLoading && !isSubmitting}
 				/>
 			</div>
 		);
@@ -154,7 +156,7 @@ export default function LoginScreen() {
 		}
 		setIsSubmitting(true);
 		const result = await login({ username: normalizedIdentifier, password });
-		
+
 		if (!result.success) {
 			setIsSubmitting(false);
 			setErrorMessage(result.message ?? "Unable to sign in.");
@@ -163,7 +165,6 @@ export default function LoginScreen() {
 
 		// Keep isSubmitting true during navigation for the loading experience
 		navigate(roleDefaultRoute[result.role ?? "admin"]);
-
 	};
 
 	return (
@@ -281,10 +282,9 @@ export default function LoginScreen() {
 							}
 						}
 					`}</style>
-
 				</section>
 
-				<section className="flex min-h-screen items-start justify-center bg-transparent px-4 py-8 xl:px-6 xl:py-12 xl:pt-16">
+				<section className="flex min-h-screen items-center justify-center bg-transparent px-4 py-8 xl:px-6 xl:py-12">
 					<div className="relative w-full max-w-[420px]">
 						<div className="relative overflow-hidden rounded-[2rem] border border-border bg-white/95 p-8 shadow-[0_24px_80px_rgba(15,23,42,0.12)] backdrop-blur-2xl dark:bg-[rgba(22,30,42,0.95)] sm:rounded-[2.5rem] sm:p-14">
 							<div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.48),_transparent_40%)] dark:bg-[radial-gradient(circle_at_top,_rgba(120,167,255,0.16),_transparent_42%)]" />
@@ -294,7 +294,7 @@ export default function LoginScreen() {
 								<div className="space-y-2 text-center">
 									<div className="mx-auto mb-4 sm:mb-6 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-2xl border border-border bg-white shadow-lg shadow-slate-200/60 dark:bg-[rgba(25,35,49,0.96)] dark:shadow-[0_18px_40px_rgba(3,8,18,0.32)]">
 										<img
-											src="/others/favicon.svg"
+											src="/others/favicon.ico"
 											alt="WareSense logo"
 											className="h-8 w-8 sm:h-10 sm:w-10 object-contain"
 										/>

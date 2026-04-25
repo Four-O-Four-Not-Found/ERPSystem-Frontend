@@ -19,7 +19,7 @@ import {
 	faFileLines,
 } from "@fortawesome/free-solid-svg-icons";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
-import { HammerNailLoading } from "../../../app/components/HammerNailLoading";
+import { Skeleton } from "../../../app/components/ui/skeleton";
 
 export default function ExpenseRequestsPage() {
 	const { user } = useAuth();
@@ -119,8 +119,10 @@ export default function ExpenseRequestsPage() {
 
 	if (isLoading) {
 		return (
-			<div className="flex h-full min-h-[400px] items-center justify-center bg-background/50 backdrop-blur-sm rounded-3xl border border-white/10">
-				<HammerNailLoading />
+			<div className="space-y-4 p-4">
+				{[1, 2, 3, 4, 5].map((i) => (
+					<Skeleton key={i} className="h-16 w-full rounded-2xl" />
+				))}
 			</div>
 		);
 	}

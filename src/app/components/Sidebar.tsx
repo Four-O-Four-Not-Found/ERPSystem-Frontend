@@ -182,6 +182,18 @@ const Sidebar = ({
 						</AnimatePresence>
 					</div>
 				</S.UserProfileCard>
+				{!isEffectiveCollapsed && (
+					<S.SidebarFooter $collapsed={isEffectiveCollapsed}>
+						<S.DeveloperLink
+							href="https://github.com/orgs/Four-O-Four-Not-Found"
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							<span>Developed by</span>
+							404: Not Found
+						</S.DeveloperLink>
+					</S.SidebarFooter>
+				)}
 			</S.Sidebar>
 		</motion.aside>
 	);

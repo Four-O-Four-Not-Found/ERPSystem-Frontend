@@ -267,3 +267,36 @@ export const DropdownItem = styled.button<{ $variant?: "danger" | "default" }>`
 		border-bottom: 1px solid ${(props) => props.theme.colors.glassBorder};
 	}
 `;
+
+export const SidebarFooter = styled.div<{ $collapsed?: boolean }>`
+	padding: ${(props) => (props.$collapsed ? "0.75rem 0.5rem" : "0.75rem 1rem")};
+	text-align: center;
+	margin-bottom: 0.5rem;
+`;
+
+export const DeveloperLink = styled.a`
+	font-size: 0.625rem;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.2em;
+	color: ${(props) => props.theme.colors.mutedForeground};
+	text-decoration: none;
+	transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+	opacity: 0.5;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+
+	&:hover {
+		opacity: 1;
+		color: ${(props) => props.theme.colors.primary};
+		transform: translateY(-1px);
+	}
+
+	span {
+		font-size: 0.5rem;
+		font-weight: 600;
+		opacity: 0.8;
+	}
+`;

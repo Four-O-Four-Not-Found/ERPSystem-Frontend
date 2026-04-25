@@ -1,7 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faHammer } from "@fortawesome/free-solid-svg-icons";
 
 interface Spark {
 	id: string | number;
@@ -10,7 +8,7 @@ interface Spark {
 	angle: number;
 }
 
-interface HammerNailLoadingProps {
+interface HammerLoadingProps {
 	isComplete?: boolean;
 	onFinished?: () => void;
 }
@@ -18,41 +16,30 @@ interface HammerNailLoadingProps {
 export function HammerNailLoading({
 	isComplete,
 	onFinished,
-}: HammerNailLoadingProps) {
-	const [nailDepth, setNailDepth] = useState(0);
+}: HammerLoadingProps) {
 	const [sparks, setSparks] = useState<Spark[]>([]);
-
-	const maxDepth = 40;
-	const depthPerHit = 8;
+	const [impactCount, setImpactCount] = useState(0);
+	const maxImpacts = 5;
 
 	const triggerImpact = useCallback(() => {
-		setNailDepth((prev) => {
-			if (prev >= maxDepth) return prev;
-			const nextDepth = Math.min(prev + depthPerHit, maxDepth);
+		const impactId = Math.random().toString(36).substring(2, 9);
+		const newSparks: Spark[] = Array.from({ length: 8 }).map((_, i) => ({
+			id: `${impactId}-${i}` as any,
+			x: 50,
+			y: 80,
+			angle: i * 45 + Math.random() * 20,
+		}));
 
-			// Generate sparks at the current impact point
-			// We use prev here because that's where the nail was when hit
-			const impactId = Math.random().toString(36).substring(2, 9);
-			const newSparks: Spark[] = Array.from({ length: 6 }).map((_, i) => ({
-				id: `${impactId}-${i}` as any, // Cast to any to satisfy Spark interface id: number if needed, or change interface
-				x: 50,
-				y: 60 - prev,
-				angle: i * 60 + Math.random() * 30,
-			}));
+		setSparks((s) => [...s, ...newSparks]);
+		setImpactCount((prev) => prev + 1);
 
-			setSparks((s) => [...s, ...newSparks]);
+		setTimeout(() => {
+			setSparks((s) =>
+				s.filter((spark) => !newSparks.find((ns) => ns.id === spark.id)),
+			);
+		}, 600);
+	}, []);
 
-			setTimeout(() => {
-				setSparks((s) =>
-					s.filter((spark) => !newSparks.find((ns) => ns.id === spark.id)),
-				);
-			}, 600);
-
-			return nextDepth;
-		});
-	}, [maxDepth, depthPerHit]);
-
-	// Use a ref for the latest impact function to avoid dependency loops in interval
 	const impactRef = useRef(triggerImpact);
 	useEffect(() => {
 		impactRef.current = triggerImpact;
@@ -61,39 +48,40 @@ export function HammerNailLoading({
 	useEffect(() => {
 		if (isComplete) {
 			const timer = setInterval(() => {
-				setNailDepth((prev) => {
-					if (prev >= maxDepth) {
+				setImpactCount((prev) => {
+					if (prev >= maxImpacts) {
 						clearInterval(timer);
 						onFinished?.();
 						return prev;
 					}
-					return Math.min(prev + depthPerHit, maxDepth);
+					impactRef.current();
+					return prev + 1;
 				});
 			}, 150);
 			return () => clearInterval(timer);
 		}
-	}, [isComplete, onFinished]);
+	}, [isComplete, onFinished, maxImpacts]);
 
-	// Main hammering loop - Synced with 0.9s duration and 0.15 impact time
 	useEffect(() => {
-		if (isComplete || nailDepth >= maxDepth) return;
+		if (isComplete || impactCount >= maxImpacts) return;
 
-		// Initial delay to hit at the first 135ms (15% of 900ms)
 		const startTimeout = setTimeout(() => {
 			impactRef.current();
 
 			const interval = setInterval(() => {
-				impactRef.current();
+				if (impactCount < maxImpacts) {
+					impactRef.current();
+				}
 			}, 900);
 
 			return () => clearInterval(interval);
 		}, 135);
 
 		return () => clearTimeout(startTimeout);
-	}, [isComplete, nailDepth >= maxDepth]);
+	}, [isComplete, impactCount, maxImpacts]);
 
 	return (
-		<div className="relative flex flex-col items-center justify-center p-12 scale-150">
+		<div className="relative flex flex-col items-center justify-center p-12 scale-[1.8]">
 			<svg
 				width="200"
 				height="200"
@@ -101,19 +89,27 @@ export function HammerNailLoading({
 				className="overflow-visible"
 			>
 				<defs>
-					<linearGradient id="hammer-head" x1="0%" y1="0%" x2="0%" y2="100%">
+					<linearGradient
+						id="hammer-head-svg"
+						x1="0%"
+						y1="0%"
+						x2="100%"
+						y2="100%"
+					>
 						<stop offset="0%" stopColor="#94a3b8" />
 						<stop offset="100%" stopColor="#475569" />
 					</linearGradient>
-					<linearGradient id="hammer-handle" x1="0%" y1="0%" x2="0%" y2="100%">
+					<linearGradient
+						id="hammer-handle-svg"
+						x1="0%"
+						y1="0%"
+						x2="100%"
+						y2="100%"
+					>
 						<stop offset="0%" stopColor="#78350f" />
 						<stop offset="100%" stopColor="#451a03" />
 					</linearGradient>
-					<linearGradient id="nail-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-						<stop offset="0%" stopColor="#cbd5e1" />
-						<stop offset="100%" stopColor="#94a3b8" />
-					</linearGradient>
-					<filter id="glow">
+					<filter id="glow-svg">
 						<feGaussianBlur stdDeviation="1.5" result="coloredBlur" />
 						<feMerge>
 							<feMergeNode in="coloredBlur" />
@@ -122,51 +118,25 @@ export function HammerNailLoading({
 					</filter>
 				</defs>
 
-				{/* Ground/Surface with subtle shadow */}
-				<rect
-					x="15"
-					y="80"
-					width="70"
-					height="1"
-					fill="currentColor"
-					className="text-border opacity-50"
-				/>
+				{/* Ground Line (The "Flat") */}
 				<line
-					x1="15"
+					x1="20"
 					y1="80"
-					x2="85"
+					x2="80"
 					y2="80"
 					stroke="currentColor"
-					strokeWidth="2"
+					strokeWidth="3"
 					strokeLinecap="round"
 					className="text-foreground/20"
 				/>
 
-				{/* Nail */}
+				{/* Custom SVG Hammer (Re-oriented to strike with the head) */}
 				<motion.g
-					animate={{ y: nailDepth }}
-					transition={{ type: "spring", stiffness: 400, damping: 15 }}
-				>
-					{/* Nail Head */}
-					<rect
-						x="42"
-						y="55"
-						width="16"
-						height="3"
-						rx="1.5"
-						fill="url(#nail-grad)"
-					/>
-					{/* Nail Body */}
-					<path d="M48 58 L52 58 L51 80 L49 80 Z" fill="#64748b" />
-				</motion.g>
-
-				{/* Hammer */}
-				<motion.g
-					initial={{ rotate: -45, x: 5, y: -5 }}
+					initial={{ rotate: -50, x: -10, y: -20 }}
 					animate={{
-						rotate: [-45, 35, -45],
-						x: [5, 0, 5],
-						y: [-5, 5, -5],
+						rotate: [-50, 40, -50],
+						x: [-10, 5, -10],
+						y: [-20, 10, -20],
 					}}
 					transition={{
 						duration: 0.9,
@@ -174,51 +144,62 @@ export function HammerNailLoading({
 						ease: [0.4, 0, 0.2, 1],
 						times: [0, 0.15, 1],
 					}}
-					style={{ originX: "80px", originY: "40px" }}
+					style={{ originX: "20px", originY: "40px" }}
 				>
-					<foreignObject x="10" y="10" width="50" height="50">
-						<div className="flex h-full w-full items-center justify-center rotate-[-135deg]">
-							<FontAwesomeIcon
-								icon={faHammer}
-								className="h-full w-full text-slate-600 drop-shadow-md"
-								style={{
-									filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.3))",
-									color: "var(--primary, #475569)",
-								}}
+					<g transform="translate(40, 40) rotate(45)">
+						{/* Hammer Handle */}
+						<rect
+							x="-3"
+							y="10"
+							width="6"
+							height="35"
+							rx="3"
+							fill="url(#hammer-handle-svg)"
+						/>
+						{/* Hammer Head */}
+						<g transform="translate(0, 10)">
+							{/* Metal Body */}
+							<path
+								d="M-15 -10 L15 -10 L18 -5 L18 5 L15 10 L-15 10 L-18 5 L-18 -5 Z"
+								fill="url(#hammer-head-svg)"
 							/>
-						</div>
-					</foreignObject>
+							{/* Claw */}
+							<path
+								d="M-15 -10 Q -25 -10 -25 -20 L -20 -20 Q -20 -10 -15 -10"
+								fill="#334155"
+							/>
+							{/* Striking Face */}
+							<rect x="14" y="-7" width="6" height="14" rx="2" fill="#cbd5e1" />
+						</g>
+					</g>
 				</motion.g>
 
-				{/* Sparks */}
+				{/* Sparks from Ground Impact */}
 				<AnimatePresence>
 					{sparks.map((spark) => (
 						<motion.rect
 							key={spark.id}
 							initial={{
 								x: spark.x,
-								y: 60 - nailDepth,
+								y: 80,
 								opacity: 1,
 								scale: 1,
 								rotate: spark.angle,
 							}}
 							animate={{
-								x: spark.x + Math.cos((spark.angle * Math.PI) / 180) * 40,
-								y:
-									60 -
-									nailDepth -
-									Math.abs(Math.sin((spark.angle * Math.PI) / 180)) * 20,
+								x: spark.x + Math.cos((spark.angle * Math.PI) / 180) * 50,
+								y: 80 - Math.abs(Math.sin((spark.angle * Math.PI) / 180)) * 30,
 								opacity: 0,
 								scale: 0.5,
 								rotate: spark.angle + 180,
 							}}
 							exit={{ opacity: 0 }}
 							transition={{ duration: 0.4, ease: "easeOut" }}
-							width="4"
-							height="1"
+							width="5"
+							height="1.5"
 							rx="0.5"
-							fill="#fcd34d"
-							filter="url(#glow)"
+							fill="#fbbf24"
+							filter="url(#glow-svg)"
 						/>
 					))}
 				</AnimatePresence>
@@ -226,41 +207,21 @@ export function HammerNailLoading({
 
 			<div className="mt-6 flex flex-col items-center gap-2">
 				<div className="text-[10px] font-black uppercase tracking-[0.4em] text-primary/80 animate-pulse">
-					{nailDepth >= maxDepth ? "Workspace ready" : "Building Environment"}
+					{impactCount >= maxImpacts
+						? "System Calibrated"
+						: "Setting Foundations"}
 				</div>
-				<div className="h-1 w-32 overflow-hidden rounded-full bg-border/40">
+				<div className="h-1.5 w-32 overflow-hidden rounded-full bg-border/40">
 					<motion.div
 						className="h-full bg-primary"
 						initial={{ width: 0 }}
-						animate={{ width: `${(nailDepth / maxDepth) * 100}%` }}
+						animate={{
+							width: `${Math.min((impactCount / maxImpacts) * 100, 100)}%`,
+						}}
 						transition={{ type: "spring", stiffness: 100, damping: 20 }}
 					/>
 				</div>
 			</div>
 		</div>
 	);
-}
-
-function ImpactTrigger({
-	onImpact,
-	nailDepth,
-	maxDepth,
-}: {
-	onImpact: () => void;
-	nailDepth: number;
-	maxDepth: number;
-}) {
-	useEffect(() => {
-		if (nailDepth >= maxDepth) return;
-
-		// Cycle every 1s (matching hammer animation)
-		// The hit happens around 200ms into the 1s cycle
-		const interval = setInterval(() => {
-			onImpact();
-		}, 1000);
-
-		return () => clearInterval(interval);
-	}, [onImpact, nailDepth, maxDepth]);
-
-	return null;
 }

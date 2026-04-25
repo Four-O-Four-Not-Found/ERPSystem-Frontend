@@ -32,7 +32,6 @@ import {
 import { useGetAccountsPayableQuery } from "../../features/finance/api/financeApi";
 import * as B from "../../core/styles/BaseComponents.styles";
 import { Alert, AlertTitle, AlertDescription } from "./ui/alert";
-import { Skeleton } from "./ui/skeleton";
 import MessageDrawer from "./ui/MessageDrawer";
 import { DataTable } from "./ui/DataTable";
 import {
@@ -43,8 +42,7 @@ import {
 } from "./ui/tooltip";
 import * as S from "./Dashboard.styles";
 import { useAuth } from "../auth";
-import { HammerNailLoading } from "./HammerNailLoading";
-
+import { Skeleton } from "./ui/skeleton";
 interface MetricItem {
 	metric: string;
 	value: string;
@@ -340,7 +338,10 @@ const Dashboard = () => {
 								<div className="relative z-10 grid gap-5 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
 									<div className="space-y-4">
 										<div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-[rgba(9,20,38,0.42)] px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-white">
-											<FontAwesomeIcon icon={faShieldHalved} style={{ fontSize: "12px" }} />
+											<FontAwesomeIcon
+												icon={faShieldHalved}
+												style={{ fontSize: "12px" }}
+											/>
 											Admin command summary
 										</div>
 										<div className="space-y-2">
@@ -438,7 +439,10 @@ const Dashboard = () => {
 							<div className="space-y-6">
 								{statsError && (
 									<Alert variant="destructive" className="mb-6">
-										<FontAwesomeIcon icon={faCircleExclamation} className="h-4 w-4" />
+										<FontAwesomeIcon
+											icon={faCircleExclamation}
+											className="h-4 w-4"
+										/>
 										<AlertTitle>Critical Hub Failure</AlertTitle>
 										<AlertDescription>
 											Unable to synchronize with core financial metrics.
@@ -447,8 +451,15 @@ const Dashboard = () => {
 								)}
 
 								{statsLoading ? (
-									<div className="flex h-[60vh] w-full items-center justify-center">
-										<HammerNailLoading />
+									<div className="space-y-6 p-4">
+										<B.Grid columns={{ default: 1, md: 2, lg: 3 }} gap="1rem">
+											{[1, 2, 3, 4, 5, 6].map((i) => (
+												<Skeleton
+													key={i}
+													className="h-40 w-full rounded-[1.75rem]"
+												/>
+											))}
+										</B.Grid>
 									</div>
 								) : (
 									<div className="space-y-12">

@@ -40,7 +40,7 @@ import SalesPage from "./SalesPage";
 import ExpensesPage from "./ExpensesPage";
 import FinanceCharts from "../components/FinanceCharts";
 import ExpenseRequestsPage from "./ExpenseRequestsPage";
-import { HammerNailLoading } from "../../../app/components/HammerNailLoading";
+import { Skeleton } from "../../../app/components/ui/skeleton";
 
 // Hooks & API
 import { useFinancePage } from "../hooks/useFinancePage";
@@ -108,9 +108,11 @@ export default function FinancePage() {
 					<div className="p-4 sm:p-8 overflow-auto h-full custom-scrollbar bg-background/5">
 						<div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-8">
 							{loading ? (
-								<div className="col-span-full flex h-64 items-center justify-center">
-									<HammerNailLoading />
-								</div>
+								<>
+									{[1, 2, 3, 4].map((i) => (
+										<Skeleton key={i} className="h-32 w-full rounded-[2rem]" />
+									))}
+								</>
 							) : (
 								summaryData.map((item: any, idx: number) => (
 									<StatCard
