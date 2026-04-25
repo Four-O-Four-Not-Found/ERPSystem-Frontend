@@ -121,9 +121,10 @@ export default function POSTerminalV2() {
 				.map((s: any) => ({
 					staff_id: s.staff_id,
 					name: (() => {
-						const fullName = `${s.firstname || s.information?.firstname || ""} ${s.lastname || s.information?.lastname || ""}`.trim();
-						const username = s.username || s.login_identifier;
-						return username ? `${fullName} (@${username})` : fullName || s.staff_id;
+						const fName = s.firstname || s.information?.firstname || "";
+						const lName = s.lastname || s.information?.lastname || "";
+						const fullName = `${fName} ${lName}`.trim();
+						return fullName || s.username || s.login_identifier || s.staff_id;
 					})(),
 				})),
 		[staffData],
@@ -433,7 +434,8 @@ export default function POSTerminalV2() {
 									: "text-slate-500 bg-slate-100",
 							)}
 						>
-							<FontAwesomeIcon icon={faCartShopping} className="text-xs" /> Checkout
+							<FontAwesomeIcon icon={faCartShopping} className="text-xs" />{" "}
+							Checkout
 							{cartItemCount > 0 && (
 								<span className="bg-red-500 text-white px-2 py-0.5 rounded-lg text-[8px]">
 									{cartItemCount}
@@ -456,7 +458,6 @@ export default function POSTerminalV2() {
 									<div className="h-12 w-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-sm border border-blue-100">
 										<FontAwesomeIcon icon={faKeyboard} className="text-xl" />
 									</div>
-
 								</div>
 								<div className="flex items-center gap-3">
 									<button
@@ -464,14 +465,20 @@ export default function POSTerminalV2() {
 										title="History"
 										className="p-3 bg-slate-50 h-10 w-10 border border-slate-100 rounded-lg text-slate-400 hover:text-slate-900 transition-colors flex items-center justify-center"
 									>
-										<FontAwesomeIcon icon={faRotateLeft} className="text-base" />
+										<FontAwesomeIcon
+											icon={faRotateLeft}
+											className="text-base"
+										/>
 									</button>
 									<button
 										onClick={() => logout()}
 										title="Sign Out"
 										className="p-3 bg-rose-50 h-10 w-10 border border-rose-100 rounded-lg text-rose-500 hover:bg-rose-500 hover:text-white transition-all flex items-center justify-center"
 									>
-										<FontAwesomeIcon icon={faRightFromBracket} className="text-base" />
+										<FontAwesomeIcon
+											icon={faRightFromBracket}
+											className="text-base"
+										/>
 									</button>
 								</div>
 							</div>
@@ -546,7 +553,10 @@ export default function POSTerminalV2() {
 						<S.CartFooter className="p-8 bg-slate-50 border-t border-slate-100 shadow-[0_-4px_20px_0_rgba(0,0,0,0.02)]">
 							<div className="flex items-center justify-between mb-6 px-1">
 								<div className="flex items-center gap-2">
-									<FontAwesomeIcon icon={faTruck} className="text-[10px] text-slate-400" />
+									<FontAwesomeIcon
+										icon={faTruck}
+										className="text-[10px] text-slate-400"
+									/>
 									<span className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">
 										Order Protocol
 									</span>
@@ -587,7 +597,10 @@ export default function POSTerminalV2() {
 								onClick={() => onClearCart()}
 								className="w-full mt-4 py-3 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white transition-all border border-rose-100 flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest"
 							>
-								<FontAwesomeIcon icon={faRightFromBracket} className="text-sm" />
+								<FontAwesomeIcon
+									icon={faRightFromBracket}
+									className="text-sm"
+								/>
 								<span>Clear Order</span>
 							</button>
 							<button

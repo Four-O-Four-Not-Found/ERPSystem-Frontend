@@ -92,9 +92,12 @@ export default function POSTerminalV3() {
 				)
 				.map((s: any) => ({
 					staff_id: s.staff_id,
-					name:
-						`${s.firstname || s.information?.firstname || ""} ${s.lastname || s.information?.lastname || ""}`.trim() ||
-						s.staff_id,
+					name: (() => {
+						const fName = s.firstname || s.information?.firstname || "";
+						const lName = s.lastname || s.information?.lastname || "";
+						const fullName = `${fName} ${lName}`.trim();
+						return fullName || s.username || s.login_identifier || s.staff_id;
+					})(),
 				})),
 		[staffData],
 	);
