@@ -11,7 +11,7 @@ import {
 	faCheck,
 	faXmark,
 	faSpinner,
-	faShieldExclamation,
+	faExclamation,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { toast } from "sonner";
@@ -240,7 +240,11 @@ export const DeliveryProofModal: React.FC<DeliveryProofModalProps> = ({
 								/>
 								{cameraError ? (
 									<div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-										<FontAwesomeIcon icon={faShieldExclamation} className="h-10 w-10 text-red-500 mb-2" style={{ fontSize: "40px" }} />
+										<FontAwesomeIcon
+											icon={faExclamation}
+											className="h-10 w-10 text-red-500 mb-2"
+											style={{ fontSize: "40px" }}
+										/>
 										<p className="text-sm font-semibold text-slate-900">
 											{cameraError}
 										</p>
@@ -271,7 +275,10 @@ export const DeliveryProofModal: React.FC<DeliveryProofModalProps> = ({
 									onClick={retake}
 									className="absolute top-4 right-4 flex items-center gap-2 rounded-full bg-black/50 px-4 py-2 text-xs font-bold text-white backdrop-blur-md hover:bg-black/70 transition-colors"
 								>
-									<FontAwesomeIcon icon={faArrowsRotate} style={{ fontSize: "14px" }} />
+									<FontAwesomeIcon
+										icon={faArrowsRotate}
+										style={{ fontSize: "14px" }}
+									/>
 									Retake
 								</button>
 							</div>
@@ -310,10 +317,18 @@ export const DeliveryProofModal: React.FC<DeliveryProofModalProps> = ({
 								className="flex-[2] flex items-center justify-center gap-2 rounded-2xl bg-black py-3.5 text-sm font-bold text-white shadow-lg active:scale-[0.98] disabled:opacity-50 transition-all"
 							>
 								{isUploading || isSubmitting ? (
-									<FontAwesomeIcon icon={faSpinner} spin className="h-5 w-5" style={{ fontSize: "20px" }} />
+									<FontAwesomeIcon
+										icon={faSpinner}
+										spin
+										className="h-5 w-5"
+										style={{ fontSize: "20px" }}
+									/>
 								) : (
 									<>
-										<FontAwesomeIcon icon={faCheck} style={{ fontSize: "18px" }} />
+										<FontAwesomeIcon
+											icon={faCheck}
+											style={{ fontSize: "18px" }}
+										/>
 										<span>Add</span>
 									</>
 								)}
