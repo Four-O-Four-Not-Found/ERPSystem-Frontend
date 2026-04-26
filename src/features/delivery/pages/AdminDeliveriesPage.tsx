@@ -221,15 +221,23 @@ export default function AdminDeliveriesPage() {
 				L.Marker.prototype.options.icon = DefaultIcon;
 
 				// Immediate invalidation sequence for animation delays
-				[100, 300, 700, 1500].forEach((delay) => {
-					setTimeout(() => map.invalidateSize(), delay);
+				const timers = [100, 300, 700, 1500].map((delay) => {
+					return setTimeout(() => {
+						try {
+							map.invalidateSize();
+						} catch (e) {
+							// Map already destroyed
+						}
+					}, delay);
 				});
+
+				// Add to initTimer cleanup if needed, but they use the local 'map' closure
 			}
 		}, 300);
 
 		return () => {
 			clearTimeout(initTimer);
-			if (activeTab !== "hotspots" && mapRef.current) {
+			if (mapRef.current) {
 				mapRef.current.remove();
 				mapRef.current = null;
 				markersLayerRef.current = null;

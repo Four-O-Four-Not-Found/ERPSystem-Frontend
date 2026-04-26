@@ -76,8 +76,8 @@ export default function WarehouseMap({
 		// Cleanup on unmount
 		return () => {
 			if (mapRef.current) {
-				// mapRef.current.remove(); // Removing this to prevent re-init issues in some React strict modes
-				// Only remove if strictly necessary
+				mapRef.current.remove();
+				mapRef.current = null;
 			}
 		};
 	}, [parsedLat, parsedLon, onLocationSelect]);
