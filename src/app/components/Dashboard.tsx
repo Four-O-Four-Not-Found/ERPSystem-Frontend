@@ -121,7 +121,7 @@ const Dashboard = () => {
 	const navigate = useNavigate();
 
 	const handlePrioritySignalNavigation = (label: string) => {
-		if (label === "Revenue today") {
+		if (label === "Revenue") {
 			navigate("/admin/finance?tab=sales");
 			return;
 		}
@@ -138,14 +138,10 @@ const Dashboard = () => {
 		data: stats,
 		isLoading: statsLoading,
 		isError: statsError,
-	} = useGetDashboardStatsQuery(
-		user ? { staff_id: user.staff_id, role: user.staff_type } : undefined,
-	);
+	} = useGetDashboardStatsQuery();
 
 	const { data: activity, isLoading: activityLoading } =
-		useGetRecentActivityQuery(
-			user ? { staff_id: user.staff_id, role: user.staff_type } : undefined,
-		);
+		useGetRecentActivityQuery();
 
 	const { data: payables = [], isLoading: apLoading } =
 		useGetAccountsPayableQuery();
@@ -165,7 +161,7 @@ const Dashboard = () => {
 	const financeMetrics = useMemo(
 		() => [
 			{
-				metric: "Revenue today",
+				metric: "Revenue (Today)",
 				value: stats
 					? `₱ ${(stats.revenue_today || 0).toLocaleString()}`
 					: "₱ 0",
@@ -177,9 +173,7 @@ const Dashboard = () => {
 			},
 			{
 				metric: "Net Profit",
-				value: stats
-					? `₱ ${(stats.net_profit || 0).toLocaleString()}`
-					: "₱ 0",
+				value: stats ? `₱ ${(stats.net_profit || 0).toLocaleString()}` : "₱ 0",
 				change: stats ? `${stats.profit_loss_percentage.toFixed(1)}%` : "0%",
 				icon: faWallet,
 				description:
@@ -205,6 +199,15 @@ const Dashboard = () => {
 				href: "/admin/finance?tab=sales",
 			},
 			{
+				metric: "Monthly Expenses",
+				value: stats
+					? `₱ ${(stats.total_expenses || 0).toLocaleString()}`
+					: "₱ 0",
+				icon: faWallet,
+				description:
+					"Total aggregated spend on purchase orders and stock replenishment during this monthly cycle.",
+			},
+			{
 				metric: "Accounts Payable",
 				value: stats
 					? `₱ ${(stats.accounts_payable || 0).toLocaleString()}`
@@ -220,7 +223,11 @@ const Dashboard = () => {
 		() => [
 			{
 				metric: "Delivery Orders",
-				value: (stats?.number_of_deliveries || stats?.orders_today || 0).toString(),
+				value: (
+					stats?.number_of_deliveries ||
+					stats?.orders_today ||
+					0
+				).toString(),
 				change: stats?.orders_change,
 				icon: faTruck,
 				description:
@@ -295,16 +302,22 @@ const Dashboard = () => {
 
 	const recentTransactions = activity?.recent_transactions || [];
 	const lowStockItems = activity?.low_stock_items || [];
+	const groupedLowStock = useMemo(() => {
+		const groups: Record<string, typeof lowStockItems> = {};
+		lowStockItems.forEach((item) => {
+			if (!groups[item.warehouse]) groups[item.warehouse] = [];
+			groups[item.warehouse].push(item);
+		});
+		return groups;
+	}, [lowStockItems]);
 	const prioritySignals = [
 		{
-			label: "Revenue today",
-			value: stats
-				? `₱ ${(stats.revenue_today || 0).toLocaleString()}`
-				: "₱ 0",
+			label: "Revenue (Today)",
+			value: stats ? `₱ ${(stats.revenue_today || 0).toLocaleString()}` : "₱ 0",
 			icon: faArrowTrendUp,
 		},
 		{
-			label: "Low stock alerts",
+			label: "Low stock alerts (Today)",
 			value: String(stats?.low_stock_items || 0),
 			icon: faBoxesStacked,
 		},
@@ -406,9 +419,9 @@ const Dashboard = () => {
 											Latest movement
 										</div>
 										<div className="space-y-3">
-											{recentTransactions.slice(0, 3).map((transaction) => (
+											{recentTransactions.slice(0, 3).map((transaction, idx) => (
 												<div
-													key={transaction.id}
+													key={transaction.id || `transaction-${idx}`}
 													className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(28,37,50,0.92)]"
 												>
 													<div className="flex items-start justify-between gap-3">
@@ -465,7 +478,12 @@ const Dashboard = () => {
 									<div className="space-y-12">
 										{/* Finance Section */}
 										<div className="space-y-6">
-											<S.SectionHeader>Institutional Finance</S.SectionHeader>
+											<S.SectionHeader>
+												Institutional Finance{" "}
+												<span className="opacity-50 lowercase font-bold">
+													(Today)
+												</span>
+											</S.SectionHeader>
 											<B.Grid columns={{ default: 1, md: 2, lg: 3 }} gap="1rem">
 												{financeMetrics.map((item, idx) => (
 													<MetricCard key={idx} item={item} />
@@ -557,39 +575,52 @@ const Dashboard = () => {
 														{lowStockItems.length > 0 ? "Attention" : "Stable"}
 													</B.Badge>
 												</div>
-												<div className="space-y-3">
-													{lowStockItems.slice(0, 5).map((item) => (
-														<div
-															key={
-																item.warehouse ||
-																`${item.product_id}-${item.name}`
-															}
-															className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-4 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(28,37,50,0.92)]"
-														>
-															<div className="flex items-start justify-between gap-4">
-																<div>
-																	<div className="text-sm font-bold text-slate-950">
-																		{item.name}
-																	</div>
-																	<div className="mt-1 text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500">
-																		{item.product_id} • {item.warehouse}
-																	</div>
+												<div className="space-y-6">
+													{Object.entries(groupedLowStock).map(
+														([warehouseName, items]) => (
+															<div key={warehouseName} className="space-y-3">
+																<div className="flex items-center justify-between border-b border-slate-100 pb-2 dark:border-[rgba(148,163,184,0.1)]">
+																	<h4 className="text-[10px] font-black uppercase tracking-widest text-[#1e4f85] dark:text-[#86b6e6]">
+																		{warehouseName}
+																	</h4>
+																	<span className="text-[10px] font-bold text-slate-400">
+																		{items.length} at risk
+																	</span>
 																</div>
-																<div className="text-right">
-																	<div className="text-sm font-black text-amber-600">
-																		{item.stock}
-																	</div>
-																	<div className="mt-1 text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">
-																		Min {item.min}
-																	</div>
+																<div className="space-y-2">
+																	{items.map((item, itemIdx) => (
+																		<div
+																			key={`${item.product_id}-${itemIdx}`}
+																			className="rounded-xl border border-slate-50 bg-slate-50/50 px-3 py-3 transition-colors hover:bg-slate-50 dark:border-[rgba(148,163,184,0.08)] dark:bg-[rgba(28,37,50,0.4)] dark:hover:bg-[rgba(28,37,50,0.6)]"
+																		>
+																			<div className="flex items-start justify-between gap-4">
+																				<div>
+																					<div className="text-[13px] font-bold text-slate-900 dark:text-[#e8eef8]">
+																						{item.name}
+																					</div>
+																					<div className="mt-0.5 text-[10px] font-medium text-slate-400">
+																						ID: {item.product_id}
+																					</div>
+																				</div>
+																				<div className="text-right">
+																					<div className="text-[13px] font-black text-rose-500">
+																						{item.stock}
+																					</div>
+																					<div className="mt-0.5 text-[9px] font-black uppercase text-slate-400">
+																						Threshold: {item.min}
+																					</div>
+																				</div>
+																			</div>
+																		</div>
+																	))}
 																</div>
 															</div>
-														</div>
-													))}
+														),
+													)}
 													{lowStockItems.length === 0 && (
 														<div className="rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-4 text-sm font-bold text-emerald-700">
-															No low-stock items are currently breaching the
-															dashboard threshold.
+															No low-stock items are currently breaching the 15%
+															threshold.
 														</div>
 													)}
 												</div>

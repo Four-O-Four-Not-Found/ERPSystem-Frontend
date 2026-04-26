@@ -104,189 +104,6 @@ const getTotalRecords = (response: any, fallbackCount: number): number =>
 			fallbackCount,
 	);
 
-const resolveTransactionKind = (
-	transaction: any,
-): "revenue" | "refund" | "expense" => {
-	const typeValue = Number(transaction.type);
-	if (
-		(transaction.orderId || transaction.order_id) &&
-		!(transaction.purchaseOrderId || transaction.purchase_order_id) &&
-		!(transaction.expenseRequestId || transaction.expense_request_id)
-	) {
-		return "revenue";
-	}
-	if (
-		transaction.purchaseOrderId ||
-		transaction.purchase_order_id ||
-		transaction.expenseRequestId ||
-		transaction.expense_request_id
-	) {
-		return "expense";
-	}
-	if (typeValue === 1) return "refund";
-	if (typeValue === 2) return "expense";
-	return "revenue";
-};
-
-const buildFinanceChartData = (
-	transactions: any[],
-	expenses: any[],
-): FinanceChartEntry[] => {
-	const buckets = new Map<string, FinanceChartEntry & { sortKey: number }>();
-
-	const getBucket = (dateValue?: string) => {
-		const date = new Date(dateValue ?? "");
-		if (Number.isNaN(date.getTime())) {
-			return null;
-		}
-
-		// Monthly aggregation
-		const bucketKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
-		const label = date.toLocaleDateString("en-US", {
-			month: "short",
-			year: "numeric",
-		});
-		
-		const current = buckets.get(bucketKey) ?? {
-			month: label,
-			revenue: 0,
-			expenses: 0,
-			profit: 0,
-			sortKey: new Date(date.getFullYear(), date.getMonth(), 1).getTime(),
-		};
-		buckets.set(bucketKey, current);
-		return current;
-	};
-
-	transactions.forEach((transaction) => {
-		const bucket = getBucket(transaction.createdAt ?? transaction.created_at);
-		if (!bucket) {
-			return;
-		}
-		const amount = Number(transaction.amount ?? transaction.Amount ?? 0);
-		const kind = resolveTransactionKind(transaction);
-
-		if (kind === "revenue") {
-			bucket.revenue += amount;
-		} else if (kind === "refund") {
-			bucket.revenue -= amount;
-		}
-
-		bucket.profit = bucket.revenue - bucket.expenses;
-	});
-
-	expenses.forEach((expense) => {
-		const bucket = getBucket(
-			expense.date_incurred ??
-				expense.dateIncurred ??
-				expense.created_at ??
-				expense.createdAt,
-		);
-		if (!bucket) {
-			return;
-		}
-		bucket.expenses += Number(expense.amount ?? 0);
-		bucket.profit = bucket.revenue - bucket.expenses;
-	});
-
-	return Array.from(buckets.values())
-		.sort((a, b) => a.sortKey - b.sortKey)
-		.map(({ sortKey: _sortKey, ...entry }) => entry);
-};
-
-const buildFinanceSummary = (
-	transactions: any[],
-	expenses: any[],
-): FinanceSummary => {
-	const totalRevenue = transactions.reduce((acc, transaction) => {
-		const amount = Number(transaction.amount ?? transaction.Amount ?? 0);
-		const kind = resolveTransactionKind(transaction);
-
-		if (kind === "revenue") {
-			return acc + amount;
-		}
-
-		if (kind === "refund") {
-			return acc - amount;
-		}
-
-		return acc;
-	}, 0);
-
-	const totalExpenses = expenses.reduce(
-		(acc, expense) => acc + Number(expense.amount ?? 0),
-		0,
-	);
-
-	return {
-		total_revenue: totalRevenue,
-		total_expenses: totalExpenses,
-		net_profit: totalRevenue - totalExpenses,
-		cash_balance: totalRevenue - totalExpenses,
-		accounts_receivable: 0,
-		accounts_payable: 0,
-	};
-};
-
-const fetchAllTransactions = async (
-	fetchWithBQ: any,
-	params?: FinanceRangeParams,
-) => {
-	const firstTransactionsResult = await fetchWithBQ({
-		url: "transactions",
-		params: {
-			page_number: 1,
-			page_size: FINANCE_OVERVIEW_PAGE_SIZE,
-			...(params || {}),
-		},
-	});
-
-	if (firstTransactionsResult.error) {
-		return { error: firstTransactionsResult.error as any };
-	}
-
-	const firstTransactionPage = getCollectionItems(firstTransactionsResult.data);
-	const totalTransactionRecords = getTotalRecords(
-		firstTransactionsResult.data,
-		firstTransactionPage.length,
-	);
-	const totalTransactionPages = Math.max(
-		1,
-		Math.ceil(totalTransactionRecords / FINANCE_OVERVIEW_PAGE_SIZE),
-	);
-	const remainingTransactionPages =
-		totalTransactionPages > 1
-			? await Promise.all(
-					Array.from({ length: totalTransactionPages - 1 }, (_, index) =>
-						fetchWithBQ({
-							url: "transactions",
-							params: {
-								page_number: index + 2,
-								page_size: FINANCE_OVERVIEW_PAGE_SIZE,
-								...(params || {}),
-							},
-						}),
-					),
-				)
-			: [];
-
-	const failedTransactionPage = remainingTransactionPages.find(
-		(result: any) => result.error,
-	);
-	if (failedTransactionPage?.error) {
-		return { error: failedTransactionPage.error as any };
-	}
-
-	return {
-		data: [
-			...firstTransactionPage,
-			...remainingTransactionPages.flatMap((result: any) =>
-				getCollectionItems(result.data),
-			),
-		],
-	};
-};
-
 export const financeApi = baseApi.injectEndpoints({
 	endpoints: (builder) => ({
 		getFinanceSummary: builder.query<FinanceSummary, void>({
@@ -319,64 +136,39 @@ export const financeApi = baseApi.injectEndpoints({
 			FinanceChartEntry[],
 			FinanceRangeParams | void
 		>({
-			async queryFn(arg, _api, _extraOptions, fetchWithBQ) {
-				const transactionsResult = await fetchAllTransactions(
-					fetchWithBQ,
-					arg || undefined,
-				);
-				const expensesResult = await fetchWithBQ({
-					url: "expenses",
-					params: arg || undefined,
-				});
-
-				if ("error" in transactionsResult) {
-					return { error: transactionsResult.error as any };
-				}
-
-				if (expensesResult.error) {
-					return { error: expensesResult.error as any };
-				}
-
-				return {
-					data: buildFinanceChartData(
-						transactionsResult.data,
-						getCollectionItems(expensesResult.data),
-					),
-				};
-			},
+			query: (params) => ({
+				url: "dashboard/finance-overview",
+				params: params || undefined,
+			}),
+			transformResponse: (response: any) => response.chart || [],
 			providesTags: ["Finance"],
 		}),
 		getFinanceOverviewSnapshot: builder.query<
 			FinanceOverviewSnapshot,
 			FinanceRangeParams | void
 		>({
-			async queryFn(arg, _api, _extraOptions, fetchWithBQ) {
-				const transactionsResult = await fetchAllTransactions(
-					fetchWithBQ,
-					arg || undefined,
-				);
-				const expensesResult = await fetchWithBQ({
-					url: "expenses",
-					params: arg || undefined,
-				});
-
-				if ("error" in transactionsResult) {
-					return { error: transactionsResult.error as any };
-				}
-
-				if (expensesResult.error) {
-					return { error: expensesResult.error as any };
-				}
-
-				const expenses = getCollectionItems(expensesResult.data);
-
-				return {
-					data: {
-						summary: buildFinanceSummary(transactionsResult.data, expenses),
-						chart: buildFinanceChartData(transactionsResult.data, expenses),
-					},
-				};
-			},
+			query: (params) => ({
+				url: "dashboard/finance-overview",
+				params: params || undefined,
+			}),
+			providesTags: ["Finance"],
+		}),
+		getAccountsReceivable: builder.query<Receivable[], void>({
+			query: () => "dashboard/accounts-receivable",
+			transformResponse: (response: any[]) =>
+				response.map((r) => ({
+					...r,
+					due_date: new Date(r.dueDate).toLocaleDateString(),
+				})),
+			providesTags: ["Finance"],
+		}),
+		getAccountsPayable: builder.query<Payable[], void>({
+			query: () => "dashboard/accounts-payable",
+			transformResponse: (response: any[]) =>
+				response.map((r) => ({
+					...r,
+					due_date: new Date(r.dueDate).toLocaleDateString(),
+				})),
 			providesTags: ["Finance"],
 		}),
 		getTransactions: builder.query<
@@ -541,101 +333,6 @@ export const financeApi = baseApi.injectEndpoints({
 				} as any,
 			}),
 			invalidatesTags: ["Finance"],
-		}),
-		getAccountsReceivable: builder.query<Receivable[], void>({
-			async queryFn(_arg, _api, _extraOptions, fetchWithBQ) {
-				const ordersResult = await fetchWithBQ("orders");
-
-				if (ordersResult.error) {
-					return { error: ordersResult.error as any };
-				}
-
-				const rawOrders = normalizePaginatedResponse<any>(
-					ordersResult.data as any,
-				).data;
-				const today = new Date();
-
-				const receivables = rawOrders
-					.filter((order) => {
-						const paymentStatus = String(
-							order.payment_status || "",
-						).toLowerCase();
-						return paymentStatus === "pending";
-					})
-					.map((order) => {
-						const createdAt = new Date(
-							order.created_at ?? order.createdAt ?? today,
-						);
-						const dueDate = new Date(createdAt);
-						dueDate.setDate(dueDate.getDate() + 7);
-
-						return {
-							id: String(order.id ?? order.order_id ?? ""),
-							customer:
-								order.customer_name ??
-								order.customer ??
-								order.cashier_name ??
-								`Order ${order.id ?? order.order_id ?? ""}`,
-							amount: Number(order.total_amount ?? 0),
-							due_date: dueDate.toLocaleDateString(),
-							status: dueDate < today ? "overdue" : "pending",
-						};
-					});
-
-				return { data: receivables };
-			},
-			providesTags: ["Finance"],
-		}),
-		getAccountsPayable: builder.query<Payable[], void>({
-			async queryFn(_arg, _api, _extraOptions, fetchWithBQ) {
-				const [poResult, restockResult, productResult] = await Promise.all([
-					fetchWithBQ("purchaseorders"),
-					fetchWithBQ("restockrequests"),
-					fetchWithBQ("products"),
-				]);
-
-				const rawPOs = normalizePaginatedResponse<any>(
-					poResult.data as any,
-				).data;
-				const rawRestock = normalizePaginatedResponse<any>(
-					restockResult.data as any,
-				).data;
-				const rawProducts = normalizePaginatedResponse<any>(
-					productResult.data as any,
-				).data;
-
-				const payables = rawPOs
-					.filter((po) => {
-						const status = String(po.status || "").toLowerCase();
-						return status !== "received" && status !== "cancelled";
-					})
-					.map((po) => {
-						const restock = rawRestock.find(
-							(r) =>
-								String(r.request_id || r.id) ===
-								String(po.restock_request_id || po.restockRequestId),
-						);
-						const product = restock
-							? rawProducts.find(
-									(p) => String(p.product_id) === String(restock.product_id),
-								)
-							: null;
-						const costPrice = Number(product?.cost_price || 0);
-						const amount = Number(restock?.quantity || 0) * costPrice;
-
-						return {
-							id: String(po.id),
-							description: `Restock: ${product?.name || "Unknown Product"}`,
-							amount: amount,
-							due_date: new Date(po.created_at).toLocaleDateString(),
-							source: po.supplier_name || "Unknown Supplier",
-							status: "pending",
-						};
-					});
-
-				return { data: payables };
-			},
-			providesTags: ["Finance"],
 		}),
 		getDeliveryFees: builder.query<
 			PaginatedResponse<DeliveryFee>,

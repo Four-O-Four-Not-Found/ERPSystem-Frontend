@@ -195,13 +195,33 @@ export default function InventoryOverview({
 													₱ {valuation?.monetary_value?.toLocaleString() ?? "0"}
 												</span>
 											</div>
-											<div className="flex justify-between items-center bg-muted/20 p-3 rounded-xl border border-border/30">
-												<span className="text-[9px] font-black uppercase tracking-widest text-mutedForeground">
-													Capacity
+											<div className="flex flex-col bg-muted/20 p-3 rounded-xl border border-border/30">
+												<span className="text-[9px] font-black uppercase tracking-widest text-mutedForeground mb-2">
+													Available Products
 												</span>
-												<span className="text-xs font-black text-foreground">
-													{valuation?.total_items ?? 0} Items
-												</span>
+												<div className="flex flex-wrap gap-1">
+													{valuation?.products?.length > 0 ? (
+														valuation.products
+															.slice(0, 3)
+															.map((p: string, i: number) => (
+																<span
+																	key={i}
+																	className="text-[8px] font-black bg-background/50 px-2 py-0.5 rounded-md border border-border/20 text-foreground"
+																>
+																	{p}
+																</span>
+															))
+													) : (
+														<span className="text-[8px] font-black text-mutedForeground italic">
+															No products in stock
+														</span>
+													)}
+													{valuation?.products?.length > 3 && (
+														<span className="text-[8px] font-black bg-primary/10 text-primary px-2 py-0.5 rounded-md border border-primary/20">
+															+{valuation.products.length - 3} More
+														</span>
+													)}
+												</div>
 											</div>
 										</div>
 									</InteractiveCard>

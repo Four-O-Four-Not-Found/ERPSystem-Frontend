@@ -20,24 +20,16 @@ interface DeliveryMapSelectorProps {
 		distance: number,
 		coordinates: { lat: number; lng: number },
 	) => void;
-	hotspots?: {
-		lat: number;
-		lng: number;
-		name?: string;
-		isMonitored?: boolean;
-	}[];
 	currentLocation?: { lat: number; lng: number };
 }
 
 const DeliveryMapSelector = ({
 	onLocationSelect,
-	hotspots = [],
 	currentLocation,
 }: DeliveryMapSelectorProps) => {
 	const mapRef = useRef<L.Map | null>(null);
 	const markerRef = useRef<L.Marker | null>(null);
 	const mapContainerRef = useRef<HTMLDivElement>(null);
-	const hotspotsLayerRef = useRef<L.LayerGroup | null>(null);
 
 	// Store location: Carcar City, Cebu
 	const storeLocation = { lat: 10.1067, lng: 123.6394 };
@@ -136,9 +128,6 @@ const DeliveryMapSelector = ({
 		mapRef.current = map;
 		markerRef.current = marker;
 
-		// Create a layer group for hotspots
-		hotspotsLayerRef.current = L.layerGroup().addTo(map);
-
 		// Initial sync if currentLocation is provided
 		if (currentLocation) {
 			marker.setLatLng([currentLocation.lat, currentLocation.lng]);
@@ -152,7 +141,6 @@ const DeliveryMapSelector = ({
 				mapRef.current = null;
 			}
 			markerRef.current = null;
-			hotspotsLayerRef.current = null;
 		};
 	}, []);
 
@@ -163,40 +151,6 @@ const DeliveryMapSelector = ({
 			mapRef.current.setView([currentLocation.lat, currentLocation.lng], 16);
 		}
 	}, [currentLocation]);
-
-	// Update hotspots when data changes
-	useEffect(() => {
-		if (!mapRef.current || !hotspotsLayerRef.current) return;
-
-		hotspotsLayerRef.current.clearLayers();
-
-		if (hotspots && hotspots.length > 0) {
-			hotspots.forEach((spot) => {
-				const isMonitored = spot.isMonitored;
-				const marker = L.circleMarker([spot.lat, spot.lng], {
-					radius: isMonitored ? 8 : 5,
-					fillColor: isMonitored ? "#ef4444" : "#3b82f6", // Red for monitored, Blue for others
-					color: "#fff",
-					weight: isMonitored ? 2 : 1,
-					opacity: 1,
-					fillOpacity: isMonitored ? 0.8 : 0.4,
-				});
-
-				if (spot.name) {
-					marker.bindTooltip(
-						`<b>${spot.name}</b>${isMonitored ? " <span style='color:red;'>(Monitored)</span>" : ""}`,
-						{
-							permanent: false,
-							direction: "top",
-							className: "custom-hotspot-tooltip",
-						},
-					);
-				}
-
-				marker.addTo(hotspotsLayerRef.current!);
-			});
-		}
-	}, [hotspots]);
 
 	return (
 		<div className="space-y-3 h-full flex flex-col">

@@ -94,9 +94,6 @@ export default function AdminDeliveriesPage() {
 		});
 	}, [deliveriesRaw, myWarehouseIds]);
 
-	const mapRef = useRef<L.Map | null>(null);
-	const mapContainerRef = useRef<HTMLDivElement>(null);
-
 	// Dynamic Hotspot Aggregator - Refined with Purok Granularity
 	const hotspots = useMemo(() => {
 		const brgyCounts: Record<string, number> = {};
@@ -160,8 +157,13 @@ export default function AdminDeliveriesPage() {
 		});
 	}, [activeDeliveries, staffInformation]);
 
+	const mapRef = useRef<L.Map | null>(null);
+	const mapContainerRef = useRef<HTMLDivElement>(null);
+	const markersLayerRef = useRef<L.LayerGroup | null>(null);
+
 	const center = { lat: 10.1052, lng: 123.6397 };
 
+	// Initialize Map
 	useEffect(() => {
 		if (
 			activeTab === "hotspots" &&
@@ -178,6 +180,30 @@ export default function AdminDeliveriesPage() {
 				{ maxZoom: 19 },
 			).addTo(map);
 
+			markersLayerRef.current = L.layerGroup().addTo(map);
+			mapRef.current = map;
+		}
+
+		if (activeTab !== "hotspots" && mapRef.current) {
+			mapRef.current.remove();
+			mapRef.current = null;
+			markersLayerRef.current = null;
+		}
+
+		return () => {
+			if (mapRef.current) {
+				mapRef.current.remove();
+				mapRef.current = null;
+				markersLayerRef.current = null;
+			}
+		};
+	}, [activeTab, center.lat, center.lng]);
+
+	// Update Markers
+	useEffect(() => {
+		if (mapRef.current && markersLayerRef.current) {
+			markersLayerRef.current.clearLayers();
+
 			hotspots
 				.filter((spot: any) => spot.type === "BARANGAY")
 				.forEach((spot: any) => {
@@ -187,7 +213,7 @@ export default function AdminDeliveriesPage() {
 						fillOpacity: 0.25,
 						radius: Math.min(spot.density * 450, 1800),
 						stroke: false,
-					}).addTo(map);
+					}).addTo(markersLayerRef.current!);
 
 					const minRadius = 6;
 					const maxRadius = 25;
@@ -208,24 +234,10 @@ export default function AdminDeliveriesPage() {
 							`<div class="p-2 font-black uppercase text-[9px] tracking-widest">${spot.name}: ${spot.density} Deliveries</div>`,
 							{ direction: "top", className: "premium-map-tooltip" },
 						)
-						.addTo(map);
+						.addTo(markersLayerRef.current!);
 				});
-
-			mapRef.current = map;
 		}
-
-		if (activeTab !== "hotspots" && mapRef.current) {
-			mapRef.current.remove();
-			mapRef.current = null;
-		}
-
-		return () => {
-			if (mapRef.current) {
-				mapRef.current.remove();
-				mapRef.current = null;
-			}
-		};
-	}, [activeTab, hotspots, center.lat, center.lng]);
+	}, [hotspots, activeTab]);
 
 	const tabs = [
 		{
@@ -369,6 +381,54 @@ export default function AdminDeliveriesPage() {
 							ref={mapContainerRef}
 							className="absolute inset-0 z-0 bg-muted/30"
 						/>
+
+						{/* Premium Map Legend Overlay */}
+						<div className="absolute top-4 right-4 z-[1000] hidden flex-col gap-3 rounded-2xl border border-border bg-background/90 p-4 shadow-2xl backdrop-blur-xl transition-all duration-500 hover:bg-background sm:flex sm:top-10 sm:right-10 w-[180px]">
+							<div className="flex items-center gap-2 border-b border-border pb-2 mb-1">
+								<FontAwesomeIcon icon={faMap} className="text-[10px] text-primary" />
+								<span className="text-[10px] font-black uppercase tracking-widest text-foreground">
+									Map Legend
+								</span>
+							</div>
+							<div className="space-y-3">
+								<div className="flex items-center gap-3">
+									<div className="flex h-5 w-5 items-center justify-center rounded-full bg-rose-500/10">
+										<div className="h-2 w-2 rounded-full bg-rose-500" />
+									</div>
+									<div>
+										<p className="text-[9px] font-black uppercase text-foreground leading-none">
+											Barangay Hub
+										</p>
+										<p className="text-[8px] font-bold text-mutedForeground uppercase mt-1">
+											Regional Centers
+										</p>
+									</div>
+								</div>
+								<div className="flex items-center gap-3">
+									<div className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-500/10">
+										<div className="h-2 w-2 rounded-full bg-amber-500" />
+									</div>
+									<div>
+										<p className="text-[9px] font-black uppercase text-foreground leading-none">
+											Purok Cluster
+										</p>
+										<p className="text-[8px] font-bold text-mutedForeground uppercase mt-1">
+											Sub-area Density
+										</p>
+									</div>
+								</div>
+								<div className="pt-2 border-t border-border">
+									<p className="text-[8px] font-black uppercase text-mutedForeground mb-2">
+										Density Intensity
+									</p>
+									<div className="h-1.5 w-full rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-rose-700" />
+									<div className="flex justify-between mt-1 text-[7px] font-black uppercase text-mutedForeground">
+										<span>Active</span>
+										<span>Critical</span>
+									</div>
+								</div>
+							</div>
+						</div>
 
 						{/* Overlay Info Card */}
 						<div className="absolute bottom-4 left-4 z-[1000] w-[260px] space-y-4 rounded-2xl border border-border bg-background/90 p-5 shadow-2xl backdrop-blur-xl animate-in slide-in-from-bottom-5 duration-700 sm:bottom-10 sm:left-10 sm:p-6">

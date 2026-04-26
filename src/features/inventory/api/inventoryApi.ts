@@ -207,20 +207,20 @@ export const inventoryApi = baseApi.injectEndpoints({
 				normalizePaginatedResponse<InventoryHistoryEntry>({
 					...response,
 					data: (response.data || []).map((m: any) => ({
-						transaction_id: m.transaction_id,
-						product_id: m.product_id,
-						inventory_id: m.inventory_id,
-						warehouse_id: m.warehouse_id,
-						transaction_type: m.transaction_type,
-						quantity_change: Number(m.quantity_change || 0),
-						reference_id: m.reference_id,
-						transaction_date: m.created_at,
-						created_at: m.created_at,
+						transaction_id: m.transaction_id || m.TransactionId || m.id,
+						product_id: m.product_id || m.ProductId,
+						inventory_id: m.inventory_id || m.InventoryId,
+						warehouse_id: m.warehouse_id || m.WarehouseId,
+						transaction_type: m.transaction_type || m.TransactionType,
+						quantity_change: Number(m.quantity_change || m.QuantityChange || 0),
+						reference_id: m.reference_id || m.ReferenceId,
+						transaction_date: m.created_at || m.CreatedAt,
+						created_at: m.created_at || m.CreatedAt,
 						product: {
-							product_name: m.product_name,
+							product_name: m.product_name || m.ProductName,
 						} as any,
 						warehouse: {
-							warehouse_name: m.warehouse_name,
+							warehouse_name: m.warehouse_name || m.WarehouseName,
 						} as any,
 					})),
 				}),
@@ -391,6 +391,9 @@ export const inventoryApi = baseApi.injectEndpoints({
 							})(),
 							scheduled_date: request.scheduled_date || request.scheduledDate,
 							received_date: request.received_date || request.receivedDate,
+							received_quantity: Number(
+								request.received_quantity ?? request.ReceivedQuantity ?? 0,
+							),
 						}),
 					),
 				),
@@ -675,49 +678,21 @@ export const inventoryApi = baseApi.injectEndpoints({
 		}),
 		getWarehouseValuations: builder.query<any[], string | void>({
 			query: (warehouseId: string | void) => ({
-				url: warehouseId
-					? `inventories/warehouse/${warehouseId}`
-					: "inventories",
+				url: "inventories/valuations",
+				params: {
+					warehouse_id: warehouseId || undefined,
+				},
 			}),
 			transformResponse: (response: any) => {
-				const items =
-					response?.data ??
-					response?.items ??
-					(Array.isArray(response) ? response : []);
-				const grouped = new Map<string, any>();
-
-				for (const item of items) {
-					const warehouseIdValue =
-						item.warehouseId ||
-						item.warehouse_id ||
-						item.WarehouseId ||
-						"00000000-0000-0000-0000-000000000000";
-					const warehouseNameValue =
-						item.warehouseName ||
-						item.warehouse_name ||
-						item.WarehouseName ||
-						"Unknown Warehouse";
-					const current = grouped.get(warehouseIdValue) ?? {
-						warehouse_id: warehouseIdValue,
-						warehouse_name: warehouseNameValue,
-						monetary_value: 0,
-						total_items: 0,
-					};
-					current.total_items += 1;
-					current.monetary_value +=
-						Number(item.quantity ?? item.Quantity ?? 0) *
-						Number(
-							item.unitPrice ??
-								item.unit_price ??
-								item.UnitPrice ??
-								item.price ??
-								item.Price ??
-								0,
-						);
-					grouped.set(warehouseIdValue, current);
-				}
-
-				return Array.from(grouped.values());
+				const rawData =
+					response?.data ?? (Array.isArray(response) ? response : []);
+				return rawData.map((v: any) => ({
+					warehouse_id: v.warehouseId || v.WarehouseId || v.id,
+					warehouse_name: v.warehouseName || v.WarehouseName || v.name,
+					monetary_value: Number(v.monetaryValue || v.MonetaryValue || 0),
+					total_items: Number(v.totalItems || v.TotalItems || 0),
+					products: v.products || v.Products || [],
+				}));
 			},
 			providesTags: ["Inventory"],
 		}),
@@ -771,6 +746,23 @@ export const inventoryApi = baseApi.injectEndpoints({
 				method: "POST",
 			}),
 		}),
+		getReconciliations: builder.query<
+			PaginatedResponse<any>,
+			PaginationParams & { startDate?: string; endDate?: string }
+		>({
+			query: (params) => ({
+				url: "inventories/reconciliations",
+				params: {
+					page_number: params.pageNumber,
+					page_size: params.pageSize,
+					startDate: params.startDate,
+					endDate: params.endDate,
+				},
+			}),
+			transformResponse: (response: any) =>
+				normalizePaginatedResponse<any>(response),
+			providesTags: ["Inventory"],
+		}),
 	}),
 });
 
@@ -793,4 +785,5 @@ export const {
 	useUpdateInventoryMutation,
 	useUpdatePurchaseOrderStatusMutation,
 	useRequestStockVerificationMutation,
+	useGetReconciliationsQuery,
 } = inventoryApi;

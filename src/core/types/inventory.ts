@@ -118,5 +118,18 @@ export interface RestockRequest {
 	description?: string;
 	scheduled_date?: string | null;
 	received_date?: string | null;
+	received_quantity?: number | null;
 	payment_method?: number;
+	purchase_order_id?: string | null;
+}
+
+export interface InventoryReconciliation {
+	reconciliation_id: string;
+	inventory_id: string;
+	product_name: string;
+	warehouse_name: string;
+	quantity_before: number;
+	quantity_after: number;
+	adjusted_by: string;
+	timestamp: string;
 }

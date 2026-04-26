@@ -349,3 +349,26 @@ export const StandardGridRow = styled.div`
 		}
 	}
 `;
+
+export const Table = styled.table`
+	width: 100%;
+	border-collapse: collapse;
+	text-align: left;
+`;
+
+export const Th = styled.th`
+	padding: 1rem;
+	font-size: 0.625rem;
+	font-weight: 950;
+	text-transform: uppercase;
+	letter-spacing: 0.15em;
+	color: ${(props) => props.theme.colors.mutedForeground};
+	border-bottom: 1px solid ${(props) => props.theme.colors.border};
+`;
+
+export const Td = styled.td`
+	padding: 1rem;
+	font-size: 0.875rem;
+	border-bottom: 1px solid ${(props) => props.theme.colors.border};
+	color: ${(props) => props.theme.colors.foreground};
+`;

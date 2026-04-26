@@ -9,6 +9,7 @@ import {
 	useGetExpenseRequestsQuery,
 	ExpenseRequestStatus,
 } from "../api/financeApi";
+import { useGetTotalExpensesQuery } from "../../dashboard/api/dashboardApi";
 import {
 	sanitizeObject,
 	sanitizeString,
@@ -44,6 +45,15 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 		useGetAccountsPayableQuery();
 	const { data: expenseRequestsData, isLoading: erLoading } =
 		useGetExpenseRequestsQuery();
+	const { data: totalExpensesValue, isLoading: totalExpensesLoading } =
+		useGetTotalExpensesQuery(
+			overviewFilter
+				? {
+						startDate: overviewFilter.startDate,
+						endDate: overviewFilter.endDate,
+					}
+				: undefined,
+		);
 
 	const [createExpense] = useCreateExpenseMutation();
 	const [updateStatus] = useUpdateExpenseStatusMutation();
@@ -67,12 +77,10 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 	};
 
 	const accountsPayable = accountsPayableData || [];
-	const totalAP = accountsPayable.reduce(
-		(acc: number, currValue: any) => acc + Number(currValue.amount || 0),
-		0,
-	);
+	const totalAP = overviewSnapshot?.summary.accounts_payable || 0;
 	const cashOnHand = overviewSnapshot?.summary.cash_balance || 0;
-	const netLiquidity = cashOnHand - totalAP;
+	const netLiquidity =
+		overviewSnapshot?.summary.net_profit || cashOnHand - totalAP;
 
 	const summaryData = [
 		{
@@ -87,9 +95,12 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 		},
 		{
 			label: "Monthly Expenses",
-			value: overviewSnapshot
-				? `₱ ${(overviewSnapshot.summary.total_expenses || 0).toLocaleString()}`
-				: "₱ 0",
+			value:
+				totalExpensesValue !== undefined
+					? `₱ ${totalExpensesValue.toLocaleString()}`
+					: overviewSnapshot
+						? `₱ ${(overviewSnapshot.summary.total_expenses || 0).toLocaleString()}`
+						: "₱ 0",
 			change: "0%",
 			trend: "up" as const,
 			icon: CreditCard,
@@ -98,9 +109,12 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 		},
 		{
 			label: "Monthly Profit",
-			value: overviewSnapshot
-				? `₱ ${(overviewSnapshot.summary.net_profit || 0).toLocaleString()}`
-				: "₱ 0",
+			value:
+				totalExpensesValue !== undefined && overviewSnapshot
+					? `₱ ${(overviewSnapshot.summary.total_revenue - totalExpensesValue).toLocaleString()}`
+					: overviewSnapshot
+						? `₱ ${(overviewSnapshot.summary.net_profit || 0).toLocaleString()}`
+						: "₱ 0",
 			change: "0%",
 			trend: "up" as const,
 			icon: TrendingUp,
@@ -138,6 +152,7 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 			transactionsLoading ||
 			expensesLoading ||
 			apLoading ||
-			erLoading,
+			erLoading ||
+			totalExpensesLoading,
 	};
 }

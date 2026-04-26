@@ -41,9 +41,6 @@ export default function POSTerminalV2() {
 	const [activeTab, setActiveTab] = useState<"catalog" | "cart">("catalog");
 	const [isMobile, setIsMobile] = useState(false);
 
-	const { data: hotspotsData } = useGetDeliveryHotspotsQuery(undefined, {
-		skip: user?.staff_type !== "admin",
-	});
 
 	const {
 		products,
@@ -755,7 +752,6 @@ export default function POSTerminalV2() {
 					<DeliveryFormModal
 						form={deliveryForm}
 						selectedDateTime={deliveryDateTime}
-						hotspots={hotspotsData}
 						drivers={drivers}
 						warehouses={warehouses.map((warehouse: any) => ({
 							warehouse_id: warehouse.warehouse_id,

@@ -80,7 +80,6 @@ export default function POSTerminalV3() {
 	const [editReceiptData, setEditReceiptData] = useState<any | null>(null);
 	const [showInsertSearch, setShowInsertSearch] = useState(false);
 	const [insertQuery, setInsertQuery] = useState("");
-	const { data: hotspotsData } = useGetDeliveryHotspotsQuery();
 	const { data: staffData } = useGetStaffQuery({
 		pageNumber: 1,
 		pageSize: 100,
@@ -497,7 +496,6 @@ export default function POSTerminalV3() {
 					<DeliveryFormModal
 						form={deliveryForm}
 						selectedDateTime={deliveryDateTime}
-						hotspots={hotspotsData}
 						drivers={drivers}
 						warehouses={warehouses.map((warehouse: any) => ({
 							warehouse_id: warehouse.warehouse_id,

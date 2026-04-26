@@ -79,40 +79,72 @@ export const baseApi = createApi({
 
 				// Call the refresh endpoint
 				const refreshToken = localStorage.getItem("waresense-refresh-token");
-				const refreshResult = await rawBaseQuery(
-					{
-						url: "auth/refresh",
-						method: "POST",
-						body: { refresh_token: refreshToken },
-					},
-					api,
-					extraOptions,
-				);
+				
+				// Coordination for multiple concurrent 401s
+				const isRefreshing = (window as any)._isRefreshingToken;
+				
+				if (!isRefreshing && refreshToken) {
+					(window as any)._isRefreshingToken = true;
+					const refreshResult = await rawBaseQuery(
+						{
+							url: "auth/refresh",
+							method: "POST",
+							body: { refresh_token: refreshToken },
+						},
+						api,
+						extraOptions,
+					);
+					(window as any)._isRefreshingToken = false;
 
-				if (refreshResult.data) {
-					// Success: store new token and retry original request
-					const data = refreshResult.data as any;
-					const newToken =
-						data.token ?? data.access_token ?? data.accessToken ?? data.Token;
-					setMemoryToken(newToken);
-					if (data.refresh_token ?? data.refreshToken) {
-						localStorage.setItem(
-							"waresense-refresh-token",
-							data.refresh_token ?? data.refreshToken,
-						);
+					if (refreshResult.data) {
+						// Success: store new token and retry original request
+						const data = refreshResult.data as any;
+						const newToken =
+							data.token ?? data.access_token ?? data.accessToken ?? data.Token;
+						setMemoryToken(newToken);
+						if (data.refresh_token ?? data.refreshToken) {
+							localStorage.setItem(
+								"waresense-refresh-token",
+								data.refresh_token ?? data.refreshToken,
+							);
+						}
+
+						// Retry original request with new token
+						result = await rawBaseQuery(args, api, extraOptions);
+					} else {
+						// Failure: purge session and redirect
+						console.error("Refresh failed. Redirecting to login...");
+						clearStoredSession();
+
+						// Trigger a custom event for the UI to show a "Session Expired" message if desired
+						// Use a simple guard to prevent double-alerts on concurrent failures
+						if (!(window as any)._authEventDispatched) {
+							(window as any)._authEventDispatched = true;
+							window.dispatchEvent(new CustomEvent("auth:session-expired"));
+							
+							// Reset after a delay so it can fire again in a new session if needed
+							setTimeout(() => {
+								(window as any)._authEventDispatched = false;
+							}, 5000);
+						}
+
+						if (window.location.pathname !== "/login") {
+							window.location.href = "/login";
+						}
 					}
-
-					// Retry original request with new token
+				} else if (isRefreshing) {
+					// Wait for the active refresh to finish and then retry (simple wait)
+					await new Promise(resolve => setTimeout(resolve, 2000));
 					result = await rawBaseQuery(args, api, extraOptions);
 				} else {
-					// Failure: purge session and redirect
-					console.error("Refresh failed. Redirecting to login...");
+					// No refresh token or already failed
 					clearStoredSession();
-
-					// Trigger a custom event for the UI to show a "Session Expired" message if desired
-					window.dispatchEvent(new CustomEvent("auth:session-expired"));
-
-					if (window.location.pathname !== "/login") {
+					if (!(window as any)._authEventDispatched && window.location.pathname !== "/login") {
+						(window as any)._authEventDispatched = true;
+						window.dispatchEvent(new CustomEvent("auth:session-expired"));
+						setTimeout(() => {
+							(window as any)._authEventDispatched = false;
+						}, 5000);
 						window.location.href = "/login";
 					}
 				}

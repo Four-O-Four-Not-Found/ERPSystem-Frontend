@@ -29,12 +29,6 @@ interface DeliveryFormModalProps {
 		longitude?: number;
 	};
 	selectedDateTime: Date | null;
-	hotspots?: {
-		lat: number;
-		lng: number;
-		name?: string;
-		isMonitored?: boolean;
-	}[];
 	drivers?: Array<{ staff_id: string; name: string }>;
 	warehouses?: Array<{ warehouse_id: number; warehouse_name: string }>;
 	onFormChange: (form: any) => void;
@@ -48,7 +42,6 @@ const DELIVERY_FEE_PER_KM = 1500;
 export default function DeliveryFormModal({
 	form,
 	selectedDateTime,
-	hotspots,
 	drivers = [],
 	warehouses = [],
 	onFormChange,
@@ -341,7 +334,6 @@ export default function DeliveryFormModal({
 
 								<div className="relative flex-1 min-h-[350px] lg:min-h-0 overflow-hidden rounded-[1.5rem] border border-slate-200 bg-slate-50">
 									<DeliveryMapSelector
-										hotspots={hotspots}
 										currentLocation={
 											form.latitude && form.longitude
 												? { lat: form.latitude, lng: form.longitude }
