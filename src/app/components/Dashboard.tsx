@@ -172,48 +172,48 @@ const Dashboard = () => {
 				href: "/admin/finance?tab=sales",
 			},
 			{
-				metric: "Net Profit",
+				metric: "Net Profit (Monthly)",
 				value: stats ? `₱ ${(stats.net_profit || 0).toLocaleString()}` : "₱ 0",
 				change: stats ? `${stats.profit_loss_percentage.toFixed(1)}%` : "0%",
 				icon: faWallet,
 				description:
-					"Actual income remaining after subtracting all operating expenses, taxes, and costs from revenue.",
+					"Actual income remaining after subtracting all operating expenses, taxes, and costs from revenue this month.",
 			},
 			{
-				metric: "Cash on Hand",
+				metric: "Cash Flow Balance",
 				value: stats
 					? `₱ ${(stats.cash_balance || 0).toLocaleString()}`
 					: "₱ 0",
 				icon: faReceipt,
 				description:
-					"Total aggregated cash availability across all institutional accounts.",
+					"Total liquid assets across all accounts (Cash, Card, E-Wallet).",
+			},
+		],
+		[stats],
+	);
+
+	const inventoryMetrics = useMemo(
+		() => [
+			{
+				metric: "Inventory Valuation",
+				value: stats ? `₱ ${(stats.inventory_valuation || 0).toLocaleString()}` : "₱ 0",
+				icon: faBoxesStacked,
+				description: "Total cost value of all current stock in active warehouses.",
 			},
 			{
-				metric: "Aggregate Revenue",
-				value: stats
-					? `₱ ${(stats.total_revenue || 0).toLocaleString()}`
-					: "₱ 0",
-				icon: faTableCellsLarge,
-				description:
-					"Cumulative gross revenue recorded across the entire system history.",
-				href: "/admin/finance?tab=sales",
+				metric: "Low Stock Alerts",
+				value: (stats?.low_stock_items || 0).toString(),
+				icon: faCircleExclamation,
+				color: (stats?.low_stock_items || 0) > 0 ? "red" : undefined,
+				description: "Products currently below their minimum threshold.",
+				href: "/admin/inventory",
 			},
 			{
-				metric: "Monthly Expenses",
-				value: stats
-					? `₱ ${(stats.total_expenses || 0).toLocaleString()}`
-					: "₱ 0",
-				icon: faWallet,
-				description:
-					"Total aggregated spend on purchase orders and stock replenishment during this monthly cycle.",
-			},
-			{
-				metric: "Accounts Payable",
-				value: stats
-					? `₱ ${(stats.accounts_payable || 0).toLocaleString()}`
-					: "₱ 0",
-				icon: faClockRotateLeft,
-				description: "Outstanding obligations and pending supplier invoices.",
+				metric: "Pending Restocks",
+				value: (stats?.pending_restock_requests || 0).toString(),
+				icon: faBell,
+				description: "Restock requests awaiting administrative approval.",
+				href: "/admin/inventory?tab=warehouses&subtab=request_orders",
 			},
 		],
 		[stats],
@@ -222,41 +222,22 @@ const Dashboard = () => {
 	const logisticsMetrics = useMemo(
 		() => [
 			{
-				metric: "Delivery Orders",
-				value: (
-					stats?.number_of_deliveries ||
-					stats?.orders_today ||
-					0
-				).toString(),
-				change: stats?.orders_change,
-				icon: faTruck,
-				description:
-					"Total delivery records currently registered in the dashboard summary.",
+				metric: "Daily Sales Count",
+				value: (stats?.orders_today || 0).toString(),
+				icon: faReceipt,
+				description: "Total number of completed orders today.",
 			},
 			{
-				metric: "Inventory Scarcity",
-				value: (stats?.low_stock_items || 0).toString(),
-				change: stats?.stock_change,
-				icon: faBox,
-				color: (stats?.low_stock_items || 0) > 0 ? "red" : undefined,
-				description:
-					"Count of products whose inventory has fallen below the critical threshold.",
-				href: "/admin/inventory",
+				metric: "Average Order Value",
+				value: stats ? `₱ ${(stats.average_order_value || 0).toLocaleString()}` : "₱ 0",
+				icon: faDollarSign,
+				description: "Average gross revenue per order today.",
 			},
 			{
-				metric: "Restock Requests",
-				value: (stats?.pending_restock_requests || 0).toString(),
-				icon: faBell,
-				description:
-					"Total number of pending restock requests awaiting administrative approval.",
-				href: "/admin/inventory?tab=warehouses&subtab=request_orders",
-			},
-			{
-				metric: "Inbound POs",
-				value: (stats?.inbound_purchase_orders || 0).toString(),
+				metric: "Active Purchase Orders",
+				value: (stats?.active_purchase_orders || 0).toString(),
 				icon: faClockRotateLeft,
-				description:
-					"Total number of active purchase orders currently in 'Ordered' status.",
+				description: "Active POs currently in progress with suppliers.",
 			},
 		],
 		[stats],
@@ -268,33 +249,19 @@ const Dashboard = () => {
 				metric: "Active Warehouses",
 				value: (stats?.warehouses_count || 0).toString(),
 				icon: faTableCellsLarge,
-				description:
-					"Total number of operational warehouses currently active in the system.",
+				description: "Operational warehouses currently active in the system.",
 			},
 			{
 				metric: "Registered Products",
 				value: (stats?.products_count || 0).toString(),
 				icon: faBox,
-				description:
-					"Total number of unique products registered in the inventory registry.",
+				description: "Unique products registered in the master registry.",
 			},
 			{
-				metric: "Walk-in Revenue",
-				value: stats
-					? `₱ ${(stats.walk_in_revenue_today || 0).toLocaleString()}`
-					: "₱ 0",
+				metric: "Online Users",
+				value: (stats?.number_of_online_users || 0).toString(),
 				icon: faUser,
-				description:
-					"Total revenue generated from walk-in retail transactions today.",
-			},
-			{
-				metric: "Delivery Revenue",
-				value: stats
-					? `₱ ${(stats.delivery_revenue_today || 0).toLocaleString()}`
-					: "₱ 0",
-				icon: faTruck,
-				description:
-					"Total revenue generated from delivery-based orders today.",
+				description: "Currently authenticated users active in the system.",
 			},
 		],
 		[stats],
@@ -348,7 +315,7 @@ const Dashboard = () => {
 							<section className="relative overflow-hidden rounded-[2rem] border border-[#cfe0f4] bg-[linear-gradient(135deg,#0f2747_0%,#163760_52%,#224d80_100%)] px-5 py-6 text-white shadow-[0_28px_80px_rgba(15,39,71,0.28)] dark:border-[rgba(104,124,153,0.18)] dark:bg-[#121a25] dark:shadow-[0_24px_60px_rgba(3,8,18,0.35)] sm:px-7 sm:py-7 lg:px-8">
 								<div className="pointer-events-none absolute right-[-10%] top-[-20%] h-40 w-40 rounded-full bg-white/10 blur-3xl dark:bg-white/5" />
 								<div className="pointer-events-none absolute bottom-[-15%] left-[8%] h-28 w-28 rounded-full bg-[#8ec5ff]/20 blur-2xl dark:bg-[rgba(26,36,51,0.6)]" />
-								<div className="relative z-10 grid gap-5 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
+								<div className="relative z-10 grid gap-5">
 									<div className="space-y-4">
 										<div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-[rgba(9,20,38,0.42)] px-3 py-1 text-[10px] font-black uppercase tracking-[0.22em] text-white">
 											<FontAwesomeIcon
@@ -358,11 +325,11 @@ const Dashboard = () => {
 											Admin command summary
 										</div>
 										<div className="space-y-2">
-											<h2 className="max-w-2xl text-2xl font-black tracking-tight text-white sm:text-3xl lg:text-4xl">
+											<h2 className="text-2xl font-black tracking-tight text-white sm:text-3xl lg:text-4xl">
 												Operational control stays readable on every screen.
 											</h2>
 											<h3 className="hidden">Dashboard Command Centre</h3>
-											<p className="max-w-2xl text-sm leading-6 text-slate-200 sm:text-[15px]">
+											<p className="text-sm leading-6 text-slate-200 sm:text-[15px]">
 												Financial exposure, logistics pressure, and warehouse
 												readiness are grouped into a single executive view for{" "}
 												{user?.firstname || "admin"}.
@@ -419,31 +386,33 @@ const Dashboard = () => {
 											Latest movement
 										</div>
 										<div className="space-y-3">
-											{recentTransactions.slice(0, 3).map((transaction, idx) => (
-												<div
-													key={transaction.id || `transaction-${idx}`}
-													className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(28,37,50,0.92)]"
-												>
-													<div className="flex items-start justify-between gap-3">
-														<div>
-															<div className="text-sm font-bold text-slate-950">
-																{transaction.customer}
+											{recentTransactions
+												.slice(0, 3)
+												.map((transaction, idx) => (
+													<div
+														key={transaction.id || `transaction-${idx}`}
+														className="rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(28,37,50,0.92)]"
+													>
+														<div className="flex items-start justify-between gap-3">
+															<div>
+																<div className="text-sm font-bold text-slate-950">
+																	{transaction.customer}
+																</div>
+																<div className="mt-1 text-[11px] font-medium text-slate-500">
+																	{new Date(transaction.time).toLocaleString()}
+																</div>
 															</div>
-															<div className="mt-1 text-[11px] font-medium text-slate-500">
-																{new Date(transaction.time).toLocaleString()}
-															</div>
-														</div>
-														<div className="text-right">
-															<div className="text-sm font-black text-[#0f2747] dark:text-white">
-																₱ {transaction.amount.toLocaleString()}
-															</div>
-															<div className="mt-1 text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">
-																{transaction.status}
+															<div className="text-right">
+																<div className="text-sm font-black text-[#0f2747] dark:text-white">
+																	₱ {transaction.amount.toLocaleString()}
+																</div>
+																<div className="mt-1 text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">
+																	{transaction.status}
+																</div>
 															</div>
 														</div>
 													</div>
-												</div>
-											))}
+												))}
 										</div>
 									</div>
 								</section>
@@ -476,12 +445,12 @@ const Dashboard = () => {
 									</div>
 								) : (
 									<div className="space-y-12">
-										{/* Finance Section */}
+										{/* Financial Performance */}
 										<div className="space-y-6">
 											<S.SectionHeader>
-												Institutional Finance{" "}
+												Financial Performance{" "}
 												<span className="opacity-50 lowercase font-bold">
-													(Today)
+													(Mixed)
 												</span>
 											</S.SectionHeader>
 											<B.Grid columns={{ default: 1, md: 2, lg: 3 }} gap="1rem">
@@ -491,22 +460,45 @@ const Dashboard = () => {
 											</B.Grid>
 										</div>
 
-										{/* Logistics Section */}
+										{/* Inventory Health */}
 										<div className="space-y-6">
-											<S.SectionHeader>Logistics & Procurement</S.SectionHeader>
-											<B.Grid columns={{ default: 1, md: 2, lg: 4 }} gap="1rem">
+											<S.SectionHeader>
+												Stock & Inventory Health{" "}
+												<span className="opacity-50 lowercase font-bold">
+													(Real-time)
+												</span>
+											</S.SectionHeader>
+											<B.Grid columns={{ default: 1, md: 2, lg: 3 }} gap="1rem">
+												{inventoryMetrics.map((item, idx) => (
+													<MetricCard key={idx} item={item} />
+												))}
+											</B.Grid>
+										</div>
+
+										{/* Sales & Procurement Operations */}
+										<div className="space-y-6">
+											<S.SectionHeader>
+												Sales & Procurement Pulse{" "}
+												<span className="opacity-50 lowercase font-bold">
+													(Today)
+												</span>
+											</S.SectionHeader>
+											<B.Grid columns={{ default: 1, md: 2, lg: 3 }} gap="1rem">
 												{logisticsMetrics.map((item, idx) => (
 													<MetricCard key={idx} item={item} />
 												))}
 											</B.Grid>
 										</div>
 
-										{/* Operations Section */}
+										{/* Infrastructure & Administration */}
 										<div className="space-y-6">
 											<S.SectionHeader>
-												Warehouse & Transactional Oversight
+												Infrastructure & Administration{" "}
+												<span className="opacity-50 lowercase font-bold">
+													(Global)
+												</span>
 											</S.SectionHeader>
-											<B.Grid columns={{ default: 1, md: 2, lg: 4 }} gap="1rem">
+											<B.Grid columns={{ default: 1, md: 2, lg: 3 }} gap="1rem">
 												{operationMetrics.map((item, idx) => (
 													<MetricCard key={idx} item={item} />
 												))}
@@ -708,6 +700,7 @@ const Dashboard = () => {
 			statsError,
 			statsLoading,
 			financeMetrics,
+			inventoryMetrics,
 			logisticsMetrics,
 			operationMetrics,
 			recentTransactions,
