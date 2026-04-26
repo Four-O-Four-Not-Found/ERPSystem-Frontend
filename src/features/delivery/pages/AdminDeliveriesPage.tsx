@@ -195,7 +195,6 @@ export default function AdminDeliveriesPage() {
 
 		let map: L.Map | null = null;
 		
-		// Small delay to let the animation finish
 		const timer = setTimeout(() => {
 			if (!mapContainerRef.current) return;
 			
@@ -213,7 +212,6 @@ export default function AdminDeliveriesPage() {
 			markersLayerRef.current = markers;
 			mapRef.current = map;
 
-			// Fix icons
 			L.Marker.prototype.options.icon = L.icon({
 				iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
 				shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
@@ -223,7 +221,6 @@ export default function AdminDeliveriesPage() {
 
 			setIsMapReady(true);
 			
-			// Burst of invalidations
 			[100, 300, 600, 1000, 2000].forEach(d => {
 				setTimeout(() => {
 					if (map) map.invalidateSize();
@@ -425,7 +422,7 @@ export default function AdminDeliveriesPage() {
 						</div>
 					</div>
 
-					<div className="relative flex-1 min-h-[600px] rounded-3xl border border-border bg-card shadow-[0_18px_45px_rgba(15,23,42,0.12)] overflow-hidden">
+					<div className="relative flex-1 min-h-[400px] h-[calc(100vh-320px)] rounded-3xl border border-border bg-card shadow-[0_18px_45px_rgba(15,23,42,0.12)] overflow-hidden">
 						<div
 							key={activeTab}
 							ref={mapContainerRef}
