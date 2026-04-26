@@ -687,10 +687,15 @@ export const inventoryApi = baseApi.injectEndpoints({
 				const rawData =
 					response?.data ?? (Array.isArray(response) ? response : []);
 				return rawData.map((v: any) => ({
-					warehouse_id: v.warehouseId || v.WarehouseId || v.id,
-					warehouse_name: v.warehouseName || v.WarehouseName || v.name,
-					monetary_value: Number(v.monetaryValue || v.MonetaryValue || 0),
-					total_items: Number(v.totalItems || v.TotalItems || 0),
+					warehouse_id: v.warehouse_id || v.warehouseId || v.WarehouseId || v.id,
+					warehouse_name:
+						v.warehouse_name || v.warehouseName || v.WarehouseName || v.name,
+					monetary_value: Number(
+						v.monetary_value || v.monetaryValue || v.MonetaryValue || 0,
+					),
+					total_items: Number(
+						v.total_items || v.totalItems || v.TotalItems || 0,
+					),
 					products: v.products || v.Products || [],
 				}));
 			},

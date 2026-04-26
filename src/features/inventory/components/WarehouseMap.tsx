@@ -48,20 +48,29 @@ export default function WarehouseMap({
 		}
 
 		// Update view when lat/lon change
-		mapRef.current.setView([parsedLat, parsedLon], mapRef.current.getZoom());
+		if (mapRef.current) {
+			mapRef.current.setView([parsedLat, parsedLon], mapRef.current.getZoom());
+		}
 
 		// Update marker
 		if (markerRef.current) {
 			markerRef.current.setLatLng([parsedLat, parsedLon]);
 		} else {
 			const icon = L.icon({
-				iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-				iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-				shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+				iconUrl:
+					"https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png",
+				iconRetinaUrl:
+					"https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png",
+				shadowUrl:
+					"https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png",
 				iconSize: [25, 41],
 				iconAnchor: [12, 41],
 			});
-			markerRef.current = L.marker([parsedLat, parsedLon], { icon }).addTo(mapRef.current);
+			if (mapRef.current) {
+				markerRef.current = L.marker([parsedLat, parsedLon], { icon }).addTo(
+					mapRef.current,
+				);
+			}
 		}
 
 		// Cleanup on unmount

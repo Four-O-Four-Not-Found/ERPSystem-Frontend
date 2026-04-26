@@ -252,16 +252,10 @@ const Dashboard = () => {
 				description: "Operational warehouses currently active in the system.",
 			},
 			{
-				metric: "Registered Products",
+				metric: "Available Products",
 				value: (stats?.products_count || 0).toString(),
 				icon: faBox,
-				description: "Unique products registered in the master registry.",
-			},
-			{
-				metric: "Online Users",
-				value: (stats?.number_of_online_users || 0).toString(),
-				icon: faUser,
-				description: "Currently authenticated users active in the system.",
+				description: "Unique products currently in stock across all managed warehouses.",
 			},
 		],
 		[stats],

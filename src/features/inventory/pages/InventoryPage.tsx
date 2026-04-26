@@ -9,7 +9,6 @@ import {
 	faRotateLeft,
 	faTrashCan,
 	faScaleBalanced,
-	faTruckFast,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useInventoryPage } from "../hooks/useInventoryPage";
@@ -39,7 +38,6 @@ import ProductManager from "../components/ProductManager";
 import InventoryModals from "../components/InventoryModals";
 import ExportSignerModal from "../../../core/components/ExportSignerModal";
 import ReconciliationManager from "../components/ReconciliationManager";
-import LogisticsTracker from "../components/LogisticsTracker";
 
 export default function GlobalInventoryHub() {
 	const { user } = useAuth();
@@ -489,12 +487,6 @@ export default function GlobalInventoryHub() {
 							label: "Reconciliation",
 							icon: faScaleBalanced,
 							content: <ReconciliationManager />,
-						},
-						{
-							id: "logistics",
-							label: "Logistics",
-							icon: faTruckFast,
-							content: <LogisticsTracker />,
 						},
 					]
 				: []),

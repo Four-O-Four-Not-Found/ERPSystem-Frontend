@@ -9,6 +9,7 @@ import {
 	faShoppingCart,
 	faBox,
 	faDownload,
+	faTruckFast,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
@@ -31,6 +32,7 @@ import RightDrawer from "../../../app/components/ui/RightDrawer";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import { toast } from "sonner";
 import { exportService } from "../../../core/services/exportService";
+import LogisticsTracker from "../../inventory/components/LogisticsTracker";
 
 export default function ProcurementPage() {
 	const { user } = useAuth();
@@ -186,6 +188,16 @@ export default function ProcurementPage() {
 						onSearchChange={setPoSearchQuery}
 						isLoading={false}
 					/>
+				</div>
+			),
+		},
+		{
+			id: "monitoring",
+			label: "Monitoring",
+			icon: faTruckFast,
+			content: (
+				<div className="h-full overflow-auto p-4 custom-scrollbar sm:p-8">
+					<LogisticsTracker />
 				</div>
 			),
 		},

@@ -15,8 +15,20 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { toast } from "sonner";
 import { useAppSelector } from "../../../app/store";
 import { exportService } from "../../../core/services/exportService";
+import LogisticsTracker from "../../inventory/components/LogisticsTracker";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+
+// Fix for Leaflet default marker icons in React
+delete (L.Icon.Default.prototype as any)._getIconUrl;
+L.Icon.Default.mergeOptions({
+	iconRetinaUrl:
+		"https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png",
+	iconUrl:
+		"https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png",
+	shadowUrl:
+		"https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png",
+});
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import { DataTable } from "../../../app/components/ui/DataTable";
 import * as B from "../../../core/styles/BaseComponents.styles";
@@ -100,7 +112,7 @@ export default function AdminDeliveriesPage() {
 		const purokCounts: Record<string, number> = {};
 
 		activeDeliveries.forEach((d: any) => {
-			const loc = (d.location || "").toUpperCase();
+			const loc = (d.location || d.address || d.barangay || "").toUpperCase();
 
 			// Detect Barangay
 			Object.keys(BARANGAY_HUBS).forEach((brgy: string) => {
@@ -136,7 +148,9 @@ export default function AdminDeliveriesPage() {
 			};
 		});
 
-		return [...brgyResults, ...purokResults].sort((a, b) => b.density - a.density);
+		return [...brgyResults, ...purokResults].sort(
+			(a, b) => b.density - a.density,
+		);
 	}, [activeDeliveries]);
 
 	const drivers = useMemo(() => {
@@ -165,77 +179,107 @@ export default function AdminDeliveriesPage() {
 
 	// Initialize Map
 	useEffect(() => {
-		if (
-			activeTab === "hotspots" &&
-			mapContainerRef.current &&
-			!mapRef.current
-		) {
-			const map = L.map(mapContainerRef.current, {
-				zoomControl: false,
-				attributionControl: false,
-			}).setView([center.lat, center.lng], 13);
-
-			L.tileLayer(
-				"https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-				{ maxZoom: 19 },
-			).addTo(map);
-
-			markersLayerRef.current = L.layerGroup().addTo(map);
-			mapRef.current = map;
+		if (activeTab === "hotspots" && mapRef.current) {
+			const timer = setTimeout(() => {
+				if (mapRef.current) {
+					mapRef.current.invalidateSize();
+				}
+			}, 300);
+			return () => clearTimeout(timer);
 		}
+	}, [activeTab]);
 
-		if (activeTab !== "hotspots" && mapRef.current) {
-			mapRef.current.remove();
-			mapRef.current = null;
-			markersLayerRef.current = null;
-		}
+	useEffect(() => {
+		const initTimer = setTimeout(() => {
+			if (
+				activeTab === "hotspots" &&
+				mapContainerRef.current &&
+				!mapRef.current
+			) {
+				const map = L.map(mapContainerRef.current, {
+					center: [10.1, 123.6],
+					zoom: 12,
+					zoomControl: false,
+				});
+
+				L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+					attribution: "© OpenStreetMap contributors",
+				}).addTo(map);
+
+				const markers = L.layerGroup().addTo(map);
+				markersLayerRef.current = markers;
+				mapRef.current = map;
+
+				// Fix icons for Leaflet
+				const DefaultIcon = L.icon({
+					iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
+					shadowUrl:
+						"https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+					iconSize: [25, 41],
+					iconAnchor: [12, 41],
+				});
+				L.Marker.prototype.options.icon = DefaultIcon;
+
+				// Immediate invalidation sequence for animation delays
+				[100, 300, 700, 1500].forEach((delay) => {
+					setTimeout(() => map.invalidateSize(), delay);
+				});
+			}
+		}, 300);
 
 		return () => {
-			if (mapRef.current) {
+			clearTimeout(initTimer);
+			if (activeTab !== "hotspots" && mapRef.current) {
 				mapRef.current.remove();
 				mapRef.current = null;
 				markersLayerRef.current = null;
 			}
 		};
-	}, [activeTab, center.lat, center.lng]);
+	}, [activeTab]);
 
 	// Update Markers
 	useEffect(() => {
 		if (mapRef.current && markersLayerRef.current) {
 			markersLayerRef.current.clearLayers();
 
-			hotspots
-				.filter((spot: any) => spot.type === "BARANGAY")
-				.forEach((spot: any) => {
-					L.circle([spot.lat, spot.lng], {
+			hotspots.forEach((spot: any) => {
+				const isPurok = spot.type === "PUROK";
+				// Add small jitter for Purok markers so they don't overlap perfectly with Barangay center
+				const jitter = isPurok ? (Math.random() - 0.5) * 0.005 : 0;
+				const lat = spot.lat + jitter;
+				const lng = spot.lng + jitter;
+
+				if (!isPurok) {
+					L.circle([lat, lng], {
 						color: spot.color,
 						fillColor: spot.color,
 						fillOpacity: 0.25,
 						radius: Math.min(spot.density * 450, 1800),
 						stroke: false,
 					}).addTo(markersLayerRef.current!);
+				}
 
-					const minRadius = 6;
-					const maxRadius = 25;
-					const calculatedRadius = Math.max(
-						minRadius,
-						Math.min(spot.density * 5, maxRadius),
-					);
+				const minRadius = isPurok ? 4 : 6;
+				const maxRadius = isPurok ? 15 : 25;
+				const calculatedRadius = Math.max(
+					minRadius,
+					Math.min(spot.density * (isPurok ? 8 : 5), maxRadius),
+				);
 
-					L.circleMarker([spot.lat, spot.lng], {
-						radius: calculatedRadius,
-						fillColor: spot.color,
-						color: "#fff",
-						weight: 2,
-						opacity: 1,
-						fillOpacity: 1,
-					})
-						.bindTooltip(
-							`<div class="p-2 font-black uppercase text-[9px] tracking-widest">${spot.name}: ${spot.density} Deliveries</div>`,
-							{ direction: "top", className: "premium-map-tooltip" },
-						)
-						.addTo(markersLayerRef.current!);
-				});
+				L.circleMarker([lat, lng], {
+					radius: calculatedRadius,
+					fillColor: isPurok ? "#fff" : spot.color,
+					color: isPurok ? spot.color : "#fff",
+					weight: 2,
+					opacity: 1,
+					fillOpacity: 1,
+				})
+					.bindTooltip(
+						`<div class="p-2 font-black uppercase text-[9px] tracking-widest">${spot.name}: ${spot.density} Deliveries</div>`,
+						{ direction: "top", className: "premium-map-tooltip" },
+					)
+					.addTo(markersLayerRef.current!);
+			});
 		}
 	}, [hotspots, activeTab]);
 
@@ -376,59 +420,12 @@ export default function AdminDeliveriesPage() {
 						</div>
 					</div>
 
-					<div className="relative flex flex-1 items-center justify-center overflow-hidden rounded-3xl border border-border bg-card shadow-[0_18px_45px_rgba(15,23,42,0.12)]">
+					<div className="relative flex flex-1 h-[600px] items-center justify-center overflow-hidden rounded-3xl border border-border bg-card shadow-[0_18px_45px_rgba(15,23,42,0.12)]">
 						<div
 							ref={mapContainerRef}
-							className="absolute inset-0 z-0 bg-muted/30"
+							className="absolute inset-0 h-full w-full z-0"
+							style={{ minHeight: "600px", height: "600px" }}
 						/>
-
-						{/* Premium Map Legend Overlay */}
-						<div className="absolute top-4 right-4 z-[1000] hidden flex-col gap-3 rounded-2xl border border-border bg-background/90 p-4 shadow-2xl backdrop-blur-xl transition-all duration-500 hover:bg-background sm:flex sm:top-10 sm:right-10 w-[180px]">
-							<div className="flex items-center gap-2 border-b border-border pb-2 mb-1">
-								<FontAwesomeIcon icon={faMap} className="text-[10px] text-primary" />
-								<span className="text-[10px] font-black uppercase tracking-widest text-foreground">
-									Map Legend
-								</span>
-							</div>
-							<div className="space-y-3">
-								<div className="flex items-center gap-3">
-									<div className="flex h-5 w-5 items-center justify-center rounded-full bg-rose-500/10">
-										<div className="h-2 w-2 rounded-full bg-rose-500" />
-									</div>
-									<div>
-										<p className="text-[9px] font-black uppercase text-foreground leading-none">
-											Barangay Hub
-										</p>
-										<p className="text-[8px] font-bold text-mutedForeground uppercase mt-1">
-											Regional Centers
-										</p>
-									</div>
-								</div>
-								<div className="flex items-center gap-3">
-									<div className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-500/10">
-										<div className="h-2 w-2 rounded-full bg-amber-500" />
-									</div>
-									<div>
-										<p className="text-[9px] font-black uppercase text-foreground leading-none">
-											Purok Cluster
-										</p>
-										<p className="text-[8px] font-bold text-mutedForeground uppercase mt-1">
-											Sub-area Density
-										</p>
-									</div>
-								</div>
-								<div className="pt-2 border-t border-border">
-									<p className="text-[8px] font-black uppercase text-mutedForeground mb-2">
-										Density Intensity
-									</p>
-									<div className="h-1.5 w-full rounded-full bg-gradient-to-r from-amber-500 via-rose-500 to-rose-700" />
-									<div className="flex justify-between mt-1 text-[7px] font-black uppercase text-mutedForeground">
-										<span>Active</span>
-										<span>Critical</span>
-									</div>
-								</div>
-							</div>
-						</div>
 
 						{/* Overlay Info Card */}
 						<div className="absolute bottom-4 left-4 z-[1000] w-[260px] space-y-4 rounded-2xl border border-border bg-background/90 p-5 shadow-2xl backdrop-blur-xl animate-in slide-in-from-bottom-5 duration-700 sm:bottom-10 sm:left-10 sm:p-6">
@@ -464,12 +461,17 @@ export default function AdminDeliveriesPage() {
 										</p>
 										<div className="max-h-[120px] overflow-auto pr-2 space-y-2 custom-scrollbar">
 											{hotspots.slice(0, 5).map((spot, idx) => (
-												<div key={idx} className="flex items-center justify-between">
+												<div
+													key={idx}
+													className="flex items-center justify-between"
+												>
 													<div className="flex items-center gap-2 min-w-0">
 														<div
 															className={cn(
 																"h-1.5 w-1.5 shrink-0 rounded-full",
-																spot.type === "BARANGAY" ? "bg-rose-500" : "bg-amber-500"
+																spot.type === "BARANGAY"
+																	? "bg-rose-500"
+																	: "bg-amber-500",
 															)}
 														/>
 														<span className="truncate text-[10px] font-black uppercase text-foreground/80">
