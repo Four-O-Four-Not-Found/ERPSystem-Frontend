@@ -163,6 +163,7 @@ export const baseApi = createApi({
 		"Settings",
 		"Audit",
 		"Notifications",
+		"Delivery",
 	],
 	endpoints: () => ({}),
 });

@@ -42,7 +42,7 @@ export const deliveryFeeApi = baseApi.injectEndpoints({
 					})),
 				};
 			},
-			providesTags: ["Delivery" as any],
+			providesTags: ["Delivery"],
 		}),
 		createDeliveryFee: builder.mutation<DeliveryFee, Partial<DeliveryFee>>({
 			query: (fee) => ({
@@ -56,7 +56,7 @@ export const deliveryFeeApi = baseApi.injectEndpoints({
 					longitude: Number(fee.longitude || 0),
 				},
 			}),
-			invalidatesTags: ["Delivery" as any],
+			invalidatesTags: ["Delivery"],
 		}),
 		updateDeliveryFee: builder.mutation<void, { id: string; fee: Partial<DeliveryFee> }>({
 			query: ({ id, fee }) => ({
@@ -70,14 +70,14 @@ export const deliveryFeeApi = baseApi.injectEndpoints({
 					longitude: fee.longitude !== undefined ? Number(fee.longitude) : undefined,
 				},
 			}),
-			invalidatesTags: ["Delivery" as any],
+			invalidatesTags: ["Delivery"],
 		}),
 		archiveDeliveryFee: builder.mutation<void, string>({
 			query: (id) => ({
 				url: `deliveryfees/${id}`,
 				method: "DELETE",
 			}),
-			invalidatesTags: ["Delivery" as any],
+			invalidatesTags: ["Delivery"],
 		}),
 	}),
 });
