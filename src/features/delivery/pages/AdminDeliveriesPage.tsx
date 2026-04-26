@@ -68,6 +68,7 @@ export default function AdminDeliveriesPage() {
 	const { user } = useAuth();
 	const { startExport, signerModalProps } = useExportWithSigner();
 	const [activeTab, setActiveTab] = useState("overview");
+	const [isMapReady, setIsMapReady] = useState(false);
 	const [searchQuery, setSearchQuery] = useState("");
 	const [selectedDelivery, setSelectedDelivery] =
 		useState<DeliveryTicket | null>(null);
@@ -190,64 +191,60 @@ export default function AdminDeliveriesPage() {
 	}, [activeTab]);
 
 	useEffect(() => {
-		const initTimer = setTimeout(() => {
-			if (
-				activeTab === "hotspots" &&
-				mapContainerRef.current &&
-				!mapRef.current
-			) {
-				const map = L.map(mapContainerRef.current, {
-					center: [10.1, 123.6],
-					zoom: 12,
-					zoomControl: false,
-				});
+		if (activeTab !== "hotspots" || !mapContainerRef.current) return;
 
-				L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-					attribution: "© OpenStreetMap contributors",
-				}).addTo(map);
+		let map: L.Map | null = null;
+		
+		// Small delay to let the animation finish
+		const timer = setTimeout(() => {
+			if (!mapContainerRef.current) return;
+			
+			map = L.map(mapContainerRef.current, {
+				center: [10.1, 123.6],
+				zoom: 12,
+				zoomControl: false,
+			});
 
-				const markers = L.layerGroup().addTo(map);
-				markersLayerRef.current = markers;
-				mapRef.current = map;
+			L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+				attribution: "© OpenStreetMap contributors",
+			}).addTo(map);
 
-				// Fix icons for Leaflet
-				const DefaultIcon = L.icon({
-					iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-					shadowUrl:
-						"https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-					iconSize: [25, 41],
-					iconAnchor: [12, 41],
-				});
-				L.Marker.prototype.options.icon = DefaultIcon;
+			const markers = L.layerGroup().addTo(map);
+			markersLayerRef.current = markers;
+			mapRef.current = map;
 
-				// Immediate invalidation sequence for animation delays
-				const timers = [100, 300, 700, 1500].map((delay) => {
-					return setTimeout(() => {
-						try {
-							map.invalidateSize();
-						} catch (e) {
-							// Map already destroyed
-						}
-					}, delay);
-				});
+			// Fix icons
+			L.Marker.prototype.options.icon = L.icon({
+				iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
+				shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+				iconSize: [25, 41],
+				iconAnchor: [12, 41],
+			});
 
-				// Add to initTimer cleanup if needed, but they use the local 'map' closure
-			}
-		}, 300);
+			setIsMapReady(true);
+			
+			// Burst of invalidations
+			[100, 300, 600, 1000, 2000].forEach(d => {
+				setTimeout(() => {
+					if (map) map.invalidateSize();
+				}, d);
+			});
+		}, 500);
 
 		return () => {
-			clearTimeout(initTimer);
-			if (mapRef.current) {
-				mapRef.current.remove();
-				mapRef.current = null;
-				markersLayerRef.current = null;
+			clearTimeout(timer);
+			setIsMapReady(false);
+			if (map) {
+				map.remove();
 			}
+			mapRef.current = null;
+			markersLayerRef.current = null;
 		};
 	}, [activeTab]);
 
 	// Update Markers
 	useEffect(() => {
-		if (mapRef.current && markersLayerRef.current) {
+		if (isMapReady && mapRef.current && markersLayerRef.current) {
 			markersLayerRef.current.clearLayers();
 
 			hotspots.forEach((spot: any) => {
@@ -289,7 +286,7 @@ export default function AdminDeliveriesPage() {
 					.addTo(markersLayerRef.current!);
 			});
 		}
-	}, [hotspots, activeTab]);
+	}, [hotspots, isMapReady]);
 
 	const tabs = [
 		{
@@ -428,11 +425,11 @@ export default function AdminDeliveriesPage() {
 						</div>
 					</div>
 
-					<div className="relative flex flex-1 h-[600px] items-center justify-center overflow-hidden rounded-3xl border border-border bg-card shadow-[0_18px_45px_rgba(15,23,42,0.12)]">
+					<div className="relative flex-1 min-h-[600px] rounded-3xl border border-border bg-card shadow-[0_18px_45px_rgba(15,23,42,0.12)] overflow-hidden">
 						<div
+							key={activeTab}
 							ref={mapContainerRef}
-							className="absolute inset-0 h-full w-full z-0"
-							style={{ minHeight: "600px", height: "600px" }}
+							className="h-full w-full z-0"
 						/>
 
 						{/* Overlay Info Card */}
