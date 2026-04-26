@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import { DataTable } from "../../../app/components/ui/DataTable";
@@ -6,69 +6,248 @@ import { faGear, faPencil } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useGetSystemSettingsQuery, SystemSetting } from "../api/settingsApi";
 import EditSystemSettingDrawer from "../components/EditSystemSettingDrawer";
+import {
+	useGetDeliveryFeesQuery,
+	DeliveryFee,
+	useArchiveDeliveryFeeMutation,
+} from "../../delivery/api/deliveryFeeApi";
+import EditDeliveryFeeDrawer from "../../delivery/components/EditDeliveryFeeDrawer";
+import { faTruck, faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
+import { toast } from "sonner";
 
 export default function SystemSettings() {
-  const [editingSetting, setEditingSetting] = useState<SystemSetting | null>(null);
+	const [editingSetting, setEditingSetting] = useState<SystemSetting | null>(
+		null,
+	);
+	const [editingFee, setEditingFee] = useState<DeliveryFee | null>(null);
+	const [isFeeDrawerOpen, setIsFeeDrawerOpen] = useState(false);
 
-  // Real system settings from DB
-  const { data: settings = [], isLoading: settingsLoading } = useGetSystemSettingsQuery();
+	// Real system settings from DB
+	const { data: settings = [], isLoading: settingsLoading } =
+		useGetSystemSettingsQuery();
+	const { data: feesData, isLoading: feesLoading } = useGetDeliveryFeesQuery();
+	const [archiveFee] = useArchiveDeliveryFeeMutation();
 
-  const tabs = [
-    {
-      id: "settings",
-      label: "Global Parameters",
-      icon: faGear,
-      content: (
-        <div className="h-full flex flex-col p-8 bg-slate-50/20 overflow-auto">
-          <div className="flex justify-between items-center mb-6">
-            <div>
-              <h3 className="text-sm font-black uppercase tracking-widest text-slate-900">System Configuration</h3>
-              <p className="text-xs font-medium text-slate-400">Manage business-wide rules and constants.</p>
-            </div>
-          </div>
-          <DataTable 
-            data={settings}
-            isLoading={settingsLoading}
-            columns={[
-              { header: "Setting Key", accessorKey: "setting_key", cell: ({row}: any) => <span className="font-mono text-xs font-black text-slate-900">{row.setting_key}</span> },
-              { header: "Value", accessorKey: "setting_value", cell: ({row}: any) => (
-                <span className="font-bold text-blue-600">
-                  {row.string_value && row.string_value.trim() !== "" ? row.string_value : row.setting_value}
-                </span>
-              )},
-              { header: "Description", accessorKey: "description" },
-              { header: "Last Updated", accessorKey: "updated_at", cell: ({row}: any) => <span className="text-xs text-slate-500">{row.updated_at ? new Date(row.updated_at).toLocaleString() : '—'}</span> },
-              {
-                header: "Actions",
-                cell: ({ row }: any) => (
-                  <button
-                    onClick={() => setEditingSetting(row)}
-                    className="p-2 text-slate-400 hover:text-primary transition-colors"
-                  >
-                    <FontAwesomeIcon icon={faPencil} style={{ fontSize: "16px" }} />
-                  </button>
-                )
-              }
-            ]}
-            className="bg-white rounded-xl shadow-sm border border-slate-100"
-          />
-        </div>
-      )
-    }
-  ];
+	const fees = feesData?.data || [];
 
-  return (
-    <>
-      <HubPageLayout
-          tabs={tabs}
-          activeTab="settings"
-          onTabChange={() => {}}
-      />
-      <EditSystemSettingDrawer
-        setting={editingSetting}
-        isOpen={!!editingSetting}
-        onClose={() => setEditingSetting(null)}
-      />
-    </>
-  );
+	const tabs = [
+		{
+			id: "settings",
+			label: "Global Parameters",
+			icon: faGear,
+			content: (
+				<div className="h-full flex flex-col p-8 bg-slate-50/20 overflow-auto">
+					<div className="flex justify-between items-center mb-6">
+						<div>
+							<h3 className="text-sm font-black uppercase tracking-widest text-slate-900">
+								System Configuration
+							</h3>
+							<p className="text-xs font-medium text-slate-400">
+								Manage business-wide rules and constants.
+							</p>
+						</div>
+					</div>
+					<DataTable
+						data={settings}
+						isLoading={settingsLoading}
+						columns={[
+							{
+								header: "Setting Key",
+								accessorKey: "setting_key",
+								cell: ({ row }: any) => (
+									<span className="font-mono text-xs font-black text-slate-900">
+										{row.setting_key}
+									</span>
+								),
+							},
+							{
+								header: "Value",
+								accessorKey: "setting_value",
+								cell: ({ row }: any) => (
+									<span className="font-bold text-blue-600">
+										{row.string_value && row.string_value.trim() !== ""
+											? row.string_value
+											: row.setting_value}
+									</span>
+								),
+							},
+							{ header: "Description", accessorKey: "description" },
+							{
+								header: "Last Updated",
+								accessorKey: "updated_at",
+								cell: ({ row }: any) => (
+									<span className="text-xs text-slate-500">
+										{row.updated_at
+											? new Date(row.updated_at).toLocaleString()
+											: "—"}
+									</span>
+								),
+							},
+							{
+								header: "Actions",
+								cell: ({ row }: any) => (
+									<button
+										onClick={() => setEditingSetting(row)}
+										className="p-2 text-slate-400 hover:text-primary transition-colors"
+									>
+										<FontAwesomeIcon
+											icon={faPencil}
+											style={{ fontSize: "16px" }}
+										/>
+									</button>
+								),
+							},
+						]}
+						className="bg-white rounded-xl shadow-sm border border-slate-100"
+					/>
+				</div>
+			),
+		},
+		{
+			id: "delivery",
+			label: "Delivery Rates",
+			icon: faTruck,
+			content: (
+				<div className="h-full flex flex-col p-8 bg-slate-50/20 overflow-auto">
+					<div className="flex justify-between items-center mb-6">
+						<div>
+							<h3 className="text-sm font-black uppercase tracking-widest text-slate-900">
+								Barangay Logistics Fees
+							</h3>
+							<p className="text-xs font-medium text-slate-400">
+								Define coordinates and fees for delivery locations.
+							</p>
+						</div>
+						<B.Button
+							variant="primary"
+							onClick={() => {
+								setEditingFee(null);
+								setIsFeeDrawerOpen(true);
+							}}
+							className="flex items-center gap-2 px-6 h-11 text-[11px] font-black uppercase tracking-widest"
+						>
+							<FontAwesomeIcon icon={faPlus} />
+							Add New Rate
+						</B.Button>
+					</div>
+					<DataTable
+						data={fees}
+						isLoading={feesLoading}
+						columns={[
+							{
+								header: "Barangay",
+								accessorKey: "barangay",
+								cell: ({ row }: any) => (
+									<span className="font-bold text-slate-900">
+										{row.barangay}
+									</span>
+								),
+							},
+							{
+								header: "Purok",
+								accessorKey: "purok",
+								cell: ({ row }: any) => (
+									<span className="text-xs text-slate-500">
+										{row.purok || "—"}
+									</span>
+								),
+							},
+							{
+								header: "Fee",
+								accessorKey: "fee",
+								cell: ({ row }: any) => (
+									<span className="font-mono font-black text-blue-600">
+										₱ {row.fee.toLocaleString()}
+									</span>
+								),
+							},
+							{
+								header: "Lat",
+								accessorKey: "latitude",
+								cell: ({ row }: any) => (
+									<span className="font-mono text-[10px] text-slate-400">
+										{row.latitude?.toFixed(6) || "0"}
+									</span>
+								),
+							},
+							{
+								header: "Lng",
+								accessorKey: "longitude",
+								cell: ({ row }: any) => (
+									<span className="font-mono text-[10px] text-slate-400">
+										{row.longitude?.toFixed(6) || "0"}
+									</span>
+								),
+							},
+							{
+								header: "Actions",
+								cell: ({ row }: any) => (
+									<div className="flex items-center gap-2">
+										<button
+											onClick={() => {
+												setEditingFee(row);
+												setIsFeeDrawerOpen(true);
+											}}
+											className="p-2 text-slate-400 hover:text-primary transition-colors"
+										>
+											<FontAwesomeIcon
+												icon={faPencil}
+												style={{ fontSize: "14px" }}
+											/>
+										</button>
+										<button
+											onClick={async () => {
+												if (
+													confirm(`Archive delivery rate for ${row.barangay}?`)
+												) {
+													try {
+														await archiveFee(row.id).unwrap();
+														toast.success("Rate archived successfully");
+													} catch (err) {
+														toast.error("Failed to archive rate");
+													}
+												}
+											}}
+											className="p-2 text-slate-400 hover:text-rose-500 transition-colors"
+										>
+											<FontAwesomeIcon
+												icon={faTrash}
+												style={{ fontSize: "14px" }}
+											/>
+										</button>
+									</div>
+								),
+							},
+						]}
+						className="bg-white rounded-xl shadow-sm border border-slate-100"
+					/>
+				</div>
+			),
+		},
+	];
+
+	const [activeTab, setActiveTab] = useState("settings");
+
+	return (
+		<>
+			<HubPageLayout
+				tabs={tabs}
+				activeTab={activeTab}
+				onTabChange={setActiveTab}
+			/>
+			<EditSystemSettingDrawer
+				setting={editingSetting}
+				isOpen={!!editingSetting}
+				onClose={() => setEditingSetting(null)}
+			/>
+			<EditDeliveryFeeDrawer
+				fee={editingFee}
+				isOpen={isFeeDrawerOpen}
+				onClose={() => {
+					setIsFeeDrawerOpen(false);
+					setEditingFee(null);
+				}}
+			/>
+		</>
+	);
 }
