@@ -6,6 +6,7 @@ import {
 	DeliveryFee,
 	useCreateDeliveryFeeMutation,
 	useUpdateDeliveryFeeMutation,
+	useGetDeliveryFeesQuery,
 } from "../api/deliveryFeeApi";
 import { toast } from "sonner";
 import DeliveryRateMap from "./DeliveryRateMap";
@@ -28,6 +29,8 @@ export default function EditDeliveryFeeDrawer({
 		useForm<Partial<DeliveryFee>>();
 	const [createFee, { isLoading: isCreating }] = useCreateDeliveryFeeMutation();
 	const [updateFee, { isLoading: isUpdating }] = useUpdateDeliveryFeeMutation();
+	const { data: feesData } = useGetDeliveryFeesQuery();
+	const existingFees = feesData?.data || [];
 
 	const lat = watch("latitude");
 	const lng = watch("longitude");
@@ -56,6 +59,25 @@ export default function EditDeliveryFeeDrawer({
 	}, [fee, reset]);
 
 	const onSubmit = async (data: Partial<DeliveryFee>) => {
+		// Client-side duplicate check
+		const normalizedBarangay = (data.barangay || "").trim().toLowerCase();
+		const normalizedPurok = (data.purok || "").trim().toLowerCase();
+
+		const isDuplicate = existingFees.some((f) => {
+			if (fee && f.id === fee.id) return false;
+			return (
+				f.barangay.trim().toLowerCase() === normalizedBarangay &&
+				(f.purok || "").trim().toLowerCase() === normalizedPurok
+			);
+		});
+
+		if (isDuplicate) {
+			toast.error(
+				`A rate for ${data.barangay} ${data.purok ? `(${data.purok})` : ""} already exists.`,
+			);
+			return;
+		}
+
 		try {
 			if (fee) {
 				await updateFee({ id: fee.id, fee: data }).unwrap();
