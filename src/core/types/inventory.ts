@@ -27,7 +27,7 @@ export interface Product {
 	product_name: string;
 	category: string;
 	unit_of_measure: string;
-	weight_kg: number;
+	pieces_per_unit: number;
 	price: number;
 	cost_price: number;
 	description: string;

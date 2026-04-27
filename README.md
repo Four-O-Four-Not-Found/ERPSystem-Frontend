@@ -16,6 +16,26 @@ WareSense helps staff do everyday business tasks in one place:
 - manage staff accounts
 - send reports and exports
 
+## Tech Stack
+
+This is the main stack behind the app:
+
+- `Frontend`: React, TypeScript, Vite
+- `Routing`: React Router
+- `State management`: Redux Toolkit, React Redux, RTK Query
+- `Styling`: Tailwind CSS, Emotion, Next Themes
+- `UI components`: Radix UI, Lucide React, Font Awesome, Sonner, Motion
+- `Charts and dashboards`: Recharts
+- `Maps`: Leaflet
+- `Forms`: React Hook Form, React Datepicker, input-otp
+- `Reports`: jsPDF, jspdf-autotable
+- `Validation and cleanup`: DOMPurify, date-fns
+- `Drag and drop`: react-dnd
+- `Layout tools`: react-resizable-panels, react-slick, embla-carousel-react
+- `Testing`: Vitest, Testing Library, MSW, JSDOM
+- `Backend connection`: RTK Query and fetch-based API helpers
+- `Database support`: PostgreSQL, Supabase client, Supabase SQL and Edge Functions
+
 ## Technologies Used
 
 These are the main technologies found in this repo. Each one has a simple job:

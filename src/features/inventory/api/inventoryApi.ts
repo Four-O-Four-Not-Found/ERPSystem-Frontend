@@ -67,8 +67,11 @@ export const inventoryApi = baseApi.injectEndpoints({
 								product.unit_of_measure ||
 								product.unitOfMeasure ||
 								product.UnitOfMeasure,
-							weight_kg:
-								product.weight_kg ?? product.weightKg ?? product.WeightKg ?? 0,
+							pieces_per_unit:
+								product.pieces_per_unit ??
+								product.piecesPerUnit ??
+								product.PiecesPerUnit ??
+								1,
 							price: Number(product.price ?? product.Price ?? 0),
 							cost_price: Number(
 								product.cost_price ??
@@ -139,6 +142,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 					cost_price: product.cost_price ?? 0,
 					description: product.description || "",
 					unit_of_measure: product.unit_of_measure || "piece",
+					pieces_per_unit: product.pieces_per_unit ?? 1,
 				},
 			}),
 			transformResponse: (response: any) => ({
@@ -161,6 +165,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 					cost_price: product.cost_price ?? 0,
 					description: product.description || "",
 					unit_of_measure: product.unit_of_measure || "piece",
+					pieces_per_unit: product.pieces_per_unit ?? 1,
 				},
 			}),
 			invalidatesTags: (result: any, error: any, { id }: { id: string }) => [
@@ -346,7 +351,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 													request.UnitOfMeasure ||
 													"piece",
 											),
-											weight_kg: 0,
+											pieces_per_unit: 1,
 											price: Number(request.price || request.Price || 0),
 											cost_price: Number(
 												request.cost_price ||

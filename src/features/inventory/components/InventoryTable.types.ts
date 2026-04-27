@@ -14,12 +14,12 @@ export interface InventoryRowView {
   price?: number;
   supplier_id?: string | null;
   unit_of_measure?: string;
+  pieces_per_unit?: number;
   stock_minimum?: number;
   stocks?: number;
   status?: "approved" | "archived";
   stock_status?: "in_stock" | "low" | "out";
   added_by?: string;
-  weight_kg?: number;
   inventory?: InventorySource;
   product?: {
     product_id: string;

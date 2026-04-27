@@ -79,6 +79,11 @@ export default function ProductTable({
 					</span>
 					<span className="text-[9px] font-bold text-mutedForeground uppercase tracking-widest">
 						Per {row.unit_of_measure || "pc"}
+						{row.pieces_per_unit && row.pieces_per_unit > 1 && (
+							<span className="ml-1 text-primary">
+								(x{row.pieces_per_unit} pcs)
+							</span>
+						)}
 					</span>
 				</div>
 			),

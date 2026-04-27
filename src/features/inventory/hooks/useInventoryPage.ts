@@ -47,6 +47,7 @@ const defaultProductForm = {
 	cost_price: "",
 	description: "",
 	unit_of_measure: "",
+	pieces_per_unit: "1",
 };
 
 const parseNumericInput = (value: unknown): number => {
@@ -315,7 +316,7 @@ export function useInventoryPage() {
 						? "low"
 						: "in_stock") as "in_stock" | "low" | "out",
 				added_by: product?.added_by || "",
-				weight_kg: Number(product?.weight_kg ?? 0),
+				pieces_per_unit: Number(product?.pieces_per_unit ?? 1),
 				inventory,
 				product: product
 					? {
@@ -360,7 +361,7 @@ export function useInventoryPage() {
 						? "low"
 						: "in_stock") as "in_stock" | "low" | "out",
 				added_by: product.added_by || "",
-				weight_kg: Number(product.weight_kg ?? 0),
+				pieces_per_unit: Number(product.pieces_per_unit ?? 1),
 				inventory: inventoryRecord,
 				product: {
 					product_id: String(product.product_id),
@@ -456,6 +457,7 @@ export function useInventoryPage() {
 			cost_price: costPriceValue,
 			description: sanitizedForm.description || "",
 			unit_of_measure: sanitizedForm.unit_of_measure,
+			pieces_per_unit: parseNumericInput(sanitizedForm.pieces_per_unit) || 1,
 		};
 
 		try {
@@ -606,6 +608,7 @@ export function useInventoryPage() {
 			cost_price: String(p.cost_price || 0),
 			description: p.description || "",
 			unit_of_measure: p.unit_of_measure || "",
+			pieces_per_unit: String(p.pieces_per_unit ?? 1),
 		});
 		setIsProductModalOpen(true);
 	};

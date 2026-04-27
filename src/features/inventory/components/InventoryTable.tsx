@@ -106,6 +106,11 @@ export default function InventoryTable({
 						{row.quantity}{" "}
 						<span className="text-[10px] font-bold text-mutedForeground uppercase tracking-tighter">
 							{row.unit_of_measure || "Units"}
+							{row.pieces_per_unit && row.pieces_per_unit > 1 && (
+								<span className="ml-1 text-primary opacity-80">
+									(x{row.pieces_per_unit} pcs)
+								</span>
+							)}
 						</span>
 					</span>
 					<div className="flex items-center gap-2 mt-2">

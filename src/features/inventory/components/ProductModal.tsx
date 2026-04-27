@@ -17,7 +17,7 @@ interface ProductModalProps {
     added_by: string;
     supplier_id: string;
     unit_of_measure: string;
-    weight_kg: string;
+    pieces_per_unit: string;
   };
   suppliers: Supplier[];
   users: Staff[];
@@ -265,19 +265,18 @@ export default function ProductModal({
                   </label>
                   <label className="space-y-2">
                     <span className="text-sm font-medium text-slate-700">
-                      Weight (kg)
+                      Pieces per Unit
                     </span>
                     <input
                       type="number"
-                      step="0.01"
-                      value={productForm.weight_kg}
+                      value={productForm.pieces_per_unit}
                       onChange={(e) =>
                         onSetProductForm({
                           ...productForm,
-                          weight_kg: e.target.value,
+                          pieces_per_unit: e.target.value,
                         })
                       }
-                      placeholder="0.00"
+                      placeholder="1"
                       className="w-full rounded-lg border border-slate-200 px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-300 focus:ring-4 focus:ring-emerald-100"
                     />
                   </label>
