@@ -14,6 +14,7 @@ import DeliveryMapSelector from "./DeliveryMapSelector";
 import { useGetDeliveryFeesQuery } from "../../finance/api/financeApi";
 import * as React from "react";
 import { useEffect, useRef, useMemo, useState } from "react";
+import { formatPhoneNumber } from "../../../app/components/ui/utils";
 
 interface DeliveryFormModalProps {
 	form: {
@@ -167,6 +168,49 @@ export default function DeliveryFormModal({
 						<div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.3fr_1.7fr] lg:gap-8">
 							<div className="space-y-6">
 								<div className="space-y-5">
+									<div className="space-y-4">
+										<div className="text-xs font-black uppercase tracking-[0.2em] text-slate-400 px-1">
+											Recipient Details
+										</div>
+										<div className="space-y-3">
+											<div className="relative">
+												<FontAwesomeIcon
+													icon={faUser}
+													className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+													style={{ fontSize: "18px" }}
+												/>
+												<input
+													required
+													placeholder="Recipient Full Name"
+													value={(form as any).recipient || ""}
+													onChange={(e) =>
+														onFormChange({ ...form, recipient: e.target.value })
+													}
+													className="w-full rounded-2xl border border-slate-200 bg-slate-50/50 py-3.5 pl-11 pr-4 text-sm font-medium outline-none transition-all focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-400/5"
+												/>
+											</div>
+											<div className="relative">
+												<FontAwesomeIcon
+													icon={faPhone}
+													className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+													style={{ fontSize: "18px" }}
+												/>
+												<input
+													required
+													placeholder="09## ### ####"
+													value={(form as any).phone || ""}
+													onChange={(e) =>
+														onFormChange({
+															...form,
+															phone: formatPhoneNumber(e.target.value),
+														})
+													}
+													className="w-full rounded-2xl border border-slate-200 bg-slate-50/50 py-3.5 pl-11 pr-4 text-sm font-medium outline-none transition-all focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-400/5"
+												/>
+											</div>
+										</div>
+									</div>
+
 									<div className="space-y-4">
 										<div className="text-xs font-black uppercase tracking-[0.2em] text-slate-400 px-1">
 											Driver Assignment

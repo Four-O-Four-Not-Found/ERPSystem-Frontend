@@ -41,7 +41,6 @@ export default function POSTerminalV2() {
 	const [activeTab, setActiveTab] = useState<"catalog" | "cart">("catalog");
 	const [isMobile, setIsMobile] = useState(false);
 
-
 	const {
 		products,
 		categories,
@@ -101,6 +100,8 @@ export default function POSTerminalV2() {
 		driver_id: "",
 		delivery_fee: 0,
 		warehouse_id: selectedWarehouseId || "1",
+		recipient: "",
+		phone: "",
 	});
 
 	const [searchId, setSearchId] = useState("");

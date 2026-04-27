@@ -74,6 +74,8 @@ export default function POSTerminalV3() {
 		driver_id: "",
 		delivery_fee: 0,
 		warehouse_id: selectedWarehouseId || "1",
+		recipient: "",
+		phone: "",
 	});
 	const [receiptSearchId, setReceiptSearchId] = useState("");
 	const [receiptError, setReceiptError] = useState("");
@@ -133,8 +135,8 @@ export default function POSTerminalV3() {
 							...deliveryForm,
 							order_type: "delivery",
 							preferred_time: deliveryDateTime?.toISOString(),
-							recipient: "Delivery Service",
-							phone: "N/A",
+							recipient: deliveryForm.recipient,
+							phone: deliveryForm.phone,
 							location: deliveryForm.address,
 							driver: deliveryForm.driver_id,
 						}

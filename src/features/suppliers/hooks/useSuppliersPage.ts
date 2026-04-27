@@ -192,9 +192,9 @@ export function useSuppliersPage() {
 			return;
 		}
 
-		const phone = supplierForm.phone_number?.trim();
-		if (phone) {
-			const digits = phone.replace(/\D/g, "");
+		const rawPhone = supplierForm.phone_number?.trim();
+		if (rawPhone) {
+			const digits = rawPhone.replace(/\D/g, "");
 			// Philippine mobile: 09XXXXXXXXX (11) or 639XXXXXXXXX (12)
 			const isPHMobile =
 				(digits.length === 11 && digits.startsWith("09")) ||

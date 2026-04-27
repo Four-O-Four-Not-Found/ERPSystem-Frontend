@@ -81,7 +81,7 @@ export default function SupplierModals({
 							Comms Line (Phone)
 						</label>
 						<B.Input
-							placeholder="+63 912 345 6789"
+							placeholder="09## ### ####"
 							value={supplierForm.phone_number || ""}
 							onChange={(e: any) =>
 								setSupplierForm({

@@ -122,7 +122,7 @@ export default function UserFormModal({
 									onChange={(e) =>
 										onFieldChange("phone", formatPhoneNumber(e.target.value))
 									}
-									placeholder="+63 900 000 0000"
+									placeholder="09## ### ####"
 									className={`w-full rounded-2xl border py-4 pl-12 pr-4 text-sm font-bold outline-none transition-all focus:ring-8 focus:ring-blue-400/5 ${errors.phone ? "border-rose-200 bg-rose-50 dark:bg-rose-950/20 focus:border-rose-400" : "border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 focus:border-blue-400 dark:focus:border-blue-400 focus:bg-white dark:focus:bg-slate-800 text-slate-900 dark:text-white"}`}
 								/>
 							</div>

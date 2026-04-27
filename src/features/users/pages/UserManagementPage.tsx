@@ -565,7 +565,7 @@ export default function UserManagementPage(): React.ReactElement {
 										value={formValues.phone}
 										onChange={(e) => handleFieldChange("phone", e.target.value)}
 										className="w-full bg-background border border-border rounded-xl pl-11 pr-4 py-3 text-sm font-bold focus:border-primary outline-none transition-all"
-										placeholder="e.g. 09123456789"
+										placeholder="09## ### ####"
 									/>
 								</div>
 							</div>
