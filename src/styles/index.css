@@ -15,6 +15,22 @@ body,
 	min-height: 100%;
 }
 
+html {
+	font-size: 14px;
+}
+
+@media (min-width: 768px) {
+	html {
+		font-size: 15px;
+	}
+}
+
+@media (min-width: 1024px) {
+	html {
+		font-size: 16px;
+	}
+}
+
 body {
 	margin: 0;
 	overflow: hidden;
@@ -22,6 +38,8 @@ body {
 		radial-gradient(circle at top left, color-mix(in srgb, var(--primary) 14%, transparent), transparent 32%),
 		radial-gradient(circle at bottom right, color-mix(in srgb, var(--accent) 10%, transparent), transparent 30%),
 		var(--background);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
 }
 
 /* Global Typography & Data Table Rules */

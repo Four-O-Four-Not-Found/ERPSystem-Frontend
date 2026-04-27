@@ -189,7 +189,10 @@ const Sidebar = ({
 					{/* Mobile Actions Consolidation */}
 					{mobileOpen && (
 						<div className="mt-4 flex flex-col gap-2">
-							<S.RoleButton onClick={toggleMode} className="!justify-between !bg-primary/5 !border-primary/10">
+							<S.RoleButton
+								onClick={toggleMode}
+								className="!justify-between !bg-primary/5 !border-primary/10"
+							>
 								<div className="flex items-center gap-3">
 									<div className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary/10 text-primary">
 										<FontAwesomeIcon icon={mode === "dark" ? faSun : faMoon} />
@@ -199,9 +202,9 @@ const Sidebar = ({
 									</span>
 								</div>
 							</S.RoleButton>
-							
-							<S.RoleButton 
-								onClick={() => navigate("/loading?mode=logout")} 
+
+							<S.RoleButton
+								onClick={() => navigate("/loading?mode=logout")}
 								className="!justify-between !bg-rose-500/5 !border-rose-500/20 !text-rose-500"
 							>
 								<div className="flex items-center gap-3">
@@ -223,7 +226,6 @@ const Sidebar = ({
 							target="_blank"
 							rel="noopener noreferrer"
 						>
-							<span>Developed by</span>
 							404: Not Found
 						</S.DeveloperLink>
 					</S.SidebarFooter>

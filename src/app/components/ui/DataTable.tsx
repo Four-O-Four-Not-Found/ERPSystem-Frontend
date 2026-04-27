@@ -221,7 +221,7 @@ export function DataTable<T>({
 								<th
 									key={idx}
 									className={cn(
-										"text-left px-6 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground select-none transition-colors",
+										"text-left px-4 sm:px-6 py-5 text-[9px] sm:text-[10px] font-black uppercase tracking-[0.15em] sm:tracking-[0.2em] text-muted-foreground select-none transition-colors",
 										column.sortable !== false &&
 											"cursor-pointer hover:bg-primary/5 hover:text-primary",
 										column.responsiveHidden && "hidden lg:table-cell",
@@ -272,7 +272,7 @@ export function DataTable<T>({
 								<td colSpan={columns.length} className="px-6 py-24 text-center">
 									<div className="flex flex-col items-center gap-4">
 										<div className="h-8 w-8 border-2 border-primary/10 border-t-primary rounded-full animate-spin" />
-										<span className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground animate-pulse">
+										<span className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.2em] sm:tracking-[0.3em] text-muted-foreground animate-pulse">
 											Synchronizing_Ledger...
 										</span>
 									</div>
@@ -348,7 +348,7 @@ export function DataTable<T>({
 														key={colIdx}
 														className={cn(
 															isNumericOrId &&
-																"font-mono tabular-nums text-primary/80 font-bold",
+																"font-mono tabular-nums text-primary/80 font-bold text-[10px] sm:text-[11px] md:text-xs",
 															column.responsiveHidden && "hidden lg:table-cell",
 															column.stickyRight &&
 																"sticky right-0 z-10 bg-card",
@@ -410,7 +410,7 @@ export function DataTable<T>({
 				<S.Footer>
 					<div className="flex flex-wrap items-center gap-6">
 						<div className="flex items-center gap-3">
-							<span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+							<span className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-muted-foreground">
 								SHOW
 							</span>
 							<select
@@ -423,7 +423,7 @@ export function DataTable<T>({
 										handlePageChange(1);
 									}
 								}}
-								className="h-9 px-3 rounded-xl border border-border bg-card text-[10px] font-black text-foreground outline-none focus:border-primary/30 cursor-pointer transition-all"
+								className="h-9 px-3 rounded-xl border border-border bg-card text-[9px] sm:text-[10px] font-black text-foreground outline-none focus:border-primary/30 cursor-pointer transition-all"
 							>
 								{[10, 20, 50, 100].map((size) => (
 									<option key={size} value={size}>
@@ -432,7 +432,7 @@ export function DataTable<T>({
 								))}
 							</select>
 						</div>
-						<div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+						<div className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-muted-foreground">
 							PAGE <span className="text-primary">{activePage}</span> /{" "}
 							{totalPages || effectiveTotalPages || 1}
 						</div>

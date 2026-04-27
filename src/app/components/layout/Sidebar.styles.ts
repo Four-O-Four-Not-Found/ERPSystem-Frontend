@@ -275,8 +275,8 @@ export const SidebarFooter = styled.div<{ $collapsed?: boolean }>`
 `;
 
 export const DeveloperLink = styled.a`
-	font-size: 0.625rem;
-	font-weight: 800;
+	font-size: 0.5rem;
+	font-weight: 900;
 	text-transform: uppercase;
 	letter-spacing: 0.2em;
 	color: ${(props) => props.theme.colors.mutedForeground};
@@ -292,11 +292,5 @@ export const DeveloperLink = styled.a`
 		opacity: 1;
 		color: ${(props) => props.theme.colors.primary};
 		transform: translateY(-1px);
-	}
-
-	span {
-		font-size: 0.5rem;
-		font-weight: 600;
-		opacity: 0.8;
 	}
 `;

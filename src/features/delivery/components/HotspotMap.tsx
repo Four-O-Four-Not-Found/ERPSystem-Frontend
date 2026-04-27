@@ -98,16 +98,18 @@ export default function HotspotMap({
 			markersLayerRef.current.clearLayers();
 
 			hotspots.forEach((spot: any) => {
-				const lat = spot.lat || 10.1;
-				const lng = spot.lng || 123.6;
+				const lat = parseFloat(String(spot.lat)) || 10.1067;
+				const lng = parseFloat(String(spot.lng)) || 123.6394;
+				const radius = parseFloat(String(spot.radius_meters)) || 500;
 				const color = spot.color || "#f97316";
 
 				L.circle([lat, lng], {
 					color: color,
 					fillColor: color,
-					fillOpacity: 0.2,
-					radius: Math.min((spot.density || 1) * 400, 2000),
-					stroke: false,
+					fillOpacity: 0.15,
+					radius: radius,
+					weight: 1,
+					dashArray: "3, 3",
 				}).addTo(markersLayerRef.current!);
 
 				L.circleMarker([lat, lng], {

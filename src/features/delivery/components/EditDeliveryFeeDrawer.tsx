@@ -2,8 +2,15 @@ import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import * as B from "../../../core/styles/BaseComponents.styles";
-import { DeliveryFee, useCreateDeliveryFeeMutation, useUpdateDeliveryFeeMutation } from "../api/deliveryFeeApi";
+import {
+	DeliveryFee,
+	useCreateDeliveryFeeMutation,
+	useUpdateDeliveryFeeMutation,
+} from "../api/deliveryFeeApi";
 import { toast } from "sonner";
+import DeliveryRateMap from "./DeliveryRateMap";
+import { useThemeMode } from "../../../core/context/ThemeContext";
+import { cn } from "../../../app/components/ui/utils";
 
 interface EditDeliveryFeeDrawerProps {
 	fee: DeliveryFee | null;
@@ -11,10 +18,20 @@ interface EditDeliveryFeeDrawerProps {
 	onClose: () => void;
 }
 
-export default function EditDeliveryFeeDrawer({ fee, isOpen, onClose }: EditDeliveryFeeDrawerProps) {
-	const { register, handleSubmit, reset, setValue } = useForm<Partial<DeliveryFee>>();
+export default function EditDeliveryFeeDrawer({
+	fee,
+	isOpen,
+	onClose,
+}: EditDeliveryFeeDrawerProps) {
+	const { mode } = useThemeMode();
+	const { register, handleSubmit, reset, setValue, watch } =
+		useForm<Partial<DeliveryFee>>();
 	const [createFee, { isLoading: isCreating }] = useCreateDeliveryFeeMutation();
 	const [updateFee, { isLoading: isUpdating }] = useUpdateDeliveryFeeMutation();
+
+	const lat = watch("latitude");
+	const lng = watch("longitude");
+	const radius = watch("radius_meters");
 
 	useEffect(() => {
 		if (fee) {
@@ -24,6 +41,7 @@ export default function EditDeliveryFeeDrawer({ fee, isOpen, onClose }: EditDeli
 				fee: fee.fee,
 				latitude: fee.latitude,
 				longitude: fee.longitude,
+				radius_meters: fee.radius_meters || 500,
 			});
 		} else {
 			reset({
@@ -32,6 +50,7 @@ export default function EditDeliveryFeeDrawer({ fee, isOpen, onClose }: EditDeli
 				fee: 0,
 				latitude: 0,
 				longitude: 0,
+				radius_meters: 500,
 			});
 		}
 	}, [fee, reset]);
@@ -59,66 +78,125 @@ export default function EditDeliveryFeeDrawer({ fee, isOpen, onClose }: EditDeli
 			description="Manage Barangay-specific delivery rates and coordinates."
 		>
 			<form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-				<div className="space-y-4">
-					<div>
+				<div className="space-y-6">
+					{/* Interactive Map Selector */}
+					<div className="space-y-2">
 						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 block">
-							Barangay
+							Purok / Area Geolocation
 						</label>
-						<B.Input
-							{...register("barangay", { required: true })}
-							placeholder="e.g. Bolinawan"
-							className="w-full"
-						/>
+						<div className="relative rounded-2xl overflow-hidden border border-border shadow-sm">
+							<DeliveryRateMap
+								lat={lat || 10.1067}
+								lon={lng || 123.6394}
+								radius={radius}
+								height="200px"
+								onLocationSelect={(newLat: number, newLng: number) => {
+									setValue("latitude", Number(newLat.toFixed(6)));
+									setValue("longitude", Number(newLng.toFixed(6)));
+								}}
+							/>
+							<div className="absolute bottom-3 left-3 right-3 z-10 bg-background/80 backdrop-blur-md px-3 py-2 rounded-xl border border-border/50 text-[9px] font-bold text-muted-foreground uppercase tracking-wider flex items-center justify-between pointer-events-none">
+								<span>Click map to set center point</span>
+								<span className="text-primary font-black">
+									{lat?.toFixed(4)}, {lng?.toFixed(4)}
+								</span>
+							</div>
+						</div>
 					</div>
 
-					<div>
-						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 block">
-							Purok / Zone
-						</label>
-						<B.Input
-							{...register("purok")}
-							placeholder="e.g. Purok 1 (Optional)"
-							className="w-full"
-						/>
-					</div>
+					<div className="space-y-4 rounded-2xl bg-secondary/5 p-4 border border-border/50">
+						<div className="flex items-center justify-between mb-2">
+							<label className="text-[10px] font-black uppercase tracking-widest text-primary block">
+								Purok Details
+							</label>
+						</div>
 
-					<div>
-						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 block">
-							Fee (₱)
-						</label>
-						<B.Input
-							{...register("fee", { required: true, valueAsNumber: true })}
-							type="number"
-							step="0.01"
-							placeholder="0.00"
-							className="w-full font-mono"
-						/>
-					</div>
+						<div className="grid grid-cols-2 gap-4">
+							<div>
+								<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 block">
+									Barangay
+								</label>
+								<B.Input
+									{...register("barangay", { required: true })}
+									placeholder="e.g. Bolinawan"
+									className="w-full"
+								/>
+							</div>
+							<div>
+								<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 block">
+									Purok / Zone
+								</label>
+								<B.Input
+									{...register("purok")}
+									placeholder="e.g. Purok 1"
+									className="w-full"
+								/>
+							</div>
+						</div>
 
-					<div className="grid grid-cols-2 gap-4">
 						<div>
 							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 block">
-								Latitude
+								Delivery Fee (₱)
 							</label>
 							<B.Input
-								{...register("latitude", { required: true, valueAsNumber: true })}
+								{...register("fee", { required: true, valueAsNumber: true })}
 								type="number"
-								step="0.000001"
-								placeholder="10.000000"
-								className="w-full font-mono"
+								step="0.01"
+								placeholder="0.00"
+								className="w-full font-mono text-blue-600 font-black"
 							/>
 						</div>
+
+						<div className="grid grid-cols-2 gap-4">
+							<div>
+								<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 block">
+									Latitude
+								</label>
+								<B.Input
+									{...register("latitude", {
+										required: true,
+										valueAsNumber: true,
+									})}
+									type="number"
+									step="0.000001"
+									className="w-full font-mono text-xs"
+								/>
+							</div>
+							<div>
+								<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 block">
+									Longitude
+								</label>
+								<B.Input
+									{...register("longitude", {
+										required: true,
+										valueAsNumber: true,
+									})}
+									type="number"
+									step="0.000001"
+									className="w-full font-mono text-xs"
+								/>
+							</div>
+						</div>
+
 						<div>
 							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 block">
-								Longitude
+								Purok Scope (Radius in Meters)
 							</label>
-							<B.Input
-								{...register("longitude", { required: true, valueAsNumber: true })}
-								type="number"
-								step="0.000001"
-								placeholder="123.000000"
-								className="w-full font-mono"
-							/>
+							<div className="flex items-center gap-4">
+								<B.Input
+									{...register("radius_meters", { valueAsNumber: true })}
+									type="number"
+									placeholder="500"
+									className="flex-1 font-mono text-xs"
+								/>
+								<span className="text-[10px] font-black text-slate-400 uppercase">
+									Meters
+								</span>
+							</div>
+							<p className="mt-1.5 text-[9px] text-slate-400 font-medium italic">
+								Defines the heat-map visualization and coverage radius for this
+								area.
+							</p>
 						</div>
 					</div>
 				</div>
@@ -130,7 +208,11 @@ export default function EditDeliveryFeeDrawer({ fee, isOpen, onClose }: EditDeli
 						className="flex-1 uppercase tracking-widest font-black text-[11px]"
 						disabled={isCreating || isUpdating}
 					>
-						{isCreating || isUpdating ? "Saving..." : fee ? "Update Rate" : "Create Rate"}
+						{isCreating || isUpdating
+							? "Saving..."
+							: fee
+								? "Update Rate"
+								: "Create Rate"}
 					</B.Button>
 					<B.Button
 						type="button"

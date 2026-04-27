@@ -29,6 +29,7 @@ import { useGetStaffQuery } from "../../users/api/staffApi";
 import { useAuth } from "../../../app/auth";
 import { useExportWithSigner } from "../../../core/hooks/useExportWithSigner";
 import ExportSignerModal from "../../../core/components/ExportSignerModal";
+import { useGetDeliveryFeesQuery } from "../api/deliveryFeeApi";
 
 // Real-time Hotspot Configuration - Carcar City Focus
 const BARANGAY_HUBS: Record<
@@ -95,52 +96,46 @@ export default function AdminDeliveriesPage() {
 		});
 	}, [deliveriesRaw, myWarehouseIds]);
 
-	// Dynamic Hotspot Aggregator - Refined with Purok Granularity
-	const hotspots = useMemo(() => {
-		const brgyCounts: Record<string, number> = {};
-		const purokCounts: Record<string, number> = {};
+	// Dynamic Hotspot Aggregator - Now using Real DB Delivery Fees
+	const { data: feesData } = useGetDeliveryFeesQuery();
 
+	const hotspots = useMemo(() => {
+		const fees = feesData?.data || [];
+		if (fees.length === 0) return [];
+
+		const deliveryCounts: Record<string, number> = {};
 		activeDeliveries.forEach((d: any) => {
 			const loc = (d.location || d.address || d.barangay || "").toUpperCase();
-
-			// Detect Barangay
-			Object.keys(BARANGAY_HUBS).forEach((brgy: string) => {
-				if (loc.includes(brgy)) {
-					brgyCounts[brgy] = (brgyCounts[brgy] || 0) + 1;
-
-					// Detect Purok within that Barangay
-					const purokMatch = loc.match(/PUROK\s*(\d+|[A-Z]+)/);
-					if (purokMatch) {
-						const purokKey = `${brgy} - ${purokMatch[0]}`;
-						purokCounts[purokKey] = (purokCounts[purokKey] || 0) + 1;
-					}
+			fees.forEach((f) => {
+				const matchKey = `${f.barangay} - ${f.purok}`.toUpperCase();
+				if (
+					loc.includes(f.barangay.toUpperCase()) &&
+					(f.purok === "" || loc.includes(f.purok.toUpperCase()))
+				) {
+					deliveryCounts[matchKey] = (deliveryCounts[matchKey] || 0) + 1;
 				}
 			});
 		});
 
-		const brgyResults = Object.keys(BARANGAY_HUBS)
-			.map((brgy) => ({
-				name: brgy,
-				type: "BARANGAY",
-				...BARANGAY_HUBS[brgy],
-				density: brgyCounts[brgy] || 0,
-			}))
-			.filter((spot) => spot.density > 0);
-
-		const purokResults = Object.keys(purokCounts).map((key) => {
-			const [brgy] = key.split(" - ");
-			return {
-				name: key,
-				type: "PUROK",
-				...BARANGAY_HUBS[brgy],
-				density: purokCounts[key],
-			};
-		});
-
-		return [...brgyResults, ...purokResults].sort(
-			(a, b) => b.density - a.density,
-		);
-	}, [activeDeliveries]);
+		return fees
+			.map((f) => {
+				const key = `${f.barangay} - ${f.purok}`.toUpperCase();
+				return {
+					name: f.purok ? `${f.barangay} (${f.purok})` : f.barangay,
+					lat: f.latitude,
+					lng: f.longitude,
+					radius_meters: f.radius_meters || 500,
+					density: deliveryCounts[key] || 0,
+					color:
+						deliveryCounts[key] > 5
+							? "#ef4444"
+							: deliveryCounts[key] > 0
+								? "#f59e0b"
+								: "#94a3b8",
+				};
+			})
+			.filter((h) => h.density > 0 || h.radius_meters > 0);
+	}, [activeDeliveries, feesData]);
 
 	const drivers = useMemo(() => {
 		const unique = new Set(
@@ -182,7 +177,7 @@ export default function AdminDeliveriesPage() {
 									"Active Logistics Report",
 								);
 							}}
-							className="h-10 px-4 text-[10px] font-black uppercase tracking-widest gap-2"
+							className="h-10 px-4 text-[9px] sm:text-[10px] font-black uppercase tracking-widest gap-2"
 						>
 							<FontAwesomeIcon icon={faDownload} className="text-xs" />
 							Export Logistics PDF
@@ -195,7 +190,7 @@ export default function AdminDeliveriesPage() {
 							sortable: true,
 							responsiveHidden: true,
 							cell: ({ row }: any) => (
-								<span className="text-[10px] font-black text-mutedForeground">
+								<span className="text-[9px] sm:text-[10px] font-black text-mutedForeground">
 									#{row.delivery_info_id}
 								</span>
 							),
@@ -205,7 +200,7 @@ export default function AdminDeliveriesPage() {
 							accessorKey: "recipient",
 							sortable: true,
 							cell: ({ row }: any) => (
-								<span className="text-[11px] font-bold text-foreground">
+								<span className="text-[10px] sm:text-[11px] font-bold text-foreground">
 									{row.recipient}
 								</span>
 							),
@@ -215,7 +210,7 @@ export default function AdminDeliveriesPage() {
 							accessorKey: "location",
 							sortable: true,
 							cell: ({ row }: any) => (
-								<span className="text-[10px] font-bold uppercase text-mutedForeground">
+								<span className="text-[9px] sm:text-[10px] font-bold uppercase text-mutedForeground">
 									{row.location}
 								</span>
 							),
@@ -235,7 +230,7 @@ export default function AdminDeliveriesPage() {
 									: row.driver || "Unassigned";
 
 								return (
-									<span className="text-[10px] font-bold uppercase text-mutedForeground">
+									<span className="text-[9px] sm:text-[10px] font-bold uppercase text-mutedForeground">
 										{displayName}
 									</span>
 								);
@@ -276,10 +271,10 @@ export default function AdminDeliveriesPage() {
 				<div className="flex h-full flex-col space-y-8 bg-background/5 p-4 sm:p-8">
 					<div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
 						<div>
-							<h3 className="text-xs font-black uppercase tracking-tight text-foreground">
+							<h3 className="text-[11px] sm:text-xs font-black uppercase tracking-tight text-foreground">
 								Geo-Spatial Delivery Density
 							</h3>
-							<p className="mt-1 text-[10px] font-bold uppercase text-mutedForeground">
+							<p className="mt-1 text-[9px] sm:text-[10px] font-bold uppercase text-mutedForeground">
 								Real-time heat visualization of fulfillment concentration
 							</p>
 						</div>

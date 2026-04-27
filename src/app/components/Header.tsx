@@ -85,7 +85,7 @@ const Header = ({
 					<div className="flex-1 min-w-0 ml-2 sm:ml-4">
 						{isMobile ? (
 							<Select value={activeTab} onValueChange={setActiveTab}>
-								<SelectTrigger className="h-9 w-full max-w-[200px] bg-background/50 border-border/50 text-[10px] font-black uppercase tracking-widest">
+								<SelectTrigger className="h-9 w-full max-w-[200px] bg-background/50 border-border/50 text-[9px] sm:text-[10px] font-black uppercase tracking-widest">
 									<SelectValue placeholder="Select Tab" />
 								</SelectTrigger>
 								<SelectContent>
@@ -93,7 +93,7 @@ const Header = ({
 										<SelectItem
 											key={tab.id}
 											value={tab.id}
-											className="text-[10px] font-black uppercase tracking-widest"
+											className="text-[9px] sm:text-[10px] font-black uppercase tracking-widest"
 										>
 											<div className="flex items-center gap-2">
 												{tab.icon && (
@@ -114,7 +114,7 @@ const Header = ({
 												key={tab.id}
 												value={tab.id}
 												className={cn(
-													"px-3 sm:px-4 py-2 text-[10px] font-bold uppercase tracking-widest transition-all duration-200 border-b-2 rounded-none whitespace-nowrap",
+													"px-3 sm:px-4 py-2 text-[9px] sm:text-[10px] font-bold uppercase tracking-widest transition-all duration-200 border-b-2 rounded-none whitespace-nowrap",
 													activeTab === tab.id
 														? "border-primary text-primary bg-primary/5"
 														: "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50",
@@ -141,7 +141,7 @@ const Header = ({
 				{/* System Clock */}
 				<div className="flex items-center gap-2 px-4 py-2 bg-secondary/30 rounded-lg border border-border hidden lg:flex">
 					<FontAwesomeIcon icon={faClock} className="text-primary text-xs" />
-					<span className="text-[11px] font-semibold text-foreground tracking-widest tabular-nums">
+					<span className="text-[10px] sm:text-[11px] font-semibold text-foreground tracking-widest tabular-nums">
 						{formatTime(currentTime)}
 					</span>
 				</div>
@@ -151,7 +151,7 @@ const Header = ({
 						onClick={handleTimeOut}
 						className="flex items-center gap-2 px-3 py-1.5 bg-red-50 text-red-600 rounded-lg border border-red-100 hover:bg-red-100 transition-colors"
 					>
-						<span className="text-[10px] font-bold uppercase tracking-wider">
+						<span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider">
 							Log Time Out
 						</span>
 					</button>
