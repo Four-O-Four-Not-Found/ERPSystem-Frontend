@@ -1,7 +1,8 @@
 import { baseApi } from "../../../core/api/baseApi";
 
 export interface Notification {
-	id: string;
+	id?: string;
+	notification_id?: string;
 	target_user_id: string;
 	from_user_id?: string;
 	from_user_name?: string;

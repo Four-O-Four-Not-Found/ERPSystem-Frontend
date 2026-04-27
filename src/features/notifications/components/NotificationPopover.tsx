@@ -1,4 +1,4 @@
-import React from "react";
+import { useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { Bell, CheckCheck, Inbox, Truck, ShoppingBag, CreditCard, AlertCircle, Package } from "lucide-react";
 import {
@@ -7,106 +7,65 @@ import {
     useMarkAsReadMutation,
     useMarkAllAsReadMutation,
 } from "../api/notificationApi";
+import { useAuth } from "../../../app/auth";
+import { resolveNotificationRoute } from "../utils/notificationRoutes";
 import { useNavigate } from "react-router";
 import { formatDistanceToNow } from "date-fns";
-import * as B from "../../../core/styles/BaseComponents.styles";
+
+function getNotificationId(notification: Notification) {
+    return notification.id || notification.notification_id;
+}
+
+function formatNotificationType(type?: string) {
+    return String(type || "system_alert").replace(/_/g, " ");
+}
+
+function formatNotificationTime(value?: string) {
+    const date = value ? new Date(value) : null;
+
+    if (!date || Number.isNaN(date.getTime())) {
+        return "";
+    }
+
+    return formatDistanceToNow(date, { addSuffix: true });
+}
 
 const NotificationPopover = () => {
+    const [open, setOpen] = useState(false);
     const { data: notifications = [], isLoading } = useGetNotificationsQuery();
     const [markAsRead] = useMarkAsReadMutation();
     const [markAllAsRead] = useMarkAllAsReadMutation();
     const navigate = useNavigate();
+    const { user } = useAuth();
 
     const unreadCount = notifications.filter(n => !n.is_read).length;
 
-    const resolveNotificationRoute = (notification: Notification) => {
-        const directLink = notification.link_to?.trim();
+    const handleNotificationClick = (n: Notification) => {
+        const route = resolveNotificationRoute(n, user?.staff_type);
+        const notificationId = getNotificationId(n);
 
-        if (directLink) {
-            if (directLink.startsWith("/")) {
-                return directLink;
-            }
+        setOpen(false);
+        navigate(route);
 
-            return directLink.startsWith("admin") ? `/${directLink}` : `/admin/${directLink}`;
+        if (!n.is_read && notificationId) {
+            markAsRead(notificationId).unwrap().catch((error) => {
+                console.warn("Failed to mark notification as read:", error);
+            });
         }
-
-        const normalizedType = notification.type.toLowerCase();
-        const normalizedMessage = notification.message.toLowerCase();
-
-        if (normalizedType.startsWith("restockrequest_") || normalizedMessage.includes("restock")) {
-            return "/admin/inventory?tab=warehouses&subtab=request_orders";
-        }
-
-        if (
-            normalizedType.startsWith("purchaseorder_") ||
-            normalizedMessage.includes("purchase order") ||
-            normalizedMessage.includes("supplier")
-        ) {
-            return "/admin/suppliers?tab=kanban";
-        }
-
-        if (
-            normalizedType.startsWith("delivery_") ||
-            normalizedMessage.includes("delivery") ||
-            normalizedMessage.includes("dispatch")
-        ) {
-            return "/pending-deliveries";
-        }
-
-        if (
-            normalizedType.includes("expenserequest") ||
-            normalizedType.includes("expense_request") ||
-            (normalizedMessage.includes("expense") && normalizedMessage.includes("request")) ||
-            normalizedMessage.includes("funding request")
-        ) {
-            return "/admin/finance?tab=requests";
-        }
-
-        if (
-            normalizedType.startsWith("transaction_") ||
-            normalizedType.includes("expense") ||
-            normalizedType.includes("ledger") ||
-            normalizedMessage.includes("transaction") ||
-            normalizedMessage.includes("expense") ||
-            normalizedMessage.includes("ledger") ||
-            normalizedMessage.includes("payment")
-        ) {
-            return "/admin/finance?tab=sales";
-        }
-
-        if (
-            normalizedType.includes("user") ||
-            normalizedMessage.includes("user") ||
-            normalizedMessage.includes("staff")
-        ) {
-            return "/admin/users";
-        }
-
-        if (normalizedType.includes("setting") || normalizedMessage.includes("setting")) {
-            return "/admin/settings";
-        }
-
-        return "/admin";
-    };
-
-    const handleNotificationClick = async (n: Notification) => {
-        if (!n.is_read) {
-            await markAsRead(n.id);
-        }
-
-        navigate(resolveNotificationRoute(n));
     };
 
     const getIcon = (type: string) => {
-        if (type.startsWith("RestockRequest_")) return <ShoppingBag className="w-4 h-4 text-orange-500" />;
-        if (type.startsWith("PurchaseOrder_")) return <Package className="w-4 h-4 text-blue-500" />;
-        if (type.startsWith("Delivery_")) return <Truck className="w-4 h-4 text-green-500" />;
-        if (type.startsWith("Transaction_")) return <CreditCard className="w-4 h-4 text-purple-500" />;
+        const normalizedType = String(type || "").toLowerCase();
+
+        if (normalizedType.startsWith("restockrequest_") || normalizedType.startsWith("restock_request_")) return <ShoppingBag className="w-4 h-4 text-orange-500" />;
+        if (normalizedType.startsWith("purchaseorder_") || normalizedType.startsWith("purchase_order_")) return <Package className="w-4 h-4 text-blue-500" />;
+        if (normalizedType.startsWith("delivery_")) return <Truck className="w-4 h-4 text-green-500" />;
+        if (normalizedType.startsWith("transaction_")) return <CreditCard className="w-4 h-4 text-purple-500" />;
         return <AlertCircle className="w-4 h-4 text-slate-500" />;
     };
 
     return (
-        <Popover.Root>
+        <Popover.Root open={open} onOpenChange={setOpen}>
             <Popover.Trigger asChild>
                 <button className="relative rounded-xl p-2 transition-all duration-200 group hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primary/20 dark:hover:bg-[rgba(120,167,255,0.12)]">
                     <Bell className={`w-5 h-5 text-slate-600 group-hover:text-primary transition-colors dark:text-[#a6b4c8] dark:group-hover:text-[#d5e4ff] ${unreadCount > 0 ? 'animate-wiggle' : ''}`} />
@@ -159,9 +118,9 @@ const NotificationPopover = () => {
                                     <p className="text-xs font-bold text-slate-400 dark:text-[#a6b4c8]">All systems clear</p>
                                 </div>
                             ) : (
-                                notifications.map((n) => (
+                                notifications.map((n, index) => (
                                     <button
-                                        key={n.id}
+                                        key={getNotificationId(n) || `${n.type}-${n.created_at}-${index}`}
                                         onClick={() => handleNotificationClick(n)}
                                         className={`w-full text-left p-4 rounded-2xl transition-all duration-200 group flex gap-4 ${
                                             n.is_read 
@@ -175,10 +134,10 @@ const NotificationPopover = () => {
                                         <div className="flex-1 min-w-0">
                                             <div className="flex justify-between items-start mb-1">
                                                 <span className="text-[9px] font-black uppercase tracking-widest text-primary dark:text-[#9cc0ff]">
-                                                    {n.type.replace(/_/g, ' ')}
+                                                    {formatNotificationType(n.type)}
                                                 </span>
                                                 <span className="ml-2 whitespace-nowrap text-[9px] font-bold text-slate-400 dark:text-[#8ea2bf]">
-                                                    {formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}
+                                                    {formatNotificationTime(n.created_at)}
                                                 </span>
                                             </div>
                                             <p className={`text-[13px] leading-relaxed break-words line-clamp-2 ${n.is_read ? 'text-slate-600 dark:text-[#b5c2d4]' : 'font-bold text-slate-900 dark:text-[#e8eef8]'}`}>
