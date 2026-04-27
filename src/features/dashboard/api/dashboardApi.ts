@@ -4,6 +4,7 @@ export interface DashboardStats {
 	revenue_today: number;
 	orders_today: number;
 	low_stock_items: number;
+	out_of_stock_items: number;
 	net_profit_today: number;
 	total_revenue: number;
 	total_expenses: number;
@@ -63,6 +64,7 @@ export const dashboardApi = baseApi.injectEndpoints({
 					(response.delivery_revenue_today || 0),
 				orders_today: response.total_sales || 0,
 				low_stock_items: response.low_stock_inventory_count || 0,
+				out_of_stock_items: response.out_of_stock_inventory_count || 0,
 				net_profit_today: response.net_profit || 0,
 				total_revenue: response.total_revenue || 0,
 				total_expenses: response.total_expenses || 0,

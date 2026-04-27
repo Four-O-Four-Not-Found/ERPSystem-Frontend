@@ -38,17 +38,17 @@ export default function HotspotMap({
 
 		// Initialize Map
 		const map = L.map(mapContainerRef.current, {
-			center: [10.1, 123.6],
-			zoom: 12,
+			center: [10.1151, 123.6399],
+			zoom: 14,
 			zoomControl: false,
 		});
 
 		const tileLayer = L.tileLayer(
 			mode === "dark"
 				? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-				: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+				: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
 			{
-				attribution: "© CARTO",
+				attribution: "© OpenStreetMap contributors © CARTO",
 			},
 		);
 
@@ -67,15 +67,20 @@ export default function HotspotMap({
 		setIsReady(true);
 
 		// Force invalidation
-		[100, 500, 1000].forEach((d) => {
-			setTimeout(() => {
-				map.invalidateSize();
+		const timers = [100, 500, 1000].map((d) => {
+			return setTimeout(() => {
+				if (mapRef.current) {
+					mapRef.current.invalidateSize();
+				}
 			}, d);
 		});
 
 		return () => {
-			map.remove();
-			mapRef.current = null;
+			timers.forEach((t) => clearTimeout(t));
+			if (mapRef.current) {
+				mapRef.current.remove();
+				mapRef.current = null;
+			}
 			markersLayerRef.current = null;
 			setIsReady(false);
 		};
@@ -87,7 +92,7 @@ export default function HotspotMap({
 			const newUrl =
 				mode === "dark"
 					? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-					: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
+					: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
 			tileLayerRef.current.setUrl(newUrl);
 		}
 	}, [mode]);
@@ -96,36 +101,57 @@ export default function HotspotMap({
 	useEffect(() => {
 		if (isReady && mapRef.current && markersLayerRef.current) {
 			markersLayerRef.current.clearLayers();
+			const bounds: L.LatLngExpression[] = [];
 
 			hotspots.forEach((spot: any) => {
-				const lat = parseFloat(String(spot.lat)) || 10.1067;
-				const lng = parseFloat(String(spot.lng)) || 123.6394;
-				const radius = parseFloat(String(spot.radius_meters)) || 500;
-				const color = spot.color || "#f97316";
+				const lat = parseFloat(String(spot.lat || spot.latitude));
+				const lng = parseFloat(String(spot.lng || spot.longitude));
 
+				if (isNaN(lat) || isNaN(lng)) return;
+				bounds.push([lat, lng]);
+
+				const radius = parseFloat(String(spot.radius_meters)) || 500;
+				const color = spot.color || "#2563eb";
+				const name = spot.name || spot.warehouse_name || "Hub";
+
+				// Outer ripple
 				L.circle([lat, lng], {
 					color: color,
 					fillColor: color,
-					fillOpacity: 0.15,
-					radius: radius,
+					fillOpacity: 0.1,
+					radius: radius * 1.5,
 					weight: 1,
-					dashArray: "3, 3",
+					dashArray: "5, 10",
 				}).addTo(markersLayerRef.current!);
 
+				// Inner solid point
 				L.circleMarker([lat, lng], {
-					radius: Math.min((spot.density || 1) * 5 + 5, 20),
+					radius: 8,
 					fillColor: color,
-					color: "#fff",
+					color: mode === "dark" ? "#1e293b" : "#fff",
 					weight: 2,
 					fillOpacity: 1,
 				})
 					.bindTooltip(
-						`<div class="p-1 font-black text-[10px] uppercase">${spot.name || "Hub"}: ${spot.density || 0} Orders</div>`,
+						`<div class="p-2 min-w-[120px]">
+							<div class="font-black text-[10px] uppercase text-primary border-b border-border pb-1 mb-1">${name}</div>
+							<div class="text-[9px] font-bold text-mutedForeground uppercase tracking-wider">
+								Coordinates: ${lat.toFixed(4)}, ${lng.toFixed(4)}
+							</div>
+						</div>`,
+						{ permanent: false, direction: "top", opacity: 0.9 },
 					)
 					.addTo(markersLayerRef.current!);
 			});
+
+			if (bounds.length > 0 && mapRef.current) {
+				mapRef.current.fitBounds(L.latLngBounds(bounds), {
+					padding: [50, 50],
+					maxZoom: 15,
+				});
+			}
 		}
-	}, [hotspots, isReady]);
+	}, [hotspots, isReady, mode]);
 
 	return (
 		<div

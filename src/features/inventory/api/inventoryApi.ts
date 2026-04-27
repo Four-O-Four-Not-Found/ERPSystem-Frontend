@@ -264,7 +264,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 						(request: any) => ({
 							request_id: String(request.request_id || request.id),
 							inventory_id: request.inventory_id || request.inventoryId,
-							product_id: request.product_id || request.productId,
+							product_id: request.product_id || request.product_id,
 							warehouse_id: request.warehouse_id || request.warehouseId,
 							supplier_id: request.supplier_id || request.supplierId,
 							supplier_name: request.supplier_name || "Unknown Supplier",
@@ -537,6 +537,8 @@ export const inventoryApi = baseApi.injectEndpoints({
 						warehouse.is_archived ||
 						warehouse.IsArchived
 					),
+					latitude: warehouse.latitude || warehouse.Latitude || undefined,
+					longitude: warehouse.longitude || warehouse.Longitude || undefined,
 				}));
 			},
 			providesTags: ["Inventory"],
@@ -549,6 +551,8 @@ export const inventoryApi = baseApi.injectEndpoints({
 					name: warehouse.warehouse_name,
 					location: warehouse.location_address,
 					manager_id: warehouse.manager_id || null,
+					latitude: warehouse.latitude ? Number(warehouse.latitude) : null,
+					longitude: warehouse.longitude ? Number(warehouse.longitude) : null,
 				},
 			}),
 			invalidatesTags: ["Inventory"],
@@ -570,6 +574,8 @@ export const inventoryApi = baseApi.injectEndpoints({
 					name: warehouse.warehouse_name,
 					location: warehouse.location_address,
 					manager_id: warehouse.manager_id || null,
+					latitude: warehouse.latitude ? Number(warehouse.latitude) : null,
+					longitude: warehouse.longitude ? Number(warehouse.longitude) : null,
 				},
 			}),
 			invalidatesTags: ["Inventory"],
@@ -669,12 +675,18 @@ export const inventoryApi = baseApi.injectEndpoints({
 								new Date().toISOString(),
 							created_at: item.createdAt ?? item.created_at,
 							is_deleted: !!item.isArchived,
-							health_status:
-								Number(item.quantity ?? 0) <= 0
-									? "out_of_stock"
-									: Number(item.quantity ?? 0) <= 5
-										? "low_stock"
-										: "in_stock",
+							health_status: (() => {
+								const qty = Number(item.quantity ?? 0);
+								const min = Number(
+									item.stockMinimum ??
+										item.stock_minimum ??
+										item.StockMinimum ??
+										5,
+								);
+								if (qty <= 0) return "out_of_stock";
+								if (qty <= min) return "low_stock";
+								return "in_stock";
+							})(),
 						};
 					});
 				return normalizePaginatedResponse({

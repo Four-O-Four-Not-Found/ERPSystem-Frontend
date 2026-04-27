@@ -139,6 +139,7 @@ interface StatCardProps {
 	elevated?: boolean;
 	padding?: string;
 	children?: React.ReactNode;
+	onClick?: () => void;
 }
 
 export const StatCard = ({

@@ -18,7 +18,6 @@ import {
 import { Skeleton } from "../../../app/components/ui/skeleton";
 import ResponsiveHeader from "../../../app/components/ui/ResponsiveHeader";
 import { cn } from "../../../app/components/ui/utils";
-import HotspotMap from "../../delivery/components/HotspotMap";
 
 interface InventoryOverviewProps {
 	inventoryHealth: any[];
@@ -29,6 +28,8 @@ interface InventoryOverviewProps {
 	onOpenAddWarehouse: () => void;
 	isAdmin: boolean;
 	loading: boolean;
+	onFilterChange: (status: string) => void;
+	dashboardStats?: any;
 }
 
 const containerVariants = {
@@ -63,45 +64,61 @@ export default function InventoryOverview({
 	onOpenAddWarehouse,
 	isAdmin,
 	loading,
+	onFilterChange,
+	dashboardStats,
 }: InventoryOverviewProps) {
-	const stockSummaryData = useMemo(
-		() => [
+	const stockSummaryData = useMemo(() => {
+		const healthyCount =
+			dashboardStats?.products_count -
+				(dashboardStats?.low_stock_items || 0) -
+				(dashboardStats?.out_of_stock_items || 0) ||
+			inventoryHealth.filter((p: any) => p.health_status === "in_stock").length;
+
+		const lowStockCount =
+			dashboardStats?.low_stock_items ??
+			inventoryHealth.filter((p: any) => p.health_status === "low_stock")
+				.length;
+
+		const outOfStockCount =
+			dashboardStats?.out_of_stock_items ??
+			inventoryHealth.filter((p: any) => p.health_status === "out_of_stock")
+				.length;
+
+		return [
 			{
 				category: "Products In Stock",
-				count: inventoryHealth.filter((p: any) => p.health_status === "in_stock")
-					.length,
+				count: healthyCount,
 				status: "Healthy",
 				icon: faCheckCircle,
 				color: "emerald",
+				filterKey: "in_stock",
 			},
 			{
 				category: "Low Stock Products",
-				count: inventoryHealth.filter(
-					(p: any) => p.health_status === "low_stock",
-				).length,
+				count: lowStockCount,
 				status: "Needs Restock",
 				icon: faTriangleExclamation,
 				color: "amber",
+				filterKey: "low",
 			},
 			{
 				category: "Out of Stock Products",
-				count: inventoryHealth.filter(
-					(p: any) => p.health_status === "out_of_stock",
-				).length,
+				count: outOfStockCount,
 				status: "Critical",
 				icon: faTriangleExclamation,
 				color: "rose",
+				filterKey: "out",
 			},
 			{
 				category: "Active Warehouses",
-				count: warehouses.filter((warehouse: any) => warehouse.is_active).length,
+				count: warehouses.filter((warehouse: any) => warehouse.is_active)
+					.length,
 				status: "Network",
 				icon: faWarehouse,
 				color: "primary",
 			},
-		],
-		[inventoryHealth, warehouses],
-	);
+		];
+	}, [inventoryHealth, warehouses, dashboardStats]);
 
 	return (
 		<motion.div
@@ -117,8 +134,13 @@ export default function InventoryOverview({
 							title={stat.category}
 							value={stat.count?.toLocaleString() ?? "0"}
 							icon={stat.icon}
+							onClick={() => {
+								if ((stat as any).filterKey) {
+									onFilterChange((stat as any).filterKey);
+								}
+							}}
 							className={cn(
-								"relative overflow-hidden transition-all duration-500",
+								"relative overflow-hidden transition-all duration-500 cursor-pointer",
 								(stat.color === "rose" || stat.color === "amber") &&
 									stat.count > 0 &&
 									"ring-1 ring-offset-2 animate-pulse",
@@ -230,19 +252,6 @@ export default function InventoryOverview({
 							);
 						})}
 			</div>
-			<motion.div variants={itemVariants} className="mt-8">
-				<ResponsiveHeader
-					title="Logistics Hotspots"
-					subtitle="High-density delivery zones and geo-spatial intelligence"
-				/>
-				<div className="mt-4">
-					<HotspotMap 
-						hotspots={[]} // In a real app, pass aggregated hotspot data here
-						height="400px"
-						className="rounded-[2rem] border-none shadow-[0_24px_60px_rgba(15,23,42,0.12)]"
-					/>
-				</div>
-			</motion.div>
 		</motion.div>
 	);
 }

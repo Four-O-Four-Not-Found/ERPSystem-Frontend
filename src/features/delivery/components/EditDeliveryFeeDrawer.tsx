@@ -10,6 +10,7 @@ import {
 } from "../api/deliveryFeeApi";
 import { toast } from "sonner";
 import DeliveryRateMap from "./DeliveryRateMap";
+import WarehouseLocationSearch from "../../inventory/components/WarehouseLocationSearch";
 import { useThemeMode } from "../../../core/context/ThemeContext";
 import { cn } from "../../../app/components/ui/utils";
 
@@ -103,6 +104,21 @@ export default function EditDeliveryFeeDrawer({
 				<div className="space-y-6">
 					{/* Interactive Map Selector */}
 					<div className="space-y-2">
+						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 block">
+							Search Establishment or Area
+						</label>
+						<div className="mb-4">
+							<WarehouseLocationSearch
+								value={watch("barangay") || ""}
+								placeholder="e.g. Jollibee Moalboal..."
+								onSelect={(address, lat, lon) => {
+									setValue("barangay", address);
+									setValue("latitude", parseFloat(lat));
+									setValue("longitude", parseFloat(lon));
+								}}
+							/>
+						</div>
+
 						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 block">
 							Purok / Area Geolocation
 						</label>

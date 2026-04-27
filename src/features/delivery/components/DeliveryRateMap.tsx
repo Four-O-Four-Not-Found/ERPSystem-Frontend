@@ -43,9 +43,9 @@ export default function DeliveryRateMap({
 		const tileLayer = L.tileLayer(
 			mode === "dark"
 				? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-				: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+				: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
 			{
-				attribution: "© CARTO",
+				attribution: "© OpenStreetMap contributors © CARTO",
 			},
 		).addTo(map);
 
@@ -64,6 +64,9 @@ export default function DeliveryRateMap({
 		return () => {
 			map.remove();
 			mapRef.current = null;
+			tileLayerRef.current = null;
+			markerRef.current = null;
+			circleRef.current = null;
 		};
 	}, []); // Only run on mount
 
@@ -79,22 +82,20 @@ export default function DeliveryRateMap({
 
 		// Update Marker
 		if (markerRef.current) {
-			markerRef.current.setLatLng(center);
-		} else {
-			const icon = L.icon({
-				iconUrl:
-					"https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png",
-				iconRetinaUrl:
-					"https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png",
-				shadowUrl:
-					"https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png",
-				iconSize: [25, 41],
-				iconAnchor: [12, 41],
-			});
-			markerRef.current = L.marker(center, { icon, zIndexOffset: 1000 }).addTo(
-				map,
-			);
+			map.removeLayer(markerRef.current);
 		}
+
+		markerRef.current = (L as any)
+			.circleMarker(center, {
+				radius: 12,
+				fillColor: mode === "dark" ? "#60a5fa" : "#2563eb",
+				color: "#fff",
+				weight: 4,
+				opacity: 1,
+				fillOpacity: 1,
+				zIndexOffset: 1000,
+			})
+			.addTo(map);
 
 		// Update Circle
 		if (parsedRadius > 0) {
@@ -164,7 +165,7 @@ export default function DeliveryRateMap({
 			const newUrl =
 				mode === "dark"
 					? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-					: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
+					: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
 			tileLayerRef.current.setUrl(newUrl);
 		}
 	}, [mode]);

@@ -11,6 +11,10 @@ interface LocationResult {
 	class?: string;
 	type?: string;
 	name?: string;
+	namedetails?: {
+		name?: string;
+		[key: string]: any;
+	};
 }
 
 interface WarehouseLocationSearchProps {
@@ -37,7 +41,10 @@ export default function WarehouseLocationSearch({
 
 	useEffect(() => {
 		const handleClickOutside = (event: MouseEvent) => {
-			if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+			if (
+				dropdownRef.current &&
+				!dropdownRef.current.contains(event.target as Node)
+			) {
 				setIsOpen(false);
 			}
 		};
@@ -53,9 +60,9 @@ export default function WarehouseLocationSearch({
 
 		setIsLoading(true);
 		try {
-			// Added namedetails=1 to get specific landmark names if available
+			// Expanded viewbox bias for Southern/Central Cebu (123.2, 10.5, 124.1, 9.4) to include Moalboal
 			const response = await fetch(
-				`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(text)}&addressdetails=1&namedetails=1&limit=10`,
+				`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(text)}&addressdetails=1&namedetails=1&limit=25&countrycodes=ph&viewbox=123.2,10.5,124.1,9.4`,
 			);
 			const data = await response.json();
 			setResults(data);
@@ -85,14 +92,18 @@ export default function WarehouseLocationSearch({
 
 	const formatLandmarkType = (type?: string) => {
 		if (!type) return "";
-		return type.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase());
+		return type.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
 	};
 
 	return (
 		<div className="relative w-full" ref={dropdownRef}>
 			<div className="relative">
 				<div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
-					{isLoading ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
+					{isLoading ? (
+						<Loader2 size={16} className="animate-spin" />
+					) : (
+						<Search size={16} />
+					)}
 				</div>
 				<B.Input
 					placeholder={placeholder}
@@ -107,33 +118,48 @@ export default function WarehouseLocationSearch({
 				<div className="absolute z-[60] mt-2 w-full overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-xl shadow-slate-200/50">
 					<div className="max-h-80 overflow-y-auto custom-scrollbar">
 						{results.map((result) => {
-							const isLandmark = result.class && !["place", "boundary", "highway"].includes(result.class);
+							const isLandmark =
+								result.class &&
+								!["place", "boundary", "highway", "boundary"].includes(
+									result.class,
+								);
+							const mainTitle =
+								result.namedetails?.name || result.display_name.split(",")[0];
+							const secondaryTitle = result.display_name
+								.split(",")
+								.slice(1)
+								.join(",")
+								.trim();
+
 							return (
 								<button
 									key={result.place_id}
 									onClick={() => handleSelect(result)}
-									className="flex w-full items-start gap-3 p-4 text-left transition-colors hover:bg-slate-50 border-b border-slate-50 last:border-0"
+									className="flex w-full items-start gap-3 p-4 text-left transition-colors hover:bg-slate-50 border-b border-slate-50 last:border-0 group"
 								>
-									<MapPin 
-										size={16} 
+									<div
 										className={cn(
-											"mt-0.5 shrink-0 transition-colors",
-											isLandmark ? "text-amber-500" : "text-blue-500"
-										)} 
-									/>
-									<div className="flex flex-col gap-0.5">
-										<div className="flex items-center gap-2">
-											<span className="text-[11px] font-black leading-relaxed text-slate-700">
-												{result.display_name.split(',')[0]}
+											"mt-0.5 h-8 w-8 rounded-full flex items-center justify-center shrink-0 transition-colors",
+											isLandmark
+												? "bg-amber-50 text-amber-500 group-hover:bg-amber-100"
+												: "bg-blue-50 text-blue-500 group-hover:bg-blue-100",
+										)}
+									>
+										<MapPin size={14} />
+									</div>
+									<div className="flex flex-col gap-0.5 min-w-0">
+										<div className="flex items-center gap-2 flex-wrap">
+											<span className="text-[11px] font-black leading-relaxed text-slate-700 truncate">
+												{mainTitle}
 											</span>
-											{isLandmark && (
-												<span className="px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-600 text-[8px] font-black uppercase tracking-tighter">
-													{formatLandmarkType(result.type)}
+											{(isLandmark || result.type) && (
+												<span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[8px] font-black uppercase tracking-tighter">
+													{formatLandmarkType(result.type || result.class)}
 												</span>
 											)}
 										</div>
-										<span className="text-[9px] font-bold text-slate-400 line-clamp-1">
-											{result.display_name.split(',').slice(1).join(',').trim()}
+										<span className="text-[9px] font-bold text-slate-400 truncate">
+											{secondaryTitle}
 										</span>
 									</div>
 								</button>

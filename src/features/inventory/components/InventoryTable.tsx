@@ -148,7 +148,9 @@ export default function InventoryTable({
 						{row.category || "Uncategorized"}
 					</span>
 					<span className="text-xs font-black text-foreground">
-						{row.price ? `₱ ${row.price.toLocaleString()}` : "No price linked"}
+						{row.price !== undefined && row.price !== null
+							? `₱ ${row.price.toLocaleString()}`
+							: "No price linked"}
 					</span>
 				</div>
 			),
@@ -178,12 +180,14 @@ export default function InventoryTable({
 			responsiveHidden: true,
 			cell: ({ row }) => (
 				<div className="flex items-center gap-2">
-					{(isAdmin || isInventoryManager) && !row.is_deleted && (
+					{isInventoryManager && !row.is_deleted && (
 						<>
 							<B.Button
 								variant="secondary"
 								className="h-9 px-3 text-[10px] font-black uppercase tracking-widest disabled:opacity-40 disabled:cursor-not-allowed border-none bg-muted/40 hover:bg-primary/10 hover:text-primary transition-all"
-								disabled={row.quantity >= (row.capacity || 100)}
+								disabled={
+									row.quantity >= (row.capacity || 100) || !isInventoryManager
+								}
 								onClick={(e: any) => {
 									e.stopPropagation();
 									onOpenRestockModal(row);
@@ -201,27 +205,29 @@ export default function InventoryTable({
 								/>
 								Restock
 							</B.Button>
-							{isAdmin && getStatusLabel(row.quantity, row.capacity) !== "In Stock" && (
-								<B.Button
-									variant="secondary"
-									className="h-9 px-3 text-[10px] font-black uppercase tracking-widest bg-amber-500/10 text-amber-600 border border-amber-500/20 hover:bg-amber-500/20 transition-all"
-									onClick={(e: any) => {
-										e.stopPropagation();
-										onVerifyStock?.(row.inventory_id);
-									}}
-									title="Request manager to verify stock accuracy"
-								>
-									<FontAwesomeIcon
-										icon={faBell}
-										className="mr-2"
-										style={{ fontSize: "14px" }}
-									/>
-									Notify
-								</B.Button>
-							)}
+							{isAdmin &&
+								getStatusLabel(row.quantity, row.capacity) !== "In Stock" && (
+									<B.Button
+										variant="secondary"
+										className="h-9 px-3 text-[10px] font-black uppercase tracking-widest bg-amber-500/10 text-amber-600 border border-amber-500/20 hover:bg-amber-500/20 transition-all"
+										onClick={(e: any) => {
+											e.stopPropagation();
+											onVerifyStock?.(row.inventory_id);
+										}}
+										title="Request manager to verify stock accuracy"
+									>
+										<FontAwesomeIcon
+											icon={faBell}
+											className="mr-2"
+											style={{ fontSize: "14px" }}
+										/>
+										Notify
+									</B.Button>
+								)}
 							<B.Button
 								variant="secondary"
 								className="h-9 px-3 text-[10px] font-black uppercase tracking-widest border-none bg-muted/40 hover:bg-foreground hover:text-background transition-all"
+								disabled={!isInventoryManager}
 								onClick={(e: any) => {
 									e.stopPropagation();
 									onOpenEditModal(row);

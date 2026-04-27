@@ -56,6 +56,7 @@ interface InventoryModalsProps {
 	setInventoryForm: (f: any) => void;
 	handleSaveInventory: () => void;
 	isAdmin: boolean;
+	isInventoryManager: boolean;
 	existingCategories: string[];
 }
 
@@ -89,6 +90,7 @@ export default function InventoryModals({
 	setInventoryForm,
 	handleSaveInventory,
 	isAdmin,
+	isInventoryManager,
 	existingCategories,
 }: InventoryModalsProps) {
 	return (
@@ -422,7 +424,7 @@ export default function InventoryModals({
 								type="number"
 								placeholder="0"
 								value={inventoryForm.quantity}
-								disabled={isAdmin}
+								disabled={!isInventoryManager}
 								onChange={(e: any) =>
 									setInventoryForm({
 										...inventoryForm,

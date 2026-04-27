@@ -132,6 +132,7 @@ export default function AdminDeliveriesPage() {
 							: deliveryCounts[key] > 0
 								? "#f59e0b"
 								: "#94a3b8",
+					type: f.purok ? "PUROK" : "BARANGAY",
 				};
 			})
 			.filter((h) => h.density > 0 || h.radius_meters > 0);

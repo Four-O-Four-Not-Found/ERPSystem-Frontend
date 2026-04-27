@@ -120,6 +120,7 @@ export default function GlobalInventoryHub() {
 		updateWarehouse,
 		createWarehouse,
 		updateRestockStatus,
+		dashboardStats,
 	} = useInventoryPage();
 
 	// Local UI State
@@ -371,6 +372,11 @@ export default function GlobalInventoryHub() {
 						}}
 						isAdmin={isAdmin}
 						loading={loading}
+						onFilterChange={(status) => {
+							setStatusFilter(status);
+							setActiveTab("warehouses");
+						}}
+						dashboardStats={dashboardStats}
 					/>
 				),
 			},
@@ -703,6 +709,7 @@ export default function GlobalInventoryHub() {
 				setInventoryForm={setInventoryForm}
 				handleSaveInventory={handleSaveInventory}
 				isAdmin={isAdmin}
+				isInventoryManager={isInventoryManager}
 				existingCategories={existingCategories}
 			/>
 

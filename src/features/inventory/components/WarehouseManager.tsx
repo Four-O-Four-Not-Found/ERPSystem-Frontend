@@ -682,15 +682,39 @@ export default function WarehouseManager({
 													header: "Scheduled Date",
 													accessorKey: "scheduled_date",
 													sortable: true,
-													cell: ({ row }: any) => (
-														<span className="text-[10px] font-black text-blue-600 uppercase">
-															{row.scheduled_date
-																? new Date(
-																		row.scheduled_date,
-																	).toLocaleDateString()
-																: "TBD"}
-														</span>
-													),
+													cell: ({ row }: any) => {
+														const scheduledDate =
+															row.scheduled_date || row.target_date;
+														const isDelayed =
+															scheduledDate &&
+															new Date(scheduledDate) < new Date() &&
+															row.status !== "received" &&
+															row.status !== "rejected";
+
+														return (
+															<div className="flex flex-col gap-1">
+																<span
+																	className={cn(
+																		"text-[10px] font-black uppercase",
+																		isDelayed
+																			? "text-rose-600"
+																			: "text-blue-600",
+																	)}
+																>
+																	{scheduledDate
+																		? new Date(
+																				scheduledDate,
+																			).toLocaleDateString()
+																		: "TBD"}
+																</span>
+																{isDelayed && (
+																	<span className="text-[8px] font-black text-rose-500 uppercase tracking-tighter animate-pulse">
+																		Delayed / Late
+																	</span>
+																)}
+															</div>
+														);
+													},
 												},
 												{
 													header: "Sync Timestamp",

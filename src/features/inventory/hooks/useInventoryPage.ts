@@ -18,6 +18,7 @@ import {
 	useUpdateWarehouseMutation,
 	useCreateWarehouseMutation,
 } from "../api/inventoryApi";
+import { useGetDashboardStatsQuery } from "../../dashboard/api/dashboardApi";
 import {
 	useGetSuppliersQuery,
 	useRestockMutation,
@@ -174,6 +175,9 @@ export function useInventoryPage() {
 		pageSize: healthPageSize,
 		searchTerm: inventorySearchQuery,
 	});
+	const { data: globalHealthData } = useGetInventoryHealthQuery({
+		pageSize: 1000,
+	});
 	const { data: valuationsData } = useGetWarehouseValuationsQuery(
 		warehouseQueryId || undefined,
 	);
@@ -182,6 +186,7 @@ export function useInventoryPage() {
 			pageNumber: 1,
 			pageSize: 100,
 		});
+	const { data: dashboardStats } = useGetDashboardStatsQuery();
 	const isAdmin = user?.staff_type === "admin";
 	const isInventoryManager = user?.staff_type === "inventory_manager";
 	const providesManagement = isAdmin || isInventoryManager;
@@ -253,7 +258,8 @@ export function useInventoryPage() {
 
 	const inventoryRows = useMemo(() => {
 		const productsById = new Map<string, Product>();
-		for (const product of products) {
+		const catalogProducts = catalogData?.data || [];
+		for (const product of catalogProducts) {
 			productsById.set(String(product.product_id), product);
 		}
 
@@ -389,6 +395,7 @@ export function useInventoryPage() {
 	}, [
 		healthData,
 		products,
+		catalogData,
 		selectedWarehouseId,
 		isInventoryManager,
 		managedWarehouseIds,
@@ -643,14 +650,15 @@ export function useInventoryPage() {
 	]);
 
 	const managedHealth = useMemo(() => {
+		const rawHealth = globalHealthData?.data || [];
 		if (!rawHealth.length) return [];
+		if (isAdmin) return rawHealth;
 		if (!isInventoryManager) return rawHealth;
 		// Strictly filter health data to only include managed warehouses
-		return rawHealth.filter(
-			(h: any) =>
-				managedWarehouseIds.includes(String(h.warehouse_id)) || isAdmin,
+		return rawHealth.filter((h: any) =>
+			managedWarehouseIds.includes(String(h.warehouse_id)),
 		);
-	}, [rawHealth, isInventoryManager, isAdmin, managedWarehouseIds]);
+	}, [globalHealthData, isInventoryManager, isAdmin, managedWarehouseIds]);
 
 	useEffect(() => {
 		if (!isInventoryManager || managedWarehouses.length === 0) return;
@@ -800,6 +808,7 @@ export function useInventoryPage() {
 		setIsSignerModalOpen,
 		confirmSigner,
 		existingCategories,
+		dashboardStats,
 		error: null,
 	};
 }
