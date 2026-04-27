@@ -193,6 +193,7 @@ export default function AdminDeliveriesPage() {
 							header: "Delivery ID",
 							accessorKey: "delivery_info_id",
 							sortable: true,
+							responsiveHidden: true,
 							cell: ({ row }: any) => (
 								<span className="text-[10px] font-black text-mutedForeground">
 									#{row.delivery_info_id}
@@ -223,6 +224,7 @@ export default function AdminDeliveriesPage() {
 							header: "Assigned Driver",
 							accessorKey: "driver",
 							sortable: true,
+							responsiveHidden: true,
 							cell: ({ row }: any) => {
 								const staff = staffInformation.find(
 									(s: any) => s.staff_id === row.driver,

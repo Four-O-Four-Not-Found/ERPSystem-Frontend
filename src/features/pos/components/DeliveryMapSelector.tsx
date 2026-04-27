@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from "react";
 import { MapPin, Move } from "lucide-react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { useThemeMode } from "../../../core/context/ThemeContext";
+import { cn } from "../../../app/components/ui/utils";
 
 // Fix for default marker icon
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -27,7 +29,9 @@ const DeliveryMapSelector = ({
 	onLocationSelect,
 	currentLocation,
 }: DeliveryMapSelectorProps) => {
+	const { mode } = useThemeMode();
 	const mapRef = useRef<L.Map | null>(null);
+	const tileLayerRef = useRef<L.TileLayer | null>(null);
 	const markerRef = useRef<L.Marker | null>(null);
 	const mapContainerRef = useRef<HTMLDivElement>(null);
 
@@ -103,10 +107,16 @@ const DeliveryMapSelector = ({
 		);
 
 		// Add tile layer
-		L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-			attribution:
-				'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-		}).addTo(map);
+		const tileLayer = L.tileLayer(
+			mode === "dark"
+				? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+				: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+			{
+				attribution: "© CARTO",
+			},
+		).addTo(map);
+
+		tileLayerRef.current = tileLayer;
 
 		// Create draggable marker
 		const marker = L.marker([storeLocation.lat, storeLocation.lng], {
@@ -144,6 +154,17 @@ const DeliveryMapSelector = ({
 		};
 	}, []);
 
+	// Handle theme update
+	useEffect(() => {
+		if (mapRef.current && tileLayerRef.current) {
+			const newUrl =
+				mode === "dark"
+					? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+					: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
+			tileLayerRef.current.setUrl(newUrl);
+		}
+	}, [mode]);
+
 	// Update position if currentLocation changes externally
 	useEffect(() => {
 		if (mapRef.current && markerRef.current && currentLocation) {
@@ -158,19 +179,50 @@ const DeliveryMapSelector = ({
 			<div className="relative group flex-1 min-h-0">
 				<div
 					ref={mapContainerRef}
-					className="h-full w-full rounded-xl overflow-hidden border-2 border-blue-50 z-0 shadow-inner"
+					className={cn(
+						"h-full w-full rounded-xl overflow-hidden border-2 z-0 shadow-inner",
+						mode === "dark" ? "border-slate-800" : "border-blue-50",
+					)}
 				/>
-				<div className="absolute top-2 left-2 bg-white/90 backdrop-blur-sm px-3 py-2 rounded-lg shadow-sm text-[10px] flex items-center gap-2 z-[1000] border border-blue-50 pointer-events-none">
-					<Move size={12} className="text-blue-600" />
-					<span className="font-semibold text-gray-700">
+				<div
+					className={cn(
+						"absolute top-2 left-2 backdrop-blur-sm px-3 py-2 rounded-lg shadow-sm text-[10px] flex items-center gap-2 z-[1000] border pointer-events-none",
+						mode === "dark"
+							? "bg-slate-900/90 border-slate-800 text-slate-300"
+							: "bg-white/90 border-blue-50 text-gray-700",
+					)}
+				>
+					<Move
+						size={12}
+						className={mode === "dark" ? "text-primary" : "text-blue-600"}
+					/>
+					<span className="font-semibold">
 						Drag marker to pinpoint exact house
 					</span>
 				</div>
 			</div>
 
-			<div className="flex items-start gap-2 p-2 bg-blue-50/50 rounded-lg border border-blue-100/50">
-				<MapPin size={14} className="text-blue-500 mt-0.5 shrink-0" />
-				<p className="text-[10px] text-blue-700 leading-relaxed font-medium">
+			<div
+				className={cn(
+					"flex items-start gap-2 p-2 rounded-lg border",
+					mode === "dark"
+						? "bg-primary/5 border-primary/10"
+						: "bg-blue-50/50 border-blue-100/50",
+				)}
+			>
+				<MapPin
+					size={14}
+					className={cn(
+						"mt-0.5 shrink-0",
+						mode === "dark" ? "text-primary" : "text-blue-500",
+					)}
+				/>
+				<p
+					className={cn(
+						"text-[10px] leading-relaxed font-medium",
+						mode === "dark" ? "text-slate-300" : "text-blue-700",
+					)}
+				>
 					Start by searching for a nearby landmark below. Then, drag the blue
 					marker exactly to where the order should be delivered.
 				</p>

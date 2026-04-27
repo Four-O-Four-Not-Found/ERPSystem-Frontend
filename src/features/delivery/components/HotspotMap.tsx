@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { cn } from "../../../app/components/ui/utils";
+import { useThemeMode } from "../../../core/context/ThemeContext";
 
 // Fix for Leaflet default marker icons
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -25,8 +26,10 @@ export default function HotspotMap({
 	className,
 	height = "450px",
 }: HotspotMapProps) {
+	const { mode } = useThemeMode();
 	const mapContainerRef = useRef<HTMLDivElement>(null);
 	const mapRef = useRef<L.Map | null>(null);
+	const tileLayerRef = useRef<L.TileLayer | null>(null);
 	const markersLayerRef = useRef<L.LayerGroup | null>(null);
 	const [isReady, setIsReady] = useState(false);
 
@@ -41,7 +44,9 @@ export default function HotspotMap({
 		});
 
 		const tileLayer = L.tileLayer(
-			"https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+			mode === "dark"
+				? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+				: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
 			{
 				attribution: "© CARTO",
 			},
@@ -54,6 +59,7 @@ export default function HotspotMap({
 		});
 
 		tileLayer.addTo(map);
+		tileLayerRef.current = tileLayer;
 
 		const markers = L.layerGroup().addTo(map);
 		markersLayerRef.current = markers;
@@ -74,6 +80,17 @@ export default function HotspotMap({
 			setIsReady(false);
 		};
 	}, []);
+
+	// Update Theme
+	useEffect(() => {
+		if (mapRef.current && tileLayerRef.current) {
+			const newUrl =
+				mode === "dark"
+					? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+					: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
+			tileLayerRef.current.setUrl(newUrl);
+		}
+	}, [mode]);
 
 	// Update Markers
 	useEffect(() => {
@@ -111,15 +128,26 @@ export default function HotspotMap({
 	return (
 		<div
 			className={cn(
-				"relative w-full rounded-2xl overflow-hidden border border-border shadow-inner bg-slate-900",
+				"relative w-full rounded-2xl overflow-hidden border border-border shadow-inner",
+				mode === "dark" ? "bg-slate-900" : "bg-slate-100",
 				className,
 			)}
 			style={{ height }}
 		>
 			<div ref={mapContainerRef} className="h-full w-full" />
 			{!isReady && (
-				<div className="absolute inset-0 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm z-[1000]">
-					<span className="text-[10px] font-black uppercase tracking-widest text-white/40 animate-pulse">
+				<div
+					className={cn(
+						"absolute inset-0 flex items-center justify-center backdrop-blur-sm z-[1000]",
+						mode === "dark" ? "bg-slate-900/50" : "bg-white/50",
+					)}
+				>
+					<span
+						className={cn(
+							"text-[10px] font-black uppercase tracking-widest animate-pulse",
+							mode === "dark" ? "text-white/40" : "text-slate-900/40",
+						)}
+					>
 						Initializing Geo-Spatial Engine...
 					</span>
 				</div>

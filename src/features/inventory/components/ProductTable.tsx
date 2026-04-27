@@ -61,6 +61,7 @@ export default function ProductTable({
 			header: "Classification",
 			accessorKey: "category",
 			sortable: true,
+			responsiveHidden: true,
 			cell: ({ row }) => (
 				<span className="text-[11px] font-black uppercase text-foreground">
 					{row.category || "Uncategorized"}
@@ -96,6 +97,7 @@ export default function ProductTable({
 			header: "Created At",
 			accessorKey: "created_at",
 			sortable: true,
+			responsiveHidden: true,
 		},
 		{
 			header: "Actions",

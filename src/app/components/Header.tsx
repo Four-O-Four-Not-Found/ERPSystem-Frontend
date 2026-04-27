@@ -11,7 +11,15 @@ import {
 import NotificationPopover from "@/features/notifications/components/NotificationPopover";
 import { usePageTabs } from "../context/PageTabsContext";
 import { Tabs, TabsList, TabsTrigger } from "./ui/tabs";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "./ui/select";
 import { cn } from "./ui/utils";
+import { useIsMobile } from "./ui/use-mobile";
 
 interface HeaderProps {
 	showNotifications: boolean;
@@ -54,6 +62,7 @@ const Header = ({
 	const showThemeToggle = true;
 	const isTimedIn = user.staff_type === "admin" || status?.is_timed_in === true;
 
+	const isMobile = useIsMobile();
 	const { tabs, activeTab, setActiveTab } = usePageTabs();
 
 	const formatTime = (date: Date) => {
@@ -72,34 +81,58 @@ const Header = ({
 			</S.MobileHamburger>
 
 			<div className="min-w-0 flex-1 pr-2 sm:pr-4 flex items-center gap-4 lg:gap-8">
-
-
 				{tabs.length > 0 && (
-					<div className="flex-1 overflow-x-auto no-scrollbar ml-2 sm:ml-4">
-						<Tabs value={activeTab} onValueChange={setActiveTab}>
-							<TabsList className="bg-transparent border-none gap-1 h-auto p-0 flex flex-nowrap">
-								{tabs.map((tab) => (
-									<TabsTrigger
-										key={tab.id}
-										value={tab.id}
-										className={cn(
-											"px-3 sm:px-4 py-2 text-[10px] font-bold uppercase tracking-widest transition-all duration-200 border-b-2 rounded-none whitespace-nowrap",
-											activeTab === tab.id
-												? "border-primary text-primary bg-primary/5"
-												: "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50",
-										)}
-									>
-										{tab.icon && (
-											<FontAwesomeIcon
-												icon={tab.icon}
-												className="mr-2 hidden sm:inline"
-											/>
-										)}
-										{tab.label}
-									</TabsTrigger>
-								))}
-							</TabsList>
-						</Tabs>
+					<div className="flex-1 min-w-0 ml-2 sm:ml-4">
+						{isMobile ? (
+							<Select value={activeTab} onValueChange={setActiveTab}>
+								<SelectTrigger className="h-9 w-full max-w-[200px] bg-background/50 border-border/50 text-[10px] font-black uppercase tracking-widest">
+									<SelectValue placeholder="Select Tab" />
+								</SelectTrigger>
+								<SelectContent>
+									{tabs.map((tab) => (
+										<SelectItem
+											key={tab.id}
+											value={tab.id}
+											className="text-[10px] font-black uppercase tracking-widest"
+										>
+											<div className="flex items-center gap-2">
+												{tab.icon && (
+													<FontAwesomeIcon icon={tab.icon} className="size-3" />
+												)}
+												{tab.label}
+											</div>
+										</SelectItem>
+									))}
+								</SelectContent>
+							</Select>
+						) : (
+							<div className="overflow-x-auto no-scrollbar">
+								<Tabs value={activeTab} onValueChange={setActiveTab}>
+									<TabsList className="bg-transparent border-none gap-1 h-auto p-0 flex flex-nowrap">
+										{tabs.map((tab) => (
+											<TabsTrigger
+												key={tab.id}
+												value={tab.id}
+												className={cn(
+													"px-3 sm:px-4 py-2 text-[10px] font-bold uppercase tracking-widest transition-all duration-200 border-b-2 rounded-none whitespace-nowrap",
+													activeTab === tab.id
+														? "border-primary text-primary bg-primary/5"
+														: "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50",
+												)}
+											>
+												{tab.icon && (
+													<FontAwesomeIcon
+														icon={tab.icon}
+														className="mr-2 hidden sm:inline"
+													/>
+												)}
+												{tab.label}
+											</TabsTrigger>
+										))}
+									</TabsList>
+								</Tabs>
+							</div>
+						)}
 					</div>
 				)}
 			</div>

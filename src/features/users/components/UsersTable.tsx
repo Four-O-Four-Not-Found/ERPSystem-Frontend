@@ -63,6 +63,7 @@ export default function UsersTable({
 			header: "Email",
 			accessorKey: "email",
 			sortable: true,
+			responsiveHidden: true,
 			cell: ({ row }: any) => (
 				<span className="text-[11px] font-bold text-slate-600">
 					{row.email}
