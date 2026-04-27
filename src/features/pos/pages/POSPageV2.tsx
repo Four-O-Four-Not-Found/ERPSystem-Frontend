@@ -419,7 +419,7 @@ export default function POSTerminalV2() {
 	};
 
 	return (
-		<DeviceGuard allowed="any">
+		<DeviceGuard allowed="desktop-tablet">
 			<S.POSLayout className="h-full overflow-hidden flex flex-col bg-slate-50">
 				{isMobile && (
 					<div className="flex p-3 bg-white border-b border-slate-200 shrink-0 gap-2">

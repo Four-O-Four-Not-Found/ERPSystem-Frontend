@@ -105,7 +105,21 @@ export function useUsersPage() {
 		setErrors((prev: any) => ({ ...prev, [field]: undefined }));
 	};
 
-	const generateTemporaryPassword = () => "Waresense2026!";
+	const generateRoleBasedUsername = (role: string) => {
+		const rolePrefix = role.toLowerCase().replace(/_/g, "");
+		// Count visible users with this role to give a hint of the next number
+		// In a real app, the backend would handle uniqueness, but this satisfies the UI requirement
+		const count = users.filter((u: any) => u.roleKey === role).length;
+		return `${rolePrefix}${count + 1}`;
+	};
+
+	const generateRoleBasedPassword = (role: string) => {
+		const formattedRole = role
+			.split("_")
+			.map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+			.join("");
+		return `${formattedRole}123!`;
+	};
 
 	const formatApiError = (err: any) => {
 		const validationErrors = err?.data?.errors as
@@ -125,11 +139,15 @@ export function useUsersPage() {
 			const normalizedPhone = normalizePhoneNumber(sanitizedForm.phone);
 
 			const staffPayload: any = {
-				username: sanitizedForm.username || sanitizedForm.email?.split("@")[0],
+				username:
+					sanitizedForm.username ||
+					generateRoleBasedUsername(sanitizedForm.role),
 				firstname: sanitizedForm.firstname,
 				lastname: sanitizedForm.lastname,
 				email: sanitizedForm.email,
-				password: sanitizedForm.password || generateTemporaryPassword(),
+				password:
+					sanitizedForm.password ||
+					generateRoleBasedPassword(sanitizedForm.role),
 				staff_type: sanitizedForm.role,
 				information: {
 					phone_number: normalizedPhone,
@@ -147,7 +165,8 @@ export function useUsersPage() {
 					name,
 					email: formValues.email,
 					username:
-						sanitizedForm.username || sanitizedForm.email?.split("@")[0],
+						sanitizedForm.username ||
+						generateRoleBasedUsername(sanitizedForm.role),
 					password: staffPayload.password,
 					role:
 						formValues.role === "inventory_manager"

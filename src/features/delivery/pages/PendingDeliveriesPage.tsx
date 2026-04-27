@@ -418,7 +418,7 @@ export default function PendingDeliveriesPage() {
 											</div>
 
 											<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-												<div className="rounded-xl bg-[#f4f4f4] px-3 py-2.5 dark:bg-slate-800/50">
+												<div className="rounded-xl bg-[#f4f4f4] px-3 py-2.5 border border-black/5 dark:bg-slate-800/40 dark:border-white/5 transition-all hover:shadow-md hover:border-black/10 dark:hover:border-white/10 group/item">
 													<div className="flex items-start gap-3">
 														<FontAwesomeIcon
 															icon={faMapPin}
@@ -500,7 +500,7 @@ export default function PendingDeliveriesPage() {
 											{/* Order Summary Section */}
 											{delivery.orderItems &&
 												delivery.orderItems.length > 0 && (
-													<div className="mt-4 overflow-hidden rounded-xl border border-black/5 bg-white transition hover:border-black/10 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(22,30,42,0.92)] dark:hover:border-[rgba(120,167,255,0.2)]">
+													<div className="mt-4 overflow-hidden rounded-xl border border-black/5 bg-white transition hover:border-black/10 shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(22,30,42,0.92)] dark:hover:border-[rgba(120,167,255,0.2)] dark:shadow-none">
 														<div className="border-b border-black/5 bg-[#fcfcfc] px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 dark:bg-slate-800/30 dark:border-white/5 dark:text-slate-400">
 															Order Items
 														</div>

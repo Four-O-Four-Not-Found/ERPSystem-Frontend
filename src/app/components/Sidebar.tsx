@@ -8,10 +8,13 @@ import {
 	faEye,
 	faRightFromBracket,
 	faGear,
+	faMoon,
+	faSun,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useAuth } from "../auth";
 import { useNavigate } from "react-router";
+import { useThemeMode } from "../../core/context/ThemeContext";
 import * as S from "./layout/Sidebar.styles";
 import { getRoleDisplayName, getRoleInitial } from "../../core/utils/authUtils";
 import { cn } from "../../app/components/ui/utils";
@@ -35,6 +38,7 @@ const Sidebar = ({
 	const location = useLocation();
 	const navigate = useNavigate();
 	const { user, logout } = useAuth();
+	const { mode, toggleMode } = useThemeMode();
 
 	const isEffectiveCollapsed = mobileOpen ? false : collapsed;
 
@@ -181,6 +185,36 @@ const Sidebar = ({
 							)}
 						</AnimatePresence>
 					</div>
+
+					{/* Mobile Actions Consolidation */}
+					{mobileOpen && (
+						<div className="mt-4 flex flex-col gap-2">
+							<S.RoleButton onClick={toggleMode} className="!justify-between !bg-primary/5 !border-primary/10">
+								<div className="flex items-center gap-3">
+									<div className="flex h-6 w-6 items-center justify-center rounded-lg bg-primary/10 text-primary">
+										<FontAwesomeIcon icon={mode === "dark" ? faSun : faMoon} />
+									</div>
+									<span className="text-[10px] font-black uppercase tracking-widest">
+										{mode === "dark" ? "Switch to Light" : "Switch to Dark"}
+									</span>
+								</div>
+							</S.RoleButton>
+							
+							<S.RoleButton 
+								onClick={() => navigate("/loading?mode=logout")} 
+								className="!justify-between !bg-rose-500/5 !border-rose-500/20 !text-rose-500"
+							>
+								<div className="flex items-center gap-3">
+									<div className="flex h-6 w-6 items-center justify-center rounded-lg bg-rose-500/10 text-rose-500">
+										<FontAwesomeIcon icon={faRightFromBracket} />
+									</div>
+									<span className="text-[10px] font-black uppercase tracking-widest">
+										Sign Out Device
+									</span>
+								</div>
+							</S.RoleButton>
+						</div>
+					)}
 				</S.UserProfileCard>
 				{!isEffectiveCollapsed && (
 					<S.SidebarFooter $collapsed={isEffectiveCollapsed}>

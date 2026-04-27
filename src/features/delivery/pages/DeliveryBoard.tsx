@@ -35,6 +35,7 @@ import {
 } from "../api/deliveryApi";
 import { useGetPurchaseOrdersQuery } from "../../suppliers/api/supplierApi";
 import { useGetStaffQuery } from "../../users/api/staffApi";
+import HotspotMap from "../components/HotspotMap";
 
 interface DeliveryItem {
 	id: string;
@@ -83,6 +84,12 @@ const STATUS_TABS = [
 		label: "Cancelled",
 		icon: faCircleExclamation,
 		color: "text-rose-500",
+	},
+	{
+		id: "map",
+		label: "Route Map",
+		icon: faLocationDot,
+		color: "text-blue-600",
 	},
 ] as const;
 
@@ -357,6 +364,19 @@ export default function DeliveryBoard() {
 								/>
 							</TabsContent>
 						))}
+						<TabsContent value="map" className="flex-1 m-0 min-h-0">
+							<div className="h-full p-4">
+								<HotspotMap
+									hotspots={currentItems.map((item) => ({
+										name: item.customer,
+										density: 1,
+										lat: item.id.includes("10.") ? 10.1 : undefined, // Placeholder if no lat/lng
+										lng: item.id.includes("123.") ? 123.6 : undefined,
+									}))}
+									height="100%"
+								/>
+							</div>
+						</TabsContent>
 					</Tabs>
 				</div>
 

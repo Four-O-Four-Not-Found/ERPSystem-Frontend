@@ -202,7 +202,7 @@ export default function UserFormModal({
 									<input
 										value={formValues.username || ""}
 										onChange={(e) => onFieldChange("username", e.target.value)}
-										placeholder="Choose a username..."
+										placeholder="Leave empty for role-based ID (e.g. cashier3)"
 										className={`w-full rounded-2xl border py-4 pl-12 pr-4 text-sm font-bold outline-none transition-all focus:ring-8 focus:ring-blue-400/5 ${errors.username ? "border-rose-200 bg-rose-50 focus:border-rose-400" : "border-slate-100 bg-slate-50/50 focus:border-blue-400 focus:bg-white"}`}
 									/>
 								</div>
@@ -227,7 +227,7 @@ export default function UserFormModal({
 										type="password"
 										value={formValues.password || ""}
 										onChange={(e) => onFieldChange("password", e.target.value)}
-										placeholder="Min. 6 characters"
+										placeholder="Leave empty for role-based password (e.g. Cashier123!)"
 										className={`w-full rounded-2xl border py-4 pl-12 pr-4 text-sm font-bold outline-none transition-all focus:ring-8 focus:ring-blue-400/5 ${errors.password ? "border-rose-200 bg-rose-50 focus:border-rose-400" : "border-slate-100 bg-slate-50/50 focus:border-blue-400 focus:bg-white"}`}
 									/>
 								</div>

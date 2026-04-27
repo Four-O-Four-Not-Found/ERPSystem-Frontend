@@ -43,6 +43,7 @@ import {
 import * as S from "./Dashboard.styles";
 import { useAuth } from "../auth";
 import { Skeleton } from "./ui/skeleton";
+import HotspotMap from "../../features/delivery/components/HotspotMap";
 interface MetricItem {
 	metric: string;
 	value: string;
@@ -497,6 +498,21 @@ const Dashboard = () => {
 													<MetricCard key={idx} item={item} />
 												))}
 											</B.Grid>
+										</div>
+
+										{/* Logistics Intelligence Map */}
+										<div className="space-y-6">
+											<S.SectionHeader>
+												Logistics Intelligence{" "}
+												<span className="opacity-50 lowercase font-bold">
+													(Geo-Spatial)
+												</span>
+											</S.SectionHeader>
+											<HotspotMap 
+												hotspots={[]} // Summary hotspots
+												height="350px"
+												className="rounded-[2rem] border-slate-200 dark:border-[rgba(148,163,184,0.18)]"
+											/>
 										</div>
 
 										<div className="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">

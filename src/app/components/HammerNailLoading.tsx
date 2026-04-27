@@ -81,7 +81,7 @@ export function HammerNailLoading({
 	}, [isComplete, impactCount, maxImpacts]);
 
 	return (
-		<div className="relative flex flex-col items-center justify-center p-12 scale-[1.8]">
+		<div className="relative flex flex-col items-center justify-center p-8 sm:p-12 scale-[1.2] sm:scale-[1.8]">
 			<svg
 				width="200"
 				height="200"

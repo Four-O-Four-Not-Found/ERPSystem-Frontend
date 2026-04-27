@@ -232,7 +232,7 @@ export default function DeliveryHistoryPage() {
 						</div>
 					</div>
 
-					<div className="rounded-xl border border-black/8 bg-white p-4 shadow-[0_16px_45px_rgba(15,23,42,0.06)] sm:p-4">
+					<div className="rounded-xl border border-black/8 bg-white p-4 shadow-[0_16px_45px_rgba(15,23,42,0.06)] dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(22,30,42,0.92)] sm:p-4">
 						{selectedDelivery ? (
 							<div className="space-y-5">
 								<div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">

@@ -125,7 +125,11 @@ const Header = ({
 				)}
 
 				<div className="flex items-center gap-2 sm:gap-4">
-					{showThemeToggle && <ThemeToggle />}
+					{showThemeToggle && (
+						<div className="hidden lg:flex">
+							<ThemeToggle />
+						</div>
+					)}
 					{showNotifications && <NotificationPopover />}
 				</div>
 			</div>

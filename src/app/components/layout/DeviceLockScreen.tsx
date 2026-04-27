@@ -2,11 +2,14 @@ import React from 'react';
 import { Monitor, Smartphone, LayoutGrid } from 'lucide-react';
 
 interface DeviceLockScreenProps {
-  requiredDevice: 'desktop' | 'mobile';
+  requiredDevice: string;
   currentDevice: string;
 }
 
 const DeviceLockScreen: React.FC<DeviceLockScreenProps> = ({ requiredDevice, currentDevice }) => {
+  const isDesktopReq = requiredDevice.includes('desktop');
+  const isTabletReq = requiredDevice.includes('tablet');
+
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900 p-6 text-white overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-br from-blue-600/20 to-transparent pointer-events-none" />
@@ -16,17 +19,17 @@ const DeviceLockScreen: React.FC<DeviceLockScreenProps> = ({ requiredDevice, cur
           <div className="relative">
             <div className="absolute inset-0 animate-ping rounded-full bg-blue-500/20" />
             <div className="relative h-24 w-24 rounded-3xl bg-blue-600 flex items-center justify-center shadow-2xl shadow-blue-500/50">
-              {requiredDevice === 'desktop' ? <Monitor size={48} /> : <Smartphone size={48} />}
+              {isDesktopReq ? <Monitor size={48} /> : <Smartphone size={48} />}
             </div>
           </div>
         </div>
 
         <div className="space-y-4">
           <h2 className="text-3xl font-black uppercase tracking-tight">
-            Switch Hardware
+            Hardware Mismatch
           </h2>
           <p className="text-slate-400 font-medium text-lg leading-relaxed">
-            The <span className="text-blue-400 font-bold">WareSense {requiredDevice === 'desktop' ? 'POS' : 'Operations'}</span> module is optimized strictly for {requiredDevice} use.
+            This module is optimized strictly for <span className="text-blue-400 font-bold">{requiredDevice}</span> use.
           </p>
         </div>
 

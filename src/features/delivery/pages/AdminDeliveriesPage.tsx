@@ -16,19 +16,7 @@ import { toast } from "sonner";
 import { useAppSelector } from "../../../app/store";
 import { exportService } from "../../../core/services/exportService";
 import LogisticsTracker from "../../inventory/components/LogisticsTracker";
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
-
-// Fix for Leaflet default marker icons in React
-delete (L.Icon.Default.prototype as any)._getIconUrl;
-L.Icon.Default.mergeOptions({
-	iconRetinaUrl:
-		"https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon-2x.png",
-	iconUrl:
-		"https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png",
-	shadowUrl:
-		"https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png",
-});
+import HotspotMap from "../components/HotspotMap";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import { DataTable } from "../../../app/components/ui/DataTable";
 import * as B from "../../../core/styles/BaseComponents.styles";
@@ -51,14 +39,14 @@ const BARANGAY_HUBS: Record<
 	BUENAVISTA: { lat: 10.1256, lng: 123.5936, color: "#f59e0b" },
 	CALIDNGAN: { lat: 10.1475, lng: 123.5867, color: "#ef4444" },
 	"CAN-ASUJAN": { lat: 10.1603, lng: 123.6069, color: "#3b82f6" },
-	GUADALUPE: { lat: 10.1461, lng: 123.6400, color: "#10b981" },
+	GUADALUPE: { lat: 10.1461, lng: 123.64, color: "#10b981" },
 	LIBURON: { lat: 10.1233, lng: 123.6533, color: "#8b5cf6" },
 	NAPO: { lat: 10.1308, lng: 123.6111, color: "#ec4899" },
 	OCANA: { lat: 10.0628, lng: 123.6111, color: "#06b6d4" },
 	PERRELOS: { lat: 10.1364, lng: 123.6708, color: "#6366f1" },
 	"POBLACION I": { lat: 10.1111, lng: 123.6406, color: "#14b8a6" },
-	"POBLACION II": { lat: 10.1085, lng: 123.6380, color: "#f43f5e" },
-	"POBLACION III": { lat: 10.1060, lng: 123.6420, color: "#ea580c" },
+	"POBLACION II": { lat: 10.1085, lng: 123.638, color: "#f43f5e" },
+	"POBLACION III": { lat: 10.106, lng: 123.642, color: "#ea580c" },
 	TUYOM: { lat: 10.0881, lng: 123.6467, color: "#fbbf24" },
 	VALENCIA: { lat: 10.1289, lng: 123.6231, color: "#2dd4bf" },
 	VALLADOLID: { lat: 10.1389, lng: 123.6603, color: "#a855f7" },
@@ -171,119 +159,6 @@ export default function AdminDeliveriesPage() {
 			};
 		});
 	}, [activeDeliveries, staffInformation]);
-
-	const mapRef = useRef<L.Map | null>(null);
-	const mapContainerRef = useRef<HTMLDivElement>(null);
-	const markersLayerRef = useRef<L.LayerGroup | null>(null);
-
-	const center = { lat: 10.1052, lng: 123.6397 };
-
-	// Initialize Map
-	useEffect(() => {
-		if (activeTab === "hotspots" && mapRef.current) {
-			const timer = setTimeout(() => {
-				if (mapRef.current) {
-					mapRef.current.invalidateSize();
-				}
-			}, 300);
-			return () => clearTimeout(timer);
-		}
-	}, [activeTab]);
-
-	useEffect(() => {
-		if (activeTab !== "hotspots" || !mapContainerRef.current) return;
-
-		let map: L.Map | null = null;
-		
-		const timer = setTimeout(() => {
-			if (!mapContainerRef.current) return;
-			
-			map = L.map(mapContainerRef.current, {
-				center: [10.1, 123.6],
-				zoom: 12,
-				zoomControl: false,
-			});
-
-			L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-				attribution: "© OpenStreetMap contributors",
-			}).addTo(map);
-
-			const markers = L.layerGroup().addTo(map);
-			markersLayerRef.current = markers;
-			mapRef.current = map;
-
-			L.Marker.prototype.options.icon = L.icon({
-				iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-				shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-				iconSize: [25, 41],
-				iconAnchor: [12, 41],
-			});
-
-			setIsMapReady(true);
-			
-			[100, 300, 600, 1000, 2000].forEach(d => {
-				setTimeout(() => {
-					if (map) map.invalidateSize();
-				}, d);
-			});
-		}, 500);
-
-		return () => {
-			clearTimeout(timer);
-			setIsMapReady(false);
-			if (map) {
-				map.remove();
-			}
-			mapRef.current = null;
-			markersLayerRef.current = null;
-		};
-	}, [activeTab]);
-
-	// Update Markers
-	useEffect(() => {
-		if (isMapReady && mapRef.current && markersLayerRef.current) {
-			markersLayerRef.current.clearLayers();
-
-			hotspots.forEach((spot: any) => {
-				const isPurok = spot.type === "PUROK";
-				// Add small jitter for Purok markers so they don't overlap perfectly with Barangay center
-				const jitter = isPurok ? (Math.random() - 0.5) * 0.005 : 0;
-				const lat = spot.lat + jitter;
-				const lng = spot.lng + jitter;
-
-				if (!isPurok) {
-					L.circle([lat, lng], {
-						color: spot.color,
-						fillColor: spot.color,
-						fillOpacity: 0.25,
-						radius: Math.min(spot.density * 450, 1800),
-						stroke: false,
-					}).addTo(markersLayerRef.current!);
-				}
-
-				const minRadius = isPurok ? 4 : 6;
-				const maxRadius = isPurok ? 15 : 25;
-				const calculatedRadius = Math.max(
-					minRadius,
-					Math.min(spot.density * (isPurok ? 8 : 5), maxRadius),
-				);
-
-				L.circleMarker([lat, lng], {
-					radius: calculatedRadius,
-					fillColor: isPurok ? "#fff" : spot.color,
-					color: isPurok ? spot.color : "#fff",
-					weight: 2,
-					opacity: 1,
-					fillOpacity: 1,
-				})
-					.bindTooltip(
-						`<div class="p-2 font-black uppercase text-[9px] tracking-widest">${spot.name}: ${spot.density} Deliveries</div>`,
-						{ direction: "top", className: "premium-map-tooltip" },
-					)
-					.addTo(markersLayerRef.current!);
-			});
-		}
-	}, [hotspots, isMapReady]);
 
 	const tabs = [
 		{
@@ -422,78 +297,76 @@ export default function AdminDeliveriesPage() {
 						</div>
 					</div>
 
-					<div className="relative flex-1 min-h-[400px] h-[calc(100vh-320px)] rounded-3xl border border-border bg-card shadow-[0_18px_45px_rgba(15,23,42,0.12)] overflow-hidden">
-						<div
-							key={activeTab}
-							ref={mapContainerRef}
-							className="h-full w-full z-0"
-						/>
+					<HotspotMap
+						hotspots={hotspots}
+						height="calc(100vh - 320px)"
+						className="min-h-[500px]"
+					/>
 
-						{/* Overlay Info Card */}
-						<div className="absolute bottom-4 left-4 z-[1000] w-[260px] space-y-4 rounded-2xl border border-border bg-background/90 p-5 shadow-2xl backdrop-blur-xl animate-in slide-in-from-bottom-5 duration-700 sm:bottom-10 sm:left-10 sm:p-6">
-							<div className="flex items-center gap-2 text-rose-400">
-								<FontAwesomeIcon icon={faChartLine} className="text-xs" />
-								<span className="text-[10px] font-black uppercase tracking-widest text-foreground">
-									Density Intelligence
-								</span>
-							</div>
+					{/* Overlay Info Card */}
+					<div className="absolute bottom-4 left-4 right-4 z-[1000] sm:right-auto sm:w-[280px] space-y-4 rounded-2xl border border-border bg-background/90 p-5 shadow-2xl backdrop-blur-xl animate-in slide-in-from-bottom-5 duration-700 sm:bottom-8 sm:left-8 sm:p-6">
+						<div className="flex items-center gap-2 text-rose-400">
+							<FontAwesomeIcon icon={faChartLine} className="text-xs" />
+							<span className="text-[10px] font-black uppercase tracking-widest text-foreground">
+								Density Intelligence
+							</span>
+						</div>
 
-							{hotspots.length > 0 ? (
-								<div className="space-y-4">
-									<div>
-										<p className="text-[9px] font-black uppercase tracking-widest text-mutedForeground mb-2">
-											Primary Hub
-										</p>
-										<p className="text-[11px] font-black uppercase leading-tight text-foreground">
-											{hotspots[0].name}
-										</p>
-										<div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-muted">
-											<div
-												className="h-full bg-rose-500"
-												style={{
-													width: `${Math.min(hotspots[0].density * 20, 100)}%`,
-												}}
-											/>
-										</div>
-									</div>
-
-									<div className="border-t border-border pt-3">
-										<p className="text-[9px] font-black uppercase tracking-widest text-mutedForeground mb-3">
-											Top Zones (Brgy & Purok)
-										</p>
-										<div className="max-h-[120px] overflow-auto pr-2 space-y-2 custom-scrollbar">
-											{hotspots.slice(0, 5).map((spot, idx) => (
-												<div
-													key={idx}
-													className="flex items-center justify-between"
-												>
-													<div className="flex items-center gap-2 min-w-0">
-														<div
-															className={cn(
-																"h-1.5 w-1.5 shrink-0 rounded-full",
-																spot.type === "BARANGAY"
-																	? "bg-rose-500"
-																	: "bg-amber-500",
-															)}
-														/>
-														<span className="truncate text-[10px] font-black uppercase text-foreground/80">
-															{spot.name}
-														</span>
-													</div>
-													<span className="text-[10px] font-black text-primary ml-2">
-														{spot.density}
-													</span>
-												</div>
-											))}
-										</div>
+						{hotspots.length > 0 ? (
+							<div className="space-y-4">
+								<div>
+									<p className="text-[9px] font-black uppercase tracking-widest text-mutedForeground mb-2">
+										Primary Hub
+									</p>
+									<p className="text-[11px] font-black uppercase leading-tight text-foreground">
+										{hotspots[0].name}
+									</p>
+									<div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-muted">
+										<div
+											className="h-full bg-rose-500"
+											style={{
+												width: `${Math.min(hotspots[0].density * 20, 100)}%`,
+											}}
+										/>
 									</div>
 								</div>
-							) : (
-								<p className="text-[11px] font-black uppercase leading-tight text-foreground">
-									No Active Hotspots Detected
-								</p>
-							)}
-						</div>
+
+								<div className="border-t border-border pt-3">
+									<p className="text-[9px] font-black uppercase tracking-widest text-mutedForeground mb-3">
+										Top Zones (Brgy & Purok)
+									</p>
+									<div className="max-h-[120px] overflow-auto pr-2 space-y-2 custom-scrollbar">
+										{hotspots.slice(0, 5).map((spot, idx) => (
+											<div
+												key={idx}
+												className="flex items-center justify-between"
+											>
+												<div className="flex items-center gap-2 min-w-0">
+													<div
+														className={cn(
+															"h-1.5 w-1.5 shrink-0 rounded-full",
+															spot.type === "BARANGAY"
+																? "bg-rose-500"
+																: "bg-amber-500",
+														)}
+													/>
+													<span className="truncate text-[10px] font-black uppercase text-foreground/80">
+														{spot.name}
+													</span>
+												</div>
+												<span className="text-[10px] font-black text-primary ml-2">
+													{spot.density}
+												</span>
+											</div>
+										))}
+									</div>
+								</div>
+							</div>
+						) : (
+							<p className="text-[11px] font-black uppercase leading-tight text-foreground">
+								No Active Hotspots Detected
+							</p>
+						)}
 					</div>
 				</div>
 			),
@@ -636,7 +509,7 @@ const DeliveryDetailView = ({
 
 			{/* Logistics Metadata */}
 			<div className="grid grid-cols-2 gap-3">
-				<div className="rounded-2xl border border-border bg-slate-50/50 p-4">
+				<div className="rounded-2xl border border-border bg-slate-50/50 p-4 dark:bg-slate-800/40">
 					<span className="text-[9px] font-black uppercase tracking-widest text-mutedForeground block mb-2">
 						Drop Location
 					</span>
@@ -649,7 +522,7 @@ const DeliveryDetailView = ({
 						{delivery.location || "N/A"}
 					</a>
 				</div>
-				<div className="rounded-2xl border border-border bg-slate-50/50 p-4">
+				<div className="rounded-2xl border border-border bg-slate-50/50 p-4 dark:bg-slate-800/40">
 					<span className="text-[9px] font-black uppercase tracking-widest text-mutedForeground block mb-2">
 						Contact Lead
 					</span>

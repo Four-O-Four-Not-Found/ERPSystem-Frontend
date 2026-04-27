@@ -18,6 +18,7 @@ import {
 import { Skeleton } from "../../../app/components/ui/skeleton";
 import ResponsiveHeader from "../../../app/components/ui/ResponsiveHeader";
 import { cn } from "../../../app/components/ui/utils";
+import HotspotMap from "../../delivery/components/HotspotMap";
 
 interface InventoryOverviewProps {
 	inventoryHealth: any[];
@@ -229,6 +230,19 @@ export default function InventoryOverview({
 							);
 						})}
 			</div>
+			<motion.div variants={itemVariants} className="mt-8">
+				<ResponsiveHeader
+					title="Logistics Hotspots"
+					subtitle="High-density delivery zones and geo-spatial intelligence"
+				/>
+				<div className="mt-4">
+					<HotspotMap 
+						hotspots={[]} // In a real app, pass aggregated hotspot data here
+						height="400px"
+						className="rounded-[2rem] border-none shadow-[0_24px_60px_rgba(15,23,42,0.12)]"
+					/>
+				</div>
+			</motion.div>
 		</motion.div>
 	);
 }
