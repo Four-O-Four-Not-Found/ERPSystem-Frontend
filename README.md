@@ -1,262 +1,362 @@
-# WareSense Frontend
+# WareSense
 
-`WareSense` is the React and TypeScript frontend for the warehouse, inventory, POS, delivery, supplier, finance, audit, settings, and staff workflows exposed by the backend API.
+WareSense is a browser-based system for warehouse work, point-of-sale sales, delivery tracking, supplier handling, finance, and staff management.
 
-This repository is the client application. In the current local setup it is aligned to `WareSense.API` at `http://localhost:5257/api`.
+This README is written for non-technical readers. It explains what the app uses, who can do what, and how information moves through the system.
 
-## What This Repo Contains
+## What WareSense Does
 
-- The application shell, routing, auth gatekeeping, and responsive layout system
-- Domain feature modules for inventory, delivery, finance, POS, suppliers, users, settings, dashboard, and audit
-- Shared UI primitives and utility components used across the app
-- Global styling, theme tokens, and responsive surface styles
-- Static assets, manifest files, redirect rules, and import templates
-- Supabase schema and seed SQL used by the backend and local data setup scripts
-- Root-level scripts for seeding, verification, and API diagnostics
+WareSense helps staff do everyday business tasks in one place:
 
-## Stack
+- sell products at the counter
+- check stock in the warehouse
+- track deliveries
+- manage suppliers and purchase orders
+- view finance and transaction records
+- manage staff accounts
+- send reports and exports
 
-| Area | Tools |
+## Technologies Used
+
+These are the main technologies found in this repo. Each one has a simple job:
+
+| Technology | Simple explanation |
 | --- | --- |
-| UI | React 18, TypeScript, Vite |
-| State and data | Redux Toolkit, RTK Query, React Redux |
-| Routing | React Router |
-| Styling | Tailwind CSS, Emotion, theme tokens, custom layout styles |
-| UI primitives | Radix UI, Lucide React, Sonner, Motion |
-| Charts and maps | Recharts, Leaflet |
-| Forms and inputs | React Hook Form, React Datepicker, input-otp |
-| Testing | Vitest, Testing Library, MSW, JSDOM |
-| Backing services | Supabase client utilities, backend REST API |
+| React | Builds the screen you see in the browser. |
+| TypeScript | Adds safer typing so mistakes are caught earlier. |
+| Vite | Starts the app locally and builds it for production. |
+| React Router | Moves staff between pages without reloading the whole app. |
+| Redux Toolkit | Stores shared app data in one place. |
+| RTK Query | Talks to the backend and keeps server data up to date. |
+| React Redux | Connects the UI to the shared data store. |
+| Tailwind CSS | Provides fast utility styles for layout and spacing. |
+| Emotion | Lets the app style components with JavaScript. |
+| Radix UI | Supplies ready-made building blocks like dialogs, tabs, popovers, and menus. |
+| Lucide React | Icon set used across the interface. |
+| Font Awesome | Another icon set used in navigation and buttons. |
+| Sonner | Shows toast notifications like success and error messages. |
+| Motion | Adds smooth animations and transitions. |
+| Next Themes | Helps the app switch and remember theme settings. |
+| Recharts | Draws charts and graphs for finance and dashboard screens. |
+| Leaflet | Shows maps for delivery and warehouse location views. |
+| React Hook Form | Handles form inputs with less code. |
+| React Datepicker | Lets staff pick dates easily. |
+| input-otp | Used for one-time code style input fields. |
+| cmdk | Powers the command palette. |
+| jsPDF and jspdf-autotable | Create downloadable PDF reports. |
+| DOMPurify | Cleans text input to reduce unsafe content. |
+| date-fns | Helps format and handle dates. |
+| react-dnd | Supports drag-and-drop interactions. |
+| react-resizable-panels | Lets some layouts be resized. |
+| react-slick and embla-carousel-react | Support carousel and slider views. |
+| html5-qrcode | Supports QR code scanning. |
+| canvas-confetti | Adds celebration effects after successful actions. |
+| clsx, class-variance-authority, tailwind-merge | Help build consistent component styles. |
+| pg | PostgreSQL client used by local tooling and backend-related scripts. |
+| Supabase client | Used for the welcome email function and configuration checks. |
+| PostgreSQL | The database style used by the backend data model. |
+| Vitest | Runs the automated tests. |
+| Testing Library | Tests how the UI behaves from a user point of view. |
+| MSW | Mocks backend responses during tests. |
+| JSDOM | Gives the tests a browser-like environment. |
 
-## Repository Map
+### Backend and database support files
 
-| Path | Purpose |
+The repo also includes backend-support assets:
+
+- `supabase/*.sql` for database schemas and seed data
+- `supabase/functions/send-welcome-email/` for the welcome email function
+- root scripts for seeding, checking, and verifying data
+
+## Folder Map
+
+| Path | What it contains |
 | --- | --- |
-| `src/app/` | App shell, router, auth provider, loading states, shared layout, shared UI |
-| `src/features/` | Domain modules for inventory, finance, POS, delivery, suppliers, users, audit, settings, dashboard |
-| `src/core/` | API base layer, hooks, services, types, utilities, theme/context helpers |
-| `src/styles/` | Global styles, fonts, and shared theme CSS |
-| `public/` | Static assets, PWA icons, redirect rules, CSV import templates |
-| `supabase/` | SQL schemas, seed scripts, and Supabase function assets |
-| Root scripts | Flow seeding, verification, cleanup, test harnesses, and API diagnostics |
+| `src/app/` | App shell, login, routing, layout, and shared UI |
+| `src/features/` | Business areas such as POS, inventory, finance, suppliers, users, deliveries, settings, dashboard, and audit |
+| `src/core/` | Shared API code, hooks, services, utilities, types, and theme helpers |
+| `src/styles/` | Global styles and theme files |
+| `public/` | Static files and import assets |
+| `supabase/` | SQL schema files, seed files, and Supabase function code |
+| Root scripts | Seed, verify, and diagnostics scripts |
 
-## Runtime Architecture
+## Staff Roles
+
+WareSense uses four staff roles:
+
+- `admin`
+- `cashier`
+- `inventory_manager`
+- `logistics`
+
+Some screens also change based on the device being used.
+
+## How Each Role Works
+
+### 1) Admin
+
+Admins have the widest access. They can view the dashboard and use almost every part of the system.
 
 ```mermaid
 flowchart TD
-    User[User] --> Router[Router and Layout Shell]
-    Router --> Guard[Auth and Device Guards]
-    Guard --> Page[Feature Page]
-    Page --> Query[RTK Query / Feature Hooks]
-    Query --> BaseApi[baseApi and API client]
-    BaseApi --> Api[VITE_API_URL backend]
-    Api --> Db[(PostgreSQL or Supabase-backed database)]
+    A[Admin logs in] --> B[Dashboard]
+    B --> C[Inventory management]
+    B --> D[Supplier management]
+    B --> E[Finance and reports]
+    B --> F[Staff management]
+    B --> G[System settings]
+    B --> H[POS terminal]
+    B --> I[Warehouse and dispatch tools]
+    C --> J[Changes are saved to the backend]
+    D --> J
+    E --> J
+    F --> J
+    G --> J
+    H --> J
+    I --> J
 ```
 
-## Request Flow
+Admin rules:
+
+- can open the dashboard
+- can manage inventory, suppliers, finance, users, and settings
+- can use POS, warehouse, and dispatch tools
+- does not need to use the time-in gate
+
+### 2) Cashier
+
+Cashiers mainly work on sales.
+
+```mermaid
+flowchart TD
+    A[Cashier logs in] --> B[Time in first]
+    B --> C[POS terminal]
+    C --> D[Add items to cart]
+    D --> E[Take payment]
+    E --> F[Order is saved]
+    F --> G[Receipt and history update]
+    G --> H[Profile page if needed]
+```
+
+Cashier rules:
+
+- can use POS
+- can open POS history
+- can open the transaction history page that is shared with finance reports
+- can open their profile page
+- cannot open inventory management
+- cannot open supplier management
+- cannot open finance pages
+- cannot open staff management
+- cannot open system settings
+- cannot open delivery dispatch pages
+- must time in before using the system
+- notifications are hidden in the main shell to keep the screen simpler
+
+### 3) Inventory Manager
+
+Inventory managers handle stock, warehouses, and supplier-related work.
+
+```mermaid
+flowchart TD
+    A[Inventory manager logs in] --> B[Time in first]
+    B --> C[Inventory page]
+    C --> D[Check stock levels]
+    C --> E[Create or review restock requests]
+    C --> F[Open supplier work]
+    C --> G[Use warehouse and dispatch tools]
+    C --> H[Open POS if needed]
+    D --> I[Backend updates stock records]
+    E --> I
+    F --> I
+    G --> I
+    H --> I
+```
+
+Inventory manager rules:
+
+- can open the dashboard
+- can manage inventory
+- can manage suppliers
+- can see transaction history
+- can use warehouse check pages
+- can use dispatch tools
+- can use POS and POS history
+- cannot open finance pages
+- cannot open staff management
+- cannot open system settings
+- must time in before using the system
+
+### 4) Logistics
+
+Logistics staff mainly follow deliveries.
+
+```mermaid
+flowchart TD
+    A[Logistics staff logs in] --> B[Time in first]
+    B --> C[Pending deliveries]
+    C --> D[Update delivery status]
+    D --> E[Delivery history]
+    E --> F[Profile page if needed]
+```
+
+Logistics rules:
+
+- can open pending deliveries
+- can open delivery history
+- can open their profile page
+- cannot open dashboard
+- cannot open POS
+- cannot open inventory management
+- cannot open suppliers
+- cannot open finance
+- cannot open staff management
+- cannot open system settings
+- must time in before using the system
+
+## Extra Access Rules
+
+### Time-in gate
+
+Non-admin staff must clock in before they can work. The app records a timestamp and, when available, location details for compliance.
+
+### Device-based screens
+
+Some pages automatically choose the best layout for the device:
+
+- warehouse tools can show a desktop or mobile version
+- delivery tools can show an admin view or a delivery-board view depending on the role
+- if a page is opened on the wrong type of device, the app shows a lock screen instead of the page
+
+## How Data Moves To The Backend
+
+Most screens follow the same path:
 
 ```mermaid
 sequenceDiagram
-    participant User
-    participant UI as Frontend UI
-    participant Hook as RTK Query hook
+    participant Staff as Staff member
+    participant Screen as WareSense screen
+    participant Query as RTK Query / API helper
     participant API as Backend API
     participant DB as Database
 
-    User->>UI: Open a route or submit an action
-    UI->>Hook: Trigger query or mutation
-    Hook->>API: HTTP request with auth headers when available
-    API->>DB: Read or write data
-    DB-->>API: Result
-    API-->>Hook: JSON payload
-    Hook-->>UI: Cached state, loading state, or error state
-    UI-->>User: Updated cards, tables, drawers, and toasts
+    Staff->>Screen: Clicks a button or submits a form
+    Screen->>Query: Ask for data or save changes
+    Query->>API: Send HTTP request
+    API->>DB: Read or update records
+    DB-->>API: Return the result
+    API-->>Query: Send JSON response
+    Query-->>Screen: Refresh the page data
+    Screen-->>Staff: Show updated tables, cards, or messages
 ```
 
-## Login Flow
+### What happens during login
 
 ```mermaid
 flowchart TD
-    A[Login Screen] --> B[Submit email or staff ID]
-    B --> C[POST /staff/login]
-    C --> D{Success?}
-    D -- Yes --> E[Store token pair for protected requests]
-    E --> F[Load protected routes]
-    D -- No --> G[Show API error message]
+    A[Enter email or staff ID + password] --> B[Send login request]
+    B --> C{Backend accepts it?}
+    C -- Yes --> D[Receive access token and staff details]
+    D --> E[Open the correct role page]
+    C -- No --> F[Show a login error]
 ```
 
-Notes:
+Login behavior:
 
-- The frontend expects lowercase auth response fields such as `token` and `refresh_token`.
-- The login screen accepts direct email or staff ID input instead of a staff dropdown.
+- the app tries `auth/login` first and falls back to `staff/login` if needed
+- if login succeeds, the app keeps the access token in memory and browser storage so later requests can use it
+- if the access token expires, the app tries to refresh the session automatically
+- if refresh fails, the user is sent back to the login screen
 
-## Route Map
+### Staff creation flow
 
-| Route | Purpose |
-| --- | --- |
-| `/login` | Authentication entry screen |
-| `loading` | Route-level loading state |
-| `/` | Dashboard landing page |
-| `/pos` | POS terminal workflow |
-| `/warehouse` | Inventory check and warehouse access flow |
-| `/dispatch` | Delivery dispatch flow |
-| `/pending-deliveries` | Pending delivery queue |
-| `/delivery-history` | Delivery history view |
-| `/admin/inventory` | Inventory management |
-| `/admin/suppliers` | Supplier management |
-| `/admin/finance` | Finance overview |
-| `/admin/users` | User management |
-| `/admin/settings` | System settings |
-| `/admin/design-system` | Internal design showcase |
-| `/profile` | Staff profile screen |
+When an admin creates a new staff account:
 
 ```mermaid
-pie title Route groups in the frontend
-    "Admin pages" : 6
-    "Operational pages" : 5
-    "Auth and bootstrap" : 2
-    "Shell dashboard and profile" : 3
+flowchart TD
+    A[Admin fills out staff form] --> B[Backend creates staff record]
+    B --> C[Supabase welcome email function runs]
+    C --> D[New staff receives login details]
 ```
 
-## Feature Areas
+This part uses:
 
-| Feature | Coverage |
+- the main backend API for the staff record
+- Supabase Edge Function `send-welcome-email` for the email message
+
+## Main Pages
+
+| Page | What it is for |
 | --- | --- |
-| Dashboard | KPI cards, alerts, activity feeds, charts, and operational summaries |
-| Inventory | Warehouse management, product registry, restock requests, history, and map views |
-| Delivery | Delivery boards, pending and completed delivery flows, dispatch support |
-| Finance | Transactions, sales views, expense tracking, and finance charts |
-| POS | Order capture, cart, payment, void flows, and delivery-aware sales handling |
-| Suppliers | Supplier registry, purchase order boards, detail drawers, and communication surfaces |
-| Users | Staff administration and create, edit, deactivate, and credential workflows |
-| Audit | Audit log browsing and per-record detail drawers |
-| Settings | Backend-backed system settings |
+| `/login` | Sign in screen |
+| `/` | Dashboard |
+| `/pos` | Sales terminal |
+| `/pos-history` | Past POS transactions |
+| `/warehouse` | Warehouse checking flow |
+| `/dispatch` | Delivery dispatch flow |
+| `/pending-deliveries` | Delivery queue for logistics |
+| `/delivery-history` | Completed and past deliveries |
+| `/admin/inventory` | Inventory management |
+| `/admin/suppliers` | Supplier management |
+| `/admin/finance` | Finance overview and reports |
+| `/admin/users` | Staff management |
+| `/admin/settings` | System settings |
+| `/profile` | Personal staff profile |
 
-## Shared UI And Support Code
+## Setup
 
-- `src/app/components/ui/` contains the shared component library used across the app shell and feature modules
-- `src/app/components/layout/` contains responsive shell pieces, device guards, and page layouts
-- `src/core/services/` contains feature services and testable business helpers
-- `src/core/api/` contains the base API client, pagination helpers, and API config
-- `src/core/utils/` contains auth, persistence, and sanitization helpers
-- `src/core/types/` contains shared TypeScript models for the domain areas
+### Environment variables
 
-## Environment
-
-Create a `.env` file in the repo root:
+Create a `.env` file in the repo root. The most important values are:
 
 ```env
 VITE_API_URL=http://localhost:5257/api
+VITE_SUPABASE_URL=your_supabase_url
+VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_key
 ```
 
-Notes:
+The repo also includes mode-specific env files for local and remote use.
 
-- The repository already includes mode-specific env files for local and remote workflows.
-- If you point the frontend at another backend, endpoint compatibility may differ.
-
-## Scripts
-
-| Script | Purpose |
-| --- | --- |
-| `npm run dev` | Start the default Vite dev server |
-| `npm run local` | Start Vite with the `localdev` mode |
-| `npm run live` | Start Vite with the `remote` mode |
-| `npm run build` | Produce a production bundle |
-| `npm test` | Run the Vitest suite |
-| `npm run test:live:deployed` | Run deployed API persistence checks |
-| `npm run test:live:comprehensive` | Run the comprehensive live flow checks |
-| `npm run test:backup:comprehensive` | Run the backup-focused comprehensive check |
-| `npm run seed:flow` | Seed flow data for local testing |
-| `npm run seed:flow:cleanup` | Remove flow seed data |
-
-Focused test example:
+### Run the app
 
 ```bash
-npx vitest run src/test/ApiSmoke.test.ts
+npm install
+npm run dev
 ```
 
-## API Contracts
+Other useful scripts:
 
-The frontend currently expects the following response patterns from the backend.
-
-### Pagination
-
-```json
-{
-  "data": [],
-  "page_number": 1,
-  "page_size": 20,
-  "total_records": 100,
-  "total_pages": 5
-}
-```
-
-### Error Response
-
-```json
-{
-  "code": "invalid_credentials",
-  "message": "Invalid email or password.",
-  "details": null,
-  "trace_id": "..."
-}
-```
-
-### Main Endpoint Families
-
-- Auth: `POST /staff/login`, `POST /staff/refresh`, `POST /staff/logout` when implemented
-- Users: `GET /users`, `POST /users`, `PUT /users/{id}`, `PATCH /users/{id}`
-- Products and inventory: `GET /products`, `POST /products`, `PUT /products/{id}`, `GET /inventories`, `GET /warehouses`, `POST /warehouses`, `PUT /warehouses/{id}`
-- Restocking: `GET /restockrequests`, `POST /restockrequests`, and the backend status update route
-- Delivery: `GET /deliveries`
-- Finance: `GET /transactions`, `GET /expenses`
-- Suppliers and purchasing: `GET /suppliers`, `GET /purchaseorders`, `POST /purchaseorders`
-- Audit: `GET /auditlogs`, `GET /auditlogs/{id}`
-- Dashboard: `GET /dashboard/summary`
-- Settings: `GET /settings`, `PUT /settings/{key}`
-
-## Styling And Responsive Rules
-
-- The app uses semantic theme tokens for shared surfaces instead of hardcoded one-off colors
-- Mobile surfaces prioritize action-critical data and compact summaries
-- Tablet layouts bridge the gap between compact mobile views and dense desktop tables
-- Deep ledgers and wide tables remain desktop-first, with drawers and summaries used for drill-down
-
-## Testing And Verification
-
-| Area | Coverage |
+| Script | What it does |
 | --- | --- |
-| API smoke | `src/test/ApiSmoke.test.ts` |
-| Comprehensive business flow | `src/test/ComprehensiveBusinessFlow.test.ts` |
-| Inventory creation | `src/test/InventoryCreationFlow.test.ts` |
-| Mutation flow | `src/test/MutationFlow.test.ts` |
-| System sync | `src/test/SystemSync.test.ts` |
-| Feature-level POS coverage | `src/features/pos/components/QuantityModalV3.test.tsx` |
+| `npm run build` | Builds the app for production |
+| `npm test` | Runs the test suite |
+| `npm run local` | Runs Vite in local mode |
+| `npm run live` | Runs Vite in remote mode |
+| `npm run seed:flow` | Seeds sample flow data |
+| `npm run seed:flow:cleanup` | Removes flow seed data |
+| `npm run test:live:deployed` | Checks the deployed API behavior |
+| `npm run test:live:comprehensive` | Runs a full business-flow check |
+| `npm run test:backup:comprehensive` | Runs the backup-focused check |
 
-Recommended checks after a meaningful integration change:
+## Testing
 
-- Login still works
-- Protected routes still render
-- Dashboard data still loads
-- Inventory, delivery, finance, POS, suppliers, users, audit, and settings pages still load
-- Light and dark theme contrast is still readable
-- Phone and tablet layouts still remain usable
-- `npm run build` passes
+The project uses automated tests for:
 
-## Database And Supabase Assets
+- login and routing
+- inventory changes
+- POS flows
+- finance and transaction behavior
+- sync and backend integration checks
 
-- `supabase/` holds schema and seed SQL for the warehouse, orders, products, staff, and related data sets
-- `supabase/functions/send-welcome-email/` contains the Supabase function used for welcome email delivery
-- `public/product_import_template.csv` and `public/products_import_template.csv` are import templates for bulk product data workflows
+## Plain-English Summary
 
-## Deployment And Hosting Notes
+If you only want the short version:
 
-- `public/_redirects` supports SPA fallback hosting
-- `staticwebapp.config.json` and `vercel.json` are present for deployment adapters
-- `npm run build` outputs the production bundle into `dist/`
-
-## Known Integration Notes
-
-- The frontend is tightly coupled to the backend contract, especially for auth, pagination, and error shapes
-- `src/app/routes.tsx` uses route guards and lazy loading, so route-level regressions usually show up as loading or access issues first
-- Seed credentials and environment-specific URLs are suitable for local or development use only
+- WareSense is a staff web app for selling, tracking stock, managing deliveries, and handling business records
+- React and TypeScript build the interface
+- RTK Query sends data to the backend and brings results back to the screen
+- Supabase is used for the welcome email function and database support files
+- four roles exist: admin, cashier, inventory manager, and logistics
+- each role only sees the pages that match its job
+- non-admin staff must time in before working
+- the app keeps trying to stay connected by refreshing expired sessions automatically
