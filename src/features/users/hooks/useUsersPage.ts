@@ -4,6 +4,7 @@ import {
 	useGetStaffQuery,
 	useToggleStaffStatusMutation,
 	useUpdateStaffMutation,
+	useResetPasswordMutation,
 } from "../api/staffApi";
 import { useGetDashboardStatsQuery } from "../../dashboard/api/dashboardApi";
 import { sanitizeObject } from "../../../core/utils/sanitization";
@@ -28,22 +29,47 @@ export function useUsersPage() {
 	} = useCreateStaffWithEmail();
 	const [updateStaff, { isLoading: isUpdating }] = useUpdateStaffMutation();
 	const [toggleStatus] = useToggleStaffStatusMutation();
+	const [resetPasswordMutation, { isLoading: isResetting }] =
+		useResetPasswordMutation();
 
 	const normalizePhoneNumber = (value: string) => {
-		let digits = (value || "").replace(/\D/g, "");
-		if (digits.startsWith("09") && digits.length === 11) {
-			digits = `63${digits.substring(1)}`;
+		const digits = (value || "").replace(/\D/g, "");
+		if (digits.startsWith("0") && digits.length === 11) {
+			return `+63${digits.substring(1)}`;
+		}
+		if (digits.startsWith("63") && digits.length === 12) {
+			return `+${digits}`;
 		}
 		return digits ? `+${digits}` : "";
 	};
 
 	const formatPhoneForDisplay = (value: string) => {
 		if (!value) return "";
-		const clean = value.replace(/\D/g, "");
-		if (clean.length === 12 && clean.startsWith("63")) {
-			return `+63 ${clean.substring(2, 5)} ${clean.substring(5, 8)} ${clean.substring(8)}`;
+		let clean = value.replace(/\D/g, "");
+
+		// Convert +63 or 63 to 09 for display
+		if (clean.startsWith("63")) {
+			clean = "0" + clean.substring(2);
 		}
-		return value;
+
+		if (clean.length >= 1) {
+			if (!clean.startsWith("0")) clean = "0" + clean;
+		}
+
+		let formatted = clean;
+		if (clean.length > 4) {
+			formatted = clean.substring(0, 4) + " " + clean.substring(4);
+		}
+		if (clean.length > 7) {
+			formatted =
+				clean.substring(0, 4) +
+				" " +
+				clean.substring(4, 7) +
+				" " +
+				clean.substring(7, 11);
+		}
+
+		return formatted.substring(0, 13); // Limit to 09XX XXX XXXX
 	};
 
 	const [isModalOpen, setIsModalOpen] = useState(false);
@@ -101,7 +127,11 @@ export function useUsersPage() {
 	}, [users]);
 
 	const handleFieldChange = (field: string, value: string) => {
-		setFormValues((prev) => ({ ...prev, [field]: value }));
+		let finalValue = value;
+		if (field === "phone") {
+			finalValue = formatPhoneForDisplay(value);
+		}
+		setFormValues((prev) => ({ ...prev, [field]: finalValue }));
 		setErrors((prev: any) => ({ ...prev, [field]: undefined }));
 	};
 
@@ -134,6 +164,43 @@ export function useUsersPage() {
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
+
+		const firstname = formValues.firstname?.trim();
+		const lastname = formValues.lastname?.trim();
+		const email = formValues.email?.trim();
+
+		if (!firstname || !lastname) {
+			toast.error("First name and Last name are required");
+			return;
+		}
+
+		if (!email) {
+			toast.error("Email is required");
+			return;
+		}
+
+		const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+		if (!emailRegex.test(email)) {
+			toast.error("Please enter a valid email address (e.g., name@domain.com)");
+			return;
+		}
+
+		const phone = formValues.phone?.trim();
+		if (phone) {
+			const digits = phone.replace(/\D/g, "");
+			// Philippine mobile: 09XXXXXXXXX (11) or 639XXXXXXXXX (12)
+			const isPHMobile =
+				(digits.length === 11 && digits.startsWith("09")) ||
+				(digits.length === 12 && digits.startsWith("639"));
+
+			if (!isPHMobile) {
+				toast.error(
+					"Please enter a valid Philippine mobile number (e.g., 09123456789)",
+				);
+				return;
+			}
+		}
+
 		try {
 			const sanitizedForm = sanitizeObject(formValues);
 			const normalizedPhone = normalizePhoneNumber(sanitizedForm.phone);
@@ -239,6 +306,38 @@ export function useUsersPage() {
 		toast.error(result.error || "Failed to resend welcome email");
 	};
 
+	const onResetPassword = async (user: any) => {
+		try {
+			const newPassword = generateRoleBasedPassword(user.roleKey || "cashier");
+			await resetPasswordMutation({ id: user.id, newPassword }).unwrap();
+
+			// Show success modal with new credentials
+			setGeneratedCredentials({
+				staffId: user.id,
+				name: user.fullname,
+				email: user.email,
+				username: user.username,
+				password: newPassword,
+				role: user.role,
+				emailSent: false,
+			});
+
+			toast.success(
+				`Password reset for ${user.name}. Dispatching new credentials...`,
+			);
+
+			// Auto-trigger email resend
+			await resendWelcomeEmail(user.email, {
+				name: user.fullname,
+				staffId: user.id,
+				password: newPassword,
+				role: user.role,
+			});
+		} catch (err: any) {
+			toast.error(formatApiError(err));
+		}
+	};
+
 	return {
 		users,
 		stats,
@@ -255,6 +354,7 @@ export function useUsersPage() {
 		formValues,
 		setFormValues,
 		errors,
+		setErrors,
 		generatedCredentials,
 		setGeneratedCredentials,
 		handleFieldChange,
@@ -262,8 +362,9 @@ export function useUsersPage() {
 		onStatusToggle,
 		onArchiveUser,
 		emailWarning,
-		isSendingEmail,
+		isSendingEmail: isSendingEmail || isResetting,
 		resendWelcomeEmail,
+		onResetPassword,
 		pageNumber,
 		setPageNumber,
 		pageSize,

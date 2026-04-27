@@ -435,8 +435,23 @@ export function useInventoryPage() {
 		const sanitizedForm = sanitizeObject(productForm);
 
 		// 2. Comprehensive Validation
-		if (!sanitizedForm.product_name) {
-			toast.error("Product Name is required");
+		if (!sanitizedForm.product_name || sanitizedForm.product_name.length < 3) {
+			toast.error("Product Name must be at least 3 characters");
+			return;
+		}
+
+		if (sanitizedForm.product_name.length > 200) {
+			toast.error("Product Name cannot exceed 200 characters");
+			return;
+		}
+
+		if (!sanitizedForm.category) {
+			toast.error("Please select or enter a category");
+			return;
+		}
+
+		if (!sanitizedForm.unit_of_measure) {
+			toast.error("Unit of Measure is required");
 			return;
 		}
 
@@ -457,6 +472,12 @@ export function useInventoryPage() {
 			return;
 		}
 
+		const piecesPerUnit = parseNumericInput(sanitizedForm.pieces_per_unit);
+		if (isNaN(piecesPerUnit) || piecesPerUnit <= 0) {
+			toast.error("Pieces per unit must be greater than zero");
+			return;
+		}
+
 		const productPayload = {
 			product_name: sanitizedForm.product_name,
 			category: normalizeCategory(sanitizedForm.category),
@@ -464,7 +485,7 @@ export function useInventoryPage() {
 			cost_price: costPriceValue,
 			description: sanitizedForm.description || "",
 			unit_of_measure: sanitizedForm.unit_of_measure,
-			pieces_per_unit: parseNumericInput(sanitizedForm.pieces_per_unit) || 1,
+			pieces_per_unit: piecesPerUnit,
 		};
 
 		try {
@@ -484,7 +505,7 @@ export function useInventoryPage() {
 			setProductForm(defaultProductForm);
 			setEditingTarget(null);
 		} catch (err: any) {
-			toast.error(err.message || "Failed to save product");
+			toast.error(err.data?.message || err.message || "Failed to save product");
 		}
 	};
 
@@ -695,6 +716,14 @@ export function useInventoryPage() {
 			}
 			if (inventoryForm.quantity < 0) {
 				toast.error("Quantity cannot be negative");
+				return;
+			}
+			if (inventoryForm.capacity <= 0) {
+				toast.error("Capacity must be greater than zero");
+				return;
+			}
+			if (inventoryForm.quantity > inventoryForm.capacity) {
+				toast.error("Initial quantity cannot exceed warehouse capacity");
 				return;
 			}
 

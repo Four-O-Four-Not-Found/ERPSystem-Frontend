@@ -246,3 +246,30 @@ export const SearchInputWrapper = styled.div`
 		padding-left: 3.25rem;
 	}
 `;
+
+export const Textarea = styled.textarea`
+	width: 100%;
+	padding: 1rem 1.5rem;
+	border: 1px solid ${(props) => props.theme.colors.border};
+	border-radius: 1.25rem;
+	font-size: 0.875rem;
+	font-weight: 500;
+	transition: all 0.3s ease;
+	background-color: ${(props) => props.theme.colors.card};
+	color: ${(props) => props.theme.colors.foreground};
+	backdrop-filter: blur(8px);
+	resize: none;
+	min-height: 120px;
+
+	&::placeholder {
+		color: ${(props) => props.theme.colors.mutedForeground};
+		opacity: 0.6;
+	}
+
+	&:focus {
+		outline: none;
+		border-color: ${(props) => props.theme.colors.primary}66;
+		background-color: ${(props) => props.theme.colors.glassBackground};
+		box-shadow: 0 0 0 4px ${(props) => props.theme.colors.primary}10;
+	}
+`;

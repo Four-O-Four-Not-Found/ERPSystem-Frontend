@@ -17,13 +17,30 @@ export function formatCurrencyValue(value: string | number): string {
 
 export function formatPhoneNumber(value: string): string {
 	if (!value) return value;
-	const cleaned = ("" + value).replace(/\D/g, "");
-	const match = cleaned.match(/^(63|0)?(\d{3})(\d{3})(\d{4})$/);
-	if (match) {
-		const intlCode = match[1] ? "+63 " : "";
-		return [intlCode, match[2], " ", match[3], " ", match[4]].join("");
+	let cleaned = ("" + value).replace(/\D/g, "");
+
+	// Normalize to 09XXXXXXXXX
+	if (cleaned.startsWith("63") && cleaned.length === 12) {
+		cleaned = "0" + cleaned.substring(2);
 	}
-	return value;
+	if (cleaned.length >= 1 && !cleaned.startsWith("0")) {
+		cleaned = "0" + cleaned;
+	}
+
+	let formatted = cleaned;
+	if (cleaned.length > 4) {
+		formatted = cleaned.substring(0, 4) + " " + cleaned.substring(4);
+	}
+	if (cleaned.length > 7) {
+		formatted =
+			cleaned.substring(0, 4) +
+			" " +
+			cleaned.substring(4, 7) +
+			" " +
+			cleaned.substring(7, 11);
+	}
+
+	return formatted.substring(0, 13);
 }
 export function resolveValue(row: any, accessorKey: any) {
 	if (!row || typeof row !== "object") return undefined;

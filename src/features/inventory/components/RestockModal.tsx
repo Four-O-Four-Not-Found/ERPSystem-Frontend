@@ -106,7 +106,7 @@ export default function RestockModal({
 
 	return (
 		<div className="fixed inset-0 z-[2000] flex items-end justify-center bg-slate-900/40 p-2 backdrop-blur-sm animate-in fade-in duration-300 sm:items-center sm:p-3">
-			<div className="w-full max-w-4xl animate-in zoom-in-95 duration-300 rounded-t-[1.25rem] bg-white p-4 shadow-2xl shadow-slate-200/50 sm:rounded-[1.25rem] sm:p-5">
+			<div className="w-full max-w-4xl animate-in zoom-in-95 duration-300 rounded-t-[1.25rem] bg-white dark:bg-slate-900 p-4 shadow-2xl shadow-slate-200/50 dark:shadow-none sm:rounded-[1.25rem] sm:p-5">
 				<div className="mb-4 flex items-center justify-between sm:mb-5">
 					<div className="flex items-center gap-3">
 						<div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
@@ -116,7 +116,7 @@ export default function RestockModal({
 							/>
 						</div>
 						<div>
-							<h2 className="text-sm font-black leading-none text-slate-900 sm:text-base">
+							<h2 className="text-sm font-black leading-none text-slate-900 dark:text-white sm:text-base">
 								Create Request Order
 							</h2>
 							<p className="mt-1 text-[9px] font-bold uppercase tracking-widest text-slate-400 sm:text-[10px]">
@@ -132,10 +132,10 @@ export default function RestockModal({
 					</button>
 				</div>
 
-				<div className="mb-4 rounded-lg border border-slate-100 bg-slate-50 p-3 sm:mb-5 sm:p-4">
+				<div className="mb-4 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 p-3 sm:mb-5 sm:p-4">
 					<div className="flex items-center justify-between gap-3">
 						<div className="min-w-0">
-							<h3 className="truncate text-sm font-bold text-slate-900">
+							<h3 className="truncate text-sm font-bold text-slate-900 dark:text-white">
 								{product.product_name}
 							</h3>
 							<div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">
@@ -146,13 +146,13 @@ export default function RestockModal({
 						</div>
 						{inventory && (
 							<div className="flex shrink-0 flex-col items-end gap-1">
-								<div className="flex flex-wrap justify-end gap-2 text-[9px] font-black uppercase tracking-[0.14em] text-emerald-700">
-									<span className="rounded-full bg-emerald-100 px-2 py-1">
+								<div className="flex flex-wrap justify-end gap-2 text-[9px] font-black uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-400">
+									<span className="rounded-full bg-emerald-100 dark:bg-emerald-900/30 px-2 py-1">
 										{inventory.quantity} / {inventory.capacity} Available
 									</span>
 								</div>
 								{inventory.warehouse?.warehouse_name && (
-									<p className="text-[10px] font-bold text-emerald-700/80">
+									<p className="text-[10px] font-bold text-emerald-700/80 dark:text-emerald-400/80">
 										{inventory.warehouse.warehouse_name}
 									</p>
 								)}
@@ -163,20 +163,20 @@ export default function RestockModal({
 
 				<form onSubmit={handleSubmit}>
 					<div className="grid gap-4 lg:grid-cols-[0.92fr_1.08fr]">
-						<div className="space-y-3 rounded-xl border border-slate-100 bg-slate-50 p-3 sm:p-4">
+						<div className="space-y-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 p-3 sm:p-4">
 							<div className="space-y-1">
 								<label className="ml-1 block text-[10px] font-black uppercase tracking-widest text-slate-400">
 									Inventory Source
 								</label>
 								{inventory ? (
-									<div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-slate-700">
+									<div className="rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/20 px-3 py-2 text-slate-700 dark:text-slate-300">
 										<div className="flex flex-wrap items-center gap-2 text-[9px] font-black uppercase tracking-[0.14em]">
-											<span className="rounded-full bg-emerald-100 px-2 py-1">
+											<span className="rounded-full bg-emerald-100 dark:bg-emerald-900/30 px-2 py-1">
 												Capacity: {inventory.capacity} {product.unit_of_measure}
 											</span>
 										</div>
 										{inventory.warehouse?.warehouse_name && (
-											<p className="mt-1 text-[10px] font-bold text-emerald-700/80">
+											<p className="mt-1 text-[10px] font-bold text-emerald-700/80 dark:text-emerald-400/80">
 												{inventory.warehouse.warehouse_name}
 											</p>
 										)}
@@ -229,7 +229,7 @@ export default function RestockModal({
 							</div>
 						</div>
 
-						<div className="space-y-4 rounded-xl border border-slate-100 bg-white p-3 sm:p-4">
+						<div className="space-y-4 rounded-xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 sm:p-4">
 							<div className="space-y-2">
 								<label className="ml-1 block text-[10px] font-black uppercase tracking-widest text-slate-400">
 									Select Target Supplier
@@ -250,7 +250,7 @@ export default function RestockModal({
 											}}
 											onFocus={() => setShowSupplierDropdown(true)}
 											placeholder="Search supplier..."
-											className="w-full rounded-lg border border-slate-200 bg-white pl-9 pr-10 py-2.5 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-400/5"
+											className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 pl-9 pr-10 py-2.5 text-sm font-bold text-slate-900 dark:text-white outline-none transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-400/5"
 										/>
 										<button
 											type="button"
@@ -272,7 +272,7 @@ export default function RestockModal({
 												className="fixed inset-0 z-[2001]"
 												onClick={() => setShowSupplierDropdown(false)}
 											/>
-											<div className="absolute top-full left-0 right-0 z-[2002] mt-1 max-h-[200px] overflow-auto rounded-xl border border-slate-100 bg-white p-1 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200 custom-scrollbar">
+											<div className="absolute top-full left-0 right-0 z-[2002] mt-1 max-h-[200px] overflow-auto rounded-xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-1 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200 custom-scrollbar">
 												{filteredSuppliers.length > 0 ? (
 													filteredSuppliers.map((s) => (
 														<button
@@ -283,13 +283,13 @@ export default function RestockModal({
 																setSupplierSearch(s.supplier_name);
 																setShowSupplierDropdown(false);
 															}}
-															className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-blue-50 transition-colors"
+															className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
 														>
 															<div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50 text-blue-600 font-black text-[10px]">
 																{s.supplier_name.charAt(0).toUpperCase()}
 															</div>
 															<div>
-																<p className="text-xs font-bold text-slate-900">
+																<p className="text-xs font-bold text-slate-900 dark:text-white">
 																	{s.supplier_name}
 																</p>
 																<p className="text-[9px] font-medium text-slate-400 uppercase tracking-wider">
@@ -322,7 +322,7 @@ export default function RestockModal({
 										type="number"
 										value={quantity}
 										onChange={(e) => setQuantity(e.target.value)}
-										className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-400/5 placeholder:text-slate-300"
+										className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-sm font-bold text-slate-900 dark:text-white outline-none transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-400/5 placeholder:text-slate-300"
 										required
 										min="1"
 									/>
@@ -340,7 +340,7 @@ export default function RestockModal({
 											step="0.01"
 											value={unitCost}
 											onChange={(e) => setUnitCost(e.target.value)}
-											className="w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 py-2.5 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-400/5 placeholder:text-slate-300"
+											className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 pl-8 pr-3 py-2.5 text-sm font-bold text-slate-900 dark:text-white outline-none transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-400/5 placeholder:text-slate-300"
 											required
 										/>
 									</div>
@@ -356,7 +356,7 @@ export default function RestockModal({
 										type="date"
 										value={targetDate}
 										onChange={(e) => setTargetDate(e.target.value)}
-										className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-400/5"
+										className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-sm font-bold text-slate-900 dark:text-white outline-none transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-400/5"
 									/>
 								</div>
 								<div className="space-y-2">
@@ -367,7 +367,7 @@ export default function RestockModal({
 										value={paymentMethod}
 										onChange={(e) => setPaymentMethod(e.target.value)}
 										disabled={!isAdmin}
-										className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-900 outline-none transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-400/5 disabled:bg-slate-50 disabled:text-slate-400"
+										className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-sm font-bold text-slate-900 dark:text-white outline-none transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-400/5 disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-400"
 										required
 									>
 										<option value="0">Cash</option>
@@ -386,14 +386,14 @@ export default function RestockModal({
 									value={notes}
 									onChange={(e) => setNotes(e.target.value)}
 									placeholder="Optional notes for the PO"
-									className="min-h-[80px] w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-bold text-slate-900 outline-none transition-all placeholder:text-slate-300 focus:border-blue-400 focus:ring-2 focus:ring-blue-400/5"
+									className="min-h-[80px] w-full resize-none rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-sm font-bold text-slate-900 dark:text-white outline-none transition-all placeholder:text-slate-300 focus:border-blue-400 focus:ring-2 focus:ring-blue-400/5"
 								/>
 							</div>
 
 							<button
 								type="submit"
 								disabled={!inventory}
-								className="w-full rounded-lg bg-slate-900 py-3 text-sm font-black text-white shadow-lg shadow-slate-200 transition-all hover:-translate-y-0.5 hover:bg-slate-800 active:translate-y-0 disabled:opacity-50 disabled:hover:translate-y-0"
+								className="w-full rounded-lg bg-slate-900 dark:bg-blue-600 py-3 text-sm font-black text-white shadow-lg shadow-slate-200 dark:shadow-none transition-all hover:-translate-y-0.5 hover:bg-slate-800 dark:hover:bg-blue-500 active:translate-y-0 disabled:opacity-50 disabled:hover:translate-y-0"
 							>
 								Add
 							</button>

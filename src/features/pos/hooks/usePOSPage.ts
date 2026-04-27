@@ -275,6 +275,18 @@ export function usePOSPage() {
 	const handleFinalizeOrder = async (cashierId: string, deliveryData?: any) => {
 		if (!pendingOrderType) return;
 
+		// 0. Financial Validation for Cash Payments
+		const totalToPay = subtotal + tax + (deliveryData?.delivery_fee || 0);
+		if (paymentMethod === 0) {
+			const given = Number(amountGiven || "0");
+			if (given < totalToPay) {
+				toast.error(
+					`Insufficient amount. Total is ₱${totalToPay.toLocaleString()}.`,
+				);
+				return;
+			}
+		}
+
 		try {
 			// Sanitize delivery data if it exists
 			const sanitizedDelivery = deliveryData

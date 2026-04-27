@@ -115,7 +115,7 @@ export default function WarehouseLocationSearch({
 			</div>
 
 			{isOpen && results.length > 0 && (
-				<div className="absolute z-[60] mt-2 w-full overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-xl shadow-slate-200/50">
+				<div className="absolute z-[60] mt-2 w-full overflow-hidden rounded-2xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl shadow-slate-200/50 dark:shadow-none">
 					<div className="max-h-80 overflow-y-auto custom-scrollbar">
 						{results.map((result) => {
 							const isLandmark =
@@ -135,30 +135,30 @@ export default function WarehouseLocationSearch({
 								<button
 									key={result.place_id}
 									onClick={() => handleSelect(result)}
-									className="flex w-full items-start gap-3 p-4 text-left transition-colors hover:bg-slate-50 border-b border-slate-50 last:border-0 group"
+									className="flex w-full items-start gap-3 p-4 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50 border-b border-slate-50 dark:border-slate-800 last:border-0 group"
 								>
 									<div
 										className={cn(
 											"mt-0.5 h-8 w-8 rounded-full flex items-center justify-center shrink-0 transition-colors",
 											isLandmark
-												? "bg-amber-50 text-amber-500 group-hover:bg-amber-100"
-												: "bg-blue-50 text-blue-500 group-hover:bg-blue-100",
+												? "bg-amber-50 dark:bg-amber-950/20 text-amber-500 group-hover:bg-amber-100 dark:group-hover:bg-amber-900/30"
+												: "bg-blue-50 dark:bg-blue-950/20 text-blue-500 group-hover:bg-blue-100 dark:group-hover:bg-blue-900/30",
 										)}
 									>
 										<MapPin size={14} />
 									</div>
 									<div className="flex flex-col gap-0.5 min-w-0">
 										<div className="flex items-center gap-2 flex-wrap">
-											<span className="text-[11px] font-black leading-relaxed text-slate-700 truncate">
+											<span className="text-[11px] font-black leading-relaxed text-slate-700 dark:text-slate-300 truncate">
 												{mainTitle}
 											</span>
 											{(isLandmark || result.type) && (
-												<span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[8px] font-black uppercase tracking-tighter">
+												<span className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[8px] font-black uppercase tracking-tighter">
 													{formatLandmarkType(result.type || result.class)}
 												</span>
 											)}
 										</div>
-										<span className="text-[9px] font-bold text-slate-400 truncate">
+										<span className="text-[9px] font-bold text-slate-400 dark:text-slate-500 truncate">
 											{secondaryTitle}
 										</span>
 									</div>

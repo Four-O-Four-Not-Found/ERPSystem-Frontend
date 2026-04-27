@@ -207,8 +207,7 @@ export default function InventoryModals({
 						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
 							Description
 						</label>
-						<textarea
-							className="w-full h-32 p-4 border border-slate-100 rounded-2xl bg-slate-50 text-[11px] font-black uppercase outline-none focus:border-blue-400 transition-colors resize-none"
+						<B.Textarea
 							placeholder="Detailed resource description and specifications..."
 							value={productForm.description || ""}
 							disabled={!!productForm.product_id && !editingTarget}
@@ -296,8 +295,7 @@ export default function InventoryModals({
 						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
 							Assigned Inventory Manager
 						</label>
-						<select
-							className="w-full h-12 px-4 border border-slate-100 rounded-2xl bg-slate-50 text-[11px] font-black uppercase outline-none focus:border-blue-400 transition-colors"
+						<B.Select
 							value={warehouseForm.manager_id || ""}
 							onChange={(e: any) =>
 								setWarehouseForm({
@@ -316,7 +314,7 @@ export default function InventoryModals({
 									</option>
 								))
 							)}
-						</select>
+						</B.Select>
 					</div>
 
 					<div className="p-5 bg-slate-50 border border-slate-100 rounded-2xl flex items-center justify-between">
@@ -396,8 +394,7 @@ export default function InventoryModals({
 						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
 							Select Resource
 						</label>
-						<select
-							className="w-full h-12 px-4 border border-slate-100 rounded-2xl bg-slate-50 text-[11px] font-black uppercase outline-none focus:border-blue-400 transition-colors"
+						<B.Select
 							value={inventoryForm.productId}
 							onChange={(e) =>
 								setInventoryForm({
@@ -412,7 +409,7 @@ export default function InventoryModals({
 									{p.product_name}
 								</option>
 							))}
-						</select>
+						</B.Select>
 					</div>
 
 					<div className="grid grid-cols-2 gap-4">

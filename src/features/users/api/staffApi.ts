@@ -33,13 +33,17 @@ export const staffApi = baseApi.injectEndpoints({
 				body: {
 					username: body.username || body.email?.split("@")[0] || "user",
 					email: body.email,
+					Firstname: (body as any).firstname,
+					Lastname: (body as any).lastname,
 					password: (body as any).password || "Waresense2026!",
 					role:
 						String(body.staff_type || "cashier").toLowerCase() === "admin"
 							? "admin"
-							: String(body.staff_type || "cashier").toLowerCase() === "inventory_manager"
+							: String(body.staff_type || "cashier").toLowerCase() ===
+								  "inventory_manager"
 								? "inventory_manager"
-								: String(body.staff_type || "cashier").toLowerCase() === "logistics"
+								: String(body.staff_type || "cashier").toLowerCase() ===
+									  "logistics"
 									? "driver"
 									: "cashier",
 				},
@@ -53,25 +57,31 @@ export const staffApi = baseApi.injectEndpoints({
 				body: {
 					username: staff.username || staff.email?.split("@")[0] || `user${id}`,
 					email: staff.email,
+					Firstname: (staff as any).firstname,
+					Lastname: (staff as any).lastname,
 					role:
 						String(staff.staff_type || "cashier").toLowerCase() === "admin"
 							? "admin"
-							: String(staff.staff_type || "cashier").toLowerCase() === "inventory_manager"
+							: String(staff.staff_type || "cashier").toLowerCase() ===
+								  "inventory_manager"
 								? "inventory_manager"
-								: String(staff.staff_type || "cashier").toLowerCase() === "logistics"
+								: String(staff.staff_type || "cashier").toLowerCase() ===
+									  "logistics"
 									? "driver"
 									: "cashier",
 				},
 			}),
 			invalidatesTags: ["Staff"],
 		}),
-		toggleStaffStatus: builder.mutation<Staff, { id: string; status?: string }>({
-			query: ({ id }: { id: string; status?: string }) => ({
-				url: `users/${id}`,
-				method: "DELETE",
-			}),
-			invalidatesTags: ["Staff"],
-		}),
+		toggleStaffStatus: builder.mutation<Staff, { id: string; status?: string }>(
+			{
+				query: ({ id }: { id: string; status?: string }) => ({
+					url: `users/${id}`,
+					method: "DELETE",
+				}),
+				invalidatesTags: ["Staff"],
+			},
+		),
 		uploadStaffCsv: builder.mutation<any, File>({
 			query: (file: File) => {
 				const formData = new FormData();
@@ -113,8 +123,19 @@ export const staffApi = baseApi.injectEndpoints({
 					}
 				}
 
-				return { error: lastError ?? { status: 500, data: { message: "Login failed." } } as any };
+				return {
+					error:
+						lastError ??
+						({ status: 500, data: { message: "Login failed." } } as any),
+				};
 			},
+		}),
+		resetPassword: builder.mutation<void, { id: string; newPassword: string }>({
+			query: ({ id, newPassword }: { id: string; newPassword: string }) => ({
+				url: `users/${id}/reset-password`,
+				method: "POST",
+				body: { newPassword },
+			}),
 		}),
 	}),
 });
@@ -126,4 +147,5 @@ export const {
 	useToggleStaffStatusMutation,
 	useUploadStaffCsvMutation,
 	useLoginMutation,
+	useResetPasswordMutation,
 } = staffApi;
