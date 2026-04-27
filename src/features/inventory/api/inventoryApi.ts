@@ -201,6 +201,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 					page_size: pageSize,
 					...(startDate && { startDate }),
 					...(endDate && { endDate }),
+					include_archived: true,
 				},
 			}),
 			transformResponse: (response: any) =>
@@ -222,6 +223,8 @@ export const inventoryApi = baseApi.injectEndpoints({
 						warehouse: {
 							warehouse_name: m.warehouse_name || m.WarehouseName,
 						} as any,
+						is_deleted: !!(m.is_deleted || m.IsDeleted),
+						is_archived: !!(m.is_archived || m.IsArchived),
 					})),
 				}),
 			providesTags: ["Inventory"],
@@ -687,7 +690,8 @@ export const inventoryApi = baseApi.injectEndpoints({
 				const rawData =
 					response?.data ?? (Array.isArray(response) ? response : []);
 				return rawData.map((v: any) => ({
-					warehouse_id: v.warehouse_id || v.warehouseId || v.WarehouseId || v.id,
+					warehouse_id:
+						v.warehouse_id || v.warehouseId || v.WarehouseId || v.id,
 					warehouse_name:
 						v.warehouse_name || v.warehouseName || v.WarehouseName || v.name,
 					monetary_value: Number(

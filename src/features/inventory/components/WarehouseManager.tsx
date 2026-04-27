@@ -201,15 +201,16 @@ export default function WarehouseManager({
 	return (
 		<div
 			className={cn(
-				"flex h-full overflow-hidden transition-all duration-300",
+				"flex flex-col lg:flex-row h-full overflow-hidden transition-all duration-300",
 				isSidebarCollapsed ? "gap-0" : "",
 			)}
 		>
 			{/* Warehouse Sidebar */}
 			<div
 				className={cn(
-					"border-r border-border flex flex-col bg-background/40 shrink-0 transition-all duration-300",
-					isSidebarCollapsed ? "w-20" : "w-72",
+					"border-r border-border flex-col bg-background/40 shrink-0 transition-all duration-300",
+					!selectedWarehouseId ? "flex" : "hidden lg:flex",
+					isSidebarCollapsed ? "w-20" : "w-full lg:w-72",
 				)}
 			>
 				<div className="p-4 sm:p-5 border-b border-border bg-card relative">
@@ -233,9 +234,15 @@ export default function WarehouseManager({
 							)}
 						>
 							{isSidebarCollapsed ? (
-								<FontAwesomeIcon icon={faChevronRight} style={{ fontSize: "14px" }} />
+								<FontAwesomeIcon
+									icon={faChevronRight}
+									style={{ fontSize: "14px" }}
+								/>
 							) : (
-								<FontAwesomeIcon icon={faChevronLeft} style={{ fontSize: "14px" }} />
+								<FontAwesomeIcon
+									icon={faChevronLeft}
+									style={{ fontSize: "14px" }}
+								/>
 							)}
 						</button>
 						{!isSidebarCollapsed && isAdmin && (
@@ -285,7 +292,10 @@ export default function WarehouseManager({
 										: "bg-muted text-mutedForeground",
 								)}
 							>
-								<FontAwesomeIcon icon={faWarehouse} style={{ fontSize: "18px" }} />
+								<FontAwesomeIcon
+									icon={faWarehouse}
+									style={{ fontSize: "18px" }}
+								/>
 							</div>
 							{!isSidebarCollapsed && (
 								<div className="min-w-0">
@@ -314,7 +324,10 @@ export default function WarehouseManager({
 				{!selectedWarehouseId ? (
 					<div className="h-full flex flex-col items-center justify-center text-center p-12 bg-background/20">
 						<div className="h-32 w-32 rounded-3xl bg-card border border-border flex items-center justify-center text-mutedForeground/20 mb-8 shadow-sm">
-							<FontAwesomeIcon icon={faWarehouse} style={{ fontSize: "64px" }} />
+							<FontAwesomeIcon
+								icon={faWarehouse}
+								style={{ fontSize: "64px" }}
+							/>
 						</div>
 						<h3 className="text-xl font-black text-foreground tracking-tight uppercase mb-2">
 							Select Hub
@@ -327,7 +340,14 @@ export default function WarehouseManager({
 				) : (
 					<div className="h-full flex flex-col overflow-hidden">
 						<div className="px-2 sm:px-4 border-b border-border flex flex-wrap items-center justify-between min-h-[2.5rem] h-auto py-1 sm:py-0 bg-card shrink-0">
-							<div className="flex flex-wrap h-full">
+							<div className="flex flex-wrap h-full items-center">
+								<button
+									onClick={() => setSelectedWarehouseId(null)}
+									className="lg:hidden p-2 mr-2 text-slate-500 hover:text-primary transition-colors"
+									title="Back to Hubs"
+								>
+									<FontAwesomeIcon icon={faChevronLeft} />
+								</button>
 								{["inventory", "request_orders", "movement"].map((tab) => (
 									<button
 										key={tab}
@@ -347,11 +367,20 @@ export default function WarehouseManager({
 										}
 									>
 										{tab === "request_orders" ? (
-											<FontAwesomeIcon icon={faClipboardList} style={{ fontSize: "18px" }} />
+											<FontAwesomeIcon
+												icon={faClipboardList}
+												style={{ fontSize: "18px" }}
+											/>
 										) : tab === "inventory" ? (
-											<FontAwesomeIcon icon={faBox} style={{ fontSize: "18px" }} />
+											<FontAwesomeIcon
+												icon={faBox}
+												style={{ fontSize: "18px" }}
+											/>
 										) : (
-											<FontAwesomeIcon icon={faChartLine} style={{ fontSize: "18px" }} />
+											<FontAwesomeIcon
+												icon={faChartLine}
+												style={{ fontSize: "18px" }}
+											/>
 										)}
 										{warehouseSubTab === tab && (
 											<div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-t-full" />
@@ -368,7 +397,10 @@ export default function WarehouseManager({
 										onClick={() => onOpenEditWarehouse(selectedWarehouse)}
 										title="Configure Hub"
 									>
-										<FontAwesomeIcon icon={faPencil} style={{ fontSize: "16px" }} />
+										<FontAwesomeIcon
+											icon={faPencil}
+											style={{ fontSize: "16px" }}
+										/>
 									</B.IconButton>
 								)}
 							</div>
@@ -401,7 +433,11 @@ export default function WarehouseManager({
 													onClick={() => setShowArchived(!showArchived)}
 												>
 													{showArchived && (
-														<FontAwesomeIcon icon={faCheck} style={{ fontSize: "10px" }} className="text-background" />
+														<FontAwesomeIcon
+															icon={faCheck}
+															style={{ fontSize: "10px" }}
+															className="text-background"
+														/>
 													)}
 												</div>
 												<span className="text-[10px] font-black uppercase tracking-widest text-mutedForeground group-hover:text-foreground">
@@ -457,7 +493,10 @@ export default function WarehouseManager({
 													}}
 													title="Reset Filters"
 												>
-													<FontAwesomeIcon icon={faRotateLeft} style={{ fontSize: "16px" }} />
+													<FontAwesomeIcon
+														icon={faRotateLeft}
+														style={{ fontSize: "16px" }}
+													/>
 												</B.IconButton>
 											</div>
 										</div>
@@ -534,7 +573,11 @@ export default function WarehouseManager({
 														setIsRegistryFilterOpen(false);
 													}}
 												>
-													<FontAwesomeIcon icon={faRotateLeft} style={{ fontSize: "14px" }} className="mr-2" />
+													<FontAwesomeIcon
+														icon={faRotateLeft}
+														style={{ fontSize: "14px" }}
+														className="mr-2"
+													/>
 													Reset
 												</B.Button>
 											</div>
@@ -717,7 +760,11 @@ export default function WarehouseManager({
 														setIsRegistryFilterOpen(false);
 													}}
 												>
-													<FontAwesomeIcon icon={faRotateLeft} style={{ fontSize: "14px" }} className="mr-2" />
+													<FontAwesomeIcon
+														icon={faRotateLeft}
+														style={{ fontSize: "14px" }}
+														className="mr-2"
+													/>
 													Reset
 												</B.Button>
 											</div>
@@ -767,23 +814,31 @@ export default function WarehouseManager({
 												{
 													header: "Movement",
 													accessorKey: "transaction_type",
-													cell: ({ row }: any) => (
-														<span
-															className={cn(
-																"px-2 py-0.5 text-[9px] font-black uppercase tracking-widest rounded border",
-																row.transaction_type === "restock" ||
-																	row.transaction_type === "return"
-																	? "bg-emerald-50 text-emerald-600 border-emerald-100"
-																	: row.transaction_type === "sale"
-																		? "bg-blue-50 text-blue-600 border-blue-100"
-																		: row.transaction_type === "adjustment"
-																			? "bg-amber-50 text-amber-600 border-amber-100"
-																			: "bg-orange-50 text-orange-600 border-orange-100",
-															)}
-														>
-															{row.transaction_type}
-														</span>
-													),
+													cell: ({ row }: any) => {
+														const isVoided =
+															row.is_deleted ||
+															row.is_archived ||
+															row.isArchived;
+														return (
+															<span
+																className={cn(
+																	"px-2 py-0.5 text-[9px] font-black uppercase tracking-widest rounded border",
+																	isVoided
+																		? "bg-slate-100 text-slate-400 border-slate-200"
+																		: row.transaction_type === "restock" ||
+																			  row.transaction_type === "return"
+																			? "bg-emerald-50 text-emerald-600 border-emerald-100"
+																			: row.transaction_type === "sale"
+																				? "bg-blue-50 text-blue-600 border-blue-100"
+																				: row.transaction_type === "adjustment"
+																					? "bg-amber-50 text-amber-600 border-amber-100"
+																					: "bg-orange-50 text-orange-600 border-orange-100",
+																)}
+															>
+																{isVoided ? "VOIDED" : row.transaction_type}
+															</span>
+														);
+													},
 												},
 												{
 													header: "In",

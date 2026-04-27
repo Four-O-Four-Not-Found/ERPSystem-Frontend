@@ -197,7 +197,7 @@ export function DataTable<T>({
 							{bulkToolbar}
 						</div>
 					)}
-				<table className="w-full border-collapse min-w-[800px]">
+				<table className="w-full border-collapse min-w-full lg:min-w-[800px]">
 					<S.StickyHeader $dense={dense}>
 						<tr>
 							{enableRowSelection && (

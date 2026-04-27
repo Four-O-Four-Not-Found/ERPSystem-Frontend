@@ -29,7 +29,7 @@ export const Sidebar = styled.aside<{
 		left: 0.25rem;
 		width: min(88vw, 300px) !important;
 		transform: ${(props) =>
-			props.$mobileOpen ? "translateX(0)" : "translateX(-100%)"};
+			props.$mobileOpen ? "translateX(0)" : "translateX(calc(-100% - 1rem))"};
 		box-shadow: 12px 0 40px rgba(0, 0, 0, 0.18);
 		border-radius: 0.9rem;
 	}

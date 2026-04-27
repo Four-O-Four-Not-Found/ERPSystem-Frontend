@@ -185,7 +185,10 @@ export default function SalesPage() {
 							accessorKey: "amount",
 							cell: ({ row }: any) => (
 								<span className="text-[11px] font-black text-primary">
-									₱{(row.amount ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+									₱
+									{(row.amount ?? 0).toLocaleString(undefined, {
+										minimumFractionDigits: 2,
+									})}
 								</span>
 							),
 						},
@@ -254,20 +257,23 @@ export default function SalesPage() {
 						{
 							header: "STATUS",
 							accessorKey: "status",
-							cell: ({ row }: any) => (
-								<Badge
-									variant={
-										row.status === "voided"
-											? "secondary"
-											: row.status === "refunded"
-												? "warning"
-												: "success"
-									}
-									className="text-[8px] uppercase tracking-widest font-black"
-								>
-									{row.status}
-								</Badge>
-							),
+							cell: ({ row }: any) => {
+								const isArchived = row.is_archived;
+								return (
+									<Badge
+										variant={
+											isArchived || row.status === "voided"
+												? "secondary"
+												: row.status === "refunded"
+													? "warning"
+													: "success"
+										}
+										className="text-[8px] uppercase tracking-widest font-black"
+									>
+										{isArchived ? "VOIDED" : row.status}
+									</Badge>
+								);
+							},
 						},
 						{
 							header: "TIMEDATE",

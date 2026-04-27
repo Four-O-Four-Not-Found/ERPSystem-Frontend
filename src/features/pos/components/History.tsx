@@ -172,7 +172,11 @@ export function History({
 							{/* Search */}
 							<div className="flex-1 min-w-[180px] space-y-1.5">
 								<label className="text-[10px] font-black uppercase text-slate-400 tracking-wider flex items-center gap-2 px-1">
-									<FontAwesomeIcon icon={faMagnifyingGlass} style={{ fontSize: "10px" }} /> Search
+									<FontAwesomeIcon
+										icon={faMagnifyingGlass}
+										style={{ fontSize: "10px" }}
+									/>{" "}
+									Search
 								</label>
 								<div className="relative">
 									<FontAwesomeIcon
@@ -193,7 +197,11 @@ export function History({
 
 							<div className="flex-1 min-w-[200px] space-y-1.5">
 								<label className="text-[10px] font-black uppercase text-slate-400 tracking-wider flex items-center gap-2 px-1">
-									<FontAwesomeIcon icon={faCalendarDays} style={{ fontSize: "10px" }} /> Timeframe
+									<FontAwesomeIcon
+										icon={faCalendarDays}
+										style={{ fontSize: "10px" }}
+									/>{" "}
+									Timeframe
 								</label>
 								<div className="relative">
 									<FontAwesomeIcon
@@ -300,7 +308,11 @@ export function History({
 
 							<div className="flex-1 min-w-[160px] space-y-1.5">
 								<label className="text-[10px] font-black uppercase text-slate-400 tracking-wider flex items-center gap-2 px-1">
-									<FontAwesomeIcon icon={faFilter} style={{ fontSize: "10px" }} /> Type
+									<FontAwesomeIcon
+										icon={faFilter}
+										style={{ fontSize: "10px" }}
+									/>{" "}
+									Type
 								</label>
 								<div className="relative">
 									<FontAwesomeIcon
@@ -334,7 +346,10 @@ export function History({
 									title="Apply Filters"
 									className="h-11 w-11 rounded-xl bg-slate-900 text-white flex items-center justify-center hover:bg-black transition-all shadow-lg shadow-slate-100 active:scale-95 shrink-0"
 								>
-									<FontAwesomeIcon icon={faFilter} style={{ fontSize: "18px" }} />
+									<FontAwesomeIcon
+										icon={faFilter}
+										style={{ fontSize: "18px" }}
+									/>
 								</button>
 								<button
 									onClick={() =>
@@ -353,7 +368,10 @@ export function History({
 									title="Reset Filters"
 									className="h-11 w-11 rounded-xl border border-slate-200 text-slate-400 flex items-center justify-center hover:bg-slate-50 hover:text-slate-900 transition-all shrink-0"
 								>
-									<FontAwesomeIcon icon={faRotateLeft} style={{ fontSize: "18px" }} />
+									<FontAwesomeIcon
+										icon={faRotateLeft}
+										style={{ fontSize: "18px" }}
+									/>
 								</button>
 								{onExport && (
 									<button
@@ -361,7 +379,10 @@ export function History({
 										title="Export CSV"
 										className="h-11 w-11 rounded-xl bg-blue-600 text-white flex items-center justify-center hover:bg-blue-700 transition-all shadow-lg shadow-blue-200 shrink-0"
 									>
-										<FontAwesomeIcon icon={faDownload} style={{ fontSize: "18px" }} />
+										<FontAwesomeIcon
+											icon={faDownload}
+											style={{ fontSize: "18px" }}
+										/>
 									</button>
 								)}
 							</div>
@@ -549,22 +570,27 @@ export function History({
 													<td className="px-6 py-4 text-right">
 														<span className="text-xs font-black text-slate-900">
 															₱
-															{receipt.total_amount.toLocaleString(
-																undefined,
-																{ minimumFractionDigits: 2 },
-															)}
+															{receipt.total_amount.toLocaleString(undefined, {
+																minimumFractionDigits: 2,
+															})}
 														</span>
 													</td>
 													<td className="px-6 py-4 text-center">
 														<span
 															className={cn(
 																"px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest border shadow-sm",
-																receipt.is_void
+																receipt.is_void ||
+																	receipt.is_archived ||
+																	receipt.is_deleted
 																	? "bg-rose-50 text-rose-600 border-rose-100"
 																	: "bg-emerald-50 text-emerald-600 border-emerald-100",
 															)}
 														>
-															{receipt.is_void ? "Voided" : "Active"}
+															{receipt.is_void ||
+															receipt.is_archived ||
+															receipt.is_deleted
+																? "VOIDED"
+																: "Active"}
 														</span>
 													</td>
 												</tr>
@@ -574,7 +600,11 @@ export function History({
 											<tr>
 												<td colSpan={6} className="px-6 py-20 text-center">
 													<div className="flex flex-col items-center opacity-40">
-														<FontAwesomeIcon icon={faMagnifyingGlass} style={{ fontSize: "40px" }} className="mb-4" />
+														<FontAwesomeIcon
+															icon={faMagnifyingGlass}
+															style={{ fontSize: "40px" }}
+															className="mb-4"
+														/>
 														<span className="text-sm font-bold uppercase tracking-widest">
 															No matching records found
 														</span>
@@ -687,7 +717,10 @@ export function History({
 							<div className="p-6 bg-white border-b border-slate-100 flex items-center justify-between shrink-0">
 								<div className="flex items-center gap-4">
 									<div className="h-12 w-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-inner">
-										<FontAwesomeIcon icon={faReceipt} style={{ fontSize: "24px" }} />
+										<FontAwesomeIcon
+											icon={faReceipt}
+											style={{ fontSize: "24px" }}
+										/>
 									</div>
 									<div>
 										<div className="flex items-center gap-2">
@@ -697,7 +730,9 @@ export function History({
 											{editData.status && editData.status !== "completed" && (
 												<Badge
 													variant={
-														editData.status === "voided"
+														editData.status === "voided" ||
+														editData.is_void ||
+														editData.is_archived
 															? "secondary"
 															: editData.status === "refunded"
 																? "danger"
@@ -705,12 +740,16 @@ export function History({
 													}
 													className="text-[8px] px-2 py-0.5"
 												>
-													{editData.status}
+													{editData.is_void ||
+													editData.is_archived ||
+													editData.status === "voided"
+														? "VOIDED"
+														: editData.status}
 												</Badge>
 											)}
 										</div>
 										<p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-											Reference: #{editData.id} •{" "}
+											Order ID: #{editData.id} •{" "}
 											{formatTimestamp(
 												editData.created_at || editData.date_time,
 											)}
@@ -723,13 +762,19 @@ export function History({
 										title="Print Copy"
 										className="h-10 w-10 rounded-xl bg-slate-50 text-slate-400 hover:text-slate-900 flex items-center justify-center border border-slate-100 transition-all active:scale-95"
 									>
-										<FontAwesomeIcon icon={faPrint} style={{ fontSize: "18px" }} />
+										<FontAwesomeIcon
+											icon={faPrint}
+											style={{ fontSize: "18px" }}
+										/>
 									</button>
 									<button
 										onClick={() => onSetEditData(null)}
 										className="h-10 w-10 rounded-xl border border-slate-100 text-slate-400 hover:bg-rose-50 hover:text-rose-500 transition-all active:scale-95"
 									>
-										<FontAwesomeIcon icon={faXmark} style={{ fontSize: "20px" }} />
+										<FontAwesomeIcon
+											icon={faXmark}
+											style={{ fontSize: "20px" }}
+										/>
 									</button>
 								</div>
 							</div>
@@ -782,7 +827,10 @@ export function History({
 																className="flex items-center gap-3 rounded-xl border border-transparent p-3 text-left hover:border-blue-100 hover:bg-blue-50/50 transition-all group"
 															>
 																<div className="h-10 w-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 group-hover:bg-blue-100 group-hover:text-blue-600 transition-colors">
-																	<FontAwesomeIcon icon={faBox} style={{ fontSize: "18px" }} />
+																	<FontAwesomeIcon
+																		icon={faBox}
+																		style={{ fontSize: "18px" }}
+																	/>
 																</div>
 																<div className="flex-1 min-w-0">
 																	<div className="text-xs font-black text-slate-900 truncate uppercase">
@@ -802,7 +850,11 @@ export function History({
 														{insertQuery &&
 															filteredInsertItems.length === 0 && (
 																<div className="py-8 text-center opacity-40">
-																	<FontAwesomeIcon icon={faBox} style={{ fontSize: "24px" }} className="mx-auto mb-2" />
+																	<FontAwesomeIcon
+																		icon={faBox}
+																		style={{ fontSize: "24px" }}
+																		className="mx-auto mb-2"
+																	/>
 																	<p className="text-[10px] font-black uppercase tracking-widest">
 																		No products found
 																	</p>
@@ -810,7 +862,11 @@ export function History({
 															)}
 														{!insertQuery && (
 															<div className="py-8 text-center opacity-40">
-																<FontAwesomeIcon icon={faMagnifyingGlass} style={{ fontSize: "24px" }} className="mx-auto mb-2" />
+																<FontAwesomeIcon
+																	icon={faMagnifyingGlass}
+																	style={{ fontSize: "24px" }}
+																	className="mx-auto mb-2"
+																/>
 																<p className="text-[10px] font-black uppercase tracking-widest">
 																	Type to search available stock...
 																</p>
@@ -831,7 +887,10 @@ export function History({
 											className="rounded-2xl border border-slate-100 bg-white p-5 flex items-center gap-4 group hover:border-blue-100 transition-all"
 										>
 											<div className="h-12 w-12 rounded-xl bg-slate-50 flex items-center justify-center text-slate-300 group-hover:bg-blue-50 group-hover:text-blue-500 transition-colors">
-												<FontAwesomeIcon icon={faBox} style={{ fontSize: "20px" }} />
+												<FontAwesomeIcon
+													icon={faBox}
+													style={{ fontSize: "20px" }}
+												/>
 											</div>
 											<div className="flex-1 min-w-0">
 												<div className="text-sm font-black text-slate-900 truncate uppercase">
@@ -859,7 +918,10 @@ export function History({
 														}
 														className="h-8 w-8 flex items-center justify-center hover:bg-white rounded-lg shadow-sm text-slate-500 transition-all active:scale-95"
 													>
-														<FontAwesomeIcon icon={faMinus} style={{ fontSize: "14px" }} />
+														<FontAwesomeIcon
+															icon={faMinus}
+															style={{ fontSize: "14px" }}
+														/>
 													</button>
 													<span className="w-6 text-center text-xs font-black tabular-nums">
 														{item.quantity}
@@ -877,7 +939,10 @@ export function History({
 														}
 														className="h-8 w-8 flex items-center justify-center hover:bg-white rounded-lg shadow-sm text-slate-500 transition-all active:scale-95"
 													>
-														<FontAwesomeIcon icon={faPlus} style={{ fontSize: "14px" }} />
+														<FontAwesomeIcon
+															icon={faPlus}
+															style={{ fontSize: "14px" }}
+														/>
 													</button>
 												</div>
 											)}
@@ -897,14 +962,21 @@ export function History({
 													}
 													className="h-10 w-10 flex items-center justify-center text-slate-300 hover:bg-rose-50 hover:text-rose-500 rounded-xl transition-all active:scale-95"
 												>
-													<FontAwesomeIcon icon={faTrashCan} style={{ fontSize: "18px" }} />
+													<FontAwesomeIcon
+														icon={faTrashCan}
+														style={{ fontSize: "18px" }}
+													/>
 												</button>
 											)}
 										</div>
 									))}
 									{editData.items.length === 0 && (
 										<div className="py-12 text-center opacity-30 border-2 border-dashed border-slate-100 rounded-3xl">
-											<FontAwesomeIcon icon={faTrashCan} style={{ fontSize: "48px" }} className="mx-auto mb-4" />
+											<FontAwesomeIcon
+												icon={faTrashCan}
+												style={{ fontSize: "48px" }}
+												className="mx-auto mb-4"
+											/>
 											<p className="text-[11px] font-black uppercase tracking-[0.3em]">
 												All items removed • This will be a Refund
 											</p>
@@ -946,7 +1018,11 @@ export function History({
 											</p>
 											{hasChanges && (
 												<div className="h-6 px-2 rounded-full bg-amber-100 text-amber-700 text-[8px] font-black flex items-center gap-1">
-													<FontAwesomeIcon icon={faRotateLeft} style={{ fontSize: "10px" }} /> UPDATED
+													<FontAwesomeIcon
+														icon={faRotateLeft}
+														style={{ fontSize: "10px" }}
+													/>{" "}
+													UPDATED
 												</div>
 											)}
 										</div>

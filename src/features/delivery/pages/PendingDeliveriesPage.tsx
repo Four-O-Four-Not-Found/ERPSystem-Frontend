@@ -233,7 +233,7 @@ export default function PendingDeliveriesPage() {
 
 		setActiveProof({
 			deliveryId: internalId,
-			referenceLabel: `Transaction ID: ${internalId} • Order ID: ${orderId}`,
+			referenceLabel: `Order ID: ${orderId}`,
 			status: status,
 		});
 	};
@@ -345,7 +345,11 @@ export default function PendingDeliveriesPage() {
 									className="flex w-full items-center justify-center gap-2 rounded-xl bg-black px-4 py-3 text-sm font-bold uppercase tracking-[0.18em] text-white transition hover:bg-slate-900 disabled:opacity-50 dark:bg-[rgba(120,167,255,0.18)] dark:text-[#e8eef8] dark:hover:bg-[rgba(120,167,255,0.24)]"
 								>
 									{isBatching ? (
-										<FontAwesomeIcon icon={faSpinner} spin className="text-base" />
+										<FontAwesomeIcon
+											icon={faSpinner}
+											spin
+											className="text-base"
+										/>
 									) : (
 										<FontAwesomeIcon icon={faTruck} className="text-base" />
 									)}
@@ -356,7 +360,11 @@ export default function PendingDeliveriesPage() {
 						{isLoading && (
 							<div className="flex min-h-[180px] items-center justify-center rounded-xl border border-black/8 bg-[#fcfcfc]">
 								<div className="flex items-center gap-3 text-sm font-medium text-slate-500">
-									<FontAwesomeIcon icon={faSpinner} spin className="text-black text-base" />
+									<FontAwesomeIcon
+										icon={faSpinner}
+										spin
+										className="text-black text-base"
+									/>
 									Loading assigned deliveries...
 								</div>
 							</div>
@@ -385,15 +393,6 @@ export default function PendingDeliveriesPage() {
 								>
 									<div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
 										<div className="space-y-3">
-											<div className="flex flex-wrap items-center gap-2">
-												<span className="rounded-full bg-black px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white">
-													Tx #{delivery.id} | Order #{delivery.orderId}
-												</span>
-												<span className="rounded-full bg-black/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-black">
-													{delivery.status}
-												</span>
-											</div>
-
 											<div>
 												<div className="flex flex-wrap items-center gap-3">
 													<div className="text-[10px] uppercase font-medium tracking-wider text-slate-500">
@@ -402,7 +401,10 @@ export default function PendingDeliveriesPage() {
 													</div>
 
 													<div className="flex items-center gap-1.5 rounded-full bg-blue-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-blue-600">
-														<FontAwesomeIcon icon={faCalendar} className="text-[9px]" />
+														<FontAwesomeIcon
+															icon={faCalendar}
+															className="text-[9px]"
+														/>
 														Deliver on{" "}
 														{delivery.deliveryDate.toLocaleDateString()}
 													</div>
@@ -416,14 +418,14 @@ export default function PendingDeliveriesPage() {
 											</div>
 
 											<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-												<div className="rounded-xl bg-[#f4f4f4] px-3 py-2.5">
+												<div className="rounded-xl bg-[#f4f4f4] px-3 py-2.5 dark:bg-slate-800/50">
 													<div className="flex items-start gap-3">
 														<FontAwesomeIcon
 															icon={faMapPin}
-															className="mt-1 shrink-0 text-black text-sm"
+															className="mt-1 shrink-0 text-black text-sm dark:text-slate-300"
 														/>
 														<div>
-															<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+															<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">
 																Drop Location
 															</div>
 															<a
@@ -443,51 +445,51 @@ export default function PendingDeliveriesPage() {
 													</div>
 												</div>
 
-												<div className="rounded-xl bg-[#f4f4f4] px-3 py-2.5">
+												<div className="rounded-xl bg-[#f4f4f4] px-3 py-2.5 dark:bg-slate-800/50">
 													<div className="flex items-start gap-3">
 														<FontAwesomeIcon
 															icon={faClock}
-															className="mt-1 shrink-0 text-black text-sm"
+															className="mt-1 shrink-0 text-black text-sm dark:text-slate-300"
 														/>
 														<div>
-															<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+															<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">
 																Time Window
 															</div>
-															<div className="mt-1 text-sm font-semibold text-slate-900">
+															<div className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-200">
 																{delivery.window}
 															</div>
 														</div>
 													</div>
 												</div>
 
-												<div className="rounded-xl bg-[#f4f4f4] px-3 py-2.5">
+												<div className="rounded-xl bg-[#f4f4f4] px-3 py-2.5 dark:bg-slate-800/50">
 													<div className="flex items-start gap-3">
 														<FontAwesomeIcon
 															icon={faPhone}
-															className="mt-1 shrink-0 text-black text-sm"
+															className="mt-1 shrink-0 text-black text-sm dark:text-slate-300"
 														/>
 														<div>
-															<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+															<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">
 																Receiver
 															</div>
-															<div className="mt-1 text-sm font-semibold text-slate-900">
+															<div className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-200">
 																{delivery.contact}
 															</div>
 														</div>
 													</div>
 												</div>
 
-												<div className="rounded-xl bg-[#f4f4f4] px-3 py-2.5">
+												<div className="rounded-xl bg-[#f4f4f4] px-3 py-2.5 dark:bg-slate-800/50">
 													<div className="flex items-start gap-3">
 														<FontAwesomeIcon
 															icon={faTruck}
-															className="mt-1 shrink-0 text-black text-sm"
+															className="mt-1 shrink-0 text-black text-sm dark:text-slate-300"
 														/>
 														<div>
-															<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+															<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">
 																Load Metric
 															</div>
-															<div className="mt-1 text-sm font-semibold text-slate-900">
+															<div className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-200">
 																{delivery.loadMetric}
 															</div>
 														</div>
@@ -499,7 +501,7 @@ export default function PendingDeliveriesPage() {
 											{delivery.orderItems &&
 												delivery.orderItems.length > 0 && (
 													<div className="mt-4 overflow-hidden rounded-xl border border-black/5 bg-white transition hover:border-black/10 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(22,30,42,0.92)] dark:hover:border-[rgba(120,167,255,0.2)]">
-														<div className="border-b border-black/5 bg-[#fcfcfc] px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
+														<div className="border-b border-black/5 bg-[#fcfcfc] px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500 dark:bg-slate-800/30 dark:border-white/5 dark:text-slate-400">
 															Order Items
 														</div>
 														<div className="p-3">
@@ -513,7 +515,7 @@ export default function PendingDeliveriesPage() {
 																			<span className="flex h-5 w-5 items-center justify-center rounded-md bg-black/5 text-[10px] font-bold text-black">
 																				{Number(item.quantity)}
 																			</span>
-																			<span className="font-semibold text-slate-900 line-clamp-1">
+																			<span className="font-semibold text-slate-900 dark:text-slate-200 line-clamp-1">
 																				{item.product_name || "Unknown Product"}
 																			</span>
 																		</div>
@@ -547,11 +549,11 @@ export default function PendingDeliveriesPage() {
 																		).toLocaleString()}
 																	</span>
 																</div>
-																<div className="mt-1 flex justify-between text-[11px] font-bold uppercase text-slate-950">
+																<div className="mt-1 flex justify-between text-[11px] font-bold uppercase text-slate-950 dark:text-slate-100">
 																	<span className="tracking-wider">
 																		Total Amount
 																	</span>
-																	<span className="text-black">
+																	<span className="text-black dark:text-slate-100">
 																		₱
 																		{Number(
 																			delivery.totalAmount || 0,
@@ -623,8 +625,8 @@ export default function PendingDeliveriesPage() {
 
 											{/* Actions Section / Delivery Proof */}
 											{delivery.rawStatus === "delivered" ? (
-												<div className="w-full overflow-hidden rounded-xl border border-green-100 bg-green-50/30 shadow-sm">
-													<div className="border-b border-green-100 bg-green-100/50 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-green-700">
+												<div className="w-full overflow-hidden rounded-xl border border-green-100 bg-green-50/30 shadow-sm dark:border-green-500/20 dark:bg-green-500/5">
+													<div className="border-b border-green-100 bg-green-100/50 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-green-700 dark:border-green-500/20 dark:bg-green-500/10 dark:text-green-400">
 														Successful Delivery
 													</div>
 													<div className="p-4">
@@ -655,7 +657,10 @@ export default function PendingDeliveriesPage() {
 																			/>
 																		</div>
 																		<div className="flex items-center gap-2 text-[10px] font-bold text-green-600">
-																			<FontAwesomeIcon icon={faCircleCheck} style={{ fontSize: "14px" }} />
+																			<FontAwesomeIcon
+																				icon={faCircleCheck}
+																				style={{ fontSize: "14px" }}
+																			/>
 																			COMPLETED
 																		</div>
 																		{deliveredProof?.notes && (
@@ -740,7 +745,10 @@ export default function PendingDeliveriesPage() {
 											) : (
 												<div className="w-full rounded-xl border border-slate-200 bg-white p-4 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(22,30,42,0.92)]">
 													<div className="flex h-9 w-9 items-center justify-center rounded-xl bg-black/5 text-black dark:bg-[rgba(120,167,255,0.14)] dark:text-[#d5e4ff]">
-														<FontAwesomeIcon icon={faCircleCheck} style={{ fontSize: "18px" }} />
+														<FontAwesomeIcon
+															icon={faCircleCheck}
+															style={{ fontSize: "18px" }}
+														/>
 													</div>
 													<div className="mt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
 														Actions
@@ -763,7 +771,10 @@ export default function PendingDeliveriesPage() {
 															disabled={delivery.rawStatus === "delivered"}
 															className="flex w-full items-center justify-center gap-2 rounded-xl border border-black/12 bg-white px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-black transition hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(28,37,50,0.92)] dark:text-[#e8eef8] dark:hover:bg-[rgba(120,167,255,0.12)]"
 														>
-															<FontAwesomeIcon icon={faTruck} style={{ fontSize: "14px" }} />
+															<FontAwesomeIcon
+																icon={faTruck}
+																style={{ fontSize: "14px" }}
+															/>
 															In Transit
 														</button>
 														<button
@@ -778,7 +789,10 @@ export default function PendingDeliveriesPage() {
 															disabled={delivery.rawStatus === "delivered"}
 															className="flex w-full items-center justify-center gap-2 rounded-xl border border-black/12 bg-white px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-black transition hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(28,37,50,0.92)] dark:text-[#e8eef8] dark:hover:bg-[rgba(120,167,255,0.12)]"
 														>
-															<FontAwesomeIcon icon={faCalendarDays} style={{ fontSize: "14px" }} />
+															<FontAwesomeIcon
+																icon={faCalendarDays}
+																style={{ fontSize: "14px" }}
+															/>
 															Reschedule
 														</button>
 														<button
@@ -793,7 +807,10 @@ export default function PendingDeliveriesPage() {
 															disabled={delivery.rawStatus === "delivered"}
 															className="flex w-full items-center justify-center gap-2 rounded-xl bg-black px-4 py-2.5 text-sm font-semibold uppercase tracking-[0.14em] text-white disabled:bg-slate-300 disabled:cursor-not-allowed dark:bg-[rgba(120,167,255,0.18)] dark:text-[#e8eef8] dark:hover:bg-[rgba(120,167,255,0.24)]"
 														>
-															<FontAwesomeIcon icon={faCircleCheck} style={{ fontSize: "16px" }} />
+															<FontAwesomeIcon
+																icon={faCircleCheck}
+																style={{ fontSize: "16px" }}
+															/>
 															Delivered
 														</button>
 														<button
@@ -808,7 +825,10 @@ export default function PendingDeliveriesPage() {
 															disabled={delivery.rawStatus === "delivered"}
 															className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-red-600 disabled:opacity-50 disabled:cursor-not-allowed dark:border-[rgba(248,113,113,0.28)] dark:bg-[rgba(127,29,29,0.24)] dark:text-[#fda4af]"
 														>
-															<FontAwesomeIcon icon={faCircleXmark} style={{ fontSize: "16px" }} />
+															<FontAwesomeIcon
+																icon={faCircleXmark}
+																style={{ fontSize: "16px" }}
+															/>
 															Cancel
 														</button>
 													</div>

@@ -200,7 +200,7 @@ export const DeliveryProofModal: React.FC<DeliveryProofModalProps> = ({
 						<h3 className="text-xl font-bold tracking-tight">Delivery Proof</h3>
 						<p className="text-xs font-medium text-slate-400 capitalize">
 							Status: {status.replace("_", " ")} •{" "}
-							{referenceLabel || `Transaction ID: ${deliveryId}`}
+							{referenceLabel || `Order ID: ${deliveryId}`}
 						</p>
 					</div>
 					<button

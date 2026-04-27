@@ -3,7 +3,9 @@ import { normalizePaginatedResponse } from "../../../core/api/pagination";
 import { PaginatedResponse, PaginationParams } from "../../../core/api/types";
 import { Order, DeliveryInformation } from "../../../core/types/pos";
 
-const normalizePaymentMethod = (method: Order["payment_method"] | undefined) => {
+const normalizePaymentMethod = (
+	method: Order["payment_method"] | undefined,
+) => {
 	if (typeof method === "number") return method;
 	switch (String(method || "cash").toLowerCase()) {
 		case "card":
@@ -30,6 +32,7 @@ export const posApi = baseApi.injectEndpoints({
 					sortOrder: params.sortOrder,
 					page_number: params.pageNumber,
 					page_size: params.pageSize,
+					include_archived: params.includeArchived ?? true,
 				},
 			}),
 			transformResponse: (response: any) =>

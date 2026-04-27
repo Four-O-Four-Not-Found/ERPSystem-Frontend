@@ -199,6 +199,7 @@ export const financeApi = baseApi.injectEndpoints({
 					endDate,
 					sortBy,
 					sortOrder,
+					include_archived: true,
 				},
 			}),
 			transformResponse: (response: any) => {
