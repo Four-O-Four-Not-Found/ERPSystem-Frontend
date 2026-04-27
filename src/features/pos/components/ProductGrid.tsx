@@ -76,11 +76,11 @@ export default function ProductGrid({
 								<td className="px-5 py-4 text-right">
 									<div
 										className={cn(
-											"text-[10px] font-bold uppercase tracking-widest",
-											isOutOfStock ? "text-rose-500" : "text-slate-500",
+											"text-[10px] font-black uppercase tracking-widest",
+											isOutOfStock ? "text-rose-600 animate-pulse" : "text-slate-500",
 										)}
 									>
-										{available} {product.unit_of_measure}
+										{isOutOfStock ? "OUT OF STOCK" : `${available} ${product.unit_of_measure}`}
 									</div>
 								</td>
 								<td className="px-5 py-4 text-center">

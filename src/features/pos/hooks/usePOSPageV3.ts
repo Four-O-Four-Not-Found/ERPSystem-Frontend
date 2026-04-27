@@ -20,6 +20,7 @@ import {
 	useCreateDeliveryMutation,
 } from "../api/posApi";
 import { useGetInventoryHealthQuery } from "../../inventory/api/inventoryApi";
+import { useGetSystemSettingsQuery } from "../../settings/api/settingsApi";
 import { Product } from "../../../core/types/inventory";
 import { Order } from "../../../core/types/pos";
 import { toast } from "sonner";
@@ -105,14 +106,16 @@ export function usePOSPageV3() {
 		}
 	}, [selectedWarehouseId, warehousesData]);
 
+	const { data: settings = [] } = useGetSystemSettingsQuery();
+	const taxRate =
+		settings.find((s) => s.setting_key === "tax_rate")?.setting_value ?? 12;
+
 	// Derived values
 	const subtotal = cart.reduce(
 		(sum, item) => sum + item.price * item.quantity,
 		0,
 	);
-	const tax = Math.round(
-		subtotal * ((taxConfiguration?.percentage || 0) / 100),
-	);
+	const tax = Math.round(subtotal * (taxRate / 100));
 	const total = subtotal + tax;
 
 	const categories = useMemo(() => {
@@ -304,9 +307,7 @@ export function usePOSPageV3() {
 			);
 			const deliveryFee = Number(deliveryData?.delivery_fee || 0);
 			const orderTotal = total + deliveryFee;
-			const amountGiven = Number(
-				paymentDetails?.amountGiven ?? orderTotal,
-			);
+			const amountGiven = Number(paymentDetails?.amountGiven ?? orderTotal);
 			const changeAmount = Number(
 				paymentDetails?.changeAmount ?? Math.max(0, amountGiven - orderTotal),
 			);
@@ -427,7 +428,7 @@ export function usePOSPageV3() {
 		subtotal,
 		tax,
 		total,
-		taxPercentage: taxConfiguration?.percentage || 0,
+		taxPercentage: taxRate,
 		amountGiven,
 		setAmountGiven,
 		paymentMethod,

@@ -23,8 +23,11 @@ export default function SystemSettings() {
 	const [isFeeDrawerOpen, setIsFeeDrawerOpen] = useState(false);
 
 	// Real system settings from DB
-	const { data: settings = [], isLoading: settingsLoading } =
+	const { data: rawSettings = [], isLoading: settingsLoading } =
 		useGetSystemSettingsQuery();
+	const settings = rawSettings.filter(
+		(s: any) => s.setting_key !== "GlobalCacheVersion",
+	);
 	const { data: feesData, isLoading: feesLoading } = useGetDeliveryFeesQuery();
 	const [archiveFee] = useArchiveDeliveryFeeMutation();
 
@@ -166,7 +169,7 @@ export default function SystemSettings() {
 								accessorKey: "latitude",
 								cell: ({ row }: any) => (
 									<span className="font-mono text-[10px] text-slate-400">
-										{row.latitude?.toFixed(6) || "0"}
+										{row.latitude?.toFixed(8) || "0"}
 									</span>
 								),
 							},
@@ -175,7 +178,7 @@ export default function SystemSettings() {
 								accessorKey: "longitude",
 								cell: ({ row }: any) => (
 									<span className="font-mono text-[10px] text-slate-400">
-										{row.longitude?.toFixed(6) || "0"}
+										{row.longitude?.toFixed(8) || "0"}
 									</span>
 								),
 							},

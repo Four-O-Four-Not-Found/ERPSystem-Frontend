@@ -103,21 +103,21 @@ export default function DeliveryRateMap({
 				circleRef.current.setLatLng(center);
 				circleRef.current.setRadius(parsedRadius);
 				circleRef.current.setStyle({
-					color: "#f59e0b",
-					fillColor: "#f59e0b",
-					fillOpacity: 0.4,
-					weight: 3,
-					dashArray: "10, 10",
+					color: "#3b82f6",
+					fillColor: "#3b82f6",
+					fillOpacity: 0.15,
+					weight: 1.5,
+					dashArray: "5, 5",
 				});
 				circleRef.current.bringToFront();
 			} else {
 				circleRef.current = L.circle(center, {
 					radius: parsedRadius,
-					color: "#f59e0b",
-					weight: 3,
-					dashArray: "10, 10",
-					fillColor: "#f59e0b",
-					fillOpacity: 0.4,
+					color: "#3b82f6",
+					weight: 1.5,
+					dashArray: "5, 5",
+					fillColor: "#3b82f6",
+					fillOpacity: 0.15,
 				}).addTo(map);
 			}
 		} else if (circleRef.current) {
@@ -130,18 +130,18 @@ export default function DeliveryRateMap({
 			className: "radius-pulse",
 			html: `
 				<div style="
-					width: 20px;
-					height: 20px;
-					background: #f59e0b;
+					width: 12px;
+					height: 12px;
+					background: #3b82f6;
 					border-radius: 50%;
-					box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+					box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4);
 					animation: radius-pulse-anim 2s infinite;
 				"></div>
 				<style>
 					@keyframes radius-pulse-anim {
-						0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
-						70% { transform: scale(1); box-shadow: 0 0 0 20px rgba(245, 158, 11, 0); }
-						100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+						0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); }
+						70% { transform: scale(1.1); box-shadow: 0 0 0 15px rgba(59, 130, 246, 0); }
+						100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
 					}
 				</style>
 			`,

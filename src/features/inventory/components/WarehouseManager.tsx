@@ -101,6 +101,7 @@ interface WarehouseManagerProps {
 		total_records: number;
 		page_size: number;
 	};
+	stockThresholdPercent?: number;
 }
 
 export default function WarehouseManager({
@@ -160,6 +161,7 @@ export default function WarehouseManager({
 	healthPageSize,
 	onHealthPageSizeChange,
 	healthPagination,
+	stockThresholdPercent = 0.15,
 }: WarehouseManagerProps) {
 	const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 	const [warehouseSubTab, setWarehouseSubTab] = useState(initialSubTab);
@@ -524,6 +526,7 @@ export default function WarehouseManager({
 											pageSize={healthPageSize}
 											onPageSizeChange={onHealthPageSizeChange}
 											totalPages={healthPagination?.total_pages}
+											stockThresholdPercent={stockThresholdPercent}
 										/>
 									</div>
 								</div>

@@ -12,6 +12,7 @@ import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import DeliveryMapSelector from "./DeliveryMapSelector";
 import { useGetDeliveryFeesQuery } from "../../finance/api/financeApi";
+import { useGetSystemSettingsQuery } from "../../settings/api/settingsApi";
 import * as React from "react";
 import { useEffect, useRef, useMemo, useState } from "react";
 import { formatPhoneNumber } from "../../../app/components/ui/utils";
@@ -73,8 +74,16 @@ export default function DeliveryFormModal({
 		return Array.from(new Set(p)).sort();
 	}, [feesData, form.barangay]);
 
+	const { data: settings = [] } = useGetSystemSettingsQuery();
+	const defaultDeliveryFee = settings.find(s => s.setting_key === "delivery_fee_default")?.setting_value ?? 100;
+
 	useEffect(() => {
-		if (!feesData?.data || !form.barangay || !form.purok) return;
+		if (!feesData?.data || !form.barangay || !form.purok) {
+			if (form.delivery_fee === 0 && defaultDeliveryFee !== 0) {
+				onFormChange({ ...form, delivery_fee: defaultDeliveryFee });
+			}
+			return;
+		}
 
 		const lookupKey = `${form.barangay.trim().toLowerCase()}-${form.purok.trim().toLowerCase()}`;
 		if (lookupKey === prevLookupRef.current) return;
@@ -86,11 +95,16 @@ export default function DeliveryFormModal({
 				f.purok.trim().toLowerCase() === form.purok.trim().toLowerCase(),
 		);
 
-		if (match && match.fee !== form.delivery_fee) {
-			onFormChange({ ...form, delivery_fee: match.fee });
+		if (match) {
+			if (match.fee !== form.delivery_fee) {
+				onFormChange({ ...form, delivery_fee: match.fee });
+				prevLookupRef.current = lookupKey;
+			}
+		} else if (form.delivery_fee !== defaultDeliveryFee) {
+			onFormChange({ ...form, delivery_fee: defaultDeliveryFee });
 			prevLookupRef.current = lookupKey;
 		}
-	}, [form.barangay, form.purok, feesData, onFormChange, form.delivery_fee]);
+	}, [form.barangay, form.purok, feesData, onFormChange, form.delivery_fee, defaultDeliveryFee]);
 
 	// Debounced Search Suggestions
 	useEffect(() => {

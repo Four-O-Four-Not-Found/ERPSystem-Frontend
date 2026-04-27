@@ -19,6 +19,7 @@ import {
 	useCreateWarehouseMutation,
 } from "../api/inventoryApi";
 import { useGetDashboardStatsQuery } from "../../dashboard/api/dashboardApi";
+import { useGetSystemSettingsQuery } from "../../settings/api/settingsApi";
 import {
 	useGetSuppliersQuery,
 	useRestockMutation,
@@ -191,6 +192,14 @@ export function useInventoryPage() {
 	const isInventoryManager = user?.staff_type === "inventory_manager";
 	const providesManagement = isAdmin || isInventoryManager;
 
+	const { data: settings = [] } = useGetSystemSettingsQuery();
+	const lowStockThreshold = settings.find(s => s.setting_key === "low_stock_threshold")?.setting_value ?? 10;
+	// Threshold logic: If it's a small number like 10, treat it as a percentage (0.10) if comparing to capacity, 
+	// OR as an absolute value if capacity is not used. 
+	// The user said "10", and the previous code used 15% (0.15).
+	// I'll use it as a percentage if it's treated as a threshold for capacity.
+	const stockThresholdPercent = lowStockThreshold > 1 ? lowStockThreshold / 100 : lowStockThreshold;
+
 	const managedWarehouses = useMemo(() => {
 		if (!warehousesData) return [];
 		if (isAdmin) return warehousesData;
@@ -240,7 +249,8 @@ export function useInventoryPage() {
 			})
 			.map((product) => {
 				const stocks = Number(product.inventory?.quantity ?? 0);
-				const minimum = Number(product.inventory?.stock_minimum ?? 5);
+				const capacity = Number(product.inventory?.capacity ?? 1000);
+				const minimum = Number(product.inventory?.stock_minimum ?? (capacity * stockThresholdPercent));
 				let stockStatus: ProductStatus = "in_stock";
 				if (stocks === 0) stockStatus = "out";
 				else if (stocks <= minimum) stockStatus = "low";
@@ -318,7 +328,7 @@ export function useInventoryPage() {
 				status: (product?.status || "approved") as "approved" | "archived",
 				stock_status: (Number(record.quantity ?? 0) === 0
 					? "out"
-					: Number(record.quantity ?? 0) <= Number(record.stock_minimum ?? 5)
+					: Number(record.quantity ?? 0) <= (Number(record.stock_minimum) || (Number(record.capacity || 100) * stockThresholdPercent))
 						? "low"
 						: "in_stock") as "in_stock" | "low" | "out",
 				added_by: product?.added_by || "",
@@ -363,7 +373,7 @@ export function useInventoryPage() {
 				stock_status: (Number(inventoryRecord.quantity ?? 0) === 0
 					? "out"
 					: Number(inventoryRecord.quantity ?? 0) <=
-						  Number(inventoryRecord.stock_minimum ?? 5)
+						  (Number(inventoryRecord.stock_minimum) || (Number(inventoryRecord.capacity || 100) * stockThresholdPercent))
 						? "low"
 						: "in_stock") as "in_stock" | "low" | "out",
 				added_by: product.added_by || "",
@@ -838,6 +848,7 @@ export function useInventoryPage() {
 		confirmSigner,
 		existingCategories,
 		dashboardStats,
+		stockThresholdPercent,
 		error: null,
 	};
 }

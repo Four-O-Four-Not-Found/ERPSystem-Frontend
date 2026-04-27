@@ -68,21 +68,13 @@ export default function InventoryOverview({
 	dashboardStats,
 }: InventoryOverviewProps) {
 	const stockSummaryData = useMemo(() => {
-		const healthyCount =
-			dashboardStats?.products_count -
-				(dashboardStats?.low_stock_items || 0) -
-				(dashboardStats?.out_of_stock_items || 0) ||
-			inventoryHealth.filter((p: any) => p.health_status === "in_stock").length;
-
-		const lowStockCount =
-			dashboardStats?.low_stock_items ??
-			inventoryHealth.filter((p: any) => p.health_status === "low_stock")
-				.length;
-
-		const outOfStockCount =
-			dashboardStats?.out_of_stock_items ??
-			inventoryHealth.filter((p: any) => p.health_status === "out_of_stock")
-				.length;
+		const totalItems = dashboardStats?.inventory_items_count || 0;
+		const lowStockCount = dashboardStats?.low_stock_items || 0;
+		const outOfStockCount = dashboardStats?.out_of_stock_items || 0;
+		const healthyCount = Math.max(
+			0,
+			totalItems - lowStockCount - outOfStockCount,
+		);
 
 		return [
 			{
@@ -118,7 +110,7 @@ export default function InventoryOverview({
 				color: "primary",
 			},
 		];
-	}, [inventoryHealth, warehouses, dashboardStats]);
+	}, [warehouses, dashboardStats]);
 
 	return (
 		<motion.div
@@ -147,11 +139,6 @@ export default function InventoryOverview({
 								stat.color === "rose" && stat.count > 0 && "ring-rose-500/20",
 								stat.color === "amber" && stat.count > 0 && "ring-amber-500/20",
 							)}
-							trend={{
-								value: 0,
-								isUp: stat.color === "emerald",
-								label: stat.status,
-							}}
 						/>
 					</motion.div>
 				))}

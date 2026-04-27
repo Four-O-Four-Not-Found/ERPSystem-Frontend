@@ -21,6 +21,7 @@ export interface DashboardStats {
 	number_of_deliveries: number;
 	warehouses_count: number;
 	products_count: number;
+	inventory_items_count: number;
 	walk_in_revenue_today: number;
 	delivery_revenue_today: number;
 	average_order_value: number;
@@ -81,6 +82,7 @@ export const dashboardApi = baseApi.injectEndpoints({
 				number_of_deliveries: response.number_of_deliveries || 0,
 				warehouses_count: response.warehouses_count || 0,
 				products_count: response.products_count || 0,
+				inventory_items_count: response.inventoryItemsCount || 0,
 				walk_in_revenue_today: response.walk_in_revenue_today || 0,
 				delivery_revenue_today: response.delivery_revenue_today || 0,
 				average_order_value: response.average_order_value || 0,

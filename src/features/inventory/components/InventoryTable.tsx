@@ -18,23 +18,23 @@ import * as B from "../../../core/styles/BaseComponents.styles";
 import { Badge } from "../../../core/styles/Surfaces.styles";
 import { cn } from "../../../app/components/ui/utils";
 
-const getStatusColor = (quantity: number, capacity: number) => {
+const getStatusColor = (quantity: number, capacity: number, threshold: number = 0.15) => {
 	if (quantity <= 0) return "danger";
-	if (quantity <= Math.max(5, Math.floor((capacity || 100) * 0.2)))
+	if (quantity <= Math.max(5, Math.floor((capacity || 100) * threshold)))
 		return "warning";
 	return "success";
 };
 
-const getStatusLabel = (quantity: number, capacity: number) => {
+const getStatusLabel = (quantity: number, capacity: number, threshold: number = 0.15) => {
 	if (quantity <= 0) return "Out of Stock";
-	if (quantity <= Math.max(5, Math.floor((capacity || 100) * 0.2)))
+	if (quantity <= Math.max(5, Math.floor((capacity || 100) * threshold)))
 		return "Low Stock";
 	return "In Stock";
 };
 
-const getStatusIcon = (quantity: number, capacity: number) => {
+const getStatusIcon = (quantity: number, capacity: number, threshold: number = 0.15) => {
 	if (quantity <= 0) return faCircleXmark;
-	if (quantity <= Math.max(5, Math.floor((capacity || 100) * 0.2)))
+	if (quantity <= Math.max(5, Math.floor((capacity || 100) * threshold)))
 		return faTriangleExclamation;
 	return faCheckCircle;
 };
@@ -45,6 +45,7 @@ interface FullInventoryTableProps extends InventoryTableProps {
 	pageSize?: number;
 	onPageSizeChange?: (size: number) => void;
 	totalPages?: number;
+	stockThresholdPercent?: number;
 }
 
 export default function InventoryTable({
@@ -66,6 +67,7 @@ export default function InventoryTable({
 	pageSize,
 	onPageSizeChange,
 	totalPages,
+	stockThresholdPercent = 0.15,
 }: FullInventoryTableProps) {
 	const columns: Column<InventoryTableProps["inventoryRows"][number]>[] = [
 		{
@@ -103,7 +105,7 @@ export default function InventoryTable({
 			cell: ({ row }) => (
 				<div className={cn("flex flex-col", row.is_deleted && "opacity-40")}>
 					<span className="text-sm font-black text-foreground">
-						{row.quantity}{" "}
+						{Math.max(0, row.quantity)}{" "}
 						<span className="text-[10px] font-bold text-mutedForeground uppercase tracking-tighter">
 							{row.unit_of_measure || "Units"}
 							{row.pieces_per_unit && row.pieces_per_unit > 1 && (
@@ -123,9 +125,9 @@ export default function InventoryTable({
 								transition={{ duration: 1, ease: "easeOut" }}
 								className={cn(
 									"h-full rounded-full",
-									getStatusColor(row.quantity, row.capacity) === "danger"
+									getStatusColor(row.quantity, row.capacity, stockThresholdPercent) === "danger"
 										? "bg-rose-500"
-										: getStatusColor(row.quantity, row.capacity) === "warning"
+										: getStatusColor(row.quantity, row.capacity, stockThresholdPercent) === "warning"
 											? "bg-amber-500"
 											: "bg-emerald-500",
 								)}
@@ -162,14 +164,14 @@ export default function InventoryTable({
 			cell: ({ row }) => (
 				<div className="flex flex-col gap-1">
 					<Badge
-						variant={getStatusColor(row.quantity, row.capacity) as any}
+						variant={getStatusColor(row.quantity, row.capacity, stockThresholdPercent) as any}
 						className="gap-2 px-3"
 					>
 						<FontAwesomeIcon
-							icon={getStatusIcon(row.quantity, row.capacity)}
+							icon={getStatusIcon(row.quantity, row.capacity, stockThresholdPercent)}
 							className="text-[10px]"
 						/>
-						{getStatusLabel(row.quantity, row.capacity)}
+						{getStatusLabel(row.quantity, row.capacity, stockThresholdPercent)}
 					</Badge>
 				</div>
 			),
@@ -206,7 +208,7 @@ export default function InventoryTable({
 								Restock
 							</B.Button>
 							{isAdmin &&
-								getStatusLabel(row.quantity, row.capacity) !== "In Stock" && (
+								getStatusLabel(row.quantity, row.capacity, stockThresholdPercent) !== "In Stock" && (
 									<B.Button
 										variant="secondary"
 										className="h-9 px-3 text-[10px] font-black uppercase tracking-widest bg-amber-500/10 text-amber-600 border border-amber-500/20 hover:bg-amber-500/20 transition-all"

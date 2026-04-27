@@ -45,6 +45,7 @@ import * as S from "./Dashboard.styles";
 import { useAuth } from "../auth";
 import { Skeleton } from "./ui/skeleton";
 import HotspotMap from "../../features/delivery/components/HotspotMap";
+import { cn } from "./ui/utils";
 interface MetricItem {
 	metric: string;
 	value: string;
@@ -168,7 +169,6 @@ const Dashboard = () => {
 				value: stats
 					? `₱ ${(stats.revenue_today || 0).toLocaleString()}`
 					: "₱ 0",
-				change: stats?.revenue_change,
 				icon: faDollarSign,
 				description:
 					"Gross value of all non-voided sales transactions recorded today.",
@@ -177,7 +177,6 @@ const Dashboard = () => {
 			{
 				metric: "Net Profit (Monthly)",
 				value: stats ? `₱ ${(stats.net_profit || 0).toLocaleString()}` : "₱ 0",
-				change: stats ? `${stats.profit_loss_percentage.toFixed(1)}%` : "0%",
 				icon: faWallet,
 				description:
 					"Actual income remaining after subtracting all operating expenses, taxes, and costs from revenue this month.",
@@ -230,7 +229,6 @@ const Dashboard = () => {
 			{
 				metric: "Daily Sales Count",
 				value: (stats?.orders_today || 0).toString(),
-				change: stats?.orders_change,
 				icon: faReceipt,
 				description: "Total number of completed orders today.",
 			},
@@ -627,8 +625,17 @@ const Dashboard = () => {
 																					</div>
 																				</div>
 																				<div className="text-right">
-																					<div className="text-[13px] font-black text-rose-500">
-																						{item.stock}
+																					<div
+																						className={cn(
+																							"text-[13px] font-black",
+																							item.stock <= 0
+																								? "text-rose-600 animate-pulse"
+																								: "text-rose-500",
+																						)}
+																					>
+																						{item.stock <= 0
+																							? "OUT OF STOCK"
+																							: item.stock}
 																					</div>
 																					<div className="mt-0.5 text-[9px] font-black uppercase text-slate-400">
 																						Threshold: {item.min}

@@ -11,6 +11,14 @@ interface LocationResult {
 	class?: string;
 	type?: string;
 	name?: string;
+	address?: {
+		suburb?: string;
+		neighbourhood?: string;
+		village?: string;
+		town?: string;
+		city?: string;
+		[key: string]: any;
+	};
 	namedetails?: {
 		name?: string;
 		[key: string]: any;
@@ -19,7 +27,12 @@ interface LocationResult {
 
 interface WarehouseLocationSearchProps {
 	value: string;
-	onSelect: (address: string, lat: string, lon: string) => void;
+	onSelect: (
+		address: string,
+		lat: string,
+		lon: string,
+		fullResult?: LocationResult,
+	) => void;
 	placeholder?: string;
 }
 
@@ -87,7 +100,7 @@ export default function WarehouseLocationSearch({
 	const handleSelect = (result: LocationResult) => {
 		setQuery(result.display_name);
 		setIsOpen(false);
-		onSelect(result.display_name, result.lat, result.lon);
+		onSelect(result.display_name, result.lat, result.lon, result);
 	};
 
 	const formatLandmarkType = (type?: string) => {

@@ -135,6 +135,7 @@ const EditSystemSettingDrawer: React.FC<EditSystemSettingDrawerProps> = ({
 							className="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-sm font-bold focus:border-primary focus:ring-4 focus:ring-primary/5 outline-none transition-all"
 							placeholder="Enter text value..."
 							required
+							title="The textual configuration value for this parameter."
 						/>
 					) : (
 						<input
@@ -145,6 +146,7 @@ const EditSystemSettingDrawer: React.FC<EditSystemSettingDrawerProps> = ({
 							className="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-sm font-bold focus:border-primary focus:ring-4 focus:ring-primary/5 outline-none transition-all"
 							placeholder="Enter numeric value..."
 							required
+							title="The numeric configuration value for this parameter."
 						/>
 					)}
 				</div>
@@ -158,6 +160,7 @@ const EditSystemSettingDrawer: React.FC<EditSystemSettingDrawerProps> = ({
 						onChange={(e) => setDescription(e.target.value)}
 						className="w-full min-h-[120px] bg-white border border-slate-200 rounded-xl p-4 text-sm font-medium focus:border-primary focus:ring-4 focus:ring-primary/5 outline-none transition-all resize-none"
 						placeholder="Explain what this parameter controls..."
+						title="Detailed explanation of the setting's purpose and impact."
 					/>
 				</div>
 

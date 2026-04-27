@@ -121,6 +121,7 @@ export default function GlobalInventoryHub() {
 		createWarehouse,
 		updateRestockStatus,
 		dashboardStats,
+		stockThresholdPercent,
 	} = useInventoryPage();
 
 	// Local UI State
@@ -455,6 +456,7 @@ export default function GlobalInventoryHub() {
 						openAddInventory={openAddInventoryModal}
 						auditLogs={[]}
 						auditLoading={false}
+						stockThresholdPercent={stockThresholdPercent}
 					/>
 				),
 			},

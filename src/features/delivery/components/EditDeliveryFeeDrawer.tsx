@@ -129,14 +129,14 @@ export default function EditDeliveryFeeDrawer({
 								radius={radius}
 								height="200px"
 								onLocationSelect={(newLat: number, newLng: number) => {
-									setValue("latitude", Number(newLat.toFixed(6)));
-									setValue("longitude", Number(newLng.toFixed(6)));
+									setValue("latitude", Number(newLat.toFixed(8)));
+									setValue("longitude", Number(newLng.toFixed(8)));
 								}}
 							/>
 							<div className="absolute bottom-3 left-3 right-3 z-10 bg-background/80 backdrop-blur-md px-3 py-2 rounded-xl border border-border/50 text-[9px] font-bold text-muted-foreground uppercase tracking-wider flex items-center justify-between pointer-events-none">
 								<span>Click map to set center point</span>
 								<span className="text-primary font-black">
-									{lat?.toFixed(4)}, {lng?.toFixed(4)}
+									{lat?.toFixed(8)}, {lng?.toFixed(8)}
 								</span>
 							</div>
 						</div>
@@ -148,7 +148,6 @@ export default function EditDeliveryFeeDrawer({
 								Purok Details
 							</label>
 						</div>
-
 						<div className="grid grid-cols-2 gap-4">
 							<div>
 								<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 block">
@@ -158,16 +157,18 @@ export default function EditDeliveryFeeDrawer({
 									{...register("barangay", { required: true })}
 									placeholder="e.g. Bolinawan"
 									className="w-full"
+									title="The primary administrative division (Barangay) for this delivery rate."
 								/>
 							</div>
 							<div>
 								<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 block">
-									Purok / Zone
+									Purok / Zone Name
 								</label>
 								<B.Input
 									{...register("purok")}
 									placeholder="e.g. Purok 1"
 									className="w-full"
+									title="The specific zone or purok within the barangay."
 								/>
 							</div>
 						</div>
@@ -182,6 +183,7 @@ export default function EditDeliveryFeeDrawer({
 								step="0.01"
 								placeholder="0.00"
 								className="w-full font-mono text-blue-600 font-black"
+								title="The fixed delivery fee applied to orders within this zone."
 							/>
 						</div>
 
@@ -196,8 +198,9 @@ export default function EditDeliveryFeeDrawer({
 										valueAsNumber: true,
 									})}
 									type="number"
-									step="0.000001"
+									step="any"
 									className="w-full font-mono text-xs"
+									title="Center latitude of the delivery zone."
 								/>
 							</div>
 							<div>
@@ -210,8 +213,9 @@ export default function EditDeliveryFeeDrawer({
 										valueAsNumber: true,
 									})}
 									type="number"
-									step="0.000001"
+									step="any"
 									className="w-full font-mono text-xs"
+									title="Center longitude of the delivery zone."
 								/>
 							</div>
 						</div>
@@ -226,6 +230,7 @@ export default function EditDeliveryFeeDrawer({
 									type="number"
 									placeholder="500"
 									className="flex-1 font-mono text-xs"
+									title="The radius in meters that this delivery rate covers from the center point."
 								/>
 								<span className="text-[10px] font-black text-slate-400 uppercase">
 									Meters
