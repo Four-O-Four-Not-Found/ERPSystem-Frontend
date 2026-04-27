@@ -12,6 +12,8 @@ import {
 	SystemSetting,
 	useUpdateSystemSettingMutation,
 } from "../api/settingsApi";
+import { InfoTooltip } from "../../../app/components/ui/tooltip";
+import { faCircleInfo } from "@fortawesome/free-solid-svg-icons";
 
 interface EditSystemSettingDrawerProps {
 	setting: SystemSetting | null;
@@ -122,11 +124,16 @@ const EditSystemSettingDrawer: React.FC<EditSystemSettingDrawerProps> = ({
 				</div>
 
 				<div className="space-y-2">
-					<label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block px-1">
-						{isStringSetting(setting?.setting_key)
-							? "Text Content"
-							: "Parameter Value"}
-					</label>
+					<div className="flex items-center gap-1.5 mb-1.5 px-1">
+						<label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">
+							{isStringSetting(setting?.setting_key)
+								? "Text Content"
+								: "Parameter Value"}
+						</label>
+						<InfoTooltip content={isStringSetting(setting?.setting_key) ? "The textual configuration value for this parameter." : "The numeric configuration value for this parameter."}>
+							<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-primary transition-colors cursor-help" />
+						</InfoTooltip>
+					</div>
 					{isStringSetting(setting?.setting_key) ? (
 						<input
 							type="text"
@@ -152,9 +159,14 @@ const EditSystemSettingDrawer: React.FC<EditSystemSettingDrawerProps> = ({
 				</div>
 
 				<div className="space-y-2">
-					<label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block px-1">
-						Implementation Details (Description)
-					</label>
+					<div className="flex items-center gap-1.5 mb-1.5 px-1">
+						<label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block">
+							Implementation Details (Description)
+						</label>
+						<InfoTooltip content="A detailed explanation of what this parameter controls and how it affects the system.">
+							<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-primary transition-colors cursor-help" />
+						</InfoTooltip>
+					</div>
 					<textarea
 						value={description}
 						onChange={(e) => setDescription(e.target.value)}

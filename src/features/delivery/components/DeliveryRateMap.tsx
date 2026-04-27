@@ -7,7 +7,7 @@ import { cn } from "../../../app/components/ui/utils";
 interface DeliveryRateMapProps {
 	lat: string | number;
 	lon: string | number;
-	radius?: number;
+	radius?: number | null;
 	onLocationSelect?: (lat: number, lon: number) => void;
 	height?: string;
 }

@@ -14,6 +14,8 @@ import {
 	DialogTitle,
 } from "../../../app/components/ui/dialog";
 import { POSPaymentDetails } from "../hooks/usePOSPageV3";
+import { InfoTooltip } from "../../../app/components/ui/tooltip";
+import { faCircleInfo } from "@fortawesome/free-solid-svg-icons";
 
 interface PaymentModalV3Props {
 	isOpen: boolean;
@@ -179,9 +181,14 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 							{method === "cash" ? (
 								<>
 									<div>
-										<p className="mb-1 text-[10px] font-black uppercase tracking-widest text-slate-500">
-											Amount Given
-										</p>
+										<div className="flex items-center gap-1.5 mb-1.5">
+											<p className="text-[10px] font-black uppercase tracking-widest text-slate-500">
+												Amount Given
+											</p>
+											<InfoTooltip content="The physical cash amount received from the customer.">
+												<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-blue-500 transition-colors cursor-help" />
+											</InfoTooltip>
+										</div>
 										<div className="relative rounded-xl border border-slate-200 bg-white px-4 py-3">
 											<span className="absolute left-4 top-1/2 -translate-y-1/2 text-3xl font-black text-slate-950">
 												₱

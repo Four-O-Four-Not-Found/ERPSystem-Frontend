@@ -1,7 +1,7 @@
 import { baseApi } from "../../../core/api/baseApi";
 import { normalizePaginatedResponse } from "../../../core/api/pagination";
 import { PaginatedResponse, PaginationParams } from "../../../core/api/types";
-import { DeliveryFee } from "../../../core/types/finance";
+
 
 export interface FinanceSummary {
 	total_revenue: number;
@@ -335,37 +335,7 @@ export const financeApi = baseApi.injectEndpoints({
 			}),
 			invalidatesTags: ["Finance"],
 		}),
-		getDeliveryFees: builder.query<
-			PaginatedResponse<DeliveryFee>,
-			PaginationParams | void
-		>({
-			query: (params) => ({
-				url: "deliveryfees",
-				params: params
-					? {
-							page_number: params.pageNumber,
-							page_size: params.pageSize,
-							searchTerm: params.searchTerm,
-						}
-					: undefined,
-			}),
-			transformResponse: (response: any) =>
-				normalizePaginatedResponse<DeliveryFee>({
-					...response,
-					data: (Array.isArray(response.data) ? response.data : []).map(
-						(fee: any) => ({
-							id: String(fee.id),
-							barangay: fee.barangay,
-							purok: fee.purok,
-							fee: Number(fee.fee ?? 0),
-							is_archived: !!fee.isArchived,
-							created_at: fee.createdAt,
-							updated_at: fee.updatedAt,
-						}),
-					),
-				}),
-			providesTags: ["Finance"],
-		}),
+
 		getExpenseRequests: builder.query<
 			ExpenseRequest[],
 			PaginationParams | void
@@ -429,7 +399,6 @@ export const {
 	useCreateExpenseMutation,
 	useUpdateExpenseStatusMutation,
 	useGetAccountsPayableQuery,
-	useGetDeliveryFeesQuery,
 	useGetExpenseRequestsQuery,
 	useCreateExpenseRequestMutation,
 	useUpdateExpenseRequestStatusMutation,

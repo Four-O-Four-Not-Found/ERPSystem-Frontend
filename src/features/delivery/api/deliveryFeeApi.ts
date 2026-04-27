@@ -9,7 +9,7 @@ export interface DeliveryFee {
 	fee: number;
 	latitude: number;
 	longitude: number;
-	radius_meters?: number;
+	radius_meters?: number | null;
 	is_archived: boolean;
 	created_at: string;
 	updated_at?: string;
@@ -35,18 +35,32 @@ export const deliveryFeeApi = baseApi.injectEndpoints({
 				const normalized = normalizePaginatedResponse<any>(response);
 				return {
 					...normalized,
-					data: normalized.data.map((f: any) => ({
-						id: f.id,
-						barangay: f.barangay,
-						purok: f.purok,
-						fee: f.fee,
-						latitude: f.latitude,
-						longitude: f.longitude,
-						radius_meters: f.radius_meters || f.radiusMeters,
-						is_archived: !!f.isArchived,
-						created_at: f.createdAt,
-						updated_at: f.updatedAt,
-					})),
+					data: (normalized.data || []).map((f: any) => {
+						// Case-insensitive key lookup for robustness
+						const findKey = (obj: any, target: string) => 
+							Object.keys(obj).find(k => k.toLowerCase() === target.toLowerCase());
+						
+						const latKey = findKey(f, 'latitude') || findKey(f, 'lat');
+						const lonKey = findKey(f, 'longitude') || findKey(f, 'lon');
+						const radiusKey = findKey(f, 'radius_meters') || findKey(f, 'radiusMeters') || findKey(f, 'radius');
+
+						const rawLat = latKey ? f[latKey] : 0;
+						const rawLon = lonKey ? f[lonKey] : 0;
+						const radius = radiusKey ? f[radiusKey] : null;
+						
+						return {
+							id: f.id ?? f.Id,
+							barangay: f.barangay ?? f.Barangay ?? "Unknown",
+							purok: f.purok ?? f.Purok ?? "Unknown",
+							fee: Number(f.fee ?? f.Fee ?? 0),
+							latitude: Number(rawLat),
+							longitude: Number(rawLon),
+							radius_meters: radius !== null && radius !== undefined ? Number(radius) : null,
+							is_archived: f.is_archived ?? f.isArchived ?? f.IsArchived ?? false,
+							created_at: f.created_at ?? f.createdAt ?? f.CreatedAt,
+							updated_at: f.updated_at ?? f.updatedAt ?? f.UpdatedAt,
+						};
+					}),
 				};
 			},
 			providesTags: ["Delivery"],

@@ -28,7 +28,11 @@ export default function SystemSettings() {
 	const settings = rawSettings.filter(
 		(s: any) => s.setting_key !== "GlobalCacheVersion",
 	);
-	const { data: feesData, isLoading: feesLoading } = useGetDeliveryFeesQuery();
+	const {
+		data: feesData,
+		isLoading: feesLoading,
+		error: feesError,
+	} = useGetDeliveryFeesQuery();
 	const [archiveFee] = useArchiveDeliveryFeeMutation();
 
 	const fees = feesData?.data || [];
@@ -133,97 +137,120 @@ export default function SystemSettings() {
 							Add New Rate
 						</B.Button>
 					</div>
-					<DataTable
-						data={fees}
-						isLoading={feesLoading}
-						columns={[
-							{
-								header: "Barangay",
-								accessorKey: "barangay",
-								cell: ({ row }: any) => (
-									<span className="font-bold text-slate-900">
-										{row.barangay}
-									</span>
-								),
-							},
-							{
-								header: "Purok",
-								accessorKey: "purok",
-								cell: ({ row }: any) => (
-									<span className="text-xs text-slate-500">
-										{row.purok || "—"}
-									</span>
-								),
-							},
-							{
-								header: "Fee",
-								accessorKey: "fee",
-								cell: ({ row }: any) => (
-									<span className="font-mono font-black text-blue-600">
-										₱ {row.fee.toLocaleString()}
-									</span>
-								),
-							},
-							{
-								header: "Lat",
-								accessorKey: "latitude",
-								cell: ({ row }: any) => (
-									<span className="font-mono text-[10px] text-slate-400">
-										{row.latitude?.toFixed(8) || "0"}
-									</span>
-								),
-							},
-							{
-								header: "Lng",
-								accessorKey: "longitude",
-								cell: ({ row }: any) => (
-									<span className="font-mono text-[10px] text-slate-400">
-										{row.longitude?.toFixed(8) || "0"}
-									</span>
-								),
-							},
-							{
-								header: "Actions",
-								cell: ({ row }: any) => (
-									<div className="flex items-center gap-2">
-										<button
-											onClick={() => {
-												setEditingFee(row);
-												setIsFeeDrawerOpen(true);
-											}}
-											className="p-2 text-slate-400 hover:text-primary transition-colors"
-										>
-											<FontAwesomeIcon
-												icon={faPencil}
-												style={{ fontSize: "14px" }}
-											/>
-										</button>
-										<button
-											onClick={async () => {
-												if (
-													confirm(`Archive delivery rate for ${row.barangay}?`)
-												) {
-													try {
-														await archiveFee(row.id).unwrap();
-														toast.success("Rate archived successfully");
-													} catch (err) {
-														toast.error("Failed to archive rate");
+					<div className="overflow-x-auto custom-scrollbar">
+						<DataTable
+							data={fees}
+							isLoading={feesLoading}
+							columns={[
+								{
+									header: "Barangay",
+									accessorKey: "barangay",
+									cell: ({ row }: any) => (
+										<span className="font-bold text-slate-900">
+											{row.barangay}
+										</span>
+									),
+								},
+								{
+									header: "Purok",
+									accessorKey: "purok",
+									cell: ({ row }: any) => (
+										<span className="text-xs text-slate-500">
+											{row.purok || "—"}
+										</span>
+									),
+								},
+								{
+									header: "Fee",
+									accessorKey: "fee",
+									cell: ({ row }: any) => (
+										<span className="font-mono font-black text-blue-600">
+											₱ {row.fee.toLocaleString()}
+										</span>
+									),
+								},
+								{
+									header: "Lat",
+									accessorKey: "latitude",
+									cell: ({ row }: any) => (
+										<span className="font-mono text-[10px] font-black text-blue-600 block min-w-[80px]">
+											{Number(row?.latitude || 0).toFixed(6)}
+										</span>
+									),
+								},
+								{
+									header: "Lng",
+									accessorKey: "longitude",
+									cell: ({ row }: any) => (
+										<span className="font-mono text-[10px] font-black text-blue-600 block min-w-[80px]">
+											{Number(row?.longitude || 0).toFixed(6)}
+										</span>
+									),
+								},
+								{
+									header: "Radius",
+									accessorKey: "radius_meters",
+									cell: ({ row }: any) => {
+										const radius = row?.radius_meters;
+										return (
+											<span className="text-[10px] font-black text-slate-500">
+												{radius !== null && radius !== undefined
+													? `${radius}m`
+													: "—"}
+											</span>
+										);
+									},
+								},
+								{
+									header: "Actions",
+									cell: ({ row }: any) => (
+										<div className="flex items-center gap-2">
+											<button
+												onClick={() => {
+													setEditingFee(row);
+													setIsFeeDrawerOpen(true);
+												}}
+												className="p-2 text-slate-400 hover:text-primary transition-colors"
+											>
+												<FontAwesomeIcon
+													icon={faPencil}
+													style={{ fontSize: "14px" }}
+												/>
+											</button>
+											<button
+												onClick={async () => {
+													if (
+														confirm(
+															`Archive delivery rate for ${row.barangay}?`,
+														)
+													) {
+														try {
+															await archiveFee(row.id).unwrap();
+															toast.success("Rate archived successfully");
+														} catch (err) {
+															toast.error("Failed to archive rate");
+														}
 													}
-												}
-											}}
-											className="p-2 text-slate-400 hover:text-rose-500 transition-colors"
-										>
-											<FontAwesomeIcon
-												icon={faTrash}
-												style={{ fontSize: "14px" }}
-											/>
-										</button>
-									</div>
-								),
-							},
-						]}
-						className="bg-white rounded-xl shadow-sm border border-slate-100"
-					/>
+												}}
+												className="p-2 text-slate-400 hover:text-rose-500 transition-colors"
+											>
+												<FontAwesomeIcon
+													icon={faTrash}
+													style={{ fontSize: "14px" }}
+												/>
+											</button>
+										</div>
+									),
+								},
+							]}
+							isError={!!feesError}
+							errorMessage={
+								(feesError as any)?.data?.message ||
+								"Failed to synchronize delivery rate ledger."
+							}
+							className="bg-white rounded-xl shadow-sm border border-slate-100"
+						/>
+					</div>
 				</div>
 			),
 		},

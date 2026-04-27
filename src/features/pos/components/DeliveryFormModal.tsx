@@ -11,11 +11,13 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import DeliveryMapSelector from "./DeliveryMapSelector";
-import { useGetDeliveryFeesQuery } from "../../finance/api/financeApi";
+import { useGetDeliveryFeesQuery } from "../../delivery/api/deliveryFeeApi";
 import { useGetSystemSettingsQuery } from "../../settings/api/settingsApi";
 import * as React from "react";
 import { useEffect, useRef, useMemo, useState } from "react";
 import { formatPhoneNumber } from "../../../app/components/ui/utils";
+import { InfoTooltip } from "../../../app/components/ui/tooltip";
+import { faCircleInfo } from "@fortawesome/free-solid-svg-icons";
 
 interface DeliveryFormModalProps {
 	form: {
@@ -183,8 +185,13 @@ export default function DeliveryFormModal({
 							<div className="space-y-6">
 								<div className="space-y-5">
 									<div className="space-y-4">
-										<div className="text-xs font-black uppercase tracking-[0.2em] text-slate-400 px-1">
-											Recipient Details
+										<div className="flex items-center gap-1.5 mb-1.5 px-1">
+											<div className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">
+												Recipient Details
+											</div>
+											<InfoTooltip content="Enter the contact information for the person receiving the delivery.">
+												<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-blue-500 transition-colors cursor-help" />
+											</InfoTooltip>
 										</div>
 										<div className="space-y-3">
 											<div className="relative">
@@ -226,8 +233,13 @@ export default function DeliveryFormModal({
 									</div>
 
 									<div className="space-y-4">
-										<div className="text-xs font-black uppercase tracking-[0.2em] text-slate-400 px-1">
-											Driver Assignment
+										<div className="flex items-center gap-1.5 mb-1.5 px-1">
+											<div className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">
+												Driver Assignment
+											</div>
+											<InfoTooltip content="Assign a driver from the active logistics personnel list.">
+												<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-blue-500 transition-colors cursor-help" />
+											</InfoTooltip>
 										</div>
 										<div className="space-y-3">
 											<div className="relative">
@@ -259,8 +271,13 @@ export default function DeliveryFormModal({
 									</div>
 
 									<div className="space-y-4">
-										<div className="text-xs font-black uppercase tracking-[0.2em] text-slate-400 px-1">
-											Delivery Date
+										<div className="flex items-center gap-1.5 mb-1.5 px-1">
+											<div className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">
+												Delivery Date
+											</div>
+											<InfoTooltip content="The scheduled date when the delivery should reach the recipient.">
+												<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-blue-500 transition-colors cursor-help" />
+											</InfoTooltip>
 										</div>
 										<div className="relative">
 											<FontAwesomeIcon
@@ -278,8 +295,13 @@ export default function DeliveryFormModal({
 									</div>
 
 									<div className="space-y-4">
-										<div className="text-xs font-black uppercase tracking-[0.2em] text-slate-400 px-1">
-											Zone Selection
+										<div className="flex items-center gap-1.5 mb-1.5 px-1">
+											<div className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">
+												Zone Selection
+											</div>
+											<InfoTooltip content="Select the Barangay and Purok to automatically calculate the delivery fee based on pre-defined rates.">
+												<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-blue-500 transition-colors cursor-help" />
+											</InfoTooltip>
 										</div>
 										<div className="grid grid-cols-2 gap-3">
 											<select
@@ -322,8 +344,13 @@ export default function DeliveryFormModal({
 
 									<div className="rounded-[1.25rem] border-2 border-slate-100 bg-slate-50/50 p-4 space-y-3">
 										<div className="flex justify-between items-center">
-											<div className="text-[10px] uppercase font-black tracking-widest text-slate-400">
-												Fee (₱)
+											<div className="flex items-center gap-1.5 mb-1.5">
+												<div className="text-[10px] uppercase font-black tracking-widest text-slate-400">
+													Fee (₱)
+												</div>
+												<InfoTooltip content="The delivery fee for this zone. This can be overridden manually if necessary.">
+													<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-blue-500 transition-colors cursor-help" />
+												</InfoTooltip>
 											</div>
 											<input
 												required

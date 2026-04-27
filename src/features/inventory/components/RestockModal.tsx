@@ -9,6 +9,8 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { ProductView } from "../../../core/types/inventory";
 import { Supplier } from "../../../core/types/supplier";
+import { InfoTooltip } from "../../../app/components/ui/tooltip";
+import { faCircleInfo } from "@fortawesome/free-solid-svg-icons";
 
 interface RestockModalProps {
 	product: ProductView & {
@@ -231,9 +233,14 @@ export default function RestockModal({
 
 						<div className="space-y-4 rounded-xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 sm:p-4">
 							<div className="space-y-2">
-								<label className="ml-1 block text-[10px] font-black uppercase tracking-widest text-slate-400">
-									Select Target Supplier
-								</label>
+								<div className="flex items-center gap-1.5 mb-1.5 ml-1">
+									<label className="block text-[10px] font-black uppercase tracking-widest text-slate-400">
+										Select Target Supplier
+									</label>
+									<InfoTooltip content="The vendor that will fulfill this restock request.">
+										<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-blue-500 transition-colors cursor-help" />
+									</InfoTooltip>
+								</div>
 								<div className="relative">
 									<div className="relative">
 										<FontAwesomeIcon
@@ -315,9 +322,14 @@ export default function RestockModal({
 
 							<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 								<div className="space-y-2">
-									<label className="ml-1 block text-[10px] font-black uppercase tracking-widest text-slate-400">
-										Requested Quantity
-									</label>
+									<div className="flex items-center gap-1.5 mb-1.5 ml-1">
+										<label className="block text-[10px] font-black uppercase tracking-widest text-slate-400">
+											Requested Quantity
+										</label>
+										<InfoTooltip content="Total number of units to order from the supplier.">
+											<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-blue-500 transition-colors cursor-help" />
+										</InfoTooltip>
+									</div>
 									<input
 										type="number"
 										value={quantity}
@@ -328,9 +340,14 @@ export default function RestockModal({
 									/>
 								</div>
 								<div className="space-y-2">
-									<label className="ml-1 block text-[10px] font-black uppercase tracking-widest text-slate-400">
-										Unit Cost
-									</label>
+									<div className="flex items-center gap-1.5 mb-1.5 ml-1">
+										<label className="block text-[10px] font-black uppercase tracking-widest text-slate-400">
+											Unit Cost
+										</label>
+										<InfoTooltip content="The price per unit agreed upon with the supplier.">
+											<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-blue-500 transition-colors cursor-help" />
+										</InfoTooltip>
+									</div>
 									<div className="relative">
 										<span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">
 											&#8369;
@@ -349,9 +366,14 @@ export default function RestockModal({
 
 							<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 								<div className="space-y-2">
-									<label className="ml-1 block text-[10px] font-black uppercase tracking-widest text-slate-400">
-										Target Delivery Date
-									</label>
+									<div className="flex items-center gap-1.5 mb-1.5 ml-1">
+										<label className="block text-[10px] font-black uppercase tracking-widest text-slate-400">
+											Target Delivery Date
+										</label>
+										<InfoTooltip content="The expected date when the supplier will deliver the items.">
+											<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-blue-500 transition-colors cursor-help" />
+										</InfoTooltip>
+									</div>
 									<input
 										type="date"
 										value={targetDate}
@@ -379,9 +401,14 @@ export default function RestockModal({
 							</div>
 
 							<div className="space-y-2">
-								<label className="ml-1 block text-[10px] font-black uppercase tracking-widest text-slate-400">
-									Procurement Notes
-								</label>
+								<div className="flex items-center gap-1.5 mb-1.5 ml-1">
+									<label className="block text-[10px] font-black uppercase tracking-widest text-slate-400">
+										Procurement Notes
+									</label>
+									<InfoTooltip content="Any additional instructions or internal context for this purchase order.">
+										<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-blue-500 transition-colors cursor-help" />
+									</InfoTooltip>
+								</div>
 								<textarea
 									value={notes}
 									onChange={(e) => setNotes(e.target.value)}

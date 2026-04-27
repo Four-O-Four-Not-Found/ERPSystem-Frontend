@@ -10,7 +10,7 @@ type BackendPaginatedResponse<T> = {
 };
 
 export function normalizePaginatedResponse<T>(
-  response: BackendPaginatedResponse<T> | T[] | null | undefined,
+  response: any,
 ): PaginatedResponse<T> {
   if (!response) {
     return {
@@ -32,11 +32,12 @@ export function normalizePaginatedResponse<T>(
     };
   }
 
+  const data = response.data ?? response.Data ?? response.items ?? response.Items ?? [];
   return {
-    data: response.data ?? response.items ?? [],
-    page_number: response.page_number ?? 1,
-    page_size: response.page_size ?? (response.data ?? response.items ?? []).length,
-    total_records: response.total_records ?? (response.data ?? response.items ?? []).length,
-    total_pages: response.total_pages ?? 1,
+    data,
+    page_number: response.page_number ?? response.pageNumber ?? response.PageNumber ?? 1,
+    page_size: response.page_size ?? response.pageSize ?? response.PageSize ?? data.length,
+    total_records: response.total_records ?? response.totalRecords ?? response.TotalRecords ?? data.length,
+    total_pages: response.total_pages ?? response.totalPages ?? response.TotalPages ?? 1,
   };
 }

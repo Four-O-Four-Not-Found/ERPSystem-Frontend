@@ -3,6 +3,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Product, ProductStatus } from "../../../core/types/inventory";
 import { Supplier } from "../../../core/types/supplier";
 import { Staff } from "../../../core/types/auth";
+import { InfoTooltip } from "../../../app/components/ui/tooltip";
+import { faCircleInfo } from "@fortawesome/free-solid-svg-icons";
 
 interface ProductModalProps {
 	editingTarget: Product | null;
@@ -173,9 +175,14 @@ export default function ProductModal({
 								</div>
 								<div className="grid gap-4 md:grid-cols-2">
 									<label className="space-y-2 md:col-span-2">
-										<span className="text-sm font-medium text-slate-700">
-											Product Name
-										</span>
+										<div className="flex items-center gap-1.5 mb-1.5">
+											<span className="text-sm font-medium text-slate-700">
+												Product Name
+											</span>
+											<InfoTooltip content="The official name of the product as it will appear in inventory lists.">
+												<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-emerald-500 transition-colors cursor-help" />
+											</InfoTooltip>
+										</div>
 										<input
 											value={productForm.product_name}
 											onChange={(e) =>
@@ -190,9 +197,14 @@ export default function ProductModal({
 										/>
 									</label>
 									<label className="space-y-2">
-										<span className="text-sm font-medium text-slate-700">
-											Category
-										</span>
+										<div className="flex items-center gap-1.5 mb-1.5">
+											<span className="text-sm font-medium text-slate-700">
+												Category
+											</span>
+											<InfoTooltip content="Grouping products by category improves searchability and reporting.">
+												<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-emerald-500 transition-colors cursor-help" />
+											</InfoTooltip>
+										</div>
 										<select
 											value={productForm.category}
 											onChange={(e) =>
@@ -216,9 +228,14 @@ export default function ProductModal({
 										</select>
 									</label>
 									<label className="space-y-2">
-										<span className="text-sm font-medium text-slate-700">
-											Price
-										</span>
+										<div className="flex items-center gap-1.5 mb-1.5">
+											<span className="text-sm font-medium text-slate-700">
+												Price
+											</span>
+											<InfoTooltip content="The standard unit price in Philippine Pesos (PHP).">
+												<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-emerald-500 transition-colors cursor-help" />
+											</InfoTooltip>
+										</div>
 										<div className="relative">
 											<span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">
 												₱
@@ -241,9 +258,14 @@ export default function ProductModal({
 								</div>
 								<div className="grid gap-4 md:grid-cols-2">
 									<label className="space-y-2">
-										<span className="text-sm font-medium text-slate-700">
-											Unit of Measure
-										</span>
+										<div className="flex items-center gap-1.5 mb-1.5">
+											<span className="text-sm font-medium text-slate-700">
+												Unit of Measure
+											</span>
+											<InfoTooltip content="The primary unit used for counting and selling this item (e.g. Piece, Box).">
+												<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-emerald-500 transition-colors cursor-help" />
+											</InfoTooltip>
+										</div>
 										<select
 											value={productForm.unit_of_measure}
 											onChange={(e) =>
@@ -268,9 +290,14 @@ export default function ProductModal({
 										</select>
 									</label>
 									<label className="space-y-2">
-										<span className="text-sm font-medium text-slate-700">
-											Pieces per Unit
-										</span>
+										<div className="flex items-center gap-1.5 mb-1.5">
+											<span className="text-sm font-medium text-slate-700">
+												Pieces per Unit
+											</span>
+											<InfoTooltip content="How many individual items are contained in one unit (e.g., 12 pcs in 1 box).">
+												<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-emerald-500 transition-colors cursor-help" />
+											</InfoTooltip>
+										</div>
 										<input
 											type="number"
 											value={productForm.pieces_per_unit}
@@ -292,9 +319,14 @@ export default function ProductModal({
 									</div>
 									<div className="grid gap-4 md:grid-cols-3">
 										<label className="space-y-2">
-											<span className="text-sm font-medium text-slate-700">
-												Current Stocks
-											</span>
+											<div className="flex items-center gap-1.5 mb-1.5">
+												<span className="text-sm font-medium text-slate-700">
+													Current Stocks
+												</span>
+												<InfoTooltip content="The current physical count of units available in inventory.">
+													<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-emerald-500 transition-colors cursor-help" />
+												</InfoTooltip>
+											</div>
 											<input
 												type="number"
 												value={productForm.stocks}
@@ -305,9 +337,14 @@ export default function ProductModal({
 											/>
 										</label>
 										<label className="space-y-2">
-											<span className="text-sm font-medium text-slate-700">
-												Capacity
-											</span>
+											<div className="flex items-center gap-1.5 mb-1.5">
+												<span className="text-sm font-medium text-slate-700">
+													Capacity
+												</span>
+												<InfoTooltip content="The maximum storage capacity for this item in the warehouse. Used for low-stock alerts.">
+													<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-emerald-500 transition-colors cursor-help" />
+												</InfoTooltip>
+											</div>
 											<input
 												type="number"
 												value={productForm.capacity}

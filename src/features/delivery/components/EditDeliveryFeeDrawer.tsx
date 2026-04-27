@@ -13,6 +13,9 @@ import DeliveryRateMap from "./DeliveryRateMap";
 import WarehouseLocationSearch from "../../inventory/components/WarehouseLocationSearch";
 import { useThemeMode } from "../../../core/context/ThemeContext";
 import { cn } from "../../../app/components/ui/utils";
+import { InfoTooltip } from "../../../app/components/ui/tooltip";
+import { faCircleInfo } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 interface EditDeliveryFeeDrawerProps {
 	fee: DeliveryFee | null;
@@ -111,8 +114,7 @@ export default function EditDeliveryFeeDrawer({
 							<WarehouseLocationSearch
 								value={watch("barangay") || ""}
 								placeholder="e.g. Jollibee Moalboal..."
-								onSelect={(address, lat, lon) => {
-									setValue("barangay", address);
+								onSelect={(_address, lat, lon) => {
 									setValue("latitude", parseFloat(lat));
 									setValue("longitude", parseFloat(lon));
 								}}
@@ -150,9 +152,14 @@ export default function EditDeliveryFeeDrawer({
 						</div>
 						<div className="grid grid-cols-2 gap-4">
 							<div>
-								<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 block">
-									Barangay
-								</label>
+								<div className="flex items-center gap-1.5 mb-1.5">
+									<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">
+										Barangay
+									</label>
+									<InfoTooltip content="The primary administrative division (Barangay) for this delivery rate.">
+										<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-primary transition-colors cursor-help" />
+									</InfoTooltip>
+								</div>
 								<B.Input
 									{...register("barangay", { required: true })}
 									placeholder="e.g. Bolinawan"
@@ -161,9 +168,14 @@ export default function EditDeliveryFeeDrawer({
 								/>
 							</div>
 							<div>
-								<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 block">
-									Purok / Zone Name
-								</label>
+								<div className="flex items-center gap-1.5 mb-1.5">
+									<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">
+										Purok / Zone Name
+									</label>
+									<InfoTooltip content="The specific zone, purok, or landmark within the barangay.">
+										<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-primary transition-colors cursor-help" />
+									</InfoTooltip>
+								</div>
 								<B.Input
 									{...register("purok")}
 									placeholder="e.g. Purok 1"
@@ -174,9 +186,14 @@ export default function EditDeliveryFeeDrawer({
 						</div>
 
 						<div>
-							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 block">
-								Delivery Fee (₱)
-							</label>
+							<div className="flex items-center gap-1.5 mb-1.5">
+								<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">
+									Delivery Fee (₱)
+								</label>
+								<InfoTooltip content="The fixed delivery fee applied to orders within this specific zone.">
+									<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-primary transition-colors cursor-help" />
+								</InfoTooltip>
+							</div>
 							<B.Input
 								{...register("fee", { required: true, valueAsNumber: true })}
 								type="number"
@@ -189,9 +206,14 @@ export default function EditDeliveryFeeDrawer({
 
 						<div className="grid grid-cols-2 gap-4">
 							<div>
-								<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 block">
-									Latitude
-								</label>
+								<div className="flex items-center gap-1.5 mb-1.5">
+									<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">
+										Latitude
+									</label>
+									<InfoTooltip content="Geographic center point latitude. Click the map to update automatically.">
+										<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-primary transition-colors cursor-help" />
+									</InfoTooltip>
+								</div>
 								<B.Input
 									{...register("latitude", {
 										required: true,
@@ -204,9 +226,14 @@ export default function EditDeliveryFeeDrawer({
 								/>
 							</div>
 							<div>
-								<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 block">
-									Longitude
-								</label>
+								<div className="flex items-center gap-1.5 mb-1.5">
+									<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">
+										Longitude
+									</label>
+									<InfoTooltip content="Geographic center point longitude. Click the map to update automatically.">
+										<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-primary transition-colors cursor-help" />
+									</InfoTooltip>
+								</div>
 								<B.Input
 									{...register("longitude", {
 										required: true,
@@ -221,9 +248,14 @@ export default function EditDeliveryFeeDrawer({
 						</div>
 
 						<div>
-							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1.5 block">
-								Purok Scope (Radius in Meters)
-							</label>
+							<div className="flex items-center gap-1.5 mb-1.5">
+								<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">
+									Purok Scope (Radius in Meters)
+								</label>
+								<InfoTooltip content="Defines the coverage area. Orders within this radius from the center point will use this fee.">
+									<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-primary transition-colors cursor-help" />
+								</InfoTooltip>
+							</div>
 							<div className="flex items-center gap-4">
 								<B.Input
 									{...register("radius_meters", { valueAsNumber: true })}
