@@ -8,6 +8,7 @@ import WarehouseLocationSearch from "./WarehouseLocationSearch";
 import WarehouseMap from "./WarehouseMap";
 import { CategoryCombobox } from "./CategoryCombobox";
 import { UOMCombobox } from "./UOMCombobox";
+import { InfoTooltip } from "../../../app/components/ui/tooltip";
 
 interface InventoryModalsProps {
 	// Product Modal
@@ -122,9 +123,15 @@ export default function InventoryModals({
 			>
 				<div className="space-y-6">
 					<div className="space-y-2">
-						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-							Product Name
-						</label>
+						<InfoTooltip
+							content="The official name of the resource as it will appear in catalogs and invoices."
+							side="top"
+							align="start"
+						>
+							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 cursor-help w-fit block">
+								Product Name
+							</label>
+						</InfoTooltip>
 						<B.Input
 							placeholder="e.g. Industrial Polymer A-12"
 							value={productForm.product_name}
@@ -137,9 +144,15 @@ export default function InventoryModals({
 
 					<div className="grid grid-cols-2 gap-4">
 						<div className="space-y-2">
-							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-								Category
-							</label>
+							<InfoTooltip
+								content="Organizational group for filtering and reporting."
+								side="top"
+								align="start"
+							>
+								<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 cursor-help w-fit block">
+									Category
+								</label>
+							</InfoTooltip>
 							<CategoryCombobox
 								value={productForm.category}
 								onChange={(val) =>
@@ -150,9 +163,15 @@ export default function InventoryModals({
 							/>
 						</div>
 						<div className="space-y-2">
-							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-								Unit of Measure
-							</label>
+							<InfoTooltip
+								content="The standard unit used for counting and selling (e.g., kg, pcs, boxes)."
+								side="top"
+								align="start"
+							>
+								<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 cursor-help w-fit block">
+									Unit of Measure
+								</label>
+							</InfoTooltip>
 							<UOMCombobox
 								value={productForm.unit_of_measure}
 								disabled={!!productForm.product_id && !editingTarget}
@@ -168,9 +187,15 @@ export default function InventoryModals({
 
 					<div className="grid grid-cols-2 gap-4">
 						<div className="space-y-2">
-							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-								Cost Price
-							</label>
+							<InfoTooltip
+								content="The acquisition price per unit from the supplier."
+								side="top"
+								align="start"
+							>
+								<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 cursor-help w-fit block">
+									Cost Price
+								</label>
+							</InfoTooltip>
 							<B.Input
 								type="text"
 								placeholder="₱0.00"
@@ -185,9 +210,15 @@ export default function InventoryModals({
 							/>
 						</div>
 						<div className="space-y-2">
-							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-								Selling Price
-							</label>
+							<InfoTooltip
+								content="The standard retail or wholesale price for customers."
+								side="top"
+								align="start"
+							>
+								<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 cursor-help w-fit block">
+									Selling Price
+								</label>
+							</InfoTooltip>
 							<B.Input
 								type="text"
 								placeholder="₱0.00"
@@ -246,9 +277,15 @@ export default function InventoryModals({
 			>
 				<div className="space-y-6">
 					<div className="space-y-2">
-						<label className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-							Warehouse Name
-						</label>
+						<InfoTooltip
+							content="Descriptive name for the localized distribution hub."
+							side="top"
+							align="start"
+						>
+							<label className="text-[10px] font-black uppercase tracking-widest text-slate-400 cursor-help w-fit block">
+								Warehouse Name
+							</label>
+						</InfoTooltip>
 						<B.Input
 							placeholder="e.g. Cebu Central Distribution"
 							value={warehouseForm.warehouse_name}

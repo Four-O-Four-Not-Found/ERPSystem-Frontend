@@ -48,6 +48,7 @@ export default function UsersTable({
 			header: "Identity",
 			accessorKey: "name",
 			sortable: true,
+			tooltip: "Unique system identifier and employee name.",
 			cell: ({ row }: any) => (
 				<div className="flex flex-col">
 					<span className="font-black text-slate-900 group-hover:text-blue-600 transition-colors">
@@ -64,6 +65,7 @@ export default function UsersTable({
 			accessorKey: "email",
 			sortable: true,
 			responsiveHidden: true,
+			tooltip: "Primary contact address for system dispatches.",
 			cell: ({ row }: any) => (
 				<span className="text-[11px] font-bold text-slate-600">
 					{row.email}
@@ -74,6 +76,7 @@ export default function UsersTable({
 			header: "Role",
 			accessorKey: "role",
 			sortable: true,
+			tooltip: "Security clearance level and system permissions.",
 			cell: ({ row }: any) => (
 				<Badge
 					variant="info"
@@ -87,6 +90,7 @@ export default function UsersTable({
 			header: "Status",
 			accessorKey: "status",
 			sortable: true,
+			tooltip: "Current account standing and operational eligibility.",
 			cell: ({ row }: any) => (
 				<Badge
 					variant={row.status === "Active" ? "success" : "info"}

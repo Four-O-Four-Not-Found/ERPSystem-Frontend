@@ -59,3 +59,22 @@ function TooltipContent({
 }
 
 export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };
+
+export function InfoTooltip({ 
+  children, 
+  content, 
+  side = "top",
+  align = "center"
+}: { 
+  children: React.ReactNode; 
+  content: React.ReactNode;
+  side?: "top" | "bottom" | "left" | "right";
+  align?: "start" | "center" | "end";
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent side={side} align={align}>{content}</TooltipContent>
+    </Tooltip>
+  );
+}

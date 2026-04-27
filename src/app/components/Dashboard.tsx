@@ -30,6 +30,7 @@ import {
 	useGetRecentActivityQuery,
 } from "../../features/dashboard/api/dashboardApi";
 import { useGetAccountsPayableQuery } from "../../features/finance/api/financeApi";
+import { useGetWarehousesQuery } from "../../features/inventory/api/inventoryApi";
 import * as B from "../../core/styles/BaseComponents.styles";
 import { Alert, AlertTitle, AlertDescription } from "./ui/alert";
 import MessageDrawer from "./ui/MessageDrawer";
@@ -143,6 +144,7 @@ const Dashboard = () => {
 
 	const { data: activity, isLoading: activityLoading } =
 		useGetRecentActivityQuery();
+	const { data: warehouses } = useGetWarehousesQuery();
 
 	const { data: payables = [], isLoading: apLoading } =
 		useGetAccountsPayableQuery();
@@ -197,9 +199,12 @@ const Dashboard = () => {
 		() => [
 			{
 				metric: "Inventory Valuation",
-				value: stats ? `₱ ${(stats.inventory_valuation || 0).toLocaleString()}` : "₱ 0",
+				value: stats
+					? `₱ ${(stats.inventory_valuation || 0).toLocaleString()}`
+					: "₱ 0",
 				icon: faBoxesStacked,
-				description: "Total cost value of all current stock in active warehouses.",
+				description:
+					"Total cost value of all current stock in active warehouses.",
 			},
 			{
 				metric: "Low Stock Alerts",
@@ -225,12 +230,15 @@ const Dashboard = () => {
 			{
 				metric: "Daily Sales Count",
 				value: (stats?.orders_today || 0).toString(),
+				change: stats?.orders_change,
 				icon: faReceipt,
 				description: "Total number of completed orders today.",
 			},
 			{
 				metric: "Average Order Value",
-				value: stats ? `₱ ${(stats.average_order_value || 0).toLocaleString()}` : "₱ 0",
+				value: stats
+					? `₱ ${(stats.average_order_value || 0).toLocaleString()}`
+					: "₱ 0",
 				icon: faDollarSign,
 				description: "Average gross revenue per order today.",
 			},
@@ -256,7 +264,8 @@ const Dashboard = () => {
 				metric: "Available Products",
 				value: (stats?.products_count || 0).toString(),
 				icon: faBox,
-				description: "Unique products currently in stock across all managed warehouses.",
+				description:
+					"Unique products currently in stock across all managed warehouses.",
 			},
 		],
 		[stats],
@@ -508,9 +517,16 @@ const Dashboard = () => {
 													(Geo-Spatial)
 												</span>
 											</S.SectionHeader>
-											<HotspotMap 
-												hotspots={[]} // Summary hotspots
-												height="350px"
+											<HotspotMap
+												hotspots={(warehouses || []).map((w: any) => ({
+													name: w.warehouse_name,
+													lat: w.latitude,
+													lng: w.longitude,
+													color: "#2563eb",
+													type: "WAREHOUSE",
+													radius_meters: 800,
+												}))}
+												height="400px"
 												className="rounded-[2rem] border-slate-200 dark:border-[rgba(148,163,184,0.18)]"
 											/>
 										</div>
@@ -523,26 +539,27 @@ const Dashboard = () => {
 															Recent transactions
 														</div>
 														<p className="mt-1 text-sm text-slate-600">
-															Quick operational movement without leaving the
-															dashboard.
+															Daily check of all transactions recorded today.
 														</p>
 													</div>
 													<B.Badge variant="secondary">
 														{recentTransactions.length} entries
 													</B.Badge>
 												</div>
-												<div className="space-y-3">
-													{recentTransactions.slice(0, 5).map((transaction) => (
+												<div className="space-y-3 max-h-[500px] overflow-auto pr-2 custom-scrollbar">
+													{recentTransactions.map((transaction) => (
 														<div
 															key={transaction.id}
-															className="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-4 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(28,37,50,0.92)] sm:flex-row sm:items-center sm:justify-between"
+															className="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-4 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(28,37,50,0.92)] sm:flex-row sm:items-center sm:justify-between transition-all hover:bg-slate-100 dark:hover:bg-[rgba(28,37,50,1)]"
 														>
 															<div>
 																<div className="text-sm font-bold text-slate-950">
 																	{transaction.customer}
 																</div>
 																<div className="mt-1 text-[11px] font-medium text-slate-500">
-																	{new Date(transaction.time).toLocaleString()}
+																	{new Date(
+																		transaction.time,
+																	).toLocaleTimeString()}
 																</div>
 															</div>
 															<div className="sm:text-right">
@@ -555,6 +572,11 @@ const Dashboard = () => {
 															</div>
 														</div>
 													))}
+													{recentTransactions.length === 0 && (
+														<div className="py-12 text-center text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+															No transactions recorded yet today.
+														</div>
+													)}
 												</div>
 											</div>
 
@@ -565,8 +587,8 @@ const Dashboard = () => {
 															Inventory pressure
 														</div>
 														<p className="mt-1 text-sm text-slate-600">
-															Low-stock products surfaced for fast mobile and
-															tablet review.
+															Low-stock products surfaced for immediate
+															replenishment.
 														</p>
 													</div>
 													<B.Badge
@@ -577,7 +599,7 @@ const Dashboard = () => {
 														{lowStockItems.length > 0 ? "Attention" : "Stable"}
 													</B.Badge>
 												</div>
-												<div className="space-y-6">
+												<div className="space-y-6 max-h-[500px] overflow-auto pr-2 custom-scrollbar">
 													{Object.entries(groupedLowStock).map(
 														([warehouseName, items]) => (
 															<div key={warehouseName} className="space-y-3">
@@ -593,7 +615,7 @@ const Dashboard = () => {
 																	{items.map((item, itemIdx) => (
 																		<div
 																			key={`${item.product_id}-${itemIdx}`}
-																			className="rounded-xl border border-slate-50 bg-slate-50/50 px-3 py-3 transition-colors hover:bg-slate-50 dark:border-[rgba(148,163,184,0.08)] dark:bg-[rgba(28,37,50,0.4)] dark:hover:bg-[rgba(28,37,50,0.6)]"
+																			className="rounded-xl border border-slate-50 bg-slate-50/50 px-3 py-3 transition-colors hover:bg-slate-100 dark:border-[rgba(148,163,184,0.08)] dark:bg-[rgba(28,37,50,0.4)] dark:hover:bg-[rgba(28,37,50,0.6)]"
 																		>
 																			<div className="flex items-start justify-between gap-4">
 																				<div>

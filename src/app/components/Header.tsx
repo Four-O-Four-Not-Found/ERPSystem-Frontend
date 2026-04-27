@@ -20,6 +20,7 @@ import {
 } from "./ui/select";
 import { cn } from "./ui/utils";
 import { useIsMobile } from "./ui/use-mobile";
+import { InfoTooltip } from "./ui/tooltip";
 
 interface HeaderProps {
 	showNotifications: boolean;
@@ -139,31 +140,45 @@ const Header = ({
 
 			<div className="flex items-center gap-2 sm:gap-6">
 				{/* System Clock */}
-				<div className="flex items-center gap-2 px-4 py-2 bg-secondary/30 rounded-lg border border-border hidden lg:flex">
-					<FontAwesomeIcon icon={faClock} className="text-primary text-xs" />
-					<span className="text-[10px] sm:text-[11px] font-semibold text-foreground tracking-widest tabular-nums">
-						{formatTime(currentTime)}
-					</span>
-				</div>
+				<InfoTooltip content="Real-time system synchronization.">
+					<div className="flex items-center gap-2 px-4 py-2 bg-secondary/30 rounded-lg border border-border hidden lg:flex cursor-help">
+						<FontAwesomeIcon icon={faClock} className="text-primary text-xs" />
+						<span className="text-[10px] sm:text-[11px] font-semibold text-foreground tracking-widest tabular-nums">
+							{formatTime(currentTime)}
+						</span>
+					</div>
+				</InfoTooltip>
 
 				{user.staff_type !== "admin" && isTimedIn && (
-					<button
-						onClick={handleTimeOut}
-						className="flex items-center gap-2 px-3 py-1.5 bg-red-50 text-red-600 rounded-lg border border-red-100 hover:bg-red-100 transition-colors"
-					>
-						<span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider">
-							Log Time Out
-						</span>
-					</button>
+					<InfoTooltip content="End your current shift and log out of the system.">
+						<button
+							onClick={handleTimeOut}
+							className="flex items-center gap-2 px-3 py-1.5 bg-red-50 text-red-600 rounded-lg border border-red-100 hover:bg-red-100 transition-colors"
+						>
+							<span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider">
+								Log Time Out
+							</span>
+						</button>
+					</InfoTooltip>
 				)}
 
 				<div className="flex items-center gap-2 sm:gap-4">
 					{showThemeToggle && (
 						<div className="hidden lg:flex">
-							<ThemeToggle />
+							<InfoTooltip content="Toggle between light and dark mode appearance.">
+								<div>
+									<ThemeToggle />
+								</div>
+							</InfoTooltip>
 						</div>
 					)}
-					{showNotifications && <NotificationPopover />}
+					{showNotifications && (
+						<InfoTooltip content="Access system alerts, restock updates, and security logs.">
+							<div>
+								<NotificationPopover />
+							</div>
+						</InfoTooltip>
+					)}
 				</div>
 			</div>
 		</S.Header>

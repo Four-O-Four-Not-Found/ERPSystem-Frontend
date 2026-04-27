@@ -113,30 +113,47 @@ export default function HotspotMap({
 				const radius = parseFloat(String(spot.radius_meters)) || 500;
 				const color = spot.color || "#2563eb";
 				const name = spot.name || spot.warehouse_name || "Hub";
+				const isWarehouse = spot.type === "WAREHOUSE";
 
-				// Outer ripple
-				L.circle([lat, lng], {
-					color: color,
-					fillColor: color,
-					fillOpacity: 0.1,
-					radius: radius * 1.5,
-					weight: 1,
-					dashArray: "5, 10",
-				}).addTo(markersLayerRef.current!);
+				if (!isWarehouse) {
+					// Outer ripple for Hotspots
+					L.circle([lat, lng], {
+						color: color,
+						fillColor: color,
+						fillOpacity: 0.1,
+						radius: radius * 1.5,
+						weight: 1,
+						dashArray: "5, 10",
+					}).addTo(markersLayerRef.current!);
+				} else {
+					// Different style for Warehouse Hubs
+					L.circle([lat, lng], {
+						color: "#1e4f85",
+						fillColor: "#1e4f85",
+						fillOpacity: 0.05,
+						radius: 1000,
+						weight: 1,
+					}).addTo(markersLayerRef.current!);
+				}
 
 				// Inner solid point
 				L.circleMarker([lat, lng], {
-					radius: 8,
-					fillColor: color,
-					color: mode === "dark" ? "#1e293b" : "#fff",
+					radius: isWarehouse ? 10 : 8,
+					fillColor: isWarehouse ? "#0f172a" : color,
+					color: mode === "dark" ? (isWarehouse ? "#3b82f6" : "#1e293b") : "#fff",
 					weight: 2,
 					fillOpacity: 1,
 				})
 					.bindTooltip(
 						`<div class="p-2 min-w-[120px]">
-							<div class="font-black text-[10px] uppercase text-primary border-b border-border pb-1 mb-1">${name}</div>
+							<div class="font-black text-[10px] uppercase ${isWarehouse ? "text-blue-500" : "text-primary"} border-b border-border pb-1 mb-1">
+								${isWarehouse ? "Warehouse Hub" : "Hotspot"}: ${name}
+							</div>
 							<div class="text-[9px] font-bold text-mutedForeground uppercase tracking-wider">
-								Coordinates: ${lat.toFixed(4)}, ${lng.toFixed(4)}
+								${isWarehouse ? "Strategic Operations Hub" : `Density: ${spot.density || 0} Units`}
+							</div>
+							<div class="text-[8px] font-medium text-slate-400 mt-1">
+								${lat.toFixed(4)}, ${lng.toFixed(4)}
 							</div>
 						</div>`,
 						{ permanent: false, direction: "top", opacity: 0.9 },

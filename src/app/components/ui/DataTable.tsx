@@ -16,6 +16,8 @@ import * as S from "./DataTable.styles";
 import { useDataTable } from "./hooks/useDataTable";
 import { Checkbox } from "./checkbox";
 
+import { InfoTooltip, TooltipProvider } from "./tooltip";
+
 const MotionTableRow = motion(S.TableRow);
 
 export interface Column<T> {
@@ -25,6 +27,7 @@ export interface Column<T> {
 	sortable?: boolean;
 	responsiveHidden?: boolean;
 	stickyRight?: boolean;
+	tooltip?: string;
 }
 
 export interface DataTableProps<T> {
@@ -158,21 +161,27 @@ export function DataTable<T>({
 				<S.Toolbar>
 					<div className="flex min-w-0 flex-1 items-center gap-3">
 						{onSearchChange && (
-							<div className="relative flex-1 sm:max-w-md group">
-								<FontAwesomeIcon
-									icon={faMagnifyingGlass}
-									className="absolute left-4 top-1/2 -translate-y-1/2 text-mutedForeground transition-colors group-focus-within:text-primary"
-									style={{ fontSize: "18px" }}
-								/>
-								<B.Input
-									placeholder={searchPlaceholder}
-									value={searchQuery}
-									onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-										onSearchChange(e.target.value)
-									}
-									className="pl-12 h-11"
-								/>
-							</div>
+							<InfoTooltip
+								content="Search and filter data records in real-time."
+								side="bottom"
+								align="start"
+							>
+								<div className="relative flex-1 sm:max-w-md group">
+									<FontAwesomeIcon
+										icon={faMagnifyingGlass}
+										className="absolute left-4 top-1/2 -translate-y-1/2 text-mutedForeground transition-colors group-focus-within:text-primary"
+										style={{ fontSize: "18px" }}
+									/>
+									<B.Input
+										placeholder={searchPlaceholder}
+										value={searchQuery}
+										onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+											onSearchChange(e.target.value)
+										}
+										className="pl-12 h-11"
+									/>
+								</div>
+							</InfoTooltip>
 						)}
 						{filterActions}
 					</div>
@@ -234,21 +243,27 @@ export function DataTable<T>({
 										}
 									}}
 								>
-									<div className="flex items-center gap-2">
-										{column.header}
-										{column.sortable !== false && (
-											<FontAwesomeIcon
-												icon={faArrowsUpDown}
-												style={{ fontSize: "12px" }}
-												className={cn(
-													"transition-opacity",
-													sortConfig?.key === column.accessorKey
-														? "opacity-100 text-primary"
-														: "opacity-30",
-												)}
-											/>
-										)}
-									</div>
+									<InfoTooltip
+										content={column.tooltip || `Sort by ${column.header}`}
+										side="top"
+										align="start"
+									>
+										<div className="flex items-center gap-2">
+											{column.header}
+											{column.sortable !== false && (
+												<FontAwesomeIcon
+													icon={faArrowsUpDown}
+													style={{ fontSize: "12px" }}
+													className={cn(
+														"transition-opacity",
+														sortConfig?.key === column.accessorKey
+															? "opacity-100 text-primary"
+															: "opacity-30",
+													)}
+												/>
+											)}
+										</div>
+									</InfoTooltip>
 								</th>
 							))}
 						</tr>
@@ -261,7 +276,11 @@ export function DataTable<T>({
 										variant="destructive"
 										className="mx-auto max-w-md bg-red-500/10 border-red-500/20 text-red-500"
 									>
-										<FontAwesomeIcon icon={faCircleExclamation} className="h-4 w-4" style={{ fontSize: "16px" }} />
+										<FontAwesomeIcon
+											icon={faCircleExclamation}
+											className="h-4 w-4"
+											style={{ fontSize: "16px" }}
+										/>
 										<AlertTitle className="font-bold">SYNC_FAILURE</AlertTitle>
 										<AlertDescription>{errorMessage}</AlertDescription>
 									</Alert>
@@ -447,7 +466,10 @@ export function DataTable<T>({
 							className="h-10 w-10"
 							title="Previous Page"
 						>
-							<FontAwesomeIcon icon={faChevronLeft} style={{ fontSize: "18px" }} />
+							<FontAwesomeIcon
+								icon={faChevronLeft}
+								style={{ fontSize: "18px" }}
+							/>
 							<span className="sr-only">Prev</span>
 						</B.IconButton>
 						<B.IconButton
@@ -461,7 +483,10 @@ export function DataTable<T>({
 							title="Next Page"
 						>
 							<span className="sr-only">Next</span>
-							<FontAwesomeIcon icon={faChevronRight} style={{ fontSize: "18px" }} />
+							<FontAwesomeIcon
+								icon={faChevronRight}
+								style={{ fontSize: "18px" }}
+							/>
 						</B.IconButton>
 					</div>
 				</S.Footer>

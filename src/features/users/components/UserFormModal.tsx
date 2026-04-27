@@ -11,6 +11,7 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { formatPhoneNumber } from "../../../app/components/ui/utils";
 import { User } from "lucide-react";
+import { InfoTooltip } from "../../../app/components/ui/tooltip";
 
 interface UserFormModalProps {
 	isOpen: boolean;
@@ -60,9 +61,15 @@ export default function UserFormModal({
 				<form onSubmit={onSubmit} className="space-y-5 p-5 sm:space-y-6 sm:p-8">
 					<div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6">
 						<div className="space-y-2">
-							<div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">
-								First Name
-							</div>
+							<InfoTooltip
+								content="The legal first name of the employee."
+								side="top"
+								align="start"
+							>
+								<div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1 cursor-help w-fit">
+									First Name
+								</div>
+							</InfoTooltip>
 							<div className="relative">
 								<User
 									className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
@@ -83,9 +90,15 @@ export default function UserFormModal({
 						</div>
 
 						<div className="space-y-2">
-							<div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">
-								Last Name
-							</div>
+							<InfoTooltip
+								content="The legal last name or family name of the employee."
+								side="top"
+								align="start"
+							>
+								<div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1 cursor-help w-fit">
+									Last Name
+								</div>
+							</InfoTooltip>
 							<div className="relative">
 								<User
 									className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
@@ -108,9 +121,15 @@ export default function UserFormModal({
 
 					<div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6">
 						<div className="space-y-2">
-							<div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">
-								Phone Number
-							</div>
+							<InfoTooltip
+								content="Used for security verification and emergency contact (PH standard 09XX)."
+								side="top"
+								align="start"
+							>
+								<div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1 cursor-help w-fit">
+									Phone Number
+								</div>
+							</InfoTooltip>
 							<div className="relative">
 								<FontAwesomeIcon
 									icon={faPhone}
@@ -134,9 +153,15 @@ export default function UserFormModal({
 						</div>
 
 						<div className="space-y-2">
-							<div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">
-								Clearance Level
-							</div>
+							<InfoTooltip
+								content="Determines which modules and administrative tools the user can access."
+								side="top"
+								align="start"
+							>
+								<div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1 cursor-help w-fit">
+									Clearance Level
+								</div>
+							</InfoTooltip>
 							<div className="relative">
 								<FontAwesomeIcon
 									icon={faShieldHalved}
@@ -163,9 +188,15 @@ export default function UserFormModal({
 					</div>
 
 					<div className="space-y-2">
-						<div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">
-							Digital Address
-						</div>
+						<InfoTooltip
+							content="The primary work email for account recovery and system notifications."
+							side="top"
+							align="start"
+						>
+							<div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1 cursor-help w-fit">
+								Digital Address
+							</div>
+						</InfoTooltip>
 						<div className="relative">
 							<FontAwesomeIcon
 								icon={faEnvelope}
