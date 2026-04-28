@@ -202,7 +202,7 @@ export default function UserCredentialsModal({
 							</h3>
 							<button
 								onClick={() => {
-									const emailText = `Subject: Welcome to WareSense - Your Account Credentials\n\nDear ${credentials.name},\n\nWelcome to the WareSense Operations Team. Your professional account has been provisioned.\n\nACCESS CREDENTIALS:\n----------------------------------------\nStaff ID: ${credentials.staffId}\nUsername: ${credentials.username}\nTemporary Password: ${credentials.password}\nRole: ${credentials.role}\n----------------------------------------\n\nGETTING STARTED:\n1. Access the portal using the link provided by your supervisor.\n2. Login with the temporary credentials above.\n3. You will be prompted to update your password immediately for security.\n\nSECURITY NOTICE:\nThis is a private corporate system. Do not share these credentials. If you suspect unauthorized access, contact the system administrator immediately.\n\nBest Regards,\nWareSense Operations Admin`;
+									const emailText = `Subject: Welcome to WareSense - Your Account Credentials\n\nDear ${credentials.name},\n\nWelcome to the WareSense Operations Team. Your professional account has been provisioned.\n\nACCESS CREDENTIALS:\n----------------------------------------\nStaff ID: ${credentials.staffId}\nUsername: ${credentials.username}\nTemporary Password: ${credentials.password}\nRole: ${credentials.role}\n----------------------------------------\n\nGETTING STARTED:\n1. Access the portal using the link provided by your supervisor.\n2. Login with the temporary credentials above.\n3. You will be prompted to update your password immediately for security.\n\nSECURITY NOTICE:\nThis is a private corporate system. Do not share these credentials. If you suspect unauthorized access, contact the system administrator immediately.\n\nBest Regards,\nWareSense Management`;
 									handleCopy(emailText, "Email Template");
 								}}
 								className="text-[10px] font-black uppercase tracking-widest text-blue-600 hover:text-blue-700 underline"
@@ -213,6 +213,16 @@ export default function UserCredentialsModal({
 
 						<div className="rounded-[1.5rem] border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 p-6 font-serif text-slate-600 dark:text-slate-400 shadow-inner">
 							<div className="space-y-4 text-[13px] leading-relaxed">
+								<div className="flex items-center gap-3 mb-4">
+									<img
+										src="/others/favicon.ico"
+										alt="Logo"
+										className="h-6 w-6"
+									/>
+									<span className="text-sm font-black uppercase tracking-tighter text-slate-900 dark:text-white">
+										WareSense
+									</span>
+								</div>
 								<p className="font-bold text-slate-900 dark:text-slate-200 italic">
 									Subject: Welcome to WareSense - Your Account Credentials
 								</p>
@@ -251,8 +261,8 @@ export default function UserCredentialsModal({
 
 								<div className="pt-4 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-400">
 									<p>Best Regards,</p>
-									<p className="font-black uppercase tracking-tighter">
-										WareSense Operations Admin
+									<p className="font-black uppercase tracking-tighter text-slate-900 dark:text-white">
+										WareSense Management
 									</p>
 								</div>
 							</div>
