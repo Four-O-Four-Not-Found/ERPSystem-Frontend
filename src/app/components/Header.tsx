@@ -10,6 +10,7 @@ import {
 } from "@/features/users/api/userLogApi";
 import NotificationPopover from "@/features/notifications/components/NotificationPopover";
 import { usePageTabs } from "../context/PageTabsContext";
+import { useConfirm } from "../hooks/useConfirm";
 import { Tabs, TabsList, TabsTrigger } from "./ui/tabs";
 import {
 	Select,
@@ -42,7 +43,17 @@ const Header = ({
 		skip: !isAuthenticated || user?.staff_type === "admin",
 	});
 
+	const confirm = useConfirm();
+
 	const handleTimeOut = async () => {
+		const confirmed = await confirm({
+			title: "End Shift",
+			message: "Are you sure you want to log time out and end your current shift?",
+			type: "warning",
+			confirmText: "Log Time Out",
+		});
+		if (!confirmed) return;
+
 		try {
 			await createUserLog({ type: "time_out" }).unwrap();
 			logout();
@@ -107,15 +118,15 @@ const Header = ({
 								</SelectContent>
 							</Select>
 						) : (
-							<div className="overflow-x-auto no-scrollbar">
+							<div className="flex-1 min-w-0">
 								<Tabs value={activeTab} onValueChange={setActiveTab}>
-									<TabsList className="bg-transparent border-none gap-1 h-auto p-0 flex flex-nowrap">
+									<TabsList className="bg-transparent border-none gap-0.5 h-auto p-0 flex flex-wrap justify-start items-center">
 										{tabs.map((tab) => (
 											<TabsTrigger
 												key={tab.id}
 												value={tab.id}
 												className={cn(
-													"px-3 sm:px-4 py-2 text-[9px] sm:text-[10px] font-bold uppercase tracking-widest transition-all duration-200 border-b-2 rounded-none whitespace-nowrap",
+													"px-2 sm:px-3 py-2 text-[8px] sm:text-[9px] font-bold uppercase tracking-wider transition-all duration-200 border-b-2 rounded-none whitespace-nowrap",
 													activeTab === tab.id
 														? "border-primary text-primary bg-primary/5"
 														: "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50",
@@ -124,7 +135,7 @@ const Header = ({
 												{tab.icon && (
 													<FontAwesomeIcon
 														icon={tab.icon}
-														className="mr-2 hidden sm:inline"
+														className="mr-1.5 hidden sm:inline text-[10px]"
 													/>
 												)}
 												{tab.label}

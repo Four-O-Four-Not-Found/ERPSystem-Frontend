@@ -24,6 +24,7 @@ import { useGetSystemSettingsQuery } from "../../settings/api/settingsApi";
 import { Product } from "../../../core/types/inventory";
 import { Order } from "../../../core/types/pos";
 import { toast } from "sonner";
+import { useConfirm } from "../../../app/hooks/useConfirm";
 
 export interface POSPaymentDetails {
 	amountGiven: number;
@@ -34,6 +35,7 @@ export interface POSPaymentDetails {
 export function usePOSPageV3() {
 	const { user } = useAuth();
 	const dispatch = useAppDispatch();
+	const confirm = useConfirm();
 	const { data: productsData, isLoading: inventoryLoading } =
 		useGetProductsQuery({ pageNumber: 1, pageSize: 200 });
 	const { data: warehousesData } = useGetWarehousesQuery();
@@ -412,9 +414,19 @@ export function usePOSPageV3() {
 		id: string | number,
 		isExchange: boolean = false,
 	) => {
+		const confirmed = await confirm({
+			title: isExchange ? "Exchange Transaction" : "Void Transaction",
+			message: `Are you sure you want to ${isExchange ? "exchange" : "void"} this transaction? This action cannot be undone.`,
+			type: "danger",
+			confirmText: isExchange ? "Proceed with Exchange" : "Void Transaction",
+		});
+		if (!confirmed) return;
+
 		try {
 			await voidTransaction({ id: String(id), isExchange }).unwrap();
+			toast.success(`Transaction ${isExchange ? "exchanged" : "voided"} successfully`);
 		} catch (err: any) {
+			toast.error(err.data?.message || `Failed to ${isExchange ? "exchange" : "void"} transaction`);
 			throw err;
 		}
 	};
@@ -441,7 +453,15 @@ export function usePOSPageV3() {
 			dispatch(updateCartQuantity({ inventory_id: inventoryId, delta })),
 		onRemoveItem: (inventoryId: string) =>
 			dispatch(removeFromCart({ inventory_id: inventoryId })),
-		onClearCart: () => dispatch(clearCart()),
+		onClearCart: async () => {
+			const confirmed = await confirm({
+				title: "Clear Cart",
+				message: "Are you sure you want to remove all items from the cart?",
+				type: "warning",
+				confirmText: "Clear All",
+			});
+			if (confirmed) dispatch(clearCart());
+		},
 		onSuspendOrder: () => {
 			dispatch(suspendOrder());
 			toast.info("Transaction Suspended");

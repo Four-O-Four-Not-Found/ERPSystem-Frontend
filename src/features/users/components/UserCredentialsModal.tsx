@@ -40,7 +40,7 @@ export default function UserCredentialsModal({
 
 	return (
 		<div className="fixed inset-0 z-[2000] flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-[4px]">
-			<div className="relative w-full max-w-lg overflow-hidden rounded-[2rem] border border-white/60 bg-white dark:bg-slate-900 dark:border-slate-800 shadow-2xl">
+			<div className="relative w-full max-w-lg overflow-hidden rounded-[2rem] border border-white/60 bg-white dark:bg-slate-900 dark:border-slate-800 shadow-2xl max-h-[90vh] flex flex-col">
 				<div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 px-5 py-4 sm:px-8 sm:py-6">
 					<div>
 						<h2 className="text-xl font-black text-slate-900 dark:text-white">
@@ -58,7 +58,7 @@ export default function UserCredentialsModal({
 					</button>
 				</div>
 
-				<div className="space-y-5 p-5 sm:p-8">
+				<div className="space-y-5 p-5 sm:p-8 overflow-y-auto custom-scrollbar flex-1">
 					{credentials.emailSent === false && (
 						<div className="rounded-2xl border border-yellow-200 dark:border-yellow-900/30 bg-yellow-50 dark:bg-yellow-900/10 p-4">
 							<div className="flex items-start gap-3">
@@ -144,32 +144,6 @@ export default function UserCredentialsModal({
 								className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-slate-600"
 							>
 								{copiedField === "Username" ? (
-									<FontAwesomeIcon
-										icon={faCheck}
-										style={{ fontSize: "16px" }}
-									/>
-								) : (
-									<FontAwesomeIcon icon={faCopy} style={{ fontSize: "16px" }} />
-								)}
-							</button>
-						</div>
-					</div>
-
-					<div className="space-y-2">
-						<label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
-							Temporary Password
-						</label>
-						<div className="relative">
-							<input
-								readOnly
-								value={credentials.password}
-								className="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 px-4 py-4 pr-12 text-sm font-mono font-bold text-slate-700 dark:text-slate-300"
-							/>
-							<button
-								onClick={() => handleCopy(credentials.password, "Password")}
-								className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-slate-600"
-							>
-								{copiedField === "Password" ? (
 									<FontAwesomeIcon
 										icon={faCheck}
 										style={{ fontSize: "16px" }}

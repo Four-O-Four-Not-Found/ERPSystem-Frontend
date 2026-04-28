@@ -40,6 +40,7 @@ import {
 	normalizeCategory,
 } from "../../../core/utils/sanitization";
 import { useExportWithSigner } from "../../../core/hooks/useExportWithSigner";
+import { useConfirm } from "../../../app/hooks/useConfirm";
 
 const defaultProductForm = {
 	product_id: "",
@@ -114,6 +115,7 @@ export function useInventoryPage() {
 	const [updateWarehouse] = useUpdateWarehouseMutation();
 	const [createWarehouse] = useCreateWarehouseMutation();
 	const [requestVerification] = useRequestStockVerificationMutation();
+	const confirm = useConfirm();
 	const {
 		isSignerModalOpen,
 		setIsSignerModalOpen,
@@ -601,6 +603,14 @@ export function useInventoryPage() {
 	};
 
 	const handleArchiveProduct = async (id: string) => {
+		const confirmed = await confirm({
+			title: "Archive Product",
+			message: "Are you sure you want to archive this product? This action will remove it from the active catalog.",
+			type: "danger",
+			confirmText: "Archive",
+		});
+		if (!confirmed) return;
+
 		try {
 			await archiveProduct(id).unwrap();
 			toast.success("Product moved to archive");
@@ -610,6 +620,14 @@ export function useInventoryPage() {
 	};
 
 	const handleVerifyStock = async (id: string) => {
+		const confirmed = await confirm({
+			title: "Request Verification",
+			message: "Send a request to the warehouse manager to verify the physical stock count for this item?",
+			type: "info",
+			confirmText: "Send Request",
+		});
+		if (!confirmed) return;
+
 		try {
 			await requestVerification(id).unwrap();
 			toast.success("Verification request sent to manager");

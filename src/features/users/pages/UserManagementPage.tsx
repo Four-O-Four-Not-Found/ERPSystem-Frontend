@@ -54,6 +54,7 @@ export default function UserManagementPage(): React.ReactElement {
 		handleSubmit,
 		onStatusToggle,
 		onArchiveUser,
+		onRestoreUser,
 		resendWelcomeEmail,
 		onResetPassword,
 		pageNumber,
@@ -605,20 +606,52 @@ export default function UserManagementPage(): React.ReactElement {
 									variant="secondary"
 									onClick={() => onResetPassword(selectedUser)}
 									className="py-3.5 text-[10px] font-black uppercase tracking-widest"
-									disabled={isSaving}
+									disabled={isSaving || selectedUser.status === "Inactive"}
+									title={selectedUser.status === "Inactive" ? "Cannot reset password for archived users" : ""}
 								>
 									Reset Password
 								</B.Button>
-								<B.Button
-									variant="danger"
-									onClick={() => {
-										setSelectedUser(null);
-										setDeleteTarget(selectedUser);
-									}}
-									className="py-3.5 text-[10px] font-black uppercase"
-								>
-									{selectedUser.status === "Active" ? "Deactivate" : "Archive"}
-								</B.Button>
+								{selectedUser.status === "Inactive" ? (
+									<B.Button
+										variant="success"
+										onClick={async () => {
+											try {
+												await onRestoreUser(selectedUser.id);
+												setSelectedUser(null);
+											} catch (err: any) {
+												if (err?.data?.message?.toLowerCase().includes("email address is currently in use")) {
+													const newEmail = window.prompt(
+														"The current email is already taken by an active member. Please enter a new email to unarchive this user:",
+														selectedUser.email
+													);
+													if (newEmail && newEmail.trim() !== "") {
+														try {
+															await onRestoreUser(selectedUser.id, newEmail.trim());
+															setSelectedUser(null);
+														} catch (restoreErr) {
+															// Error already toasted by hook
+														}
+													}
+												}
+											}
+										}}
+										className="py-3.5 text-[10px] font-black uppercase tracking-widest"
+										disabled={isSaving}
+									>
+										Unarchive
+									</B.Button>
+								) : (
+									<B.Button
+										variant="danger"
+										onClick={() => {
+											setSelectedUser(null);
+											setDeleteTarget(selectedUser);
+										}}
+										className="py-3.5 text-[10px] font-black uppercase"
+									>
+										Deactivate
+									</B.Button>
+								)}
 							</div>
 						</div>
 					</div>

@@ -10,6 +10,7 @@ import { staffApi } from "../features/users/api/staffApi";
 import { auditApi } from "../features/audit/api/auditApi";
 import { clearStoredSession, setMemoryToken } from "../core/api/baseApi";
 import { API_BASE_URL } from "../core/api/config";
+import { useConfirm } from "./hooks/useConfirm";
 
 import { UserRole, roleDefaultRoute, roleAllowedRoutes } from "./authConstants";
 export type { UserRole };
@@ -143,6 +144,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	const [isInitialized, setIsInitialized] = useState(false);
 	const [createAuditLog] = auditApi.useCreateAuditLogMutation();
 	const [loginApi] = staffApi.useLoginMutation();
+	const confirm = useConfirm();
 	useEffect(() => {
 		const initAuth = async () => {
 			const storedAccessToken = window.localStorage.getItem(
@@ -240,8 +242,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 			}
 		};
 
-		const handleSessionExpired = () => {
-			alert("Your session has expired. Please log in again to continue.");
+		const handleSessionExpired = async () => {
+			await confirm({
+				title: "Session Expired",
+				message: "Your session has expired. Please log in again to continue.",
+				type: "warning",
+				confirmText: "Log In Again",
+			});
 			setUser(null);
 			clearLocalAuthState();
 		};

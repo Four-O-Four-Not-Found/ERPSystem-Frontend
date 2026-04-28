@@ -62,6 +62,7 @@ export enum ExpenseRequestStatus {
 	Pending = 0,
 	Approved = 1,
 	Rejected = 2,
+	Cancelled = 3,
 }
 
 export interface ExpenseRequest {
@@ -76,6 +77,7 @@ export interface ExpenseRequest {
 	handled_by_name?: string;
 	status: ExpenseRequestStatus;
 	admin_notes?: string;
+	payment_method?: number;
 	created_at: string;
 }
 
@@ -282,31 +284,6 @@ export const financeApi = baseApi.injectEndpoints({
 			},
 			providesTags: ["Finance"],
 		}),
-		getExpenses: builder.query<
-			Transaction[],
-			{ startDate?: string; endDate?: string } | void
-		>({
-			query: (params) => ({
-				url: "expenses",
-				params: params || undefined,
-			}),
-			transformResponse: (response: any) => {
-				const rawData = Array.isArray(response)
-					? response
-					: (response.Data ?? response.data ?? response.items ?? []);
-
-				return rawData.map((expense: any) => ({
-					id: String(expense.id),
-					type: "expense",
-					description: expense.description ?? "Operational Expense",
-					amount: Number(expense.amount ?? 0),
-					total: Number(expense.amount ?? 0),
-					status: "approved",
-					date: expense.dateIncurred || expense.createdAt,
-				}));
-			},
-			providesTags: ["Finance"],
-		}),
 		createExpense: builder.mutation<Transaction, Partial<Transaction>>({
 			query: (expense: Partial<Transaction>) => ({
 				url: "transactions/expense",
@@ -317,21 +294,6 @@ export const financeApi = baseApi.injectEndpoints({
 					status: expense.status ?? "pending",
 					source: expense.order_id ?? null,
 				},
-			}),
-			invalidatesTags: ["Finance"],
-		}),
-		updateExpenseStatus: builder.mutation<
-			void,
-			{ id: string | number; status: string }
-		>({
-			queryFn: async () => ({
-				error: {
-					status: 405,
-					data: {
-						message:
-							"Expense approval endpoints are not available in the backup API.",
-					},
-				} as any,
 			}),
 			invalidatesTags: ["Finance"],
 		}),
@@ -359,33 +321,42 @@ export const financeApi = baseApi.injectEndpoints({
 					description: request.description,
 					amount: request.amount,
 					category: request.category || "Operations",
+					payment_method: request.payment_method ?? 0,
 				},
 			}),
 			invalidatesTags: ["Finance"],
 		}),
 		updateExpenseRequestStatus: builder.mutation<
 			void,
-			{ id: string; status: ExpenseRequestStatus; admin_notes?: string }
+			{ 
+				id: string; 
+				status: ExpenseRequestStatus; 
+				admin_notes?: string;
+				payment_method?: number;
+				due_date?: string;
+				is_paid?: boolean;
+			}
 		>({
-			query: ({ id, status, admin_notes }) => ({
+			query: ({ id, status, admin_notes, payment_method, due_date, is_paid }) => ({
 				url: `expenserequests/${id}/status`,
 				method: "PUT",
 				body: {
 					status,
 					admin_notes,
+					payment_method,
+					due_date,
+					is_paid,
 				},
 			}),
 			invalidatesTags: ["Finance"],
 		}),
-		getAggregatedFinance: builder.query<
-			any[],
-			{ startDate?: string; endDate?: string } | void
-		>({
-			query: (params) => ({
-				url: "transactions/aggregate",
-				params: params || undefined,
+		payPayable: builder.mutation<void, { id: string; type: string }>({
+			query: ({ id, type }) => ({
+				url: `finance/pay-payable`,
+				method: "POST",
+				body: { id, type },
 			}),
-			providesTags: ["Finance"],
+			invalidatesTags: ["Finance"],
 		}),
 	}),
 });
@@ -395,11 +366,10 @@ export const {
 	useGetRevenueExpenseReportQuery,
 	useGetFinanceOverviewSnapshotQuery,
 	useGetTransactionsQuery,
-	useGetExpensesQuery,
 	useCreateExpenseMutation,
-	useUpdateExpenseStatusMutation,
 	useGetAccountsPayableQuery,
 	useGetExpenseRequestsQuery,
 	useCreateExpenseRequestMutation,
 	useUpdateExpenseRequestStatusMutation,
+	usePayPayableMutation,
 } = financeApi;

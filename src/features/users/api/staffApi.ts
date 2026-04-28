@@ -137,6 +137,14 @@ export const staffApi = baseApi.injectEndpoints({
 				body: { newPassword },
 			}),
 		}),
+		restoreStaff: builder.mutation<void, { id: string; newEmail?: string }>({
+			query: ({ id, newEmail }: { id: string; newEmail?: string }) => ({
+				url: `users/${id}/restore`,
+				method: "POST",
+				body: { newEmail },
+			}),
+			invalidatesTags: ["Staff"],
+		}),
 	}),
 });
 
@@ -148,4 +156,5 @@ export const {
 	useUploadStaffCsvMutation,
 	useLoginMutation,
 	useResetPasswordMutation,
+	useRestoreStaffMutation,
 } = staffApi;

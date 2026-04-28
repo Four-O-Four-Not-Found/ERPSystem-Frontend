@@ -62,7 +62,7 @@ export const baseApi = createApi({
 
 		// Handle 400 Bad Request
 		if (result.error && result.error.status === 400) {
-			console.error("BAD REQUEST (400) detected:", result.error.data);
+			// Handled by UI components via toast
 		}
 
 		// Handle 401 Unauthorized
@@ -79,10 +79,10 @@ export const baseApi = createApi({
 
 				// Call the refresh endpoint
 				const refreshToken = localStorage.getItem("waresense-refresh-token");
-				
+
 				// Coordination for multiple concurrent 401s
 				const isRefreshing = (window as any)._isRefreshingToken;
-				
+
 				if (!isRefreshing && refreshToken) {
 					(window as any)._isRefreshingToken = true;
 					const refreshResult = await rawBaseQuery(
@@ -121,7 +121,7 @@ export const baseApi = createApi({
 						if (!(window as any)._authEventDispatched) {
 							(window as any)._authEventDispatched = true;
 							window.dispatchEvent(new CustomEvent("auth:session-expired"));
-							
+
 							// Reset after a delay so it can fire again in a new session if needed
 							setTimeout(() => {
 								(window as any)._authEventDispatched = false;
@@ -134,12 +134,15 @@ export const baseApi = createApi({
 					}
 				} else if (isRefreshing) {
 					// Wait for the active refresh to finish and then retry (simple wait)
-					await new Promise(resolve => setTimeout(resolve, 2000));
+					await new Promise((resolve) => setTimeout(resolve, 2000));
 					result = await rawBaseQuery(args, api, extraOptions);
 				} else {
 					// No refresh token or already failed
 					clearStoredSession();
-					if (!(window as any)._authEventDispatched && window.location.pathname !== "/login") {
+					if (
+						!(window as any)._authEventDispatched &&
+						window.location.pathname !== "/login"
+					) {
 						(window as any)._authEventDispatched = true;
 						window.dispatchEvent(new CustomEvent("auth:session-expired"));
 						setTimeout(() => {

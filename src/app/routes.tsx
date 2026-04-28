@@ -48,12 +48,12 @@ const DesignShowcase = lazy(
 
 export const router = createBrowserRouter([
 	{
-		Component: AuthProviderLayout,
+		element: <AuthProviderLayout />,
 		errorElement: <ErrorScreen />,
 		children: [
 			{
 				path: "/login",
-				Component: LoginScreen,
+				element: <LoginScreen />,
 			},
 			{
 				path: "loading",
@@ -61,10 +61,10 @@ export const router = createBrowserRouter([
 			},
 			{
 				path: "/",
-				Component: Layout,
+				element: <Layout />,
 				errorElement: <ErrorScreen />,
 				children: [
-					{ index: true, Component: Dashboard },
+					{ index: true, element: <Dashboard /> },
 					{
 						path: "pos",
 						element: (

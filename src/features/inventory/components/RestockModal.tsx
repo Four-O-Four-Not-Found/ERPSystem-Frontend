@@ -92,7 +92,7 @@ export default function RestockModal({
 
 	const handleSubmit = (e: React.FormEvent) => {
 		e.preventDefault();
-		if (!selectedSupplierId || !quantity || !unitCost) return;
+		if (!selectedSupplierId || !quantity || !unitCost || !targetDate) return;
 		if (!inventory) return;
 
 		onSubmit({
@@ -101,7 +101,7 @@ export default function RestockModal({
 			unitCost: Number(unitCost),
 			warehouseId: inventory.warehouse_id,
 			notes,
-			targetDate: targetDate || undefined,
+			targetDate: targetDate,
 			paymentMethod: Number(paymentMethod),
 		});
 	};
@@ -238,7 +238,10 @@ export default function RestockModal({
 										Select Target Supplier
 									</label>
 									<InfoTooltip content="The vendor that will fulfill this restock request.">
-										<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-blue-500 transition-colors cursor-help" />
+										<FontAwesomeIcon
+											icon={faCircleInfo}
+											className="text-[10px] text-slate-300 hover:text-blue-500 transition-colors cursor-help"
+										/>
 									</InfoTooltip>
 								</div>
 								<div className="relative">
@@ -327,7 +330,10 @@ export default function RestockModal({
 											Requested Quantity
 										</label>
 										<InfoTooltip content="Total number of units to order from the supplier.">
-											<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-blue-500 transition-colors cursor-help" />
+											<FontAwesomeIcon
+												icon={faCircleInfo}
+												className="text-[10px] text-slate-300 hover:text-blue-500 transition-colors cursor-help"
+											/>
 										</InfoTooltip>
 									</div>
 									<input
@@ -345,7 +351,10 @@ export default function RestockModal({
 											Unit Cost
 										</label>
 										<InfoTooltip content="The price per unit agreed upon with the supplier.">
-											<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-blue-500 transition-colors cursor-help" />
+											<FontAwesomeIcon
+												icon={faCircleInfo}
+												className="text-[10px] text-slate-300 hover:text-blue-500 transition-colors cursor-help"
+											/>
 										</InfoTooltip>
 									</div>
 									<div className="relative">
@@ -371,7 +380,10 @@ export default function RestockModal({
 											Target Delivery Date
 										</label>
 										<InfoTooltip content="The expected date when the supplier will deliver the items.">
-											<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-blue-500 transition-colors cursor-help" />
+											<FontAwesomeIcon
+												icon={faCircleInfo}
+												className="text-[10px] text-slate-300 hover:text-blue-500 transition-colors cursor-help"
+											/>
 										</InfoTooltip>
 									</div>
 									<input
@@ -379,6 +391,7 @@ export default function RestockModal({
 										value={targetDate}
 										onChange={(e) => setTargetDate(e.target.value)}
 										className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-sm font-bold text-slate-900 dark:text-white outline-none transition-all focus:border-blue-400 focus:ring-2 focus:ring-blue-400/5"
+										required
 									/>
 								</div>
 								<div className="space-y-2">
@@ -406,7 +419,10 @@ export default function RestockModal({
 										Procurement Notes
 									</label>
 									<InfoTooltip content="Any additional instructions or internal context for this purchase order.">
-										<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-blue-500 transition-colors cursor-help" />
+										<FontAwesomeIcon
+											icon={faCircleInfo}
+											className="text-[10px] text-slate-300 hover:text-blue-500 transition-colors cursor-help"
+										/>
 									</InfoTooltip>
 								</div>
 								<textarea

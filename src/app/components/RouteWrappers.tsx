@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from "../auth";
 import { useDeviceType } from "../../core/hooks/useDeviceType";
 import LoadingBar from "./LoadingBar";
 import { HammerNailLoading } from "./HammerNailLoading";
+import { Toaster } from "./ui/sonner";
 import { lazy } from "react";
 
 // Lazy loaded feature pages needed by resolvers
@@ -54,11 +55,7 @@ export function SuspenseLayout() {
 }
 
 export function AuthProviderLayout() {
-	return (
-		<AuthProvider>
-			<AuthWaitResolver />
-		</AuthProvider>
-	);
+	return <AuthWaitResolver />;
 }
 
 function AuthWaitResolver() {

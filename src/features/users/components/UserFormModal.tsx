@@ -38,7 +38,7 @@ export default function UserFormModal({
 
 	return (
 		<div className="fixed inset-0 z-[2000] flex items-center justify-center bg-slate-950/40 backdrop-blur-[4px] p-4">
-			<div className="relative w-full max-w-xl overflow-hidden rounded-[2rem] border border-white/60 bg-white dark:bg-slate-900 dark:border-slate-800 shadow-2xl">
+			<div className="relative w-full max-w-xl overflow-hidden rounded-[2rem] border border-white/60 bg-white dark:bg-slate-900 dark:border-slate-800 shadow-2xl max-h-[90vh] flex flex-col">
 				<div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 px-5 py-4 sm:px-8 sm:py-6">
 					<div>
 						<h2 className="text-xl font-black text-slate-900 dark:text-white">
@@ -58,7 +58,7 @@ export default function UserFormModal({
 					</button>
 				</div>
 
-				<form onSubmit={onSubmit} className="space-y-5 p-5 sm:space-y-6 sm:p-8">
+				<form onSubmit={onSubmit} className="space-y-5 p-5 sm:space-y-6 sm:p-8 overflow-y-auto custom-scrollbar flex-1">
 					<div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6">
 						<div className="space-y-2">
 							<InfoTooltip

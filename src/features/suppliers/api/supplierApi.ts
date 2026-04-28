@@ -9,6 +9,14 @@ import {
 	SupplierPerformance,
 } from "../../../core/types/supplier";
 
+export interface SupplierStats {
+	monthly_purchase_order_spend: number;
+	total_suppliers: number;
+	open_purchase_orders: number;
+	average_delivery_days: number;
+	on_time_delivery_rate: number;
+}
+
 export type { Supplier, PurchaseOrder, PurchaseOrderItem, SupplierPerformance };
 
 export const supplierApi = baseApi.injectEndpoints({
@@ -156,7 +164,9 @@ export const supplierApi = baseApi.injectEndpoints({
 							),
 							inventory_id: String(po.inventoryId || po.inventory_id || ""),
 							warehouse_id: whId,
-							total_amount: Number(po.totalCost || po.total_cost || po.total_amount || 0),
+							total_amount: Number(
+								po.totalCost || po.total_cost || po.total_amount || 0,
+							),
 							requested_quantity: Number(
 								po.requestedQuantity || po.requested_quantity || 0,
 							),
@@ -273,7 +283,9 @@ export const supplierApi = baseApi.injectEndpoints({
 							po.ProductName ||
 							"Unknown Product",
 					),
-					total_amount: Number(po.totalCost || po.total_cost || po.total_amount || 0),
+					total_amount: Number(
+						po.totalCost || po.total_cost || po.total_amount || 0,
+					),
 					requested_quantity: Number(
 						po.requested_quantity ?? po.requestedQuantity ?? 0,
 					),
@@ -301,7 +313,9 @@ export const supplierApi = baseApi.injectEndpoints({
 											po.requested_quantity ?? po.requestedQuantity ?? 0,
 										),
 										unit_cost: Number(po.unitCost || po.unit_cost || 0),
-										total_cost: Number(po.totalCost || po.total_cost || po.total_cost || 0),
+										total_cost: Number(
+											po.totalCost || po.total_cost || po.total_cost || 0,
+										),
 										product:
 											po.product_name || po.productName
 												? {
@@ -384,16 +398,15 @@ export const supplierApi = baseApi.injectEndpoints({
 				})),
 			providesTags: ["Suppliers"],
 		}),
-		getSuppliersStats: builder.query<
-			{
-				monthly_purchase_order_spend: number;
-				total_suppliers: number;
-				open_purchase_orders: number;
-				average_delivery_days: number;
-			},
-			void
-		>({
+		getSuppliersStats: builder.query<SupplierStats, void>({
 			query: () => "suppliers/stats",
+			transformResponse: (res: any) => ({
+				monthly_purchase_order_spend: Number(res.monthly_purchase_order_spend ?? res.MonthlyPurchaseOrderSpend ?? 0),
+				total_suppliers: Number(res.total_suppliers ?? res.TotalSuppliers ?? 0),
+				open_purchase_orders: Number(res.open_purchase_orders ?? res.OpenPurchaseOrders ?? 0),
+				average_delivery_days: Number(res.average_delivery_days ?? res.AverageDeliveryDays ?? 0),
+				on_time_delivery_rate: Number(res.on_time_delivery_rate ?? res.OnTimeDeliveryRate ?? 0),
+			}),
 			providesTags: ["Suppliers"],
 		}),
 	}),

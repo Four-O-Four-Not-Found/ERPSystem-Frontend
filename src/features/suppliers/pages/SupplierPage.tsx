@@ -122,23 +122,29 @@ export default function ProcurementPage() {
 		return [
 			{
 				metric: "Total Suppliers",
-				value: stats.total_suppliers.toString(),
+				value: (stats?.total_suppliers ?? 0).toString(),
 				status: "ACTIVE",
 			},
 			{
 				metric: "Monthly PO Spend",
-				value: `₱${stats.monthly_purchase_order_spend.toLocaleString()}`,
+				value: `₱${(stats?.monthly_purchase_order_spend ?? 0).toLocaleString()}`,
 				status: "MONTHLY",
 			},
 			{
 				metric: "Open Purchase Orders",
-				value: stats.open_purchase_orders.toString().padStart(2, "0"),
+				value: (stats?.open_purchase_orders ?? 0).toString().padStart(2, "0"),
 				status: "OPEN",
 			},
 			{
 				metric: "Average Delivery Days",
-				value: `${stats.average_delivery_days.toFixed(1)}d`,
+				value: `${(stats?.average_delivery_days ?? 0).toFixed(1)}d`,
 				status: "AVERAGE",
+			},
+			{
+				metric: "On-Time Delivery Rate",
+				value: `${(stats?.on_time_delivery_rate ?? 0).toFixed(1)}%`,
+				status:
+					(stats?.on_time_delivery_rate ?? 0) >= 80 ? "ACTIVE" : "AVERAGE",
 			},
 		];
 	}, [stats, statsLoading]);

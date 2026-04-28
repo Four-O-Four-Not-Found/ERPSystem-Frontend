@@ -10,9 +10,11 @@ import {
 	faCircleInfo,
 	faCreditCard,
 	faDownload,
+	faCheck,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { toast } from "sonner";
+import { useConfirm } from "../../../app/hooks/useConfirm";
 import { exportService } from "../../../core/services/exportService";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import { AuditLog } from "../../audit/api/auditApi";
@@ -43,7 +45,10 @@ import ExpenseRequestsPage from "./ExpenseRequestsPage";
 import { Skeleton } from "../../../app/components/ui/skeleton";
 
 // Hooks & API
-import { useFinancePage } from "../hooks/useFinancePage";
+import {
+	useFinancePage,
+	usePayPayableMutation,
+} from "../hooks/useFinancePage";
 import { useAppDispatch } from "../../../app/store";
 import { useExportWithSigner } from "../../../core/hooks/useExportWithSigner";
 import ExportSignerModal from "../../../core/components/ExportSignerModal";
@@ -56,7 +61,9 @@ export default function FinancePage() {
 	const dispatch = useAppDispatch();
 	const theme = useTheme();
 	const { user } = useAuth();
+	const [payPayable] = usePayPayableMutation();
 	const isAdmin = user?.staff_type === "admin";
+	const confirm = useConfirm();
 	const [searchParams] = useSearchParams();
 
 	const {
@@ -202,6 +209,37 @@ export default function FinancePage() {
 										>
 											{row.status}
 										</Badge>
+									),
+								},
+								{
+									header: "Actions",
+									accessorKey: "id",
+									cell: ({ row }: any) => (
+										<B.Button
+											variant="outline"
+											size="sm"
+											className="h-8 px-3 gap-2 border-emerald-200 text-emerald-600 hover:bg-emerald-50"
+											onClick={async (e) => {
+												e.stopPropagation();
+												const confirmed = await confirm({
+													title: "Mark as Paid",
+													message: `Are you sure you want to mark this ${row.type === "ExpenseRequest" ? "expense" : "purchase order"} as paid?`,
+													type: "warning",
+													confirmText: "Confirm Payment",
+												});
+												if (confirmed) {
+													try {
+														await payPayable({ id: row.id, type: row.type }).unwrap();
+														toast.success("Payable marked as paid.");
+													} catch (err) {
+														toast.error("Failed to pay payable.");
+													}
+												}
+											}}
+										>
+											<FontAwesomeIcon icon={faCheck} className="text-[10px]" />
+											<span className="text-[9px] font-black uppercase">Pay</span>
+										</B.Button>
 									),
 								},
 							]}

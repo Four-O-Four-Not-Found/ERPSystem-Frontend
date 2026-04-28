@@ -191,7 +191,7 @@ export default function InventoryOverview({
 												<h5 className="font-black text-foreground group-hover:text-primary transition-colors leading-none uppercase tracking-tight">
 													{w.warehouse_name}
 												</h5>
-												<p className="text-[10px] font-black text-mutedForeground truncate mt-2 uppercase tracking-[0.2em] opacity-60">
+												<p className="text-[9px] font-black text-mutedForeground mt-2 uppercase tracking-[0.1em] opacity-60 leading-tight">
 													{w.location_address || "Physical Warehouse"}
 												</p>
 											</div>

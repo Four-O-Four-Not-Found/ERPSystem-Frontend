@@ -175,10 +175,14 @@ export default function WarehouseManager({
 
 	useEffect(() => {
 		if (selectedRestock) {
-			setSelectedScheduledDate(
-				selectedRestock.scheduled_date || selectedRestock.target_date || "",
-			);
+			const rawDate =
+				selectedRestock.scheduled_date || selectedRestock.target_date;
+			const formattedDate = rawDate
+				? new Date(rawDate).toISOString().split("T")[0]
+				: "";
+			setSelectedScheduledDate(formattedDate);
 			setAdminNotes(selectedRestock.admin_notes || "");
+			setSelectedPaymentMethod(String(selectedRestock.payment_method ?? "0"));
 		}
 	}, [selectedRestock]);
 
@@ -959,52 +963,11 @@ export default function WarehouseManager({
 							</div>
 						</div>
 
-						<div className="grid grid-cols-2 gap-4">
-							<div className="p-4 bg-card border border-border rounded-xl">
-								<span className="text-[9px] font-black uppercase tracking-widest text-mutedForeground block mb-1">
-									Inventory Ref
-								</span>
-								<span className="text-sm font-black text-foreground font-mono">
-									#
-									{selectedRestock.inventory_id ??
-										selectedRestock.inventoryId ??
-										"N/A"}
-								</span>
-							</div>
-							<div className="p-4 bg-card border border-border rounded-xl">
-								<span className="text-[9px] font-black uppercase tracking-widest text-mutedForeground block mb-1">
-									Warehouse Ref
-								</span>
-								<span className="text-sm font-black text-foreground font-mono">
-									#
-									{selectedRestock.warehouse_id ??
-										selectedRestock.warehouseId ??
-										"N/A"}
-								</span>
-							</div>
-						</div>
-
 						<div className="space-y-4">
 							<h5 className="text-[10px] font-black uppercase tracking-widest text-mutedForeground">
 								Logistics Context
 							</h5>
 							<div className="space-y-3">
-								<div className="flex justify-between items-center text-[11px]">
-									<span className="font-bold text-mutedForeground uppercase">
-										Supplier
-									</span>
-									<span className="font-black text-foreground uppercase text-right">
-										{selectedRestock.supplier?.supplier_name}
-									</span>
-								</div>
-								<div className="flex justify-between items-center text-[11px]">
-									<span className="font-bold text-mutedForeground uppercase">
-										Product
-									</span>
-									<span className="font-black text-foreground uppercase text-right">
-										{selectedRestock.product?.product_name ?? "Unknown Product"}
-									</span>
-								</div>
 								{selectedRestock.target_date && (
 									<div className="flex justify-between items-center text-[11px]">
 										<span className="font-bold text-mutedForeground uppercase">
@@ -1019,24 +982,18 @@ export default function WarehouseManager({
 								)}
 								<div className="flex justify-between items-center text-[11px]">
 									<span className="font-bold text-mutedForeground uppercase">
-										Inventory ID
+										Supplier
 									</span>
-									<span className="font-black text-foreground uppercase text-right font-mono">
-										#
-										{selectedRestock.inventory_id ??
-											selectedRestock.inventoryId ??
-											"N/A"}
+									<span className="font-black text-foreground uppercase text-right">
+										{selectedRestock.supplier?.supplier_name}
 									</span>
 								</div>
 								<div className="flex justify-between items-center text-[11px]">
 									<span className="font-bold text-mutedForeground uppercase">
-										Warehouse ID
+										Warehouse
 									</span>
-									<span className="font-black text-foreground uppercase text-right font-mono">
-										#
-										{selectedRestock.warehouse_id ??
-											selectedRestock.warehouseId ??
-											"N/A"}
+									<span className="font-black text-foreground uppercase text-right">
+										{selectedRestock.warehouse_name ?? "Unknown Warehouse"}
 									</span>
 								</div>
 								<div className="flex justify-between items-center text-[11px]">
@@ -1074,12 +1031,9 @@ export default function WarehouseManager({
 
 						{isAdmin && selectedRestock.status === "pending" && (
 							<div className="space-y-4 pt-6 border-t border-border">
-								<h5 className="text-[10px] font-black uppercase tracking-widest text-mutedForeground">
-									Financial Configuration
-								</h5>
 								<div className="space-y-2">
 									<label className="ml-1 block text-[10px] font-black uppercase tracking-widest text-slate-400">
-										Payment Method for PO
+										Payment Method
 									</label>
 									<select
 										value={selectedPaymentMethod}

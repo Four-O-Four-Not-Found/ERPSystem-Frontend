@@ -4,6 +4,8 @@ import { store } from "./store";
 import { router } from "./routes";
 import { Toaster } from "./components/ui/sonner";
 import { ThemeModeProvider } from "../core/context/ThemeContext";
+import { ConfirmProvider } from "./context/ConfirmContext";
+import { AuthProvider } from "./auth";
 import AppErrorBoundary from "./components/AppErrorBoundary";
 
 export default function App() {
@@ -11,8 +13,12 @@ export default function App() {
 		<AppErrorBoundary>
 			<Provider store={store}>
 				<ThemeModeProvider>
-					<RouterProvider router={router} />
-					<Toaster position="top-right" expand={false} richColors />
+					<ConfirmProvider>
+						<AuthProvider>
+							<RouterProvider router={router} />
+							<Toaster position="top-right" expand={false} richColors />
+						</AuthProvider>
+					</ConfirmProvider>
 				</ThemeModeProvider>
 			</Provider>
 		</AppErrorBoundary>

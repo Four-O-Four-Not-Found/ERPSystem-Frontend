@@ -19,7 +19,7 @@ export default function DeactivateUserModal({ target, onConfirm, onCancel }: Dea
 
   return (
     <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-slate-950/45 backdrop-blur-[2px] p-4">
-      <div className="relative w-full max-w-md overflow-hidden rounded-[2.5rem] border border-white/60 bg-white shadow-2xl">
+      <div className="relative w-full max-w-md overflow-hidden rounded-[2.5rem] border border-white/60 bg-white shadow-2xl max-h-[90vh] flex flex-col">
         <div className="flex items-center justify-between border-b border-slate-100 px-8 py-6">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
@@ -35,7 +35,7 @@ export default function DeactivateUserModal({ target, onConfirm, onCancel }: Dea
           </button>
         </div>
 
-        <div className="p-8 space-y-6">
+        <div className="p-8 space-y-6 overflow-y-auto custom-scrollbar flex-1">
           <div className="rounded-[1.5rem] bg-amber-50 p-6 flex items-start gap-4">
             <div className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-600">
                 <FontAwesomeIcon icon={faTriangleExclamation} style={{ fontSize: "14px" }} />

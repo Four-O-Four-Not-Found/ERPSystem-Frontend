@@ -14,6 +14,7 @@ import {
 import EditDeliveryFeeDrawer from "../../delivery/components/EditDeliveryFeeDrawer";
 import { faTruck, faPlus, faTrash } from "@fortawesome/free-solid-svg-icons";
 import { toast } from "sonner";
+import { useConfirm } from "../../../app/hooks/useConfirm";
 
 export default function SystemSettings() {
 	const [editingSetting, setEditingSetting] = useState<SystemSetting | null>(
@@ -21,6 +22,7 @@ export default function SystemSettings() {
 	);
 	const [editingFee, setEditingFee] = useState<DeliveryFee | null>(null);
 	const [isFeeDrawerOpen, setIsFeeDrawerOpen] = useState(false);
+	const confirm = useConfirm();
 
 	// Real system settings from DB
 	const { data: rawSettings = [], isLoading: settingsLoading } =
@@ -219,11 +221,14 @@ export default function SystemSettings() {
 											</button>
 											<button
 												onClick={async () => {
-													if (
-														confirm(
-															`Archive delivery rate for ${row.barangay}?`,
-														)
-													) {
+													const confirmed = await confirm({
+														title: "Archive Delivery Rate",
+														message: `Are you sure you want to archive the delivery rate for ${row.barangay}?`,
+														type: "danger",
+														confirmText: "Archive",
+													});
+
+													if (confirmed) {
 														try {
 															await archiveFee(row.id).unwrap();
 															toast.success("Rate archived successfully");

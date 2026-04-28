@@ -5,6 +5,7 @@ import {
 	useToggleStaffStatusMutation,
 	useUpdateStaffMutation,
 	useResetPasswordMutation,
+	useRestoreStaffMutation,
 } from "../api/staffApi";
 import { useGetDashboardStatsQuery } from "../../dashboard/api/dashboardApi";
 import { sanitizeObject } from "../../../core/utils/sanitization";
@@ -110,19 +111,22 @@ export function useUsersPage() {
 						: s.staff_type === "driver" || s.staff_type === "logistics"
 							? "Logistics Driver"
 							: "Cashier",
-			status: s.status
-				? s.status.charAt(0).toUpperCase() + s.status.slice(1)
-				: "Unknown",
+			status: s.is_archived
+				? "Inactive"
+				: s.status
+					? s.status.charAt(0).toUpperCase() + s.status.slice(1)
+					: "Unknown",
 			roleKey: s.staff_type,
 		}));
 	}, [pagedStaff]);
 
 	const stats = useMemo(() => {
 		const active = users.filter((u: any) => u.status === "Active").length;
+		const inactive = users.filter((u: any) => u.status === "Inactive").length;
 		return {
 			total: users.length,
 			active,
-			inactive: users.length - active,
+			inactive,
 		};
 	}, [users]);
 
@@ -159,6 +163,10 @@ export function useUsersPage() {
 			const firstMessage = Object.values(validationErrors).flat()[0];
 			if (firstMessage) return firstMessage;
 		}
+		
+		// If data is a plain string (common for BadRequest("message"))
+		if (typeof err?.data === 'string') return err.data;
+		
 		return err?.data?.message || err?.message || "Failed to save user";
 	};
 
@@ -338,12 +346,29 @@ export function useUsersPage() {
 		}
 	};
 
+	const [restoreStaff, { isLoading: isRestoring }] = useRestoreStaffMutation();
+
+	const onRestoreUser = async (userId: string, newEmail?: string) => {
+		try {
+			await restoreStaff({ id: userId, newEmail }).unwrap();
+			toast.success("User unarchived successfully");
+		} catch (err: any) {
+			const message = formatApiError(err);
+			if (err?.status === 400 || err?.data?.status === 400) {
+				toast.warning(message);
+			} else {
+				toast.error(message);
+			}
+			throw err;
+		}
+	};
+
 	return {
 		users,
 		stats,
 		onlineUsersCount: dashboardStats?.number_of_online_users ?? 0,
 		isLoading,
-		isSaving: isCreating || isUpdating || isSendingEmail,
+		isSaving: isCreating || isUpdating || isSendingEmail || isRestoring,
 		isModalOpen,
 		setIsModalOpen,
 		isEditing: !!editingUserId,
@@ -361,6 +386,7 @@ export function useUsersPage() {
 		handleSubmit,
 		onStatusToggle,
 		onArchiveUser,
+		onRestoreUser,
 		emailWarning,
 		isSendingEmail: isSendingEmail || isResetting,
 		resendWelcomeEmail,

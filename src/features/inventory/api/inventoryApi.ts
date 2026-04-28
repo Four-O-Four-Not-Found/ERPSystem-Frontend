@@ -455,15 +455,15 @@ export const inventoryApi = baseApi.injectEndpoints({
 				body: {
 					status:
 						status === "approved"
-							? "Approved"
+							? "approved"
 							: status === "rejected"
-								? "Rejected"
+								? "rejected"
 								: status === "received"
-									? "Approved"
-									: "Pending",
-					admin_notes,
-					payment_method,
-					scheduled_date,
+									? "approved"
+									: "pending",
+					admin_notes: admin_notes || undefined,
+					payment_method: payment_method ?? undefined,
+					scheduled_date: scheduled_date || null,
 				},
 			}),
 			invalidatesTags: ["Inventory"],

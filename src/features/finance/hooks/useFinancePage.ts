@@ -2,11 +2,10 @@ import { DollarSign, CreditCard, TrendingUp, Wallet } from "lucide-react";
 import {
 	useGetFinanceOverviewSnapshotQuery,
 	useGetTransactionsQuery,
-	useGetExpensesQuery,
 	useCreateExpenseMutation,
-	useUpdateExpenseStatusMutation,
 	useGetAccountsPayableQuery,
 	useGetExpenseRequestsQuery,
+	usePayPayableMutation,
 	ExpenseRequestStatus,
 } from "../api/financeApi";
 import { useGetTotalExpensesQuery } from "../../dashboard/api/dashboardApi";
@@ -39,8 +38,6 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 			pageSize: pageSize,
 			searchQuery: searchTerm,
 		});
-	const { data: expensesData, isLoading: expensesLoading } =
-		useGetExpensesQuery();
 	const { data: accountsPayableData, isLoading: apLoading } =
 		useGetAccountsPayableQuery();
 	const { data: expenseRequestsData, isLoading: erLoading } =
@@ -56,12 +53,10 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 		);
 
 	const [createExpense] = useCreateExpenseMutation();
-	const [updateStatus] = useUpdateExpenseStatusMutation();
 
 	const handleUpdateStatus = async (id: string | number, status: string) => {
 		try {
-			const sanitizedStatus = sanitizeString(status);
-			await updateStatus({ id, status: sanitizedStatus }).unwrap();
+			// Redundant now as status updates are handled via ExpenseRequestsPage
 		} catch (err) {
 			console.error("Failed to update status", err);
 		}
@@ -84,7 +79,7 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 
 	const summaryData = [
 		{
-			label: "Monthly Revenue",
+			label: "Revenue",
 			value: overviewSnapshot
 				? `₱ ${(overviewSnapshot.summary.total_revenue || 0).toLocaleString()}`
 				: "₱ 0",
@@ -94,7 +89,7 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 			description: "Aggregated sales volume for the current month.",
 		},
 		{
-			label: "Monthly Expenses",
+			label: "Expenses",
 			value:
 				totalExpensesValue !== undefined
 					? `₱ ${totalExpensesValue.toLocaleString()}`
@@ -108,7 +103,7 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 				"Cumulative fiscal commitments (POs + Approved Expenses) for the current month.",
 		},
 		{
-			label: "Monthly Profit",
+			label: "Profit",
 			value:
 				totalExpensesValue !== undefined && overviewSnapshot
 					? `₱ ${(overviewSnapshot.summary.total_revenue - totalExpensesValue).toLocaleString()}`
@@ -138,7 +133,9 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 		summaryData,
 		revenueExpenseData: overviewSnapshot?.chart || [],
 		transactions: transactionsData?.data || [],
-		expenses: expensesData || [],
+		expenses: (transactionsData?.data || []).filter(
+			(t) => t.type === "expense",
+		),
 		accountsPayable,
 		liquidityForecast: {
 			current_cash: cashOnHand,
@@ -150,9 +147,10 @@ export function useFinancePage(options: FinancePageOptions = {}) {
 		loading:
 			overviewLoading ||
 			transactionsLoading ||
-			expensesLoading ||
 			apLoading ||
 			erLoading ||
 			totalExpensesLoading,
 	};
 }
+
+export { usePayPayableMutation };

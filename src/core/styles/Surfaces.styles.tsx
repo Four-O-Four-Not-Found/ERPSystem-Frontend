@@ -32,6 +32,10 @@ export const UnifiedCard = styled.div<{ padding?: string; elevated?: boolean }>`
 				: "0 12px 32px rgba(8, 28, 61, 0.08)"};
 	overflow: hidden;
 	flex-shrink: 0;
+	display: flex;
+	flex-direction: column;
+	min-height: 180px;
+	height: 100%;
 
 	&:hover {
 		filter: brightness(1.02);
@@ -71,6 +75,8 @@ const StatCardWrapper = styled(UnifiedCard)`
 	animation: slideInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 	min-width: 0;
 	width: 100%;
+	min-height: 140px;
+	height: 100%;
 	container-type: inline-size;
 
 	@media (max-width: 1024px) {
@@ -100,24 +106,29 @@ const StatCardWrapper = styled(UnifiedCard)`
 	}
 
 	.label {
-		font-size: 0.625rem;
+		font-size: clamp(0.5rem, 6cqw, 0.625rem);
 		color: ${(props) => props.theme.colors.mutedForeground};
 		font-weight: 900;
 		text-transform: uppercase;
-		letter-spacing: 0.15em;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		letter-spacing: 0.1em;
+		overflow: visible;
+		text-overflow: clip;
+		white-space: normal;
+		line-height: 1.2;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
 	}
 
 	.value {
-		font-size: clamp(0.75rem, 16cqw, 1.75rem);
+		font-size: clamp(0.75rem, 14cqw, 1.75rem);
 		font-weight: 700;
 		color: ${(props) => props.theme.colors.foreground};
 		margin-top: 0.5rem;
 		letter-spacing: -0.02em;
-		line-height: 1.1;
-		white-space: nowrap;
+		line-height: 1;
+		white-space: normal;
+		word-break: break-all;
 	}
 `;
 
@@ -153,26 +164,6 @@ export const StatCard = ({
 	children,
 	...props
 }: StatCardProps) => {
-	const displayTitle = React.useMemo(() => {
-		if (!title) return "";
-		const words = title.split(" ");
-		if (words.length === 1) return title;
-
-		const mappings: { [key: string]: string } = {
-			"Institutional Liquidity": "Liquidity",
-			"Accounts Receivable": "Inflow",
-			"Accounts Payable": "Liability",
-			"Net Revenue": "Revenue",
-			"Active Inventory": "Stocks",
-			"Low Stock": "Low",
-			"Stock Outage": "Out",
-			"In Stock": "Healthy",
-			"Total Active": "Total",
-		};
-
-		return mappings[title] || words[0];
-	}, [title]);
-
 	return (
 		<MotionStatCardWrapper
 			whileTap={{ scale: 0.97, backgroundColor: "rgba(0,0,0,0.05)" }}
@@ -181,8 +172,7 @@ export const StatCard = ({
 			{children || (
 				<>
 					<div className="flex items-center justify-between">
-						<span className="label sm:hidden">{displayTitle}</span>
-						<span className="label hidden sm:block">{title}</span>
+						<span className="label">{title}</span>
 						{Icon && (
 							<div className="text-mutedForeground opacity-30">
 								{typeof Icon === "function" ? (

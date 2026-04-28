@@ -112,6 +112,8 @@ const POKanbanBoard: React.FC<POKanbanBoardProps> = ({ orders, onOrderClick }) =
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 h-full pb-8">
+      {columns.map((col) => (
+        <POColumn
           key={col.status}
           title={col.title}
           status={col.status}
