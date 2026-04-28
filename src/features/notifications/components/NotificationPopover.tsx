@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { Bell, CheckCheck, Inbox, Truck, ShoppingBag, CreditCard, AlertCircle, Package } from "lucide-react";
 import {
@@ -33,6 +33,14 @@ function formatNotificationTime(value?: string) {
 const NotificationPopover = () => {
     const [open, setOpen] = useState(false);
     const { data: notifications = [], isLoading } = useGetNotificationsQuery();
+    const sortedNotifications = useMemo(() => {
+        return [...notifications].sort((a, b) => {
+            if (a.is_read !== b.is_read) {
+                return a.is_read ? 1 : -1;
+            }
+            return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+        });
+    }, [notifications]);
     const [markAsRead] = useMarkAsReadMutation();
     const [markAllAsRead] = useMarkAllAsReadMutation();
     const navigate = useNavigate();
@@ -118,7 +126,7 @@ const NotificationPopover = () => {
                                     <p className="text-xs font-bold text-slate-400 dark:text-[#a6b4c8]">All systems clear</p>
                                 </div>
                             ) : (
-                                notifications.map((n, index) => (
+                                sortedNotifications.map((n, index) => (
                                     <button
                                         key={getNotificationId(n) || `${n.type}-${n.created_at}-${index}`}
                                         onClick={() => handleNotificationClick(n)}

@@ -284,13 +284,13 @@ export default function LoginScreen() {
 					`}</style>
 				</section>
 
-				<section className="flex min-h-screen items-center justify-center bg-transparent px-4 py-8 xl:px-6 xl:py-12">
-					<div className="relative w-full max-w-[420px]">
-						<div className="relative overflow-hidden rounded-[2rem] border border-border bg-white/95 p-8 shadow-[0_24px_80px_rgba(15,23,42,0.12)] backdrop-blur-2xl dark:bg-[rgba(22,30,42,0.95)] sm:rounded-[2.5rem] sm:p-14">
+				<section className="flex h-screen w-full flex-col items-center justify-center bg-transparent px-4">
+					<div className="relative w-full max-w-[440px]">
+						<div className="relative overflow-hidden rounded-[2.5rem] border border-border bg-white/95 p-8 shadow-[0_24px_80px_rgba(15,23,42,0.12)] backdrop-blur-2xl dark:bg-[rgba(22,30,42,0.95)] sm:p-12">
 							<div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.48),_transparent_40%)] dark:bg-[radial-gradient(circle_at_top,_rgba(120,167,255,0.16),_transparent_42%)]" />
 							<div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-white/70 dark:bg-[rgba(148,163,184,0.2)]" />
 
-							<div className="relative space-y-8 sm:space-y-10">
+							<div className="relative space-y-6 sm:space-y-8">
 								<div className="space-y-2 text-center">
 									<div className="mx-auto mb-4 sm:mb-6 flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-2xl border border-border bg-white shadow-lg shadow-slate-200/60 dark:bg-[rgba(25,35,49,0.96)] dark:shadow-[0_18px_40px_rgba(3,8,18,0.32)]">
 										<img
@@ -317,8 +317,8 @@ export default function LoginScreen() {
 									</div>
 								</div>
 
-								<form onSubmit={handleSubmit} className="space-y-8">
-									<div className="space-y-5">
+								<form onSubmit={handleSubmit} className="space-y-6">
+									<div className="space-y-4">
 										<div className="space-y-2">
 											<label className="ml-1 text-[10px] font-black uppercase tracking-[0.25em] text-muted-foreground">
 												Email or Staff ID
@@ -405,11 +405,6 @@ export default function LoginScreen() {
 									</button>
 								</form>
 							</div>
-						</div>
-
-						<div className="mt-8 flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-							<ShieldCheck size={14} className="text-primary" />
-							Hardware Encrypted Session
 						</div>
 					</div>
 				</section>
