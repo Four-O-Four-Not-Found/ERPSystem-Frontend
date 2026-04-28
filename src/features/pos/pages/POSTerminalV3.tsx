@@ -36,6 +36,7 @@ export default function POSTerminalV3() {
 		onUpdateQuantity,
 		onRemoveItem,
 		onClearCart,
+		clearCart,
 		onSuspendOrder,
 		handleAddToCart,
 		handleFinalizeOrder,
@@ -174,6 +175,22 @@ export default function POSTerminalV3() {
 					isAutoPrint: true,
 				};
 				executePrint(printData);
+
+				// Ensure cart is cleared and form is reset for next transaction
+				clearCart();
+				setDeliveryForm({
+					order_id: "",
+					status: 1,
+					address: "",
+					barangay: "",
+					purok: "",
+					driver_id: "",
+					delivery_fee: 0,
+					warehouse_id: selectedWarehouseId || "1",
+					recipient: "",
+					phone: "",
+				});
+				setDeliveryDateTime(new Date());
 			}
 		} catch (err) {
 			console.error("Order finalization failed:", err);
@@ -225,7 +242,7 @@ export default function POSTerminalV3() {
 	};
 
 	const filteredInsertItems = useMemo(() => {
-		if (!insertQuery) return [];
+		if (!insertQuery) return products.slice(0, 10);
 		return products
 			.filter((p: any) =>
 				p.product_name.toLowerCase().includes(insertQuery.toLowerCase()),

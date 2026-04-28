@@ -87,6 +87,7 @@ export interface InventoryRecord {
 	quantity: number;
 	capacity: number;
 	is_deleted: boolean;
+	cost_price: number;
 	created_at: string;
 }
 

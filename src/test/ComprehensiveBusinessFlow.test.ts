@@ -97,6 +97,26 @@ const server = setupServer(
 			{ status: 200 },
 		),
 	),
+	http.post(`${API_URL}/inventory/restock-requests`, async ({ request }) => {
+		const body = (await request.clone().json()) as any;
+		const inventory = state.inventories.find((item) => String(item.id) === String(body.inventoryId));
+		const product = state.products.find((item) => item.id === (inventory?.productId ?? body.inventoryId));
+		const restockRequest = {
+			id: `${state.nextRestockRequestId++}`,
+			inventoryId: body.inventoryId,
+			productId: product?.id ?? body.inventoryId,
+			warehouseId: body.warehouseId ?? inventory?.warehouseId ?? 0,
+			supplierId: body.supplierId ?? product?.supplierId ?? 0,
+			requestedQuantity: body.requestedQuantity,
+			notes: body.notes,
+			status: 'Pending',
+			requestedByUsername: 'inventory.manager',
+			requestedById: 42,
+			createdAt: new Date('2026-04-23T08:20:00.000Z').toISOString(),
+		};
+		state.restockRequests.push(restockRequest);
+		return HttpResponse.json(restockRequest, { status: 201 });
+	}),
 	http.post(`${API_URL}/restockrequests`, async ({ request }) => {
 		const body = (await request.clone().json()) as any;
 		const inventory = state.inventories.find((item) => String(item.id) === String(body.inventoryId));

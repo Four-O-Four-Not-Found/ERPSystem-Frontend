@@ -73,8 +73,8 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 		<Dialog open={isOpen} onOpenChange={onClose}>
 			<DialogContent className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 text-slate-950 sm:max-w-2xl">
 				<div className="flex">
-					<div className="w-1/2 border-r border-slate-200 bg-white p-8">
-						<DialogHeader className="mb-8">
+					<div className="w-1/2 border-r border-slate-200 bg-white p-6">
+						<DialogHeader className="mb-6">
 							<DialogTitle className="text-xl font-bold uppercase tracking-tighter text-slate-950">
 								Payment Settlement
 							</DialogTitle>
@@ -142,17 +142,17 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 									</div>
 								</div>
 							) : (
-								<div className="rounded-2xl border border-dashed border-slate-200 p-10 text-center animate-in zoom-in-95 duration-300">
-									<div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+								<div className="rounded-2xl border border-dashed border-slate-200 p-8 text-center animate-in zoom-in-95 duration-300">
+									<div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-blue-600">
 										{method === "card" ? (
 											<FontAwesomeIcon
 												icon={faCreditCard}
-												style={{ fontSize: "32px" }}
+												style={{ fontSize: "28px" }}
 											/>
 										) : (
 											<FontAwesomeIcon
 												icon={faWallet}
-												style={{ fontSize: "32px" }}
+												style={{ fontSize: "28px" }}
 											/>
 										)}
 									</div>
@@ -167,7 +167,7 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 						</div>
 					</div>
 
-					<div className="flex w-1/2 flex-col bg-[#f7fafe] p-8">
+					<div className="flex w-1/2 flex-col bg-[#f7fafe] p-6">
 						<div className="flex-1 space-y-8">
 							<div>
 								<p className="mb-1 text-[10px] font-black uppercase tracking-widest text-slate-500">
@@ -186,7 +186,10 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 												Amount Given
 											</p>
 											<InfoTooltip content="The physical cash amount received from the customer.">
-												<FontAwesomeIcon icon={faCircleInfo} className="text-[10px] text-slate-300 hover:text-blue-500 transition-colors cursor-help" />
+												<FontAwesomeIcon
+													icon={faCircleInfo}
+													className="text-[10px] text-slate-300 hover:text-blue-500 transition-colors cursor-help"
+												/>
 											</InfoTooltip>
 										</div>
 										<div className="relative rounded-xl border border-slate-200 bg-white px-4 py-3">

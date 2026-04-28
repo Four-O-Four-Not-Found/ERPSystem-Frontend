@@ -86,29 +86,19 @@ export const QuantityModalV3: React.FC<QuantityModalV3Props> = ({
 	return (
 		<Dialog open={!!product} onOpenChange={onClose}>
 			<DialogContent className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 text-slate-950 sm:max-w-md">
-				<DialogHeader className="flex flex-col items-center border-b border-slate-200 bg-[#f7fafe] p-8 text-center">
-					<div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#0b1b33] text-white">
-						<ShoppingCart size={32} />
+				<DialogHeader className="flex flex-col items-center border-b border-slate-200 bg-[#f7fafe] p-6 text-center">
+					<div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#0b1b33] text-white">
+						<ShoppingCart size={28} />
 					</div>
-					<DialogTitle className="text-xl font-bold uppercase tracking-tighter text-slate-950">
-						Set Quantity
-					</DialogTitle>
-					<DialogDescription className="mt-1 text-xs font-bold uppercase tracking-widest text-slate-500">
-						Confirm the quantity before adding this item to the order.
-					</DialogDescription>
-					<p className="mt-1 text-xs font-bold uppercase tracking-widest text-slate-500">
+					<DialogTitle className="text-xl font-bold uppercase tracking-tighter text-slate-950 truncate max-w-full px-4">
 						{product.product_name}
+					</DialogTitle>
+					<p className="mt-1 text-xs font-bold uppercase tracking-widest text-slate-500">
+						₱ {product.price.toFixed(2)}
 					</p>
-					<div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[9px] font-black uppercase tracking-[0.16em]">
-						{selectedInventory && (
-							<span className="rounded-full bg-emerald-100 px-3 py-1 text-emerald-700">
-								Inventory Linked
-							</span>
-						)}
-					</div>
 				</DialogHeader>
 
-				<div className="flex flex-col items-center p-10">
+				<div className="flex flex-col items-center p-6 sm:p-8">
 					<div className="flex items-center gap-12">
 						<button
 							onClick={() => syncQuantity((quantity ?? 1) - 1)}
@@ -140,24 +130,6 @@ export const QuantityModalV3: React.FC<QuantityModalV3Props> = ({
 						>
 							<Plus size={24} />
 						</button>
-					</div>
-
-					<p className="mt-8 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
-						Price Per Unit: ₱ {product.price.toFixed(2)}
-					</p>
-
-					<div className="mt-6 w-full max-w-[240px] text-center">
-						{selectedInventory ? (
-							<p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">
-								Sourced from{" "}
-								{selectedInventory.warehouse?.warehouse_name ||
-									`linked warehouse`}
-							</p>
-						) : (
-							<p className="text-[10px] font-bold uppercase tracking-[0.14em] text-rose-500">
-								No inventory record linked.
-							</p>
-						)}
 					</div>
 				</div>
 

@@ -524,33 +524,37 @@ export default function HistoryPage() {
 							}
 							insertQuery={insertQuery}
 							onInsertQueryChange={setInsertQuery}
-							filteredInsertItems={
-								insertQuery
-									? products.filter((p: any) => {
-											const matches =
-												p.product_name
+							filteredInsertItems={(() => {
+								if (!editData) return [];
+								const warehouseId =
+									editData.fulfillment_warehouse_id || "1";
+								const healthRows = inventoryHealth?.data || [];
+
+								return products
+									.filter((p: any) => {
+										// Match query if provided
+										const matches = insertQuery
+											? p.product_name
 													.toLowerCase()
 													.includes(insertQuery.toLowerCase()) ||
 												p.product_id
 													.toLowerCase()
-													.includes(insertQuery.toLowerCase());
+													.includes(insertQuery.toLowerCase())
+											: true;
 
-											if (!matches || !editData) return false;
+										if (!matches) return false;
 
-											// Check if product is in the current warehouse with stock > 0
-											const warehouseId =
-												editData.fulfillment_warehouse_id || "1";
-											const healthRows = inventoryHealth?.data || [];
-											const stock = healthRows.find(
-												(inv: any) =>
-													String(inv.product_id) === String(p.product_id) &&
-													String(inv.warehouse_id) === String(warehouseId),
-											);
+										// Check if product is in the current warehouse with stock > 0
+										const stock = healthRows.find(
+											(inv: any) =>
+												String(inv.product_id) === String(p.product_id) &&
+												String(inv.warehouse_id) === String(warehouseId),
+										);
 
-											return stock && stock.quantity > 0;
-										})
-									: []
-							}
+										return stock && stock.quantity > 0;
+									})
+									.slice(0, 10);
+							})()}
 							onInsertItem={(product) => {
 								if (!editData) return;
 

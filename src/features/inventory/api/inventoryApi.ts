@@ -8,6 +8,73 @@ import {
 } from "../../../core/types/inventory";
 import { PaginatedResponse, PaginationParams } from "../../../core/api/types";
 
+const RESTOCK_REQUEST_PATHS = ["inventory/restock-requests", "restockrequests"];
+
+const normalizeRestockRequestPayload = (request: Partial<RestockRequest> & Record<string, any>) => {
+	const requestedQuantity = Number(
+		request.quantity ?? request.requestedQuantity ?? request.requested_quantity ?? 0,
+	);
+	const computedAmount =
+		Number(request.unitCost ?? request.unit_cost ?? request.cost_price ?? 0) *
+		requestedQuantity;
+	const amount = Number(
+		request.amount ??
+			request.total_amount ??
+			request.totalAmount ??
+			(Number.isFinite(computedAmount) ? computedAmount : 0),
+	);
+
+	return {
+		product_id: request.product_id || request.productId || "",
+		productId: request.productId || request.product_id || "",
+		warehouse_id: request.warehouse_id || request.warehouseId || "",
+		warehouseId: request.warehouseId || request.warehouse_id || "",
+		inventory_id:
+			request.inventory_id ||
+			request.inventoryId ||
+			"00000000-0000-0000-0000-000000000000",
+		inventoryId:
+			request.inventoryId ||
+			request.inventory_id ||
+			"00000000-0000-0000-0000-000000000000",
+		supplier_id: request.supplier_id || request.supplierId || "",
+		supplierId: request.supplierId || request.supplier_id || "",
+		requested_quantity: requestedQuantity,
+		requestedQuantity,
+		amount,
+		notes: request.notes ?? "",
+		scheduled_date: request.scheduled_date || request.scheduledDate || null,
+		scheduledDate: request.scheduledDate || request.scheduled_date || null,
+		target_date: request.targetDate || request.target_date || null,
+		targetDate: request.targetDate || request.target_date || null,
+		payment_method: request.payment_method ?? request.paymentMethod ?? null,
+		paymentMethod: request.paymentMethod ?? request.payment_method ?? null,
+	};
+};
+
+const tryBaseQuery = async (
+	baseQuery: any,
+	api: any,
+	extraOptions: any,
+	argsList: Array<{ url: string; method?: string; body?: any; params?: any }>,
+) => {
+	let lastError: any = null;
+
+	for (const args of argsList) {
+		const result = await baseQuery(args, api, extraOptions);
+		if (!result.error) {
+			return result;
+		}
+
+		lastError = result.error;
+		if (![403, 404, 405].includes(Number(result.error.status))) {
+			break;
+		}
+	}
+
+	return { error: lastError };
+};
+
 export const inventoryApi = baseApi.injectEndpoints({
 	endpoints: (builder) => ({
 		getProducts: builder.query<
@@ -411,32 +478,27 @@ export const inventoryApi = baseApi.injectEndpoints({
 			RestockRequest,
 			Partial<RestockRequest>
 		>({
-			query: (request: Partial<RestockRequest>) => ({
-				url: "restockrequests",
-				method: "POST",
-				body: {
-					product_id:
-						(request as any).product_id || (request as any).productId || "",
-					warehouse_id:
-						(request as any).warehouse_id || (request as any).warehouseId || "",
-					inventory_id:
-						(request as any).inventory_id ||
-						(request as any).inventoryId ||
-						"00000000-0000-0000-0000-000000000000",
-					supplier_id:
-						(request as any).supplier_id || (request as any).supplierId || "",
-					requested_quantity:
-						request.quantity ?? (request as any).requestedQuantity ?? 0,
-					notes: request.notes ?? "",
-					scheduled_date:
-						(request as any).scheduled_date ||
-						(request as any).scheduledDate ||
-						null,
-					target_date:
-						(request as any).targetDate || (request as any).target_date || null,
-					payment_method: (request as any).payment_method ?? null,
-				},
-			}),
+			queryFn: async (request, api, extraOptions, baseQuery) => {
+				const body = normalizeRestockRequestPayload(request as any);
+				const result = await tryBaseQuery(baseQuery, api, extraOptions, [
+					{
+						url: RESTOCK_REQUEST_PATHS[0],
+						method: "POST",
+						body,
+					},
+					{
+						url: RESTOCK_REQUEST_PATHS[1],
+						method: "POST",
+						body,
+					},
+				]);
+
+				if (result.error) {
+					return { error: result.error as any };
+				}
+
+				return { data: result.data as RestockRequest };
+			},
 			invalidatesTags: ["Inventory"],
 		}),
 		updateRestockRequestStatus: builder.mutation<
@@ -455,12 +517,12 @@ export const inventoryApi = baseApi.injectEndpoints({
 				body: {
 					status:
 						status === "approved"
-							? "approved"
+							? "Approved"
 							: status === "rejected"
-								? "rejected"
+								? "Rejected"
 								: status === "received"
-									? "approved"
-									: "pending",
+									? "Approved"
+									: "Pending",
 					admin_notes: admin_notes || undefined,
 					payment_method: payment_method ?? undefined,
 					scheduled_date: scheduled_date || null,
@@ -673,6 +735,13 @@ export const inventoryApi = baseApi.injectEndpoints({
 								item.updatedAt ||
 								item.UpdatedAt ||
 								new Date().toISOString(),
+							cost_price: Number(
+								item.costPrice ||
+									item.cost_price ||
+									item.CostPrice ||
+									item.product?.cost_price ||
+									0,
+							),
 							created_at: item.createdAt ?? item.created_at,
 							is_deleted: !!item.isArchived,
 							health_status: (() => {

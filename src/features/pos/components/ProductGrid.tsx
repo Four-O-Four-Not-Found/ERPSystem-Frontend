@@ -62,11 +62,6 @@ export default function ProductGrid({
 									<div className="text-[9px] font-black text-slate-400 uppercase mt-1 tracking-widest">
 										{product.category}
 									</div>
-									<div className="mt-2 flex flex-wrap gap-2">
-										<span className="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-slate-600">
-											{inventory ? `Warehouse Stocked` : "No inventory linked"}
-										</span>
-									</div>
 								</td>
 								<td className="px-5 py-4 text-right">
 									<div className="text-[11px] font-black text-blue-600">
@@ -77,10 +72,14 @@ export default function ProductGrid({
 									<div
 										className={cn(
 											"text-[10px] font-black uppercase tracking-widest",
-											isOutOfStock ? "text-rose-600 animate-pulse" : "text-slate-500",
+											isOutOfStock
+												? "text-rose-600 animate-pulse"
+												: "text-slate-500",
 										)}
 									>
-										{isOutOfStock ? "OUT OF STOCK" : `${available} ${product.unit_of_measure}`}
+										{isOutOfStock
+											? "OUT OF STOCK"
+											: `${available} ${product.unit_of_measure}`}
 									</div>
 								</td>
 								<td className="px-5 py-4 text-center">

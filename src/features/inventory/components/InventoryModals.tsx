@@ -41,7 +41,6 @@ interface InventoryModalsProps {
 		warehouseId?: string;
 		notes?: string;
 		scheduledDate?: string;
-		paymentMethod?: number;
 	}) => void;
 
 	// CSV Modal
@@ -387,7 +386,6 @@ export default function InventoryModals({
 					suppliers={suppliers}
 					onClose={() => setIsRestockModalOpen(false)}
 					onSubmit={handleRestock}
-					isAdmin={isAdmin}
 				/>
 			)}
 

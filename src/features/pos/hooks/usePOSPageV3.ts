@@ -102,11 +102,17 @@ export function usePOSPageV3() {
 		return map;
 	}, [inventoryHealth]);
 
+	const sortedWarehouses = useMemo(() => {
+		return [...(warehousesData || [])].sort((a, b) =>
+			(a.warehouse_name || "").localeCompare(b.warehouse_name || ""),
+		);
+	}, [warehousesData]);
+
 	useEffect(() => {
-		if (!selectedWarehouseId && warehousesData?.length) {
-			setSelectedWarehouseId(String(warehousesData[0].warehouse_id));
+		if (!selectedWarehouseId && sortedWarehouses.length) {
+			setSelectedWarehouseId(String(sortedWarehouses[0].warehouse_id));
 		}
-	}, [selectedWarehouseId, warehousesData]);
+	}, [selectedWarehouseId, sortedWarehouses]);
 
 	const { data: settings = [] } = useGetSystemSettingsQuery();
 	const taxRate =
@@ -405,7 +411,11 @@ export function usePOSPageV3() {
 			setPaymentMethod(null);
 			return result;
 		} catch (err: any) {
-			toast.error(err.data?.message || "Transaction failed");
+			const errorMessage =
+				typeof err.data === "string"
+					? err.data
+					: err.data?.message || "Transaction failed";
+			toast.error(errorMessage);
 			throw err;
 		}
 	};
@@ -424,9 +434,14 @@ export function usePOSPageV3() {
 
 		try {
 			await voidTransaction({ id: String(id), isExchange }).unwrap();
-			toast.success(`Transaction ${isExchange ? "exchanged" : "voided"} successfully`);
+			toast.success(
+				`Transaction ${isExchange ? "exchanged" : "voided"} successfully`,
+			);
 		} catch (err: any) {
-			toast.error(err.data?.message || `Failed to ${isExchange ? "exchange" : "void"} transaction`);
+			toast.error(
+				err.data?.message ||
+					`Failed to ${isExchange ? "exchange" : "void"} transaction`,
+			);
 			throw err;
 		}
 	};
@@ -445,7 +460,7 @@ export function usePOSPageV3() {
 		setAmountGiven,
 		paymentMethod,
 		setPaymentMethod,
-		warehouses: warehousesData || [],
+		warehouses: sortedWarehouses,
 		selectedWarehouseId,
 		setSelectedWarehouseId,
 		handleAddToCart,
@@ -462,6 +477,7 @@ export function usePOSPageV3() {
 			});
 			if (confirmed) dispatch(clearCart());
 		},
+		clearCart: () => dispatch(clearCart()),
 		onSuspendOrder: () => {
 			dispatch(suspendOrder());
 			toast.info("Transaction Suspended");

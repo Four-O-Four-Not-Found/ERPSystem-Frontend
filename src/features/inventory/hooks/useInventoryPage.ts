@@ -195,12 +195,15 @@ export function useInventoryPage() {
 	const providesManagement = isAdmin || isInventoryManager;
 
 	const { data: settings = [] } = useGetSystemSettingsQuery();
-	const lowStockThreshold = settings.find(s => s.setting_key === "low_stock_threshold")?.setting_value ?? 10;
-	// Threshold logic: If it's a small number like 10, treat it as a percentage (0.10) if comparing to capacity, 
-	// OR as an absolute value if capacity is not used. 
+	const lowStockThreshold =
+		settings.find((s) => s.setting_key === "low_stock_threshold")
+			?.setting_value ?? 10;
+	// Threshold logic: If it's a small number like 10, treat it as a percentage (0.10) if comparing to capacity,
+	// OR as an absolute value if capacity is not used.
 	// The user said "10", and the previous code used 15% (0.15).
 	// I'll use it as a percentage if it's treated as a threshold for capacity.
-	const stockThresholdPercent = lowStockThreshold > 1 ? lowStockThreshold / 100 : lowStockThreshold;
+	const stockThresholdPercent =
+		lowStockThreshold > 1 ? lowStockThreshold / 100 : lowStockThreshold;
 
 	const managedWarehouses = useMemo(() => {
 		if (!warehousesData) return [];
@@ -252,7 +255,9 @@ export function useInventoryPage() {
 			.map((product) => {
 				const stocks = Number(product.inventory?.quantity ?? 0);
 				const capacity = Number(product.inventory?.capacity ?? 1000);
-				const minimum = Number(product.inventory?.stock_minimum ?? (capacity * stockThresholdPercent));
+				const minimum = Number(
+					product.inventory?.stock_minimum ?? capacity * stockThresholdPercent,
+				);
 				let stockStatus: ProductStatus = "in_stock";
 				if (stocks === 0) stockStatus = "out";
 				else if (stocks <= minimum) stockStatus = "low";
@@ -330,7 +335,9 @@ export function useInventoryPage() {
 				status: (product?.status || "approved") as "approved" | "archived",
 				stock_status: (Number(record.quantity ?? 0) === 0
 					? "out"
-					: Number(record.quantity ?? 0) <= (Number(record.stock_minimum) || (Number(record.capacity || 100) * stockThresholdPercent))
+					: Number(record.quantity ?? 0) <=
+						  (Number(record.stock_minimum) ||
+								Number(record.capacity || 100) * stockThresholdPercent)
 						? "low"
 						: "in_stock") as "in_stock" | "low" | "out",
 				added_by: product?.added_by || "",
@@ -375,7 +382,8 @@ export function useInventoryPage() {
 				stock_status: (Number(inventoryRecord.quantity ?? 0) === 0
 					? "out"
 					: Number(inventoryRecord.quantity ?? 0) <=
-						  (Number(inventoryRecord.stock_minimum) || (Number(inventoryRecord.capacity || 100) * stockThresholdPercent))
+						  (Number(inventoryRecord.stock_minimum) ||
+								Number(inventoryRecord.capacity || 100) * stockThresholdPercent)
 						? "low"
 						: "in_stock") as "in_stock" | "low" | "out",
 				added_by: product.added_by || "",
@@ -528,7 +536,7 @@ export function useInventoryPage() {
 		warehouseId?: string;
 		notes?: string;
 		scheduledDate?: string;
-		paymentMethod?: number;
+		targetDate?: string;
 	}) => {
 		if (!restockTarget) return;
 		try {
@@ -565,22 +573,13 @@ export function useInventoryPage() {
 				inventory_id: inventoryId || "00000000-0000-0000-0000-000000000000",
 				supplier_id: sanitizedData.supplierId,
 				quantity: sanitizedData.quantity,
+				cost_price: sanitizedData.unitCost,
 				notes:
 					sanitizedData.notes ||
 					`Request Order for ${restockTarget.product_name}`,
-				payment_method: sanitizedData.paymentMethod,
+				target_date: sanitizedData.targetDate || sanitizedData.scheduledDate,
+				scheduled_date: sanitizedData.scheduledDate || sanitizedData.targetDate,
 			}).unwrap();
-
-			const newRequestId =
-				requestResult?.request_id || (requestResult as any)?.id;
-			if (isAdmin && newRequestId) {
-				await updateRestockStatus({
-					id: newRequestId,
-					status: "approved",
-					admin_notes: sanitizedData.notes || "Auto-approved by admin",
-					payment_method: sanitizedData.paymentMethod,
-				}).unwrap();
-			}
 
 			setIsRestockModalOpen(false);
 			setRestockTarget(null);
@@ -605,7 +604,8 @@ export function useInventoryPage() {
 	const handleArchiveProduct = async (id: string) => {
 		const confirmed = await confirm({
 			title: "Archive Product",
-			message: "Are you sure you want to archive this product? This action will remove it from the active catalog.",
+			message:
+				"Are you sure you want to archive this product? This action will remove it from the active catalog.",
 			type: "danger",
 			confirmText: "Archive",
 		});
@@ -622,7 +622,8 @@ export function useInventoryPage() {
 	const handleVerifyStock = async (id: string) => {
 		const confirmed = await confirm({
 			title: "Request Verification",
-			message: "Send a request to the warehouse manager to verify the physical stock count for this item?",
+			message:
+				"Send a request to the warehouse manager to verify the physical stock count for this item?",
 			type: "info",
 			confirmText: "Send Request",
 		});
