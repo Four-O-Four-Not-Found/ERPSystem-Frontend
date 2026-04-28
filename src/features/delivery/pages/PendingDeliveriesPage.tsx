@@ -25,6 +25,7 @@ import {
 	getDeliveryWindowLabel,
 	isSameDay,
 } from "../utils/deliveryQueue";
+import { toast } from "sonner";
 
 type DriverDeliveryStatus =
 	| "Delivered"
@@ -110,7 +111,12 @@ export default function PendingDeliveriesPage() {
 	const { user } = useAuth();
 	const [activeTab, setActiveTab] = useState<DriverTab>("today");
 
-	const { data: deliveriesRaw = [], isLoading } = useGetAllDeliveriesQuery(
+	const {
+		data: deliveriesRaw = [],
+		isLoading,
+		isError,
+		error,
+	} = useGetAllDeliveriesQuery(
 		user?.staff_type === "admin" ? {} : { driver: user?.staff_id },
 	);
 
@@ -242,7 +248,17 @@ export default function PendingDeliveriesPage() {
 			submitProof({
 				delivery_id: internalId,
 				status: "in_transit",
-			}).unwrap();
+			})
+				.unwrap()
+				.then(() => {
+					toast.success("Delivery status updated to In Transit");
+				})
+				.catch((err) => {
+					console.error("Failed to update status:", err);
+					toast.error(
+						err.data?.message || "Failed to update delivery status",
+					);
+				});
 			return;
 		}
 
@@ -272,8 +288,10 @@ export default function PendingDeliveriesPage() {
 			}).unwrap();
 
 			setActiveProof(null);
-		} catch (error) {
+			toast.success(`Delivery successfully marked as ${activeProof.status}`);
+		} catch (error: any) {
 			console.error("Failed to submit proof:", error);
+			toast.error(error.data?.message || "Failed to submit delivery update");
 		}
 	};
 
@@ -397,6 +415,31 @@ export default function PendingDeliveriesPage() {
 									Once a delivery is assigned to this driver in
 									`delivery_informations.driver`, it will appear here.
 								</p>
+							</div>
+						)}
+
+						{isError && (
+							<div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-red-200 bg-red-50/50 p-12 text-center dark:border-red-500/20 dark:bg-red-500/5">
+								<div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600 dark:bg-red-500/20 dark:text-red-400">
+									<FontAwesomeIcon
+										icon={faCircleXmark}
+										className="text-xl"
+									/>
+								</div>
+								<div className="mt-4 text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+									Failed to load deliveries
+								</div>
+								<p className="mt-2 max-w-xs text-sm font-medium text-slate-500">
+									{error && "status" in error
+										? `Error ${error.status}: ${JSON.stringify(error.data)}`
+										: "There was a problem connecting to the delivery service. Please check your connection or try again later."}
+								</p>
+								<button
+									onClick={() => window.location.reload()}
+									className="mt-6 rounded-lg bg-red-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-red-700"
+								>
+									Retry Connection
+								</button>
 							</div>
 						)}
 

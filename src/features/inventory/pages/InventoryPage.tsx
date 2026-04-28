@@ -544,7 +544,7 @@ export default function GlobalInventoryHub() {
 			>
 				{selectedProduct && (
 					<div className="space-y-8">
-						<div className="flex flex-col items-center text-center p-8 bg-background/20 rounded-3xl border border-border">
+						<div className="flex flex-col items-center text-center p-6 sm:p-8 bg-background/20 rounded-3xl border border-border">
 							<div className="h-24 w-24 rounded-2xl bg-card border border-border flex items-center justify-center text-mutedForeground/40 mb-6 shadow-sm">
 								<FontAwesomeIcon icon={faBox} className="text-4xl" />
 							</div>

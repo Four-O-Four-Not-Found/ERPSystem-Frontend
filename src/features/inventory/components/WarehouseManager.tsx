@@ -214,9 +214,9 @@ export default function WarehouseManager({
 			{/* Warehouse Sidebar */}
 			<div
 				className={cn(
-					"border-r border-border flex-col bg-background/40 shrink-0 transition-all duration-300",
-					!selectedWarehouseId ? "flex" : "hidden lg:flex",
-					isSidebarCollapsed ? "w-20" : "w-full lg:w-72",
+					"border-r border-border flex-col bg-background/40 shrink-0 transition-all duration-300 overflow-hidden",
+					!selectedWarehouseId ? "flex w-full" : "hidden lg:flex",
+					isSidebarCollapsed ? "lg:w-20" : "lg:w-72",
 				)}
 			>
 				<div className="p-3 border-b border-border bg-card relative">
@@ -349,17 +349,20 @@ export default function WarehouseManager({
 							<div className="flex flex-wrap h-full items-center">
 								<button
 									onClick={() => setSelectedWarehouseId(null)}
-									className="lg:hidden p-2 mr-2 text-slate-500 hover:text-primary transition-colors"
+									className="lg:hidden p-2.5 mr-1 text-slate-500 hover:text-primary transition-colors flex items-center gap-2"
 									title="Back to Hubs"
 								>
-									<FontAwesomeIcon icon={faChevronLeft} />
+									<FontAwesomeIcon icon={faChevronLeft} className="text-sm" />
+									<span className="text-[10px] font-black uppercase tracking-widest lg:hidden">
+										Hubs
+									</span>
 								</button>
 								{["inventory", "request_orders", "movement"].map((tab) => (
 									<button
 										key={tab}
 										onClick={() => setWarehouseSubTab(tab)}
 										className={cn(
-											"px-4 h-full transition-all relative flex items-center justify-center",
+											"px-3 sm:px-5 h-full transition-all relative flex items-center justify-center gap-2",
 											warehouseSubTab === tab
 												? "text-primary"
 												: "text-slate-500 hover:text-slate-900",
@@ -375,19 +378,26 @@ export default function WarehouseManager({
 										{tab === "request_orders" ? (
 											<FontAwesomeIcon
 												icon={faClipboardList}
-												style={{ fontSize: "18px" }}
+												className="text-base sm:text-lg"
 											/>
 										) : tab === "inventory" ? (
 											<FontAwesomeIcon
 												icon={faBox}
-												style={{ fontSize: "18px" }}
+												className="text-base sm:text-lg"
 											/>
 										) : (
 											<FontAwesomeIcon
 												icon={faChartLine}
-												style={{ fontSize: "18px" }}
+												className="text-base sm:text-lg"
 											/>
 										)}
+										<span className="hidden sm:inline text-[9px] font-black uppercase tracking-widest">
+											{tab === "request_orders"
+												? "Restock"
+												: tab === "inventory"
+													? "Stock"
+													: "Flux"}
+										</span>
 										{warehouseSubTab === tab && (
 											<div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-t-full" />
 										)}

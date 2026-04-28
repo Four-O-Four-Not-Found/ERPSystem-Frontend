@@ -197,8 +197,10 @@ export const DeliveryProofModal: React.FC<DeliveryProofModalProps> = ({
 			<div className="w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl">
 				<div className="bg-black p-6 text-white flex items-center justify-between">
 					<div>
-						<h3 className="text-xl font-bold tracking-tight">Delivery Proof</h3>
-						<p className="text-xs font-medium text-slate-400 capitalize">
+						<h3 className="text-xl font-bold tracking-tight truncate max-w-[200px] sm:max-w-none">
+							Delivery Proof
+						</h3>
+						<p className="text-xs font-medium text-slate-400 capitalize truncate max-w-[200px] sm:max-w-none">
 							Status: {status.replace("_", " ")} •{" "}
 							{referenceLabel || `Order ID: ${deliveryId}`}
 						</p>

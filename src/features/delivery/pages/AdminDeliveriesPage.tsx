@@ -213,7 +213,7 @@ export default function AdminDeliveriesPage() {
 							accessorKey: "location",
 							sortable: true,
 							cell: ({ row }: any) => (
-								<span className="text-[9px] sm:text-[10px] font-bold uppercase text-mutedForeground">
+								<span className="text-[9px] sm:text-[10px] font-bold uppercase text-mutedForeground line-clamp-1">
 									{row.location}
 								</span>
 							),
@@ -299,8 +299,8 @@ export default function AdminDeliveriesPage() {
 
 					<HotspotMap
 						hotspots={hotspots}
-						height="calc(100vh - 320px)"
-						className="min-h-[500px]"
+						height="100%"
+						className="min-h-[400px] sm:min-h-[500px] lg:h-[calc(100vh-320px)]"
 					/>
 
 					{/* Overlay Info Card */}

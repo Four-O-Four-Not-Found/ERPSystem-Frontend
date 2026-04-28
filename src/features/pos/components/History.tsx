@@ -129,12 +129,12 @@ export function History({
 						<div className="h-10 w-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-200">
 							<FontAwesomeIcon icon={faReceipt} className="text-xl" />
 						</div>
-						<div>
-							<h2 className="text-lg font-black text-slate-900 uppercase tracking-tight">
+						<div className="min-w-0">
+							<h2 className="text-lg font-black text-slate-900 uppercase tracking-tight truncate">
 								History
 							</h2>
-							<p className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-								Manage your transactions
+							<p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest truncate">
+								Manage transactions
 							</p>
 						</div>
 					</div>
@@ -168,7 +168,7 @@ export function History({
 				<div className="flex-1 overflow-hidden flex flex-col bg-slate-50/50">
 					{/* Filters Section */}
 					<div className="shrink-0 bg-white border-b border-slate-100">
-						<div className="flex flex-wrap items-end gap-x-4 gap-y-6 p-8 bg-slate-50/50">
+						<div className="flex flex-wrap items-end gap-x-4 gap-y-4 p-4 sm:p-8 bg-slate-50/50">
 							{/* Search */}
 							<div className="flex-1 min-w-[180px] space-y-1.5">
 								<label className="text-[10px] font-black uppercase text-slate-400 tracking-wider flex items-center gap-2 px-1">
@@ -396,13 +396,13 @@ export function History({
 					</div>
 
 					{/* Table Section */}
-					<div className="flex-1 overflow-hidden flex flex-col p-8">
+					<div className="flex-1 overflow-hidden flex flex-col p-4 sm:p-8">
 						<div className="flex items-center justify-between mb-6 px-1 shrink-0">
 							<div className="flex items-center gap-4">
-								<span className="text-xs font-black uppercase tracking-[0.2em] text-slate-400">
+								<span className="text-[10px] sm:text-xs font-black uppercase tracking-[0.2em] text-slate-400">
 									Transactions
 								</span>
-								<div className="flex items-center gap-2 bg-slate-50 border border-slate-100 rounded-lg px-2 py-1">
+								<div className="hidden sm:flex items-center gap-2 bg-slate-50 border border-slate-100 rounded-lg px-2 py-1">
 									<span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">
 										Rows:
 									</span>
@@ -424,14 +424,14 @@ export function History({
 									</select>
 								</div>
 							</div>
-							<span className="text-[10px] font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-100 uppercase tracking-widest">
-								{pagination?.totalCount ?? recentReceipts.length} Records Found
+							<span className="text-[9px] sm:text-[10px] font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-100 uppercase tracking-widest truncate max-w-[150px]">
+								{pagination?.totalCount ?? recentReceipts.length} Records
 							</span>
 						</div>
 
 						<div className="flex-1 overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm flex flex-col min-h-0">
 							<div className="overflow-x-auto h-full scroll-smooth custom-scrollbar">
-								<table className="w-full text-left border-collapse">
+								<table className="w-full text-left border-collapse min-w-[700px]">
 									<thead className="sticky top-0 bg-slate-50 border-b border-slate-100 z-10">
 										<tr>
 											<th className="px-6 py-4">
@@ -539,8 +539,8 @@ export function History({
 													)}
 												>
 													<td className="px-6 py-4">
-														<span className="text-xs font-black text-slate-900 group-hover:text-blue-600 transition-colors">
-															{receipt.id}
+														<span className="text-xs font-black text-slate-900 group-hover:text-blue-600 transition-colors truncate max-w-[100px] block">
+															#{receipt.id?.slice(0, 8)}
 														</span>
 													</td>
 													<td className="px-6 py-4">
@@ -620,7 +620,7 @@ export function History({
 
 					{/* Pagination Footer */}
 					{pagination && (
-						<div className="px-8 py-4 bg-white border-t border-slate-100 flex items-center justify-between shrink-0">
+						<div className="px-4 sm:px-8 py-4 bg-white border-t border-slate-100 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between shrink-0">
 							<div className="flex items-center gap-6">
 								<div className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
 									Showing {recentReceipts.length} of {pagination.totalCount}{" "}
@@ -722,9 +722,9 @@ export function History({
 											style={{ fontSize: "24px" }}
 										/>
 									</div>
-									<div>
+									<div className="min-w-0">
 										<div className="flex items-center gap-2">
-											<h3 className="text-base font-black text-slate-900 uppercase tracking-tight">
+											<h3 className="text-base font-black text-slate-900 uppercase tracking-tight truncate">
 												Transaction Details
 											</h3>
 											{editData.status && editData.status !== "completed" && (
@@ -748,8 +748,8 @@ export function History({
 												</Badge>
 											)}
 										</div>
-										<p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-											Order ID: #{editData.id} •{" "}
+										<p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest truncate">
+											Order ID: #{editData.id?.slice(0, 8)} •{" "}
 											{formatTimestamp(
 												editData.created_at || editData.date_time,
 											)}

@@ -22,7 +22,10 @@ import { toast } from "sonner";
 import { exportService } from "../../../core/services/exportService";
 import { useExportWithSigner } from "../../../core/hooks/useExportWithSigner";
 import ExportSignerModal from "../../../core/components/ExportSignerModal";
-import { useGetPOSMetricsQuery, useCreateTransactionMutation } from "../api/posApi";
+import {
+	useGetPOSMetricsQuery,
+	useCreateTransactionMutation,
+} from "../api/posApi";
 import { useGetInventoryHealthQuery } from "../../inventory/api/inventoryApi";
 
 export default function HistoryPage() {
@@ -38,8 +41,9 @@ export default function HistoryPage() {
 		pagination,
 	} = usePOSPageV3();
 
-	const { data: metricsData, isLoading: metricsLoading } = useGetPOSMetricsQuery();
-	
+	const { data: metricsData, isLoading: metricsLoading } =
+		useGetPOSMetricsQuery();
+
 	const { data: productsData } = useGetProductsQuery({
 		pageNumber: 1,
 		pageSize: 1000,
@@ -60,17 +64,18 @@ export default function HistoryPage() {
 	);
 
 	const todayMetrics = useMemo(() => {
-		if (!metricsData) return {
-			totalSales: 0,
-			count: 0,
-			inStoreCount: 0,
-			deliveryCount: 0,
-			voidedCount: 0,
-			totalItemsCount: 0,
-			voidedItemsCount: 0,
-			voidRate: 0,
-			transactions: []
-		};
+		if (!metricsData)
+			return {
+				totalSales: 0,
+				count: 0,
+				inStoreCount: 0,
+				deliveryCount: 0,
+				voidedCount: 0,
+				totalItemsCount: 0,
+				voidedItemsCount: 0,
+				voidRate: 0,
+				transactions: [],
+			};
 
 		return {
 			totalSales: metricsData.total_sales,
@@ -264,29 +269,32 @@ export default function HistoryPage() {
 			)}
 		>
 			{/* Page Header */}
-			<div className="bg-white border-b border-slate-200 px-8 py-4 flex items-center justify-between shrink-0">
-				<div className="flex items-center gap-4">
+			<div className="bg-white border-b border-slate-200 px-4 sm:px-8 py-3 sm:py-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between shrink-0">
+				<div className="flex items-center gap-3 sm:gap-4">
 					<button
 						onClick={handleBack}
-						className="h-10 w-10 flex items-center justify-center rounded-xl border border-slate-100 text-slate-400 hover:bg-slate-50 hover:text-slate-900 transition-all"
+						className="h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center rounded-xl border border-slate-100 text-slate-400 hover:bg-slate-50 hover:text-slate-900 transition-all"
 					>
-						<FontAwesomeIcon icon={faArrowLeft} className="text-base" />
+						<FontAwesomeIcon
+							icon={faArrowLeft}
+							className="text-sm sm:text-base"
+						/>
 					</button>
 					<div>
-						<h1 className="text-xl font-black text-slate-900 uppercase tracking-tight">
+						<h1 className="text-lg sm:text-xl font-black text-slate-900 uppercase tracking-tight">
 							Sales History
 						</h1>
-						<p className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-							Insights & Transaction Logs
+						<p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+							Insights & Logs
 						</p>
 					</div>
 				</div>
 
-				<div className="flex bg-slate-100 p-1 rounded-xl">
+				<div className="flex bg-slate-100 p-1 rounded-xl w-full sm:w-auto">
 					<button
 						onClick={() => setActiveTab("overview")}
 						className={cn(
-							"px-6 py-2 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all",
+							"flex-1 sm:px-6 py-2 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all",
 							activeTab === "overview"
 								? "bg-white text-blue-600 shadow-sm"
 								: "text-slate-500 hover:text-slate-900",
@@ -297,7 +305,7 @@ export default function HistoryPage() {
 					<button
 						onClick={() => setActiveTab("transactions")}
 						className={cn(
-							"px-6 py-2 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all",
+							"flex-1 sm:px-6 py-2 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all",
 							activeTab === "transactions"
 								? "bg-white text-blue-600 shadow-sm"
 								: "text-slate-500 hover:text-slate-900",
@@ -311,8 +319,8 @@ export default function HistoryPage() {
 			{/* Main Content Area */}
 			<div className="flex-1 overflow-hidden">
 				{activeTab === "overview" ? (
-					<div className="h-full overflow-y-auto p-8 custom-scrollbar">
-						<div className="max-w-6xl mx-auto space-y-8">
+					<div className="h-full overflow-y-auto p-4 sm:p-8 custom-scrollbar">
+						<div className="max-w-6xl mx-auto space-y-6 sm:space-y-8">
 							{/* Today Metrics Grid */}
 							<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
 								<div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-5">
@@ -396,72 +404,77 @@ export default function HistoryPage() {
 									</div>
 
 									<div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-										<table className="w-full text-left border-collapse">
-											<thead className="bg-slate-50 border-b border-slate-100">
-												<tr>
-													<th className="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">
-														Time
-													</th>
-													<th className="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">
-														Order ID
-													</th>
-													<th className="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">
-														Type
-													</th>
-													<th className="px-6 py-4 text-right px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">
-														Amount
-													</th>
-												</tr>
-											</thead>
-											<tbody className="divide-y divide-slate-50">
-												{todayMetrics.transactions
-													.slice(0, 10)
-													.map((t: any) => (
-														<tr
-															key={t.id}
-															className="hover:bg-slate-50/50 transition-colors"
-														>
-															<td className="px-6 py-4 text-xs font-bold text-slate-500">
-																{new Date(t.created_at).toLocaleTimeString([], {
-																	hour: "2-digit",
-																	minute: "2-digit",
-																})}
-															</td>
-															<td className="px-6 py-4 text-xs font-black text-slate-900 uppercase">
-																#{t.id}
-															</td>
-															<td className="px-6 py-4">
-																<span
-																	className={cn(
-																		"px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest border",
-																		t.order_type === "instore"
-																			? "bg-blue-50 text-blue-600 border-blue-100"
-																			: "bg-indigo-50 text-indigo-600 border-indigo-100",
+										<div className="overflow-x-auto custom-scrollbar">
+											<table className="w-full text-left border-collapse min-w-[500px]">
+												<thead className="bg-slate-50 border-b border-slate-100">
+													<tr>
+														<th className="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">
+															Time
+														</th>
+														<th className="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">
+															Order ID
+														</th>
+														<th className="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">
+															Type
+														</th>
+														<th className="px-6 py-4 text-right px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">
+															Amount
+														</th>
+													</tr>
+												</thead>
+												<tbody className="divide-y divide-slate-50">
+													{todayMetrics.transactions
+														.slice(0, 10)
+														.map((t: any) => (
+															<tr
+																key={t.id}
+																className="hover:bg-slate-50/50 transition-colors"
+															>
+																<td className="px-6 py-4 text-xs font-bold text-slate-500">
+																	{new Date(t.created_at).toLocaleTimeString(
+																		[],
+																		{
+																			hour: "2-digit",
+																			minute: "2-digit",
+																		},
 																	)}
-																>
-																	{t.order_type}
-																</span>
-															</td>
-															<td className="px-6 py-4 text-right text-xs font-black text-slate-900">
-																₱
-																{t.total_amount.toLocaleString(undefined, {
-																	minimumFractionDigits: 2,
-																})}
+																</td>
+																<td className="px-6 py-4 text-xs font-black text-slate-900 uppercase">
+																	#{t.id?.slice(0, 8)}
+																</td>
+																<td className="px-6 py-4">
+																	<span
+																		className={cn(
+																			"px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest border",
+																			t.order_type === "instore"
+																				? "bg-blue-50 text-blue-600 border-blue-100"
+																				: "bg-indigo-50 text-indigo-600 border-indigo-100",
+																		)}
+																	>
+																		{t.order_type}
+																	</span>
+																</td>
+																<td className="px-6 py-4 text-right text-xs font-black text-slate-900">
+																	₱
+																	{t.total_amount.toLocaleString(undefined, {
+																		minimumFractionDigits: 2,
+																	})}
+																</td>
+															</tr>
+														))}
+													{todayMetrics.transactions.length === 0 && (
+														<tr>
+															<td
+																colSpan={4}
+																className="px-6 py-12 text-center text-slate-400 text-xs font-bold italic"
+															>
+																No sales recorded yet today.
 															</td>
 														</tr>
-													))}
-												{todayMetrics.transactions.length === 0 && (
-													<tr>
-														<td
-															colSpan={4}
-															className="px-6 py-12 text-center text-slate-400 text-xs font-bold italic"
-														>
-															No sales recorded yet today.
-														</td>
-													</tr>
-												)}
-											</tbody>
-										</table>
+													)}
+												</tbody>
+											</table>
+										</div>
 									</div>
 								</div>
 
