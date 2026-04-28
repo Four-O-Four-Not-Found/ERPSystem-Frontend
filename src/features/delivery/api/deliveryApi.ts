@@ -69,11 +69,11 @@ export const deliveryApi = baseApi.injectEndpoints({
 					id: delivery.id || delivery.delivery_info_id,
 					delivery_info_id: delivery.id || delivery.delivery_info_id,
 					order_id: String(delivery.order_id || delivery.orderId),
-					recipient: `${delivery.order_id || delivery.orderId}`,
+					recipient: delivery.recipient_name || delivery.recipientName || `Order #${delivery.order_id || delivery.orderId}`,
 					location: delivery.address || delivery.location,
 					barangay: delivery.barangay || delivery.Barangay,
 					purok: delivery.purok || delivery.Purok,
-					phone: "",
+					phone: delivery.recipient_phone || delivery.recipientPhone || "",
 					delivery_status: (() => {
 						const s = String(
 							delivery.status || delivery.delivery_status || "",
@@ -146,11 +146,11 @@ export const deliveryApi = baseApi.injectEndpoints({
 					id: delivery.id || delivery.delivery_info_id,
 					delivery_info_id: delivery.id || delivery.delivery_info_id,
 					order_id: String(delivery.order_id || delivery.orderId),
-					recipient: `${delivery.order_id || delivery.orderId}`,
+					recipient: delivery.recipient_name || delivery.recipientName || `Order #${delivery.order_id || delivery.orderId}`,
 					location: delivery.address || delivery.location,
 					barangay: delivery.barangay || delivery.Barangay,
 					purok: delivery.purok || delivery.Purok,
-					phone: "",
+					phone: delivery.recipient_phone || delivery.recipientPhone || "",
 					delivery_status: (() => {
 						const s = String(
 							delivery.status || delivery.delivery_status || "",
@@ -168,7 +168,9 @@ export const deliveryApi = baseApi.injectEndpoints({
 					driver: String(
 						delivery.driver_id ||
 							delivery.driverId ||
-							delivery.driver ||
+							(typeof delivery.driver === "object"
+								? delivery.driver?.id || delivery.driver?.Id
+								: delivery.driver) ||
 							delivery.delivery_informations?.driver ||
 							"",
 					),

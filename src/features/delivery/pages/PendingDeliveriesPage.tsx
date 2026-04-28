@@ -146,9 +146,15 @@ export default function PendingDeliveriesPage() {
 				scheduledDate: getDeliveryScheduleDate(delivery),
 			}))
 			.filter(({ scheduledDate }) => {
-				if (!scheduledDate) return false;
-				return isSameDay(scheduledDate, now);
+				// Fallback: If no scheduled date, show in today's queue if pending
+				if (!scheduledDate) return true;
+				// Show if scheduled for today OR if it's an overdue pending delivery
+				return isSameDay(scheduledDate, now) || scheduledDate < todayStart;
 			})
+			.sort(
+				(a, b) =>
+					(a.scheduledDate?.getTime() || 0) - (b.scheduledDate?.getTime() || 0),
+			)
 			.map(({ delivery }) => mapDeliveryToItem(delivery));
 
 		const upcomingItems = assignedDeliveries
@@ -158,6 +164,7 @@ export default function PendingDeliveriesPage() {
 			}))
 			.filter(({ scheduledDate }) => {
 				if (!scheduledDate) return false;
+				// Only future dates (starting tomorrow)
 				return scheduledDate >= tomorrowStart;
 			})
 			.sort(
@@ -403,12 +410,11 @@ export default function PendingDeliveriesPage() {
 										<div className="space-y-3">
 											<div>
 												<div className="flex flex-wrap items-center gap-3">
-													<div className="text-[10px] uppercase font-medium tracking-wider text-slate-500">
-														Placed{" "}
-														{new Date(delivery.createdAt).toLocaleDateString()}
+													<div className="text-[10px] uppercase font-bold tracking-widest text-blue-600 bg-blue-50 px-2 py-0.5 rounded">
+														Order #{delivery.orderId}
 													</div>
 
-													<div className="flex items-center gap-2 rounded-lg bg-blue-500/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-blue-600 dark:bg-blue-500/20 dark:text-blue-400">
+													<div className="flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-slate-600 dark:bg-slate-800 dark:text-slate-400">
 														<FontAwesomeIcon
 															icon={faCalendar}
 															className="text-xs"
@@ -421,11 +427,11 @@ export default function PendingDeliveriesPage() {
 														})}
 													</div>
 												</div>
-												<h3 className="text-xl font-semibold tracking-tight text-slate-950">
+												<h3 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
 													{delivery.customer}
 												</h3>
-												<p className="mt-1 text-sm font-medium text-slate-500">
-													Live delivery assignment details from the system.
+												<p className="mt-1 text-xs font-medium text-slate-500">
+													Assigned delivery for this order
 												</p>
 											</div>
 
@@ -460,49 +466,15 @@ export default function PendingDeliveriesPage() {
 												<div className="rounded-xl bg-[#f4f4f4] px-3 py-2.5 dark:bg-slate-800/50">
 													<div className="flex items-start gap-3">
 														<FontAwesomeIcon
-															icon={faClock}
-															className="mt-1 shrink-0 text-black text-sm dark:text-slate-300"
-														/>
-														<div>
-															<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">
-																Time Window
-															</div>
-															<div className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-200">
-																{delivery.window}
-															</div>
-														</div>
-													</div>
-												</div>
-
-												<div className="rounded-xl bg-[#f4f4f4] px-3 py-2.5 dark:bg-slate-800/50">
-													<div className="flex items-start gap-3">
-														<FontAwesomeIcon
 															icon={faPhone}
 															className="mt-1 shrink-0 text-black text-sm dark:text-slate-300"
 														/>
 														<div>
 															<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">
-																Receiver
+																Contact Number
 															</div>
-															<div className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-200">
-																{delivery.contact}
-															</div>
-														</div>
-													</div>
-												</div>
-
-												<div className="rounded-xl bg-[#f4f4f4] px-3 py-2.5 dark:bg-slate-800/50">
-													<div className="flex items-start gap-3">
-														<FontAwesomeIcon
-															icon={faTruck}
-															className="mt-1 shrink-0 text-black text-sm dark:text-slate-300"
-														/>
-														<div>
-															<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">
-																Load Metric
-															</div>
-															<div className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-200">
-																{delivery.loadMetric}
+															<div className="mt-1 text-sm font-bold text-slate-900 dark:text-slate-200">
+																{delivery.contact || "N/A"}
 															</div>
 														</div>
 													</div>
