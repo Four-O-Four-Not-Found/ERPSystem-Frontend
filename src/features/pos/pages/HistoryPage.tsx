@@ -635,17 +635,15 @@ export default function HistoryPage() {
 									setEditData(null);
 
 									// 2. Execute Void (Archiving + Replenishment)
-									await handleVoidReceipt(
+									const voidSuccess = await handleVoidReceipt(
 										transactionId,
 										hasChanges && !isRefund,
 									);
 
+									if (!voidSuccess) return;
+
 									// 3. Handle replacement if necessary
-									if (isRefund) {
-										toast.success(
-											`Transaction #${transactionId} Refunded. Items archived and inventory replenished.`,
-										);
-									} else if (hasChanges) {
+									if (!isRefund && hasChanges) {
 										// CREATE a new replacement order for Exchange
 										const newOrderData = {
 											order_type: orderType || "instore",
@@ -670,10 +668,6 @@ export default function HistoryPage() {
 										await createTransaction(newOrderData).unwrap();
 										toast.success(
 											`Exchange completed for #${transactionId}. New transaction created.`,
-										);
-									} else {
-										toast.success(
-											`Transaction #${transactionId} has been Voided.`,
 										);
 									}
 								} catch (err: any) {

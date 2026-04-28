@@ -110,7 +110,9 @@ export default function PendingDeliveriesPage() {
 	const { user } = useAuth();
 	const [activeTab, setActiveTab] = useState<DriverTab>("today");
 
-	const { data: deliveriesRaw = [], isLoading } = useGetAllDeliveriesQuery({});
+	const { data: deliveriesRaw = [], isLoading } = useGetAllDeliveriesQuery(
+		user?.staff_type === "admin" ? {} : { driver: user?.staff_id },
+	);
 
 	const [submitProof, { isLoading: isSubmittingProof }] =
 		useSubmitDeliveryProofMutation();
@@ -133,7 +135,9 @@ export default function PendingDeliveriesPage() {
 		const assignedDeliveries = deliveriesRaw.filter((delivery) => {
 			if (user?.staff_type === "admin") return true;
 			if (!user?.staff_id) return false;
-			return String(delivery.driver || "").trim() === String(user.staff_id).trim();
+			return (
+				String(delivery.driver || "").trim() === String(user.staff_id).trim()
+			);
 		});
 
 		const todayItems = assignedDeliveries

@@ -25,6 +25,7 @@ import { Product } from "../../../core/types/inventory";
 import { Order } from "../../../core/types/pos";
 import { toast } from "sonner";
 import { useConfirm } from "../../../app/hooks/useConfirm";
+import { useGetAllDeliveriesQuery } from "@/features/delivery/api/deliveryApi";
 
 export interface POSPaymentDetails {
 	amountGiven: number;
@@ -423,26 +424,27 @@ export function usePOSPageV3() {
 	const handleVoidReceipt = async (
 		id: string | number,
 		isExchange: boolean = false,
-	) => {
+	): Promise<boolean> => {
 		const confirmed = await confirm({
 			title: isExchange ? "Exchange Transaction" : "Void Transaction",
 			message: `Are you sure you want to ${isExchange ? "exchange" : "void"} this transaction? This action cannot be undone.`,
 			type: "danger",
 			confirmText: isExchange ? "Proceed" : "Void Transaction",
 		});
-		if (!confirmed) return;
+		if (!confirmed) return false;
 
 		try {
 			await voidTransaction({ id: String(id), isExchange }).unwrap();
 			toast.success(
 				`Transaction ${isExchange ? "exchanged" : "voided"} successfully`,
 			);
+			return true;
 		} catch (err: any) {
 			toast.error(
 				err.data?.message ||
 					`Failed to ${isExchange ? "exchange" : "void"} transaction`,
 			);
-			throw err;
+			return false;
 		}
 	};
 
