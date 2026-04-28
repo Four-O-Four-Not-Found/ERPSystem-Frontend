@@ -158,6 +158,7 @@ export default function ExpenseRequestsPage() {
 
 	return (
 		<div className="h-full flex flex-col">
+            <div className="flex-1 min-h-0">
 			<DataTable
 				data={requests || []}
 				isLoading={isLoading}
@@ -298,7 +299,7 @@ export default function ExpenseRequestsPage() {
 										<B.Button
 											variant="outline"
 											size="sm"
-											className="h-8 px-3 flex items-center justify-center border-red-200 text-red-500 hover:bg-red-50 hover:text-red-600"
+											className="h-8 w-8 p-0 flex items-center justify-center border-red-200 text-red-500 hover:bg-red-50 hover:text-red-600"
 											title="Cancel Request"
 											onClick={async (e) => {
 												e.stopPropagation();
@@ -317,9 +318,7 @@ export default function ExpenseRequestsPage() {
 												}
 											}}
 										>
-											<span className="text-[9px] font-black uppercase tracking-widest">
-												Cancel
-											</span>
+											<FontAwesomeIcon icon={faXmark} className="text-[12px]" />
 										</B.Button>
 									)}
 								</div>
@@ -328,8 +327,9 @@ export default function ExpenseRequestsPage() {
 					},
 				]}
 				onRowClick={(row) => setSelectedRequest(row)}
-				className="border-none shadow-none"
+				className="border-none shadow-none h-full"
 			/>
+            </div>
 
 			{/* Create Request Drawer */}
 			<RightDrawer

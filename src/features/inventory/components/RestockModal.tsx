@@ -58,6 +58,9 @@ export default function RestockModal({
 			product.cost_price ||
 			(product as any).costPrice ||
 			(product as any).CostPrice ||
+			(product as any).unit_price ||
+			(product as any).UnitPrice ||
+			product.price ||
 			0
 		).toFixed(2),
 	);

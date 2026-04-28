@@ -189,6 +189,13 @@ export function DataTable<T>({
 				</S.Toolbar>
 			)}
 
+			{enableRowSelection &&
+				bulkToolbar &&
+				(selectedRowIds?.length ?? 0) > 0 && (
+					<div className="shrink-0 border-b border-border bg-muted/30 px-4 py-3">
+						{bulkToolbar}
+					</div>
+				)}
 			{/* MacOS Glass Table Body */}
 			<div
 				className={cn(
@@ -199,14 +206,7 @@ export function DataTable<T>({
 						"overflow-y-hidden",
 				)}
 			>
-				{enableRowSelection &&
-					bulkToolbar &&
-					(selectedRowIds?.length ?? 0) > 0 && (
-						<div className="sticky top-0 z-30 border-b border-border bg-muted/30 px-4 py-3">
-							{bulkToolbar}
-						</div>
-					)}
-				<table className="w-full border-collapse min-w-full lg:min-w-[800px]">
+				<table className="w-full border-separate border-spacing-0 min-w-full lg:min-w-[800px]">
 					<S.StickyHeader $dense={dense}>
 						<tr>
 							{enableRowSelection && (

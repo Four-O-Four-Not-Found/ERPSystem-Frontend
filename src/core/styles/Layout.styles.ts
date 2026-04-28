@@ -1,10 +1,10 @@
 import styled from "@emotion/styled";
 
 export const PageContainer = styled.div`
-	padding: 0.75rem;
+	padding: 0;
 	display: flex;
 	flex-direction: column;
-	gap: 0.75rem;
+	gap: 0;
 	height: 100%;
 	min-height: 0;
 	width: 100%;
@@ -13,10 +13,7 @@ export const PageContainer = styled.div`
 	container-type: inline-size;
 	transition: background-color 0.5s ease;
 
-	@media (min-width: 1024px) {
-		padding: 1rem 1.25rem;
-		gap: 1rem;
-	}
+
 `;
 
 export const PageHeader = styled.div`

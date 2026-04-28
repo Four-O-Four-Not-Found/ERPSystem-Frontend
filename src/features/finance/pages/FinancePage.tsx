@@ -144,7 +144,8 @@ export default function FinancePage() {
 				label: "Payables",
 				icon: faArrowTrendDown,
 				content: (
-					<div className="flex-1 min-h-0 p-6 overflow-hidden">
+					<div className="flex flex-col h-full bg-background/5 overflow-hidden">
+						<div className="flex-1 min-h-0">
 						<DataTable
 							data={accountsPayable}
 							isLoading={loading}
@@ -218,7 +219,8 @@ export default function FinancePage() {
 										<B.Button
 											variant="outline"
 											size="sm"
-											className="h-8 px-3 gap-2 border-emerald-200 text-emerald-600 hover:bg-emerald-50"
+											title="Pay"
+											className="h-8 w-8 p-0 flex items-center justify-center border-emerald-200 text-emerald-600 hover:bg-emerald-50"
 											onClick={async (e) => {
 												e.stopPropagation();
 												const confirmed = await confirm({
@@ -237,14 +239,14 @@ export default function FinancePage() {
 												}
 											}}
 										>
-											<FontAwesomeIcon icon={faCheck} className="text-[10px]" />
-											<span className="text-[9px] font-black uppercase">Pay</span>
+											<FontAwesomeIcon icon={faCheck} className="text-[12px]" />
 										</B.Button>
 									),
 								},
 							]}
 							className="border-none shadow-none h-full"
 						/>
+						</div>
 					</div>
 				),
 			},

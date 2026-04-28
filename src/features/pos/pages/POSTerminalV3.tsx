@@ -89,6 +89,14 @@ export default function POSTerminalV3() {
 	});
 	const [createUserLog] = useCreateUserLogMutation();
 
+	const cashierDisplayName = useMemo(() => {
+		if (!user) return "Unknown Cashier";
+		const fName = user.firstname || "";
+		const lName = user.lastname || "";
+		const fullName = `${fName} ${lName}`.trim();
+		return fullName || user.username;
+	}, [user]);
+
 	const drivers = useMemo(
 		() =>
 			(staffData?.data || [])
@@ -313,10 +321,10 @@ export default function POSTerminalV3() {
 					<style>
 						@page { size: 80mm auto; margin: 0; }
 						body { 
-							width: 72mm; 
+							width: 76mm; 
 							margin: 0 auto; 
 							font-family: 'Courier New', Courier, monospace; 
-							padding: 4mm 0;
+							padding: 4mm 1mm;
 							color: #000;
 							font-size: 11px;
 							line-height: 1.2;
@@ -340,7 +348,7 @@ export default function POSTerminalV3() {
 						<p>INVENTORY & POS SYSTEM</p>
 						<p>${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}</p>
 						<p>Receipt No: ${data.id || data.order_id}</p>
-						<p>Cashier: ${data.cashier_id || user?.staff_id || "SYSTEM"}</p>
+						<p>Cashier: ${data.cashier_name || cashierDisplayName}</p>
 						${data.isAutoPrint ? "" : '<div class="badge">REPRINT COPY</div>'}
 					</div>
 					<table>
@@ -411,7 +419,7 @@ export default function POSTerminalV3() {
 		<DeviceGuard allowed="any">
 			<S.POSLayout>
 				<SystemStatusHeaderV3
-					cashierName={user ? user.username : "Unknown Cashier"}
+					cashierName={cashierDisplayName}
 					terminalId="WS-TERM-01"
 					onLogout={() => logout()}
 					onTimeOut={handleTimeOut}

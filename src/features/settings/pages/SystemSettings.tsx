@@ -45,8 +45,8 @@ export default function SystemSettings() {
 			label: "Global Parameters",
 			icon: faGear,
 			content: (
-				<div className="h-full flex flex-col p-8 bg-slate-50/20 overflow-auto">
-					<div className="flex justify-between items-center mb-6">
+				<div className="h-full flex flex-col p-4 sm:p-8 bg-background/5 overflow-hidden">
+					<div className="flex justify-between items-center mb-6 shrink-0">
 						<div>
 							<h3 className="text-sm font-black uppercase tracking-widest text-slate-900">
 								System Configuration
@@ -56,59 +56,61 @@ export default function SystemSettings() {
 							</p>
 						</div>
 					</div>
-					<DataTable
-						data={settings}
-						isLoading={settingsLoading}
-						columns={[
-							{
-								header: "Setting Key",
-								accessorKey: "setting_key",
-								cell: ({ row }: any) => (
-									<span className="font-mono text-xs font-black text-slate-900">
-										{row.setting_key}
-									</span>
-								),
-							},
-							{
-								header: "Value",
-								accessorKey: "setting_value",
-								cell: ({ row }: any) => (
-									<span className="font-bold text-blue-600">
-										{row.string_value && row.string_value.trim() !== ""
-											? row.string_value
-											: row.setting_value}
-									</span>
-								),
-							},
-							{ header: "Description", accessorKey: "description" },
-							{
-								header: "Last Updated",
-								accessorKey: "updated_at",
-								cell: ({ row }: any) => (
-									<span className="text-xs text-slate-500">
-										{row.updated_at
-											? new Date(row.updated_at).toLocaleString()
-											: "—"}
-									</span>
-								),
-							},
-							{
-								header: "Actions",
-								cell: ({ row }: any) => (
-									<button
-										onClick={() => setEditingSetting(row)}
-										className="p-2 text-slate-400 hover:text-primary transition-colors"
-									>
-										<FontAwesomeIcon
-											icon={faPencil}
-											style={{ fontSize: "16px" }}
-										/>
-									</button>
-								),
-							},
-						]}
-						className="bg-white rounded-xl shadow-sm border border-slate-100"
-					/>
+					<div className="flex-1 min-h-0">
+						<DataTable
+							data={settings}
+							isLoading={settingsLoading}
+							columns={[
+								{
+									header: "Setting Key",
+									accessorKey: "setting_key",
+									cell: ({ row }: any) => (
+										<span className="font-mono text-xs font-black text-slate-900">
+											{row.setting_key}
+										</span>
+									),
+								},
+								{
+									header: "Value",
+									accessorKey: "setting_value",
+									cell: ({ row }: any) => (
+										<span className="font-bold text-blue-600">
+											{row.string_value && row.string_value.trim() !== ""
+												? row.string_value
+												: row.setting_value}
+										</span>
+									),
+								},
+								{ header: "Description", accessorKey: "description" },
+								{
+									header: "Last Updated",
+									accessorKey: "updated_at",
+									cell: ({ row }: any) => (
+										<span className="text-xs text-slate-500">
+											{row.updated_at
+												? new Date(row.updated_at).toLocaleString()
+												: "—"}
+										</span>
+									),
+								},
+								{
+									header: "Actions",
+									cell: ({ row }: any) => (
+										<button
+											onClick={() => setEditingSetting(row)}
+											className="p-2 text-slate-400 hover:text-primary transition-colors"
+										>
+											<FontAwesomeIcon
+												icon={faPencil}
+												style={{ fontSize: "16px" }}
+											/>
+										</button>
+									),
+								},
+							]}
+							className="bg-white rounded-xl shadow-sm border border-slate-100 h-full"
+						/>
+					</div>
 				</div>
 			),
 		},
@@ -117,8 +119,8 @@ export default function SystemSettings() {
 			label: "Delivery Rates",
 			icon: faTruck,
 			content: (
-				<div className="h-full flex flex-col p-8 bg-slate-50/20 overflow-auto">
-					<div className="flex justify-between items-center mb-6">
+				<div className="h-full flex flex-col bg-background/5 overflow-hidden">
+					<div className="flex justify-between items-center mb-6 shrink-0">
 						<div>
 							<h3 className="text-sm font-black uppercase tracking-widest text-slate-900">
 								Barangay Logistics Fees
@@ -139,7 +141,7 @@ export default function SystemSettings() {
 							Add New Rate
 						</B.Button>
 					</div>
-					<div className="overflow-x-auto custom-scrollbar">
+					<div className="flex-1 min-h-0">
 						<DataTable
 							data={fees}
 							isLoading={feesLoading}
@@ -253,7 +255,7 @@ export default function SystemSettings() {
 								(feesError as any)?.data?.message ||
 								"Failed to synchronize delivery rate ledger."
 							}
-							className="bg-white rounded-xl shadow-sm border border-slate-100"
+							className="bg-white rounded-xl shadow-sm border border-slate-100 h-full"
 						/>
 					</div>
 				</div>

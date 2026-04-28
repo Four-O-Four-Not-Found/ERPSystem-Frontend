@@ -1,4 +1,9 @@
-import { faBox, faPencil, faTrashCan, faBagShopping } from "@fortawesome/free-solid-svg-icons";
+import {
+	faBox,
+	faPencil,
+	faTrashCan,
+	faBagShopping,
+} from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { DataTable, Column } from "../../../app/components/ui/DataTable";
 import * as B from "../../../core/styles/BaseComponents.styles";
@@ -44,14 +49,20 @@ export default function ProductTable({
 			cell: ({ row }) => (
 				<div className="flex items-center gap-4 py-1">
 					<div className="flex h-12 w-12 items-center justify-center rounded-[1.5rem] border bg-primary/10 border-primary/20 shadow-sm">
-						<FontAwesomeIcon icon={faBox} style={{ fontSize: "22px" }} className="text-primary" />
+						<FontAwesomeIcon
+							icon={faBox}
+							style={{ fontSize: "22px" }}
+							className="text-primary"
+						/>
 					</div>
 					<div>
 						<div className="flex items-center gap-2">
 							<span className="block text-sm font-black text-foreground uppercase tracking-tight leading-none">
 								{row.product_name}
 							</span>
-							{row.status === "archived" && <Badge variant="secondary">Archived</Badge>}
+							{row.status === "archived" && (
+								<Badge variant="secondary">Archived</Badge>
+							)}
 						</div>
 					</div>
 				</div>
@@ -114,39 +125,45 @@ export default function ProductTable({
 						<>
 							<B.Button
 								variant="secondary"
-								className="h-9 px-3 text-[10px]"
+								className="h-9 w-9 p-0 flex items-center justify-center"
+								title="Edit"
 								onClick={(e: any) => {
 									e.stopPropagation();
 									onOpenEditModal(row);
 								}}
 							>
-								<FontAwesomeIcon icon={faPencil} style={{ fontSize: "14px" }} className="mr-2" />
-								Edit
+								<FontAwesomeIcon icon={faPencil} style={{ fontSize: "14px" }} />
 							</B.Button>
 							<B.Button
 								variant="danger"
-								className="h-9 px-3 text-[10px]"
+								className="h-9 w-9 p-0 flex items-center justify-center"
+								title="Archive"
 								onClick={(e: any) => {
 									e.stopPropagation();
 									onArchiveProduct(row.product_id);
 								}}
 							>
-								<FontAwesomeIcon icon={faTrashCan} style={{ fontSize: "14px" }} className="mr-2" />
-								Archive
+								<FontAwesomeIcon
+									icon={faTrashCan}
+									style={{ fontSize: "14px" }}
+								/>
 							</B.Button>
 						</>
 					)}
 					{row.status === "archived" && isAdmin && (
 						<B.Button
 							variant="secondary"
-							className="h-9 px-3 text-[10px]"
+							className="h-9 w-9 p-0 flex items-center justify-center"
+							title="Restore"
 							onClick={(e: any) => {
 								e.stopPropagation();
 								onRestoreProduct(row.product_id);
 							}}
 						>
-							<FontAwesomeIcon icon={faBagShopping} style={{ fontSize: "14px" }} className="mr-2" />
-							Restore
+							<FontAwesomeIcon
+								icon={faBagShopping}
+								style={{ fontSize: "14px" }}
+							/>
 						</B.Button>
 					)}
 				</div>

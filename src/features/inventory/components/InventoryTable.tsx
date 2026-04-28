@@ -18,21 +18,33 @@ import * as B from "../../../core/styles/BaseComponents.styles";
 import { Badge } from "../../../core/styles/Surfaces.styles";
 import { cn } from "../../../app/components/ui/utils";
 
-const getStatusColor = (quantity: number, capacity: number, threshold: number = 0.15) => {
+const getStatusColor = (
+	quantity: number,
+	capacity: number,
+	threshold: number = 0.15,
+) => {
 	if (quantity <= 0) return "danger";
 	if (quantity <= Math.max(5, Math.floor((capacity || 100) * threshold)))
 		return "warning";
 	return "success";
 };
 
-const getStatusLabel = (quantity: number, capacity: number, threshold: number = 0.15) => {
+const getStatusLabel = (
+	quantity: number,
+	capacity: number,
+	threshold: number = 0.15,
+) => {
 	if (quantity <= 0) return "Out of Stock";
 	if (quantity <= Math.max(5, Math.floor((capacity || 100) * threshold)))
 		return "Low Stock";
 	return "In Stock";
 };
 
-const getStatusIcon = (quantity: number, capacity: number, threshold: number = 0.15) => {
+const getStatusIcon = (
+	quantity: number,
+	capacity: number,
+	threshold: number = 0.15,
+) => {
 	if (quantity <= 0) return faCircleXmark;
 	if (quantity <= Math.max(5, Math.floor((capacity || 100) * threshold)))
 		return faTriangleExclamation;
@@ -90,9 +102,6 @@ export default function InventoryTable({
 							</span>
 							{row.is_deleted && <Badge variant="secondary">Archived</Badge>}
 						</div>
-						<p className="text-[9px] font-black uppercase tracking-widest text-mutedForeground mt-1.5 opacity-60">
-							ID: #{row.inventory_id}
-						</p>
 					</div>
 				</div>
 			),
@@ -125,9 +134,17 @@ export default function InventoryTable({
 								transition={{ duration: 1, ease: "easeOut" }}
 								className={cn(
 									"h-full rounded-full",
-									getStatusColor(row.quantity, row.capacity, stockThresholdPercent) === "danger"
+									getStatusColor(
+										row.quantity,
+										row.capacity,
+										stockThresholdPercent,
+									) === "danger"
 										? "bg-rose-500"
-										: getStatusColor(row.quantity, row.capacity, stockThresholdPercent) === "warning"
+										: getStatusColor(
+													row.quantity,
+													row.capacity,
+													stockThresholdPercent,
+											  ) === "warning"
 											? "bg-amber-500"
 											: "bg-emerald-500",
 								)}
@@ -164,11 +181,21 @@ export default function InventoryTable({
 			cell: ({ row }) => (
 				<div className="flex flex-col gap-1">
 					<Badge
-						variant={getStatusColor(row.quantity, row.capacity, stockThresholdPercent) as any}
+						variant={
+							getStatusColor(
+								row.quantity,
+								row.capacity,
+								stockThresholdPercent,
+							) as any
+						}
 						className="gap-2 px-3"
 					>
 						<FontAwesomeIcon
-							icon={getStatusIcon(row.quantity, row.capacity, stockThresholdPercent)}
+							icon={getStatusIcon(
+								row.quantity,
+								row.capacity,
+								stockThresholdPercent,
+							)}
 							className="text-[10px]"
 						/>
 						{getStatusLabel(row.quantity, row.capacity, stockThresholdPercent)}
@@ -186,7 +213,7 @@ export default function InventoryTable({
 						<>
 							<B.Button
 								variant="secondary"
-								className="h-9 px-3 text-[10px] font-black uppercase tracking-widest disabled:opacity-40 disabled:cursor-not-allowed border-none bg-muted/40 hover:bg-primary/10 hover:text-primary transition-all"
+								className="h-9 w-9 p-0 flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed border-none bg-muted/40 hover:bg-primary/10 hover:text-primary transition-all"
 								disabled={
 									row.quantity >= (row.capacity || 100) || !isInventoryManager
 								}
@@ -202,16 +229,18 @@ export default function InventoryTable({
 							>
 								<FontAwesomeIcon
 									icon={faCirclePlus}
-									className="mr-2"
 									style={{ fontSize: "14px" }}
 								/>
-								Restock
 							</B.Button>
 							{isAdmin &&
-								getStatusLabel(row.quantity, row.capacity, stockThresholdPercent) !== "In Stock" && (
+								getStatusLabel(
+									row.quantity,
+									row.capacity,
+									stockThresholdPercent,
+								) !== "In Stock" && (
 									<B.Button
 										variant="secondary"
-										className="h-9 px-3 text-[10px] font-black uppercase tracking-widest bg-amber-500/10 text-amber-600 border border-amber-500/20 hover:bg-amber-500/20 transition-all"
+										className="h-9 w-9 p-0 flex items-center justify-center bg-amber-500/10 text-amber-600 border border-amber-500/20 hover:bg-amber-500/20 transition-all"
 										onClick={(e: any) => {
 											e.stopPropagation();
 											onVerifyStock?.(row.inventory_id);
@@ -220,60 +249,52 @@ export default function InventoryTable({
 									>
 										<FontAwesomeIcon
 											icon={faBell}
-											className="mr-2"
 											style={{ fontSize: "14px" }}
 										/>
-										Notify
 									</B.Button>
 								)}
 							<B.Button
 								variant="secondary"
-								className="h-9 px-3 text-[10px] font-black uppercase tracking-widest border-none bg-muted/40 hover:bg-foreground hover:text-background transition-all"
+								className="h-9 w-9 p-0 flex items-center justify-center border-none bg-muted/40 hover:bg-foreground hover:text-background transition-all"
 								disabled={!isInventoryManager}
 								onClick={(e: any) => {
 									e.stopPropagation();
 									onOpenEditModal(row);
 								}}
+								title="Edit"
 							>
-								<FontAwesomeIcon
-									icon={faPencil}
-									className="mr-2"
-									style={{ fontSize: "14px" }}
-								/>
-								Edit
+								<FontAwesomeIcon icon={faPencil} style={{ fontSize: "14px" }} />
 							</B.Button>
 							<B.Button
 								variant="danger"
-								className="h-9 px-3 text-[10px] font-black uppercase tracking-widest bg-rose-500/10 text-rose-600 border border-rose-500/20 hover:bg-rose-500 hover:text-white transition-all"
+								className="h-9 w-9 p-0 flex items-center justify-center bg-rose-500/10 text-rose-600 border border-rose-500/20 hover:bg-rose-500 hover:text-white transition-all"
 								onClick={(e: any) => {
 									e.stopPropagation();
 									onDeleteProduct(row.product_id);
 								}}
+								title="Archive"
 							>
 								<FontAwesomeIcon
 									icon={faTrashCan}
-									className="mr-2"
 									style={{ fontSize: "14px" }}
 								/>
-								Archive
 							</B.Button>
 						</>
 					)}
 					{row.is_deleted && (
 						<B.Button
 							variant="secondary"
-							className="h-9 px-3 text-[10px] font-black uppercase tracking-widest bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 hover:bg-emerald-500 hover:text-white transition-all"
+							className="h-9 w-9 p-0 flex items-center justify-center bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 hover:bg-emerald-500 hover:text-white transition-all"
 							onClick={(e: any) => {
 								e.stopPropagation();
 								onRestoreProduct(row.product_id);
 							}}
+							title="Restore"
 						>
 							<FontAwesomeIcon
 								icon={faBagShopping}
-								className="mr-2"
 								style={{ fontSize: "14px" }}
 							/>
-							Restore
 						</B.Button>
 					)}
 				</div>
@@ -282,14 +303,14 @@ export default function InventoryTable({
 	];
 
 	return (
-		<div className="relative">
+		<div className="relative h-full flex flex-col">
 			<DataTable
 				data={inventoryRows}
 				columns={columns}
 				isLoading={loading}
 				onRowClick={onSelect}
 				searchPlaceholder="Search inventory rows..."
-				className="border-none shadow-none"
+				className="border-none shadow-none h-full"
 				rowIdAccessor="inventory_id"
 				currentPage={currentPage}
 				onPageChange={onPageChange}

@@ -1,11 +1,6 @@
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useState } from "react";
-import {
-	ClipboardCheck,
-	History,
-	CheckCircle2,
-	AlertCircle,
-	Package,
-} from "lucide-react";
+import { faBox, faClipboardCheck, faCheckCircle, faTriangleExclamation } from "@fortawesome/free-solid-svg-icons";
 import HubPageLayout from "../../../app/components/layout/HubPageLayout";
 import { DataTable } from "../../../app/components/ui/DataTable";
 import UniversalTableHeader from "../../../app/components/ui/UniversalTableHeader";
@@ -23,6 +18,7 @@ import {
 import RightDrawer from "../../../app/components/ui/RightDrawer";
 import { ProductStatus } from "../../../core/types/inventory";
 import { useTheme } from "@emotion/react";
+import { AlertCircle, CheckCircle2 } from "lucide-react";
 
 export default function AdminInventoryCheckPage() {
 	const theme = useTheme();
@@ -100,10 +96,10 @@ export default function AdminInventoryCheckPage() {
 		{
 			id: "floor",
 			label: "Real-time Floor",
-			icon: Package,
+			icon: faBox,
 			content: (
 				<div className="flex flex-col h-full bg-background/5">
-					<div className="px-8 py-6 border-b border-border bg-glassBackground backdrop-blur-md">
+					<div className="px-4 py-4 border-b border-border bg-glassBackground backdrop-blur-md">
 						<UniversalTableHeader
 							searchTerm={searchQuery}
 							onSearchChange={setSearchQuery}
@@ -197,7 +193,7 @@ export default function AdminInventoryCheckPage() {
 									),
 								},
 							]}
-							className="border-none shadow-none"
+							className="border-none shadow-none h-full"
 						/>
 					</div>
 				</div>
@@ -206,10 +202,10 @@ export default function AdminInventoryCheckPage() {
 		{
 			id: "reconciliation",
 			label: "Audit Reconciliation",
-			icon: ClipboardCheck,
+			icon: faClipboardCheck,
 			content: (
-				<div className="h-full p-8 bg-background/5">
-					<div className="mb-6">
+				<div className="h-full flex flex-col bg-background/5">
+					<div className="mb-6 shrink-0">
 						<h3 className="text-xs font-black text-primary uppercase tracking-[0.2em]">
 							Pending Discrepancies
 						</h3>
@@ -217,58 +213,65 @@ export default function AdminInventoryCheckPage() {
 							Review physical count deviations and authorize adjustments
 						</p>
 					</div>
-					<DataTable
-						data={discrepancies}
-						columns={[
-							{
-								header: "ID",
-								accessorKey: "id",
-								cell: ({ row }: any) => (
-									<span className="font-black text-slate-400">#{row.id}</span>
-								),
-							},
-							{ header: "Item", accessorKey: "item" },
-							{
-								header: "ID",
-								accessorKey: "id",
-								cell: ({ row }: any) => (
-									<span className="font-black text-slate-400">#{row.id}</span>
-								),
-							},
-							{
-								header: "Variance",
-								accessorKey: "variance",
-								cell: ({ row }: any) => (
-									<div
-										className={cn(
-											"flex items-center gap-2 font-black text-xs",
-											row.variance > 0 ? "text-emerald-500" : "text-rose-500",
-										)}
-									>
-										{row.variance > 0 ? `+${row.variance}` : row.variance}
-										<span className="text-[9px] text-slate-400 font-bold">
-											(units)
-										</span>
-									</div>
-								),
-							},
-							{ header: "Reported By", accessorKey: "reportedBy" },
-							{
-								header: "ACTION",
-								accessorKey: "actions",
-								cell: ({ row }: any) => (
-									<Button
-										variant="primary"
-										size="sm"
-										onClick={() => setSelectedDiscrepancy(row)}
-									>
-										Review
-									</Button>
-								),
-							},
-						]}
-						className="border-none shadow-none"
-					/>
+					<div className="flex-1 min-h-0">
+						<DataTable
+							data={discrepancies}
+							columns={[
+								{
+									header: "ID",
+									accessorKey: "id",
+									cell: ({ row }: any) => (
+										<span className="font-black text-slate-400">#{row.id}</span>
+									),
+								},
+								{ header: "Item", accessorKey: "item" },
+								{
+									header: "ID",
+									accessorKey: "id",
+									cell: ({ row }: any) => (
+										<span className="font-black text-slate-400">#{row.id}</span>
+									),
+								},
+								{
+									header: "Variance",
+									accessorKey: "variance",
+									cell: ({ row }: any) => (
+										<div
+											className={cn(
+												"flex items-center gap-2 font-black text-xs",
+												row.variance > 0 ? "text-emerald-500" : "text-rose-500",
+											)}
+										>
+											{row.variance > 0 ? `+${row.variance}` : row.variance}
+											<span className="text-[9px] text-slate-400 font-bold">
+												(units)
+											</span>
+										</div>
+									),
+								},
+								{ header: "Reported By", accessorKey: "reportedBy" },
+								{
+									header: "ACTION",
+									accessorKey: "actions",
+									cell: ({ row }: any) => (
+										<Button
+											variant="primary"
+											size="sm"
+											title="Review Discrepancy"
+											className="h-8 w-8 p-0 flex items-center justify-center"
+											onClick={() => setSelectedDiscrepancy(row)}
+										>
+											<FontAwesomeIcon
+												icon={faClipboardCheck}
+												style={{ fontSize: "14px" }}
+											/>
+										</Button>
+									),
+								},
+							]}
+							className="border-none shadow-none h-full"
+						/>
+					</div>
 				</div>
 			),
 		},
@@ -352,9 +355,9 @@ export default function AdminInventoryCheckPage() {
 								</div>
 							</div>
 							{selectedDiscrepancy.variance > 0 ? (
-								<CheckCircle2 className="text-emerald-500" size={32} />
+								<FontAwesomeIcon icon={faCheckCircle} className="text-emerald-500" style={{ fontSize: "32px" }} />
 							) : (
-								<AlertCircle className="text-rose-500" size={32} />
+								<FontAwesomeIcon icon={faTriangleExclamation} className="text-rose-500" style={{ fontSize: "32px" }} />
 							)}
 						</UnifiedCard>
 
@@ -379,7 +382,7 @@ export default function AdminInventoryCheckPage() {
 						</div>
 
 						<GlassPanel className="p-4 flex gap-3 border-amber-500/20 bg-amber-500/5">
-							<AlertCircle className="text-amber-500 shrink-0" size={16} />
+							<FontAwesomeIcon icon={faTriangleExclamation} className="text-amber-500 shrink-0" style={{ fontSize: "16px" }} />
 							<p className="text-[10px] font-bold text-amber-500 uppercase leading-relaxed tracking-wider">
 								Authorizing this adjustment will create a corrective inventory
 								transaction and update the master registry.

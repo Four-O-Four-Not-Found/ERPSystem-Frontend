@@ -5,12 +5,10 @@ export const TableRoot = styled.div`
 	flex-direction: column;
 	height: 100%;
 	width: 100%;
+	min-height: 250px;
+	max-height: 100%;
 	background-color: ${(props) =>
-		props.theme.mode === "dark"
-			? "rgba(18, 30, 48, 0.94)"
-			: props.theme.colors.card};
-	backdrop-filter: blur(20px);
-	-webkit-backdrop-filter: blur(20px);
+		props.theme.mode === "dark" ? "#0f172a" : "#ffffff"};
 	overflow: hidden;
 	border: 1px solid ${(props) => props.theme.colors.border};
 	border-radius: 0.9rem;
@@ -41,24 +39,25 @@ export const Toolbar = styled.div`
 export const StickyHeader = styled.thead<{ $dense?: boolean }>`
 	position: sticky;
 	top: 0;
-	z-index: 10;
+	z-index: 20;
 	background-color: ${(props) =>
-		props.theme.mode === "dark"
-			? "rgba(15, 26, 42, 0.96)"
-			: "rgba(255, 255, 255, 0.88)"};
-	backdrop-filter: blur(12px);
+		props.theme.mode === "dark" ? "#0f172a" : "#ffffff"};
 	border-bottom: 1px solid ${(props) => props.theme.colors.border};
 
 	th {
 		padding: ${(props: any) =>
-			props.$dense ? "0.75rem 0.65rem" : "1.25rem 1.5rem"};
+			props.$dense ? "0.5rem 0.5rem" : "0.75rem 1rem"};
+		position: sticky;
+		top: 0;
+		z-index: 20;
+		background-color: inherit;
+		border-bottom: 1px solid ${(props) => props.theme.colors.border};
 	}
 `;
 
 export const TableRow = styled.tr<{ $isSelected?: boolean; $dense?: boolean }>`
 	transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 	cursor: pointer;
-	border-bottom: 1px solid ${(props) => props.theme.colors.border};
 	background-color: ${(props) => {
 		if (props.$isSelected) return props.theme.colors.primary + "15";
 		return "transparent";
@@ -73,11 +72,8 @@ export const TableRow = styled.tr<{ $isSelected?: boolean; $dense?: boolean }>`
 
 	td {
 		padding: ${(props: any) =>
-			props.$dense ? "0.5rem 0.65rem" : "0.65rem 0.65rem"};
-		@media (min-width: 1024px) {
-			padding: ${(props: any) =>
-				props.$dense ? "0.5rem 0.9rem" : "0.75rem 0.9rem"};
-		}
+			props.$dense ? "0.25rem 0.5rem" : "0.5rem 1rem"};
+		border-bottom: 1px solid ${(props) => props.theme.colors.border};
 	}
 `;
 
@@ -113,9 +109,11 @@ export const TableCellContent = styled.span`
 `;
 
 export const Footer = styled.div`
-	padding: 0.75rem 0.9rem;
+	padding: 0.5rem 0.9rem;
 	border-top: 1px solid ${(props) => props.theme.colors.border};
-	background-color: transparent;
+	background-color: ${(props) =>
+		props.theme.mode === "dark" ? "#0f172a" : "#ffffff"};
+	z-index: 10;
 	display: flex;
 	flex-direction: column;
 	gap: 1rem;

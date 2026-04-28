@@ -284,6 +284,25 @@ export const posApi = baseApi.injectEndpoints({
 			}),
 			invalidatesTags: ["POS"],
 		}),
+		getPOSMetrics: builder.query<
+			{
+				total_sales: number;
+				total_count: number;
+				in_store_count: number;
+				delivery_count: number;
+				void_rate: number;
+				voided_count: number;
+				total_items: number;
+				voided_items: number;
+			},
+			{ date?: string } | void
+		>({
+			query: (params) => ({
+				url: "orders/metrics",
+				params: params || {},
+			}),
+			providesTags: ["POS"],
+		}),
 	}),
 });
 
@@ -294,4 +313,5 @@ export const {
 	useVoidTransactionMutation,
 	useGetDeliveryHotspotsQuery,
 	useCreateDeliveryMutation,
+	useGetPOSMetricsQuery,
 } = posApi;

@@ -22,7 +22,7 @@ import { toast } from "sonner";
 import { exportService } from "../../../core/services/exportService";
 import { useExportWithSigner } from "../../../core/hooks/useExportWithSigner";
 import ExportSignerModal from "../../../core/components/ExportSignerModal";
-import { useCreateTransactionMutation } from "../api/posApi";
+import { useGetPOSMetricsQuery, useCreateTransactionMutation } from "../api/posApi";
 import { useGetInventoryHealthQuery } from "../../inventory/api/inventoryApi";
 
 export default function HistoryPage() {
@@ -34,10 +34,12 @@ export default function HistoryPage() {
 		setFilters,
 		taxPercentage,
 		handleVoidReceipt,
-		loading,
+		loading: posLoading,
 		pagination,
 	} = usePOSPageV3();
 
+	const { data: metricsData, isLoading: metricsLoading } = useGetPOSMetricsQuery();
+	
 	const { data: productsData } = useGetProductsQuery({
 		pageNumber: 1,
 		pageSize: 1000,
@@ -49,57 +51,57 @@ export default function HistoryPage() {
 		startExport,
 		confirmSigner,
 	} = useExportWithSigner();
+	const [isExiting, setIsExiting] = useState(false);
 	const [createTransaction] = useCreateTransactionMutation();
 	const { data: inventoryHealth } = useGetInventoryHealthQuery();
-	const [isExiting, setIsExiting] = useState(false);
 
 	const [activeTab, setActiveTab] = useState<"overview" | "transactions">(
 		"overview",
 	);
 
-	// Derived Today Metrics
 	const todayMetrics = useMemo(() => {
-		const phToday = new Intl.DateTimeFormat("en-CA", {
-			timeZone: "Asia/Manila",
-			year: "numeric",
-			month: "2-digit",
-			day: "2-digit",
-		}).format(new Date());
-
-		const todayTransactions = transactions.filter((t: any) => {
-			const dateStr = t.created_at || t.date_time || "";
-			if (!dateStr) return false;
-			const phDate = new Intl.DateTimeFormat("en-CA", {
-				timeZone: "Asia/Manila",
-				year: "numeric",
-				month: "2-digit",
-				day: "2-digit",
-			}).format(new Date(dateStr));
-			return phDate === phToday;
-		});
-
-		const totalSales = todayTransactions.reduce(
-			(sum, t) => sum + (t.total_amount || 0),
-			0,
-		);
-		const count = todayTransactions.length;
-		const inStoreCount = todayTransactions.filter(
-			(t) => t.order_type === "instore",
-		).length;
-		const deliveryCount = todayTransactions.filter(
-			(t) => t.order_type === "delivery",
-		).length;
-		const voidedCount = todayTransactions.filter((t) => t.is_void).length;
+		if (!metricsData) return {
+			totalSales: 0,
+			count: 0,
+			inStoreCount: 0,
+			deliveryCount: 0,
+			voidedCount: 0,
+			totalItemsCount: 0,
+			voidedItemsCount: 0,
+			voidRate: 0,
+			transactions: []
+		};
 
 		return {
-			totalSales: totalSales,
-			count,
-			inStoreCount,
-			deliveryCount,
-			voidedCount,
-			transactions: todayTransactions,
+			totalSales: metricsData.total_sales,
+			count: metricsData.total_count,
+			inStoreCount: metricsData.in_store_count,
+			deliveryCount: metricsData.delivery_count,
+			voidedCount: metricsData.voided_count,
+			totalItemsCount: metricsData.total_items,
+			voidedItemsCount: metricsData.voided_items,
+			voidRate: metricsData.void_rate,
+			transactions: transactions.filter((t: any) => {
+				const phToday = new Intl.DateTimeFormat("en-CA", {
+					timeZone: "Asia/Manila",
+					year: "numeric",
+					month: "2-digit",
+					day: "2-digit",
+				}).format(new Date());
+				const dateStr = t.created_at || t.date_time || "";
+				if (!dateStr) return false;
+				const phDate = new Intl.DateTimeFormat("en-CA", {
+					timeZone: "Asia/Manila",
+					year: "numeric",
+					month: "2-digit",
+					day: "2-digit",
+				}).format(new Date(dateStr));
+				return phDate === phToday;
+			}),
 		};
-	}, [transactions]);
+	}, [metricsData, transactions]);
+
+	const loading = posLoading || metricsLoading;
 
 	// History Modal state emulation for the History component
 	const [error, setError] = useState("");
@@ -315,7 +317,10 @@ export default function HistoryPage() {
 							<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
 								<div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-5">
 									<div className="h-14 w-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-inner">
-										<FontAwesomeIcon icon={faArrowTrendUp} className="text-2xl" />
+										<FontAwesomeIcon
+											icon={faArrowTrendUp}
+											className="text-2xl"
+										/>
 									</div>
 									<div>
 										<p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">
@@ -375,8 +380,11 @@ export default function HistoryPage() {
 								<div className="lg:col-span-2 space-y-6">
 									<div className="flex items-center justify-between">
 										<h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
-											<FontAwesomeIcon icon={faClock} className="text-blue-600 text-sm" /> Today's
-											Activity
+											<FontAwesomeIcon
+												icon={faClock}
+												className="text-blue-600 text-sm"
+											/>{" "}
+											Today's Activity
 										</h3>
 										<span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
 											{new Date().toLocaleDateString("en-US", {
@@ -436,10 +444,9 @@ export default function HistoryPage() {
 															</td>
 															<td className="px-6 py-4 text-right text-xs font-black text-slate-900">
 																₱
-																{t.total_amount.toLocaleString(
-																	undefined,
-																	{ minimumFractionDigits: 2 },
-																)}
+																{t.total_amount.toLocaleString(undefined, {
+																	minimumFractionDigits: 2,
+																})}
 															</td>
 														</tr>
 													))}
@@ -481,10 +488,10 @@ export default function HistoryPage() {
 											<div className="flex justify-between items-center text-[10px] font-bold uppercase tracking-widest">
 												<span>Void Rate</span>
 												<span>
-													{todayMetrics.count > 0
+													{todayMetrics.totalItemsCount > 0
 														? (
-																(todayMetrics.voidedCount /
-																	todayMetrics.count) *
+																(todayMetrics.voidedItemsCount /
+																	todayMetrics.totalItemsCount) *
 																100
 															).toFixed(1)
 														: "0"}
@@ -495,7 +502,7 @@ export default function HistoryPage() {
 												<div
 													className="bg-white h-full transition-all duration-1000"
 													style={{
-														width: `${todayMetrics.count > 0 ? (todayMetrics.voidedCount / todayMetrics.count) * 100 : 0}%`,
+														width: `${todayMetrics.totalItemsCount > 0 ? (todayMetrics.voidedItemsCount / todayMetrics.totalItemsCount) * 100 : 0}%`,
 													}}
 												/>
 											</div>
@@ -526,8 +533,7 @@ export default function HistoryPage() {
 							onInsertQueryChange={setInsertQuery}
 							filteredInsertItems={(() => {
 								if (!editData) return [];
-								const warehouseId =
-									editData.fulfillment_warehouse_id || "1";
+								const warehouseId = editData.fulfillment_warehouse_id || "1";
 								const healthRows = inventoryHealth?.data || [];
 
 								return products

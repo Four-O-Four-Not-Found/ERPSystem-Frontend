@@ -551,21 +551,6 @@ export default function GlobalInventoryHub() {
 							<h3 className="text-xl font-black text-foreground uppercase tracking-tight">
 								{selectedProduct.product_name}
 							</h3>
-							<p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mt-2">
-								REGISTRY_ID: #{selectedProduct.product_id}
-							</p>
-							<div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-								{(() => {
-									const inventory = selectedProduct.inventory;
-									if (!inventory) return null;
-									return (
-										<span className="rounded-full bg-slate-100 px-3 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-slate-600">
-											Inv #{inventory.inventory_id} | WH #
-											{inventory.warehouse_id}
-										</span>
-									);
-								})()}
-							</div>
 						</div>
 
 						{/* Primary Action Suite */}

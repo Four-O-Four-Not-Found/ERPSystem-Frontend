@@ -219,7 +219,7 @@ export default function WarehouseManager({
 					isSidebarCollapsed ? "w-20" : "w-full lg:w-72",
 				)}
 			>
-				<div className="p-4 sm:p-5 border-b border-border bg-card relative">
+				<div className="p-3 border-b border-border bg-card relative">
 					<div
 						className={cn(
 							"flex items-center justify-between mb-3",
@@ -277,7 +277,7 @@ export default function WarehouseManager({
 						</div>
 					)}
 				</div>
-				<div className="flex-1 overflow-auto p-2.5 space-y-2 custom-scrollbar">
+				<div className="flex-1 overflow-auto p-1.5 space-y-1.5 custom-scrollbar">
 					{filteredWarehouses.map((w) => (
 						<button
 							key={w.warehouse_id}
@@ -415,7 +415,7 @@ export default function WarehouseManager({
 						<div className="flex-1 overflow-hidden bg-background/5">
 							{warehouseSubTab === "inventory" && (
 								<div className="h-full flex flex-col">
-									<div className="px-6 sm:px-9 py-4 border-b border-border flex items-center justify-between shrink-0">
+									<div className="px-4 py-3 border-b border-border flex items-center justify-between shrink-0">
 										<UniversalTableHeader
 											searchTerm={inventorySearchQuery}
 											onSearchChange={setInventorySearchQuery}
@@ -453,7 +453,7 @@ export default function WarehouseManager({
 										</div>
 									</div>
 									{isRegistryFilterOpen && (
-										<div className="px-6 sm:px-9 py-4 border-b border-border bg-muted/20 shrink-0">
+										<div className="px-4 py-3 border-b border-border bg-muted/20 shrink-0">
 											<div className="flex flex-wrap items-end gap-4">
 												<div className="min-w-[220px]">
 													<label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-mutedForeground">
@@ -507,7 +507,7 @@ export default function WarehouseManager({
 											</div>
 										</div>
 									)}
-									<div className="flex-1 min-h-0 overflow-auto custom-scrollbar">
+									<div className="flex-1 min-h-0 overflow-hidden">
 										<InventoryTable
 											inventoryRows={inventoryRows}
 											selectedWarehouseId={selectedWarehouseId}
@@ -538,7 +538,7 @@ export default function WarehouseManager({
 
 							{warehouseSubTab === "request_orders" && (
 								<div className="h-full flex flex-col">
-									<div className="px-6 sm:px-9 py-4 border-b border-border flex items-center justify-between shrink-0">
+									<div className="px-4 py-3 border-b border-border flex items-center justify-between shrink-0">
 										<UniversalTableHeader
 											searchTerm={inventorySearchQuery}
 											onSearchChange={setInventorySearchQuery}
@@ -550,7 +550,7 @@ export default function WarehouseManager({
 										/>
 									</div>
 									{isRegistryFilterOpen && (
-										<div className="px-6 sm:px-9 py-4 border-b border-border bg-muted/20 shrink-0">
+										<div className="px-4 py-3 border-b border-border bg-muted/20 shrink-0">
 											<div className="flex flex-wrap items-end gap-4">
 												<div className="min-w-[200px]">
 													<label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-mutedForeground">
@@ -590,7 +590,7 @@ export default function WarehouseManager({
 											</div>
 										</div>
 									)}
-									<div className="flex-1 p-6 sm:p-9 bg-background/5 overflow-auto custom-scrollbar">
+									<div className="flex-1 bg-background/5 overflow-hidden">
 										<DataTable
 											data={restockRequests}
 											isLoading={restockLoading}
@@ -741,7 +741,7 @@ export default function WarehouseManager({
 												direction: restockSort.sortDirection,
 											}}
 											onSort={onRestockSort}
-											className="bg-card rounded-2xl shadow-sm border border-border"
+											className="border-none shadow-none h-full"
 										/>
 									</div>
 								</div>
@@ -749,7 +749,7 @@ export default function WarehouseManager({
 
 							{warehouseSubTab === "movement" && (
 								<div className="h-full flex flex-col">
-									<div className="px-6 sm:px-9 py-4 border-b border-border flex items-center justify-between shrink-0">
+									<div className="px-4 py-3 border-b border-border flex items-center justify-between shrink-0">
 										<UniversalTableHeader
 											searchTerm={inventorySearchQuery}
 											onSearchChange={setInventorySearchQuery}
@@ -761,7 +761,7 @@ export default function WarehouseManager({
 										/>
 									</div>
 									{isRegistryFilterOpen && (
-										<div className="px-6 sm:px-9 py-4 border-b border-border bg-muted/20 shrink-0">
+										<div className="px-4 py-3 border-b border-border bg-muted/20 shrink-0">
 											<div className="flex flex-wrap items-end gap-4">
 												<div className="min-w-[200px]">
 													<label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-mutedForeground">
@@ -801,7 +801,7 @@ export default function WarehouseManager({
 											</div>
 										</div>
 									)}
-									<div className="flex-1 p-6 sm:p-9 bg-background/5 overflow-auto custom-scrollbar">
+									<div className="flex-1 bg-background/5 overflow-hidden">
 										<DataTable
 											data={transactions}
 											isLoading={loading || restockLoading}
@@ -932,7 +932,7 @@ export default function WarehouseManager({
 									"Refining Resource..."}
 							</h4>
 							<p className="text-[10px] font-black uppercase tracking-[0.2em] text-mutedForeground mt-1">
-								Request_ID: #{selectedRestock.request_id?.slice(0, 8)}
+								Request ID: #{selectedRestock.request_id?.slice(0, 8)}
 							</p>
 							{selectedRestock.target_date && (
 								<div className="mt-3 px-3 py-1 bg-blue-500/10 border border-blue-500/20 rounded-full">

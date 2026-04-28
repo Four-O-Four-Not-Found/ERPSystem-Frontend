@@ -145,7 +145,7 @@ const Layout = () => {
 						)}
 
 						<main
-							className={`flex-1 overflow-auto ${hideShell ? "h-screen w-screen" : ""}`}
+							className={`flex-1 overflow-hidden flex flex-col ${hideShell ? "h-screen w-screen" : ""}`}
 						>
 							<Outlet />
 						</main>
