@@ -77,12 +77,12 @@ export default function DeliveryHistoryPage() {
 
 	return (
 		<div
-			className="min-h-full bg-[linear-gradient(180deg,#ffffff_0%,#f3f3f3_52%,#fafafa_100%)] px-3 py-4 dark:bg-[linear-gradient(180deg,#121923_0%,#0f131a_100%)] sm:px-5 sm:py-5 lg:px-6"
+			className="h-full bg-[linear-gradient(180deg,#ffffff_0%,#f3f3f3_52%,#fafafa_100%)] px-3 py-4 dark:bg-[linear-gradient(180deg,#121923_0%,#0f131a_100%)] sm:px-5 sm:py-5 lg:px-6 overflow-hidden flex flex-col"
 			style={{
 				fontFamily: '"Poppins", "Inter", ui-sans-serif, system-ui, sans-serif',
 			}}
 		>
-			<div className="mx-auto max-w-7xl space-y-4">
+			<div className="mx-auto max-w-7xl space-y-4 flex-1 flex flex-col min-h-0">
 				<section className="grid gap-3 md:grid-cols-3">
 					{[
 						{
@@ -128,8 +128,8 @@ export default function DeliveryHistoryPage() {
 					))}
 				</section>
 
-				<section className="grid gap-4 lg:grid-cols-[0.78fr_1.22fr]">
-					<div className="rounded-xl border border-black/8 bg-white p-4 shadow-[0_16px_45px_rgba(15,23,42,0.06)] dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(22,30,42,0.92)] sm:p-4">
+				<section className="grid gap-4 lg:grid-cols-[0.78fr_1.22fr] flex-1 min-h-0">
+					<div className="flex flex-col rounded-xl border border-black/8 bg-white p-4 shadow-[0_16px_45px_rgba(15,23,42,0.06)] dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(22,30,42,0.92)] sm:p-4 overflow-hidden">
 						<div className="flex items-center justify-between gap-3">
 							<div>
 								<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
@@ -165,7 +165,7 @@ export default function DeliveryHistoryPage() {
 							</B.IconButton>
 						</div>
 
-						<div className="space-y-2.5">
+						<div className="mt-4 flex-1 overflow-y-auto pr-1 space-y-2.5 custom-scrollbar">
 							{historyLoading && (
 								<div className="rounded-xl bg-[#f4f4f4] px-4 py-4 text-center text-sm font-medium text-slate-500 dark:bg-[rgba(28,37,50,0.92)] dark:text-[#a6b4c8]">
 									Loading delivery history...
@@ -232,9 +232,9 @@ export default function DeliveryHistoryPage() {
 						</div>
 					</div>
 
-					<div className="rounded-xl border border-black/8 bg-white p-4 shadow-[0_16px_45px_rgba(15,23,42,0.06)] dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(22,30,42,0.92)] sm:p-4">
+					<div className="flex flex-col rounded-xl border border-black/8 bg-white p-4 shadow-[0_16px_45px_rgba(15,23,42,0.06)] dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(22,30,42,0.92)] sm:p-4 overflow-hidden">
 						{selectedDelivery ? (
-							<div className="space-y-5">
+							<div className="flex-1 overflow-y-auto pr-1 space-y-5 custom-scrollbar">
 								<div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
 									<div>
 										<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">

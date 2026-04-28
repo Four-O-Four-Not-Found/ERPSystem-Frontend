@@ -130,7 +130,7 @@ export default function PendingDeliveriesPage() {
 		status: DriverDeliveryStatus;
 	} | null>(null);
 
-	const { todayDeliveries, nextDayDeliveries, metricValues } = useMemo(() => {
+	const { todayDeliveries, upcomingDeliveries, metricValues } = useMemo(() => {
 		const now = new Date();
 		const todayStart = startOfDay(now);
 		const tomorrowStart = new Date(todayStart);
@@ -152,10 +152,10 @@ export default function PendingDeliveriesPage() {
 			})
 			.map(mapDeliveryToItem);
 
-		const nextItems = assignedDeliveries
+		const upcomingItems = assignedDeliveries
 			.filter((delivery) => {
 				const date = getScheduleDate(delivery);
-				return date >= tomorrowStart && date < dayAfterTomorrowStart;
+				return date >= tomorrowStart;
 			})
 			.map(mapDeliveryToItem);
 
@@ -177,7 +177,7 @@ export default function PendingDeliveriesPage() {
 
 		return {
 			todayDeliveries: todayItems,
-			nextDayDeliveries: nextItems,
+			upcomingDeliveries: upcomingItems,
 			metricValues: {
 				pending: pendingCount,
 				deliveredToday: deliveredTodayCount,
@@ -187,7 +187,7 @@ export default function PendingDeliveriesPage() {
 	}, [deliveriesRaw, user?.staff_id]);
 
 	const deliveries =
-		activeTab === "today" ? todayDeliveries : nextDayDeliveries;
+		activeTab === "today" ? todayDeliveries : upcomingDeliveries;
 
 	const topMetrics = [
 		{
@@ -264,12 +264,12 @@ export default function PendingDeliveriesPage() {
 
 	return (
 		<div
-			className="min-h-full bg-[linear-gradient(180deg,#ffffff_0%,#f3f3f3_52%,#fafafa_100%)] px-3 py-4 dark:bg-[linear-gradient(180deg,#121923_0%,#0f131a_100%)] sm:px-5 sm:py-5 lg:px-6"
+			className="h-full flex flex-col bg-[linear-gradient(180deg,#ffffff_0%,#f3f3f3_52%,#fafafa_100%)] px-3 py-4 dark:bg-[linear-gradient(180deg,#121923_0%,#0f131a_100%)] sm:px-5 sm:py-5 lg:px-6 overflow-hidden"
 			style={{
 				fontFamily: '"Poppins", "Inter", ui-sans-serif, system-ui, sans-serif',
 			}}
 		>
-			<div className="mx-auto max-w-6xl space-y-4">
+			<div className="mx-auto max-w-6xl space-y-4 flex flex-col h-full">
 				<section className="grid gap-3 md:grid-cols-3">
 					{topMetrics.map((item) => (
 						<div
@@ -296,7 +296,7 @@ export default function PendingDeliveriesPage() {
 					))}
 				</section>
 
-				<section className="rounded-xl border border-black/8 bg-white shadow-[0_18px_55px_rgba(15,23,42,0.07)] dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(22,30,42,0.92)]">
+				<section className="flex flex-col flex-1 min-h-0 rounded-xl border border-black/8 bg-white shadow-[0_18px_55px_rgba(15,23,42,0.07)] dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(22,30,42,0.92)] overflow-hidden">
 					<div className="border-b border-slate-200 px-4 py-3 dark:border-[rgba(148,163,184,0.14)] sm:px-5">
 						<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 							<div>
@@ -329,13 +329,13 @@ export default function PendingDeliveriesPage() {
 											: "text-slate-600 dark:text-[#a6b4c8]"
 									}`}
 								>
-									Next Day Delivery
+									Upcoming Dispatches
 								</button>
 							</div>
 						</div>
 					</div>
 
-					<div className="space-y-4 px-4 py-4 sm:px-5 sm:py-5">
+					<div className="flex-1 overflow-y-auto space-y-4 px-4 py-4 sm:px-5 sm:py-5 custom-scrollbar">
 						{!isLoading &&
 							activeTab === "today" &&
 							deliveries.some((d) => d.rawStatus === "pending") && (
