@@ -16,7 +16,9 @@ export interface DeliveryInformation {
 	delivery_info_id?: string;
 	order_id?: string;
 	recipient?: string;
+	recipient_name?: string;
 	phone?: string;
+	recipient_phone?: string;
 	location?: string;
 	total_weight_kg?: number;
 	distance_km?: number;

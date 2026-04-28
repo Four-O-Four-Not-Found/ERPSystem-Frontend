@@ -279,6 +279,8 @@ export const posApi = baseApi.injectEndpoints({
 					address: delivery.address,
 					barangay: delivery.barangay,
 					purok: delivery.purok,
+					recipient_name: delivery.recipient_name || delivery.recipient || "N/A",
+					recipient_phone: delivery.recipient_phone || delivery.phone || "N/A",
 					scheduled_date: delivery.scheduled_date,
 				},
 			}),

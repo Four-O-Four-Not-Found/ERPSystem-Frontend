@@ -383,7 +383,9 @@ export function usePOSPageV3() {
 					warehouse_id: fulfillmentWarehouseId,
 					// Preserve some old fields if backend expects them but they'll be empty/standard
 					recipient: deliveryData.recipient || "N/A",
+					recipient_name: deliveryData.recipient_name || deliveryData.recipient || "N/A",
 					phone: deliveryData.phone || "N/A",
+					recipient_phone: deliveryData.recipient_phone || deliveryData.phone || "N/A",
 				};
 			}
 
