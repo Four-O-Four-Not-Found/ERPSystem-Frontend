@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { Outlet, Navigate, useLocation } from "react-router";
-import { useAuth } from "../auth";
+import { useAuth } from "@/app/auth";
 import { roleAllowedRoutes, roleDefaultRoute } from "../authConstants";
 
 import * as S from "./layout/Shell.styles";

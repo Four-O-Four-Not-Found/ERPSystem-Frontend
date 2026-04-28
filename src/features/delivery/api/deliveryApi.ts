@@ -18,6 +18,8 @@ export interface DeliveryTicket {
 	order_id: string;
 	recipient: string;
 	location: string;
+	barangay?: string;
+	purok?: string;
 	phone: string;
 	warehouse_id?: string;
 	warehouse_name?: string;
@@ -69,6 +71,8 @@ export const deliveryApi = baseApi.injectEndpoints({
 					order_id: String(delivery.order_id || delivery.orderId),
 					recipient: `${delivery.order_id || delivery.orderId}`,
 					location: delivery.address || delivery.location,
+					barangay: delivery.barangay || delivery.Barangay,
+					purok: delivery.purok || delivery.Purok,
 					phone: "",
 					delivery_status: (() => {
 						const s = String(
@@ -138,6 +142,8 @@ export const deliveryApi = baseApi.injectEndpoints({
 					order_id: String(delivery.order_id || delivery.orderId),
 					recipient: `${delivery.order_id || delivery.orderId}`,
 					location: delivery.address || delivery.location,
+					barangay: delivery.barangay || delivery.Barangay,
+					purok: delivery.purok || delivery.Purok,
 					phone: "",
 					delivery_status: (() => {
 						const s = String(

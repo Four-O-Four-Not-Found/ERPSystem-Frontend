@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useAuth } from "../auth";
+import { useAuth } from "@/app/auth";
 import {
 	useGetUserLogStatusQuery,
 	useCreateUserLogMutation,

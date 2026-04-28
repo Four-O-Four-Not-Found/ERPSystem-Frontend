@@ -2,7 +2,7 @@ import { lazy, Suspense } from "react";
 import { createBrowserRouter, Outlet } from "react-router";
 import Layout from "./components/Layout";
 import Dashboard from "./components/Dashboard";
-import { AuthProvider } from "./auth";
+import { AuthProvider } from "@/app/auth";
 import LoadingBar from "./components/LoadingBar";
 import ErrorScreen from "./components/ErrorScreen";
 

@@ -5,7 +5,7 @@ import { router } from "./routes";
 import { Toaster } from "./components/ui/sonner";
 import { ThemeModeProvider } from "../core/context/ThemeContext";
 import { ConfirmProvider } from "./context/ConfirmContext";
-import { AuthProvider } from "./auth";
+import { AuthProvider } from "@/app/auth";
 import AppErrorBoundary from "./components/AppErrorBoundary";
 
 export default function App() {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useAuth } from "../../app/auth";
+import { useAuth } from "@/app/auth";
 
 export function useExportWithSigner() {
 	const { user } = useAuth();

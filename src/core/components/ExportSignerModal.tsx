@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import * as B from "../styles/BaseComponents.styles";
 import { useGetStaffQuery } from "../../features/users/api/staffApi";
-import { useAuth } from "../../app/auth";
+import { useAuth } from "@/app/auth";
 import { X, UserCheck } from "lucide-react";
 
 interface ExportSignerModalProps {

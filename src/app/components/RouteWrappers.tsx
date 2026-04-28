@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { Outlet } from "react-router";
-import { AuthProvider, useAuth } from "../auth";
+import { AuthProvider, useAuth } from "@/app/auth";
 import { useDeviceType } from "../../core/hooks/useDeviceType";
 import LoadingBar from "./LoadingBar";
 import { HammerNailLoading } from "./HammerNailLoading";

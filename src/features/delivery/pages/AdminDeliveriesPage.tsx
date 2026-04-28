@@ -105,13 +105,15 @@ export default function AdminDeliveriesPage() {
 
 		const deliveryCounts: Record<string, number> = {};
 		activeDeliveries.forEach((d: any) => {
-			const loc = (d.location || d.address || d.barangay || "").toUpperCase();
+			const searchStr =
+				`${d.location || ""} ${d.barangay || ""} ${d.purok || ""}`.toUpperCase();
 			fees.forEach((f) => {
 				const matchKey = `${f.barangay} - ${f.purok}`.toUpperCase();
-				if (
-					loc.includes(f.barangay.toUpperCase()) &&
-					(f.purok === "" || loc.includes(f.purok.toUpperCase()))
-				) {
+				const brgyMatch = searchStr.includes(f.barangay.toUpperCase());
+				const purokMatch =
+					!f.purok || searchStr.includes(f.purok.toUpperCase());
+
+				if (brgyMatch && purokMatch) {
 					deliveryCounts[matchKey] = (deliveryCounts[matchKey] || 0) + 1;
 				}
 			});
