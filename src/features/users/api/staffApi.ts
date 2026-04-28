@@ -26,7 +26,10 @@ export const staffApi = baseApi.injectEndpoints({
 						]
 					: [{ type: "Staff", id: "LIST" }],
 		}),
-		createStaff: builder.mutation<Staff, Partial<Staff>>({
+		createStaff: builder.mutation<
+			{ staff: Staff; generated_password?: string; email_sent?: boolean },
+			Partial<Staff>
+		>({
 			query: (body: Partial<Staff>) => ({
 				url: "users",
 				method: "POST",
@@ -47,6 +50,19 @@ export const staffApi = baseApi.injectEndpoints({
 									? "driver"
 									: "cashier",
 				},
+			}),
+			transformResponse: (response: any) => ({
+				staff: {
+					staff_id: response.id,
+					username: response.username,
+					email: response.email,
+					firstname: response.firstname,
+					lastname: response.lastname,
+					staff_type: response.role?.toLowerCase(),
+					created_at: response.createdAt,
+				} as Staff,
+				generated_password: response.generated_password,
+				email_sent: response.email_sent,
 			}),
 			invalidatesTags: ["Staff"],
 		}),
@@ -130,11 +146,14 @@ export const staffApi = baseApi.injectEndpoints({
 				};
 			},
 		}),
-		resetPassword: builder.mutation<void, { id: string; newPassword: string }>({
-			query: ({ id, newPassword }: { id: string; newPassword: string }) => ({
+		resetPassword: builder.mutation<
+			{ message: string; email_sent?: boolean; generated_password: string },
+			{ id: string }
+		>({
+			query: ({ id }) => ({
 				url: `users/${id}/reset-password`,
 				method: "POST",
-				body: { newPassword },
+				body: {},
 			}),
 		}),
 		restoreStaff: builder.mutation<void, { id: string; newEmail?: string }>({
@@ -144,6 +163,23 @@ export const staffApi = baseApi.injectEndpoints({
 				body: { newEmail },
 			}),
 			invalidatesTags: ["Staff"],
+		}),
+		resendCredentials: builder.mutation<
+			{ message: string; email_sent: boolean },
+			{
+				email: string;
+				fullName: string;
+				staffId: string;
+				username: string;
+				password: string;
+				role: string;
+			}
+		>({
+			query: (body) => ({
+				url: "users/resend-credentials",
+				method: "POST",
+				body,
+			}),
 		}),
 	}),
 });
@@ -157,4 +193,5 @@ export const {
 	useLoginMutation,
 	useResetPasswordMutation,
 	useRestoreStaffMutation,
+	useResendCredentialsMutation,
 } = staffApi;

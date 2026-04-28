@@ -6,6 +6,7 @@ import {
 	useUpdateStaffMutation,
 	useResetPasswordMutation,
 	useRestoreStaffMutation,
+	useResendCredentialsMutation,
 } from "../api/staffApi";
 import { useGetDashboardStatsQuery } from "../../dashboard/api/dashboardApi";
 import { sanitizeObject } from "../../../core/utils/sanitization";
@@ -22,16 +23,13 @@ export function useUsersPage() {
 		searchTerm,
 	});
 	const { data: dashboardStats } = useGetDashboardStatsQuery();
-	const {
-		createStaffWithEmail,
-		resendWelcomeEmail: resendWelcomeEmailRequest,
-		isCreating,
-		isSendingEmail,
-	} = useCreateStaffWithEmail();
+	const { createStaffWithEmail, isCreating } = useCreateStaffWithEmail();
 	const [updateStaff, { isLoading: isUpdating }] = useUpdateStaffMutation();
 	const [toggleStatus] = useToggleStaffStatusMutation();
 	const [resetPasswordMutation, { isLoading: isResetting }] =
 		useResetPasswordMutation();
+	const [resendCredentialsMutation, { isLoading: isResending }] =
+		useResendCredentialsMutation();
 
 	const normalizePhoneNumber = (value: string) => {
 		const digits = (value || "").replace(/\D/g, "");
@@ -141,8 +139,6 @@ export function useUsersPage() {
 
 	const generateRoleBasedUsername = (role: string) => {
 		const rolePrefix = role.toLowerCase().replace(/_/g, "");
-		// Count visible users with this role to give a hint of the next number
-		// In a real app, the backend would handle uniqueness, but this satisfies the UI requirement
 		const count = users.filter((u: any) => u.roleKey === role).length;
 		return `${rolePrefix}${count + 1}`;
 	};
@@ -163,10 +159,7 @@ export function useUsersPage() {
 			const firstMessage = Object.values(validationErrors).flat()[0];
 			if (firstMessage) return firstMessage;
 		}
-		
-		// If data is a plain string (common for BadRequest("message"))
-		if (typeof err?.data === 'string') return err.data;
-		
+		if (typeof err?.data === "string") return err.data;
 		return err?.data?.message || err?.message || "Failed to save user";
 	};
 
@@ -196,7 +189,6 @@ export function useUsersPage() {
 		const phone = formValues.phone?.trim();
 		if (phone) {
 			const digits = phone.replace(/\D/g, "");
-			// Philippine mobile: 09XXXXXXXXX (11) or 639XXXXXXXXX (12)
 			const isPHMobile =
 				(digits.length === 11 && digits.startsWith("09")) ||
 				(digits.length === 12 && digits.startsWith("639"));
@@ -292,55 +284,52 @@ export function useUsersPage() {
 	};
 
 	const resendWelcomeEmail = async (email: string, credentials: any) => {
-		const result = await resendWelcomeEmailRequest({
-			email,
-			fullName: credentials.name,
-			staffId: credentials.staffId,
-			password: credentials.password,
-			role: credentials.role,
-			loginUrl: "",
-		});
+		try {
+			const result = await resendCredentialsMutation({
+				email,
+				fullName: credentials.name,
+				staffId: credentials.staffId,
+				username: credentials.username,
+				password: credentials.password,
+				role: credentials.role,
+			}).unwrap();
 
-		if (result.success) {
-			setGeneratedCredentials((current: any) =>
-				current ? { ...current, emailSent: true } : current,
-			);
-			setEmailWarning(null);
-			toast.success(`Welcome email sent to ${email}`);
-			return;
+			if (result.email_sent) {
+				setGeneratedCredentials((current: any) =>
+					current ? { ...current, emailSent: true } : current,
+				);
+				setEmailWarning(null);
+				toast.success(`Welcome email sent to ${email}`);
+				return;
+			}
+			throw new Error("Email delivery failed");
+		} catch (err: any) {
+			setEmailWarning(err?.message || "Failed to resend welcome email");
+			toast.error(err?.message || "Failed to resend welcome email");
 		}
-
-		setEmailWarning(result.error || "Failed to resend welcome email");
-		toast.error(result.error || "Failed to resend welcome email");
 	};
 
 	const onResetPassword = async (user: any) => {
 		try {
-			const newPassword = generateRoleBasedPassword(user.roleKey || "cashier");
-			await resetPasswordMutation({ id: user.id, newPassword }).unwrap();
+			const result = await resetPasswordMutation({ id: user.id }).unwrap();
 
-			// Show success modal with new credentials
 			setGeneratedCredentials({
 				staffId: user.id,
 				name: user.fullname,
 				email: user.email,
 				username: user.username,
-				password: newPassword,
+				password: result.generated_password,
 				role: user.role,
-				emailSent: false,
+				emailSent: result.email_sent ?? false,
 			});
 
-			toast.success(
-				`Password reset for ${user.name}. Dispatching new credentials...`,
-			);
-
-			// Auto-trigger email resend
-			await resendWelcomeEmail(user.email, {
-				name: user.fullname,
-				staffId: user.id,
-				password: newPassword,
-				role: user.role,
-			});
+			if (result.email_sent) {
+				toast.success(`Password reset and email sent for ${user.name}`);
+			} else {
+				toast.warning(
+					`Password reset for ${user.name}, but email failed to send. Please share manually.`,
+				);
+			}
 		} catch (err: any) {
 			toast.error(formatApiError(err));
 		}
@@ -368,7 +357,7 @@ export function useUsersPage() {
 		stats,
 		onlineUsersCount: dashboardStats?.number_of_online_users ?? 0,
 		isLoading,
-		isSaving: isCreating || isUpdating || isSendingEmail || isRestoring,
+		isSaving: isCreating || isUpdating || isResending || isRestoring,
 		isModalOpen,
 		setIsModalOpen,
 		isEditing: !!editingUserId,
@@ -388,7 +377,7 @@ export function useUsersPage() {
 		onArchiveUser,
 		onRestoreUser,
 		emailWarning,
-		isSendingEmail: isSendingEmail || isResetting,
+		isSendingEmail: isResending || isResetting,
 		resendWelcomeEmail,
 		onResetPassword,
 		pageNumber,
