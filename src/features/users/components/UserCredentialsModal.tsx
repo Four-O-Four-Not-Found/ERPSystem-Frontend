@@ -157,19 +157,112 @@ export default function UserCredentialsModal({
 
 					<div className="space-y-2">
 						<label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+							Temporary Password
+						</label>
+						<div className="relative">
+							<input
+								readOnly
+								type="text"
+								value={credentials.password}
+								className="w-full rounded-2xl border border-blue-200 dark:border-blue-900/30 bg-blue-50/30 dark:bg-blue-900/10 px-4 py-4 pr-12 text-sm font-mono font-bold text-blue-700 dark:text-blue-400"
+							/>
+							<button
+								onClick={() => handleCopy(credentials.password, "Password")}
+								className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-blue-400 hover:text-blue-600"
+							>
+								{copiedField === "Password" ? (
+									<FontAwesomeIcon
+										icon={faCheck}
+										style={{ fontSize: "16px" }}
+									/>
+								) : (
+									<FontAwesomeIcon icon={faCopy} style={{ fontSize: "16px" }} />
+								)}
+							</button>
+						</div>
+					</div>
+
+					<div className="space-y-2">
+						<label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
 							Role
 						</label>
 						<div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 px-4 py-4">
-							<span className="text-sm font-bold text-slate-700 dark:text-slate-300">
+							<span className="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
 								{credentials.role}
 							</span>
+						</div>
+					</div>
+
+					{/* Professional Email Preview Section */}
+					<div className="mt-8 space-y-4">
+						<div className="flex items-center justify-between">
+							<h3 className="text-xs font-black uppercase tracking-widest text-slate-900 dark:text-white flex items-center gap-2">
+								<FontAwesomeIcon icon={faEnvelope} className="text-blue-600" />
+								Email Invitation Format
+							</h3>
+							<button
+								onClick={() => {
+									const emailText = `Subject: Welcome to WareSense - Your Account Credentials\n\nDear ${credentials.name},\n\nWelcome to the WareSense Operations Team. Your professional account has been provisioned.\n\nACCESS CREDENTIALS:\n----------------------------------------\nStaff ID: ${credentials.staffId}\nUsername: ${credentials.username}\nTemporary Password: ${credentials.password}\nRole: ${credentials.role}\n----------------------------------------\n\nGETTING STARTED:\n1. Access the portal using the link provided by your supervisor.\n2. Login with the temporary credentials above.\n3. You will be prompted to update your password immediately for security.\n\nSECURITY NOTICE:\nThis is a private corporate system. Do not share these credentials. If you suspect unauthorized access, contact the system administrator immediately.\n\nBest Regards,\nWareSense Operations Admin`;
+									handleCopy(emailText, "Email Template");
+								}}
+								className="text-[10px] font-black uppercase tracking-widest text-blue-600 hover:text-blue-700 underline"
+							>
+								Copy Full Email
+							</button>
+						</div>
+
+						<div className="rounded-[1.5rem] border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 p-6 font-serif text-slate-600 dark:text-slate-400 shadow-inner">
+							<div className="space-y-4 text-[13px] leading-relaxed">
+								<p className="font-bold text-slate-900 dark:text-slate-200 italic">
+									Subject: Welcome to WareSense - Your Account Credentials
+								</p>
+								<div className="h-px bg-slate-200 dark:bg-slate-800 w-full my-4" />
+								<p>Dear {credentials.name},</p>
+								<p>
+									Welcome to the WareSense Operations Team. Your professional
+									account has been provisioned.
+								</p>
+
+								<div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-4 font-mono text-[12px] space-y-1 shadow-sm">
+									<p>
+										<span className="text-slate-400">Staff ID:</span>{" "}
+										{credentials.staffId}
+									</p>
+									<p>
+										<span className="text-slate-400">Username:</span>{" "}
+										{credentials.username}
+									</p>
+									<p>
+										<span className="text-slate-400">Password:</span>{" "}
+										{credentials.password}
+									</p>
+								</div>
+
+								<div className="space-y-2">
+									<p className="font-bold text-slate-800 dark:text-slate-300">
+										Getting Started:
+									</p>
+									<ul className="list-disc list-inside space-y-1 ml-2">
+										<li>Access the portal via the management link.</li>
+										<li>Login with your temporary credentials.</li>
+										<li>Update your password upon first entry.</li>
+									</ul>
+								</div>
+
+								<div className="pt-4 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-400">
+									<p>Best Regards,</p>
+									<p className="font-black uppercase tracking-tighter">
+										WareSense Operations Admin
+									</p>
+								</div>
+							</div>
 						</div>
 					</div>
 
 					<div className="rounded-2xl border border-blue-100 dark:border-blue-900/30 bg-blue-50 dark:bg-blue-900/10 p-4">
 						<div className="flex gap-3">
 							<FontAwesomeIcon
-								icon={faEnvelope}
+								icon={faTriangleExclamation}
 								className="h-5 w-5 flex-shrink-0 text-blue-600"
 								style={{ fontSize: "20px" }}
 							/>
