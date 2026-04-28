@@ -20,6 +20,11 @@ import {
 	type DeliveryTicket,
 } from "../api/deliveryApi";
 import { DeliveryProofModal } from "../components/DeliveryProofModal";
+import {
+	getDeliveryScheduleDate,
+	getDeliveryWindowLabel,
+	isSameDay,
+} from "../utils/deliveryQueue";
 
 type DriverDeliveryStatus =
 	| "Delivered"
@@ -58,21 +63,6 @@ function startOfMonth(date: Date) {
 	return new Date(date.getFullYear(), date.getMonth(), 1);
 }
 
-function getScheduleDate(delivery: DeliveryTicket) {
-	return new Date(
-		delivery.scheduled_date || delivery.preferred_time || delivery.created_at,
-	);
-}
-
-function getWindowLabel(delivery: DeliveryTicket) {
-	const base = delivery.preferred_time || delivery.created_at;
-	const date = new Date(base);
-	return date.toLocaleTimeString([], {
-		hour: "2-digit",
-		minute: "2-digit",
-	});
-}
-
 function formatStatus(status: string) {
 	switch (status) {
 		case "pending":
@@ -89,19 +79,22 @@ function formatStatus(status: string) {
 }
 
 function mapDeliveryToItem(delivery: DeliveryTicket): DriverDeliveryItem {
+	const deliveryDate =
+		getDeliveryScheduleDate(delivery) ?? new Date(delivery.created_at);
+
 	return {
 		id: String(delivery.id),
 		orderId: delivery.order_id,
 		customer: delivery.recipient,
 		location: delivery.location,
-		window: getWindowLabel(delivery),
+		window: getDeliveryWindowLabel(delivery),
 		loadMetric: delivery.total_weight_kg
 			? `${delivery.total_weight_kg} kg`
 			: "N/A",
 		contact: delivery.phone,
 		status: formatStatus(delivery.delivery_status),
 		rawStatus: delivery.delivery_status,
-		deliveryDate: getScheduleDate(delivery),
+		deliveryDate,
 		createdAt: delivery.created_at,
 		latitude: delivery.latitude,
 		longitude: delivery.longitude,
@@ -135,29 +128,39 @@ export default function PendingDeliveriesPage() {
 		const todayStart = startOfDay(now);
 		const tomorrowStart = new Date(todayStart);
 		tomorrowStart.setDate(tomorrowStart.getDate() + 1);
-		const dayAfterTomorrowStart = new Date(todayStart);
-		dayAfterTomorrowStart.setDate(dayAfterTomorrowStart.getDate() + 2);
 		const monthStart = startOfMonth(now);
 
 		const assignedDeliveries = deliveriesRaw.filter((delivery) => {
 			if (user?.staff_type === "admin") return true;
 			if (!user?.staff_id) return false;
-			return delivery.driver === user.staff_id;
+			return String(delivery.driver || "").trim() === String(user.staff_id).trim();
 		});
 
 		const todayItems = assignedDeliveries
-			.filter((delivery) => {
-				const date = getScheduleDate(delivery);
-				return date >= todayStart && date < tomorrowStart;
+			.map((delivery) => ({
+				delivery,
+				scheduledDate: getDeliveryScheduleDate(delivery),
+			}))
+			.filter(({ scheduledDate }) => {
+				if (!scheduledDate) return false;
+				return isSameDay(scheduledDate, now);
 			})
-			.map(mapDeliveryToItem);
+			.map(({ delivery }) => mapDeliveryToItem(delivery));
 
 		const upcomingItems = assignedDeliveries
-			.filter((delivery) => {
-				const date = getScheduleDate(delivery);
-				return date >= tomorrowStart;
+			.map((delivery) => ({
+				delivery,
+				scheduledDate: getDeliveryScheduleDate(delivery),
+			}))
+			.filter(({ scheduledDate }) => {
+				if (!scheduledDate) return false;
+				return scheduledDate >= tomorrowStart;
 			})
-			.map(mapDeliveryToItem);
+			.sort(
+				(a, b) =>
+					(a.scheduledDate?.getTime() || 0) - (b.scheduledDate?.getTime() || 0),
+			)
+			.map(({ delivery }) => mapDeliveryToItem(delivery));
 
 		const pendingCount = assignedDeliveries.filter((delivery) =>
 			["pending", "in_transit"].includes(delivery.delivery_status),
@@ -165,13 +168,14 @@ export default function PendingDeliveriesPage() {
 
 		const deliveredTodayCount = assignedDeliveries.filter((delivery) => {
 			if (delivery.delivery_status !== "delivered") return false;
-			const date = getScheduleDate(delivery);
-			return date >= todayStart && date < tomorrowStart;
+			const date = getDeliveryScheduleDate(delivery);
+			return !!date && isSameDay(date, now);
 		}).length;
 
 		const deliveredThisMonthCount = assignedDeliveries.filter((delivery) => {
 			if (delivery.delivery_status !== "delivered") return false;
-			const date = getScheduleDate(delivery);
+			const date = getDeliveryScheduleDate(delivery);
+			if (!date) return false;
 			return date >= monthStart;
 		}).length;
 
@@ -318,7 +322,7 @@ export default function PendingDeliveriesPage() {
 											: "text-slate-600 dark:text-[#a6b4c8]"
 									}`}
 								>
-									Delivery Queue Today
+									Today's Queue
 								</button>
 								<button
 									type="button"
@@ -400,13 +404,17 @@ export default function PendingDeliveriesPage() {
 														{new Date(delivery.createdAt).toLocaleDateString()}
 													</div>
 
-													<div className="flex items-center gap-1.5 rounded-full bg-blue-50 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-blue-600">
+													<div className="flex items-center gap-2 rounded-lg bg-blue-500/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-blue-600 dark:bg-blue-500/20 dark:text-blue-400">
 														<FontAwesomeIcon
 															icon={faCalendar}
-															className="text-[9px]"
+															className="text-xs"
 														/>
 														Deliver on{" "}
-														{delivery.deliveryDate.toLocaleDateString()}
+														{delivery.deliveryDate.toLocaleDateString("en-US", {
+															month: "short",
+															day: "numeric",
+															year: "numeric",
+														})}
 													</div>
 												</div>
 												<h3 className="text-xl font-semibold tracking-tight text-slate-950">
@@ -742,7 +750,7 @@ export default function PendingDeliveriesPage() {
 														})()}
 													</div>
 												</div>
-											) : (
+											) : activeTab === "today" ? (
 												<div className="w-full rounded-xl border border-slate-200 bg-white p-4 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(22,30,42,0.92)]">
 													<div className="flex h-9 w-9 items-center justify-center rounded-xl bg-black/5 text-black dark:bg-[rgba(120,167,255,0.14)] dark:text-[#d5e4ff]">
 														<FontAwesomeIcon
@@ -833,7 +841,7 @@ export default function PendingDeliveriesPage() {
 														</button>
 													</div>
 												</div>
-											)}
+											) : null}
 										</div>
 									</div>
 								</article>

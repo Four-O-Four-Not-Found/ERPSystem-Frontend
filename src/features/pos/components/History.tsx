@@ -836,12 +836,15 @@ export function History({
 																	<div className="text-xs font-black text-slate-900 truncate uppercase">
 																		{p.product_name}
 																	</div>
-																	<div className="flex items-center justify-between mt-0.5">
+																	<div className="text-[8px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
+																		{p.warehouse_name}
+																	</div>
+																	<div className="flex items-center justify-between mt-1">
 																		<span className="text-[10px] font-bold text-blue-600 uppercase tracking-widest">
 																			₱{p.price.toFixed(2)}
 																		</span>
-																		<span className="text-[9px] font-black text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-100 uppercase tracking-[0.2em]">
-																			In Stock
+																		<span className="text-[9px] font-black text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100 uppercase tracking-[0.1em]">
+																			{p.quantity} in stock
 																		</span>
 																	</div>
 																</div>

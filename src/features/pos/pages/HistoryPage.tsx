@@ -533,61 +533,46 @@ export default function HistoryPage() {
 							onInsertQueryChange={setInsertQuery}
 							filteredInsertItems={(() => {
 								if (!editData) return [];
-								const warehouseId = editData.fulfillment_warehouse_id || "1";
 								const healthRows = inventoryHealth?.data || [];
 
-								return products
-									.filter((p: any) => {
-										// Match query if provided
-										const matches = insertQuery
-											? p.product_name
-													.toLowerCase()
-													.includes(insertQuery.toLowerCase()) ||
-												p.product_id
-													.toLowerCase()
-													.includes(insertQuery.toLowerCase())
+								return healthRows
+									.filter((inv: any) => {
+										const term = insertQuery.toLowerCase();
+										const matches = term
+											? inv.product_name.toLowerCase().includes(term) ||
+												inv.warehouse_name.toLowerCase().includes(term) ||
+												inv.product_id.toLowerCase().includes(term)
 											: true;
 
-										if (!matches) return false;
-
-										// Check if product is in the current warehouse with stock > 0
-										const stock = healthRows.find(
-											(inv: any) =>
-												String(inv.product_id) === String(p.product_id) &&
-												String(inv.warehouse_id) === String(warehouseId),
-										);
-
-										return stock && stock.quantity > 0;
+										return matches && inv.quantity > 0;
 									})
-									.slice(0, 10);
+									.slice(0, 10)
+									.map((inv: any) => {
+										// Find price from products list
+										const productInfo = products.find(
+											(p: any) =>
+												String(p.product_id) === String(inv.product_id),
+										);
+										return {
+											...inv,
+											price: productInfo?.price || inv.price || 0,
+										};
+									});
 							})()}
-							onInsertItem={(product) => {
+							onInsertItem={(inventoryItem) => {
 								if (!editData) return;
 
-								// Resolve inventory_id for the product in the transaction's warehouse
-								const warehouseId = editData.fulfillment_warehouse_id || "1";
-								const healthRows = inventoryHealth?.data || [];
-								const inventoryRecord = healthRows.find(
-									(inv: any) =>
-										String(inv.product_id) === String(product.product_id) &&
-										String(inv.warehouse_id) === String(warehouseId),
-								);
-
-								if (!inventoryRecord) {
-									toast.error(
-										`No inventory found for ${product.product_name} in the current warehouse.`,
-									);
-									return;
-								}
-
 								const existing = editData.items.find(
-									(i: any) => i.product_id === product.product_id,
+									(i: any) =>
+										i.inventory_id === inventoryItem.inventory_id &&
+										i.product_id === inventoryItem.product_id,
 								);
 								if (existing) {
 									setEditData({
 										...editData,
 										items: editData.items.map((i: any) =>
-											i.product_id === product.product_id
+											i.inventory_id === inventoryItem.inventory_id &&
+											i.product_id === inventoryItem.product_id
 												? { ...i, quantity: i.quantity + 1 }
 												: i,
 										),
@@ -598,10 +583,10 @@ export default function HistoryPage() {
 										items: [
 											...editData.items,
 											{
-												inventory_id: inventoryRecord.inventory_id,
-												product_id: product.product_id,
-												product_name: product.product_name,
-												price: product.selling_price || product.price || 0,
+												inventory_id: inventoryItem.inventory_id,
+												product_id: inventoryItem.product_id,
+												product_name: `${inventoryItem.product_name} (${inventoryItem.warehouse_name})`,
+												price: inventoryItem.price || 0,
 												quantity: 1,
 											},
 										],

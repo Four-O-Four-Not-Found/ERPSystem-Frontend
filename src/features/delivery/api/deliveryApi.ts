@@ -88,7 +88,13 @@ export const deliveryApi = baseApi.injectEndpoints({
 					})(),
 
 					priority: "normal",
-					driver: String(delivery.driver_id || delivery.driverId || ""),
+					driver: String(
+						delivery.driver_id ||
+							delivery.driverId ||
+							delivery.driver ||
+							delivery.delivery_informations?.driver ||
+							"",
+					),
 					warehouse_id: String(
 						delivery.warehouse_id ||
 							delivery.fulfillment_warehouse_id ||
@@ -159,7 +165,13 @@ export const deliveryApi = baseApi.injectEndpoints({
 					})(),
 
 					priority: "normal",
-					driver: String(delivery.driver_id || delivery.driverId || ""),
+					driver: String(
+						delivery.driver_id ||
+							delivery.driverId ||
+							delivery.driver ||
+							delivery.delivery_informations?.driver ||
+							"",
+					),
 					warehouse_id: String(
 						delivery.warehouse_id ||
 							delivery.fulfillment_warehouse_id ||

@@ -428,7 +428,7 @@ export function usePOSPageV3() {
 			title: isExchange ? "Exchange Transaction" : "Void Transaction",
 			message: `Are you sure you want to ${isExchange ? "exchange" : "void"} this transaction? This action cannot be undone.`,
 			type: "danger",
-			confirmText: isExchange ? "Proceed with Exchange" : "Void Transaction",
+			confirmText: isExchange ? "Proceed" : "Void Transaction",
 		});
 		if (!confirmed) return;
 

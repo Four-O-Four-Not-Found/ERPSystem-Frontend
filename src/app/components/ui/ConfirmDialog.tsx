@@ -100,13 +100,13 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 
 	return (
 		<AlertDialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-			<AlertDialogContent className="max-w-[400px] p-8 gap-0 rounded-3xl border-border/40 backdrop-blur-xl bg-background/95">
+			<AlertDialogContent className="max-w-[400px] p-8 gap-0 rounded-3xl border-border/40 backdrop-blur-xl bg-background/95 overflow-hidden">
 				<AlertDialogHeader className="flex flex-col items-center text-center">
 					{getIcon()}
 					<AlertDialogTitle className="text-xl font-black uppercase tracking-tight text-foreground">
 						{title}
 					</AlertDialogTitle>
-					<AlertDialogDescription className="text-sm text-muted-foreground mt-2 leading-relaxed">
+					<AlertDialogDescription className="text-sm text-muted-foreground mt-2 leading-relaxed break-words text-pretty">
 						{message}
 					</AlertDialogDescription>
 
