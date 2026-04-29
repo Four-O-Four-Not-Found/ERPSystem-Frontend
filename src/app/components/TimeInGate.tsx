@@ -29,6 +29,15 @@ export const TimeInGate: React.FC<{ children: React.ReactNode }> = ({
 	const isAutoTimedOut =
 		!isAdmin && !isTimedIn && status?.last_log?.type === "time_in";
 
+	const lastLogDate = status?.last_log?.timestamp
+		? new Date(status.last_log.timestamp)
+		: null;
+	const isToday = lastLogDate
+		? new Date().toDateString() === lastLogDate.toDateString()
+		: false;
+	const hasCompletedShiftToday =
+		!isAdmin && !isTimedIn && status?.last_log?.type === "time_out" && isToday;
+
 	const handleTimeIn = async () => {
 		try {
 			await createUserLog({ type: "time_in" }).unwrap();
@@ -74,14 +83,18 @@ export const TimeInGate: React.FC<{ children: React.ReactNode }> = ({
 									<LogIn className="h-8 w-8" />
 								</div>
 								<h2 className="text-2xl font-bold tracking-tight">
-									{isAutoTimedOut
-										? "New Day, New Shift"
-										: "Shift Start Required"}
+									{hasCompletedShiftToday
+										? "Shift Completed"
+										: isAutoTimedOut
+											? "New Day, New Shift"
+											: "Shift Start Required"}
 								</h2>
 								<p className="mt-2 text-sm font-medium text-slate-400">
-									{isAutoTimedOut
-										? "Your previous shift has automatically ended. Please log in for today."
-										: `Welcome back, ${user?.firstname}! Please log your shift to access the system.`}
+									{hasCompletedShiftToday
+										? "You have already completed your shift for today. System access is restricted until your next scheduled shift."
+										: isAutoTimedOut
+											? "Your previous shift has automatically ended. Please log in for today."
+											: `Welcome back, ${user?.firstname}! Please log your shift to access the system.`}
 								</p>
 							</div>
 
@@ -96,20 +109,29 @@ export const TimeInGate: React.FC<{ children: React.ReactNode }> = ({
 										</p>
 									</div>
 
-									<button
-										onClick={handleTimeIn}
-										disabled={isLoggingIn}
-										className="group relative flex w-full items-center justify-center gap-3 overflow-hidden rounded-2xl bg-black py-4 font-bold text-white transition-all hover:bg-slate-800 active:scale-[0.98] disabled:opacity-70"
-									>
-										{isLoggingIn ? (
-											<Loader2 className="h-5 w-5 animate-spin" />
-										) : (
-											<>
-												<span>Log Time In</span>
-												<LogIn className="h-5 w-5 transition-transform group-hover:translate-x-1" />
-											</>
-										)}
-									</button>
+									{hasCompletedShiftToday ? (
+										<button
+											disabled
+											className="group relative flex w-full items-center justify-center gap-3 overflow-hidden rounded-2xl bg-slate-100 py-4 font-bold text-slate-400 transition-all cursor-not-allowed dark:bg-slate-800 dark:text-slate-500"
+										>
+											<span>Shift Completed</span>
+										</button>
+									) : (
+										<button
+											onClick={handleTimeIn}
+											disabled={isLoggingIn}
+											className="group relative flex w-full items-center justify-center gap-3 overflow-hidden rounded-2xl bg-black py-4 font-bold text-white transition-all hover:bg-slate-800 active:scale-[0.98] disabled:opacity-70"
+										>
+											{isLoggingIn ? (
+												<Loader2 className="h-5 w-5 animate-spin" />
+											) : (
+												<>
+													<span>Log Time In</span>
+													<LogIn className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+												</>
+											)}
+										</button>
+									)}
 								</div>
 
 								<div className="mt-8 text-center">
