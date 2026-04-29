@@ -190,9 +190,9 @@ export const inventoryApi = baseApi.injectEndpoints({
 			providesTags: (result: PaginatedResponse<Product> | undefined) =>
 				result
 					? [
-							...result.data.map(({ product_id }: { product_id: string }) => ({
+							...result.data.map(({ product_id }: { product_id: string | number }) => ({
 								type: "Inventory" as const,
-								id: product_id,
+								id: String(product_id),
 							})),
 							{ type: "Inventory", id: "LIST" },
 						]
@@ -220,9 +220,9 @@ export const inventoryApi = baseApi.injectEndpoints({
 		}),
 		updateProduct: builder.mutation<
 			Product,
-			{ id: string; product: Partial<Product> }
+			{ id: string | number; product: Partial<Product> }
 		>({
-			query: ({ id, product }: { id: string; product: Partial<Product> }) => ({
+			query: ({ id, product }: { id: string | number; product: Partial<Product> }) => ({
 				url: `products/${id}`,
 				method: "PUT",
 				body: {
@@ -235,7 +235,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 					pieces_per_unit: product.pieces_per_unit ?? 1,
 				},
 			}),
-			invalidatesTags: (result: any, error: any, { id }: { id: string }) => [
+			invalidatesTags: (result: any, error: any, { id }: { id: string | number }) => [
 				{ type: "Inventory", id },
 				{ type: "Inventory", id: "LIST" },
 			],
@@ -504,14 +504,22 @@ export const inventoryApi = baseApi.injectEndpoints({
 		updateRestockRequestStatus: builder.mutation<
 			void,
 			{
-				id: string;
+				id: string | number;
 				status: string;
 				admin_notes?: string;
+				admin_reason?: string;
 				payment_method?: number | null;
 				scheduled_date?: string | null;
 			}
 		>({
-			query: ({ id, status, admin_notes, payment_method, scheduled_date }) => ({
+			query: ({
+				id,
+				status,
+				admin_notes,
+				admin_reason,
+				payment_method,
+				scheduled_date,
+			}) => ({
 				url: `restockrequests/${id}/status`,
 				method: "PUT",
 				body: {
@@ -523,7 +531,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 								: status === "received"
 									? "Approved"
 									: "Pending",
-					admin_notes: admin_notes || undefined,
+					admin_notes: admin_notes || admin_reason || undefined,
 					payment_method: payment_method ?? undefined,
 					scheduled_date: scheduled_date || null,
 				},
@@ -533,7 +541,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 		updatePurchaseOrderStatus: builder.mutation<
 			void,
 			{
-				id: string;
+				id: string | number;
 				status: string;
 				actual_quantity_received?: number;
 				scheduled_date?: string | null;
@@ -645,7 +653,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 		getInventoryHealth: builder.query<
 			PaginatedResponse<any>,
 			{
-				warehouseId?: string;
+				warehouseId?: string | number;
 				pageNumber?: number;
 				pageSize?: number;
 				searchTerm?: string;
@@ -765,8 +773,8 @@ export const inventoryApi = baseApi.injectEndpoints({
 			},
 			providesTags: ["Inventory"],
 		}),
-		getWarehouseValuations: builder.query<any[], string | void>({
-			query: (warehouseId: string | void) => ({
+		getWarehouseValuations: builder.query<any[], string | number | void>({
+			query: (warehouseId: string | number | void) => ({
 				url: "inventories/valuations",
 				params: {
 					warehouse_id: warehouseId || undefined,
@@ -806,8 +814,8 @@ export const inventoryApi = baseApi.injectEndpoints({
 		createInventory: builder.mutation<
 			any,
 			{
-				warehouseId: string;
-				productId: string;
+				warehouseId: string | number;
+				productId: string | number;
 				quantity: number;
 				capacity: number;
 			}
@@ -826,7 +834,7 @@ export const inventoryApi = baseApi.injectEndpoints({
 		}),
 		updateInventory: builder.mutation<
 			void,
-			{ id: string; quantity: number; capacity: number }
+			{ id: string | number; quantity: number; capacity: number }
 		>({
 			query: ({ id, ...body }) => ({
 				url: `inventories/${id}`,

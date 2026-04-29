@@ -5,8 +5,16 @@ export const LayoutWrapper = styled.div`
 	height: 100vh;
 	width: 100vw;
 	background:
-		radial-gradient(circle at top left, rgba(15, 43, 87, 0.08), transparent 30%),
-		radial-gradient(circle at bottom right, rgba(59, 130, 246, 0.04), transparent 26%),
+		radial-gradient(
+			circle at top left,
+			rgba(15, 43, 87, 0.08),
+			transparent 30%
+		),
+		radial-gradient(
+			circle at bottom right,
+			rgba(59, 130, 246, 0.04),
+			transparent 26%
+		),
 		${(props) => props.theme.colors.background};
 	overflow: hidden;
 	position: relative;
@@ -22,7 +30,7 @@ export const MainContent = styled.div`
 	padding: 0.375rem 0.375rem 0 0.375rem;
 
 	@media (max-width: 1023px) {
-		padding-bottom: 64px;
+		padding-bottom: 0.375rem;
 		padding-left: 0.375rem;
 		padding-right: 0.375rem;
 		padding-top: 0.375rem;

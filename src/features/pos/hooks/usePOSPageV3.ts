@@ -25,7 +25,6 @@ import { Product } from "../../../core/types/inventory";
 import { Order } from "../../../core/types/pos";
 import { toast } from "sonner";
 import { useConfirm } from "../../../app/hooks/useConfirm";
-import { useGetAllDeliveriesQuery } from "@/features/delivery/api/deliveryApi";
 
 export interface POSPaymentDetails {
 	amountGiven: number;
@@ -256,7 +255,7 @@ export function usePOSPageV3() {
 	const handleAddToCart = (
 		product: Product,
 		quantity: number = 1,
-		warehouseId?: string,
+		warehouseId?: string | number,
 		warehouseName?: string,
 	) => {
 		const productKey = String(product.product_id);
@@ -279,16 +278,17 @@ export function usePOSPageV3() {
 
 		dispatch(
 			addToCartAction({
-				product_id: product.product_id,
+				product_id: String(product.product_id),
 				inventory_id: String(selectedInventory?.inventory_id || ""),
 				product_name: product.product_name,
 				price: product.price,
 				quantity: quantity,
-				warehouse_id: warehouseId || selectedWarehouseId || "1",
+				warehouse_id: String(warehouseId || selectedWarehouseId || "1"),
 				warehouse_name:
 					warehouseName ||
 					warehousesData?.find(
-						(w: any) => w.warehouse_id === (warehouseId || selectedWarehouseId),
+						(w: any) =>
+							String(w.warehouse_id) === String(warehouseId || selectedWarehouseId),
 					)?.warehouse_name ||
 					"Default Warehouse",
 			}),
@@ -300,7 +300,8 @@ export function usePOSPageV3() {
 		useCreateTransactionMutation();
 	const [voidTransaction, { isLoading: isVoiding }] =
 		useVoidTransactionMutation();
-	const [createDelivery, { isLoading: isCreatingDelivery }] = useCreateDeliveryMutation();
+	const [createDelivery, { isLoading: isCreatingDelivery }] =
+		useCreateDeliveryMutation();
 
 	const handleFinalizeOrder = async (
 		cashierId: string,
@@ -370,7 +371,7 @@ export function usePOSPageV3() {
 
 			if (isDelivery) {
 				orderData.delivery_information = {
-					driver_id: deliveryData.driver_id,
+					driver_id: String(deliveryData.driver_id || ""),
 					order_id: deliveryData.order_id,
 					address: deliveryData.address,
 					barangay: deliveryData.barangay,

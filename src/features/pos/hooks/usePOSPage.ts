@@ -222,7 +222,7 @@ export function usePOSPage() {
 		);
 	};
 
-	const getAvailableStocks = (productId: string) => {
+	const getAvailableStocks = (productId: string | number) => {
 		const inventory = findLiveInventoryRecord(
 			productId,
 			selectedWarehouseId || undefined,

@@ -10,7 +10,6 @@ import Sidebar from "./Sidebar";
 import Header from "./Header";
 import MessageDrawer from "./ui/MessageDrawer";
 import CommandPalette from "./ui/CommandPalette";
-import MobileBottomNav from "./ui/MobileBottomNav";
 import { PageTabsProvider } from "../context/PageTabsContext";
 
 import { TimeInGate } from "./TimeInGate";
@@ -83,16 +82,14 @@ const Layout = () => {
 
 	const currentPage = pageMeta[location.pathname] ?? pageMeta["/"];
 
-	const showTopProfile = true;
+	const showTopProfile = user.staff_type !== "inventory_manager";
 	const showTopNotifications = user.staff_type !== "cashier";
 	const isDriver = user.staff_type === "logistics";
 	const hideDriverSidebar = isDriver;
 	const isMobile = window.innerWidth < 1024;
 
 	const hideShell =
-		(user.staff_type === "cashier" &&
-			(location.pathname === "/pos" || location.pathname === "/pos-history")) ||
-		(isDriver && isMobile);
+		user.staff_type === "cashier" || user.staff_type === "logistics";
 
 	if (!isRouteAllowed && location.pathname !== "/") {
 		return <Navigate to={roleDefaultRoute[user.staff_type]} replace />;
@@ -147,7 +144,9 @@ const Layout = () => {
 					)}
 
 					<S.MainContent
-						style={{ paddingLeft: hideShell || hideDriverSidebar ? 0 : undefined }}
+						style={{
+							paddingLeft: hideShell || hideDriverSidebar ? 0 : undefined,
+						}}
 					>
 						<Header
 							showNotifications={showTopNotifications}
@@ -162,10 +161,6 @@ const Layout = () => {
 						>
 							<Outlet />
 						</main>
-
-						{!hideShell && !hideDriverSidebar && (
-							<MobileBottomNav role={user.staff_type} />
-						)}
 					</S.MainContent>
 
 					<MessageDrawer

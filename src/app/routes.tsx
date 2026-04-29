@@ -2,7 +2,8 @@ import { lazy, Suspense } from "react";
 import { createBrowserRouter, Outlet } from "react-router";
 import Layout from "./components/Layout";
 import Dashboard from "./components/Dashboard";
-import { AuthProvider } from "@/app/auth";
+import { HammerNailLoading } from "./components/HammerNailLoading";
+import { AuthProvider } from "./auth";
 import LoadingBar from "./components/LoadingBar";
 import ErrorScreen from "./components/ErrorScreen";
 
@@ -46,6 +47,10 @@ import { LoadingPage } from "./components/LoadingPage";
 
 const DesignShowcase = lazy(
 	() => import("../features/dashboard/pages/DesignShowcase"),
+);
+
+const LogisticsHub = lazy(
+	() => import("../features/delivery/pages/LogisticsHub"),
 );
 
 export const router = createBrowserRouter([
@@ -101,8 +106,16 @@ export const router = createBrowserRouter([
 					},
 					{
 						path: "logistics",
-						Component: lazy(
-							() => import("../features/delivery/pages/LogisticsHub"),
+						element: (
+							<Suspense
+								fallback={
+									<div className="flex h-screen w-screen items-center justify-center bg-background">
+										<HammerNailLoading />
+									</div>
+								}
+							>
+								<LogisticsHub />
+							</Suspense>
 						),
 					},
 					{

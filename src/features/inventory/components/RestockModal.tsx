@@ -15,19 +15,19 @@ import { faCircleInfo } from "@fortawesome/free-solid-svg-icons";
 interface RestockModalProps {
 	product: ProductView & {
 		inventory?: {
-			inventory_id: string;
-			product_id: string;
-			warehouse_id: string;
+			inventory_id: string | number;
+			product_id: string | number;
+			warehouse_id: string | number;
 			quantity: number;
 			capacity: number;
 			location_aisle?: string;
 			stock_minimum?: number;
 			warehouse?: {
-				warehouse_id: string;
+				warehouse_id: string | number;
 				warehouse_name: string;
 			};
 		};
-		selected_warehouse_id?: string;
+		selected_warehouse_id?: string | number;
 	};
 	suppliers: Supplier[];
 	onClose: () => void;
@@ -35,7 +35,7 @@ interface RestockModalProps {
 		supplierId: string;
 		quantity: number;
 		unitCost: number;
-		warehouseId?: string;
+		warehouseId?: string | number;
 		notes?: string;
 		targetDate?: string;
 	}) => void;

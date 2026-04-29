@@ -80,7 +80,7 @@ describe("Frontend Mutation Flow (MSW Integration)", () => {
       const result = await store.dispatch(
         staffApi.endpoints.updateStaff.initiate({
           id: "test-staff-123",
-          staff: { email: "updated@example.com" } as any,
+          data: { email: "updated@example.com" } as any,
         })
       );
       expect(result.error).toBeUndefined();

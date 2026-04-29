@@ -38,9 +38,10 @@ interface InventoryModalsProps {
 		supplierId: string;
 		quantity: number;
 		unitCost: number;
-		warehouseId?: string;
+		warehouseId?: string | number;
 		notes?: string;
 		scheduledDate?: string;
+		targetDate?: string;
 	}) => void;
 
 	// CSV Modal

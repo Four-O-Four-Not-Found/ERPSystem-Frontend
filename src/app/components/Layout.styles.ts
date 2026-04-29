@@ -60,7 +60,8 @@ export const SidebarHeader = styled.div<{ $collapsed?: boolean }>`
 	height: 5.5rem;
 	display: flex;
 	align-items: center;
-	justify-content: ${(props) => (props.$collapsed ? "center" : "space-between")};
+	justify-content: ${(props) =>
+		props.$collapsed ? "center" : "space-between"};
 	padding: 0 1.5rem;
 	border-bottom: 1px solid ${(props) => props.theme.colors.glassBorder};
 `;
@@ -102,7 +103,8 @@ export const StyledNavLink = styled(Link, {
 	font-weight: 600;
 	letter-spacing: -0.02em;
 	font-size: 0.875rem;
-	color: ${(props) => props.$active ? props.theme.colors.white : 'rgba(255, 255, 255, 0.5)'};
+	color: ${(props) =>
+		props.$active ? props.theme.colors.white : "rgba(255, 255, 255, 0.5)"};
 
 	${(props) =>
 		props.$active
@@ -176,7 +178,7 @@ export const MainContent = styled.div`
 	background: transparent;
 
 	@media (max-width: 1023px) {
-		padding-bottom: 64px;
+		padding-bottom: 0;
 	}
 `;
 

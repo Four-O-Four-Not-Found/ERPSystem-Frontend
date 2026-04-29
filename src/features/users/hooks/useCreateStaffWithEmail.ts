@@ -19,6 +19,7 @@ interface UseCreateStaffWithEmailReturn {
 	) => Promise<CreateStaffWithEmailResult>;
 	isLoading: boolean;
 	isCreating: boolean;
+	isSendingEmail: boolean;
 	error: unknown;
 	emailError: string | null;
 	resetErrors: () => void;
@@ -54,6 +55,7 @@ export const useCreateStaffWithEmail = (): UseCreateStaffWithEmailReturn => {
 		createStaffWithEmail,
 		isLoading: isCreating,
 		isCreating,
+		isSendingEmail: isCreating,
 		error: createError,
 		emailError,
 		resetErrors,

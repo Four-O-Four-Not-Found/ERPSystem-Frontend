@@ -274,10 +274,12 @@ describe('Comprehensive business lifecycle flow', () => {
 
 		const restockResult = await store.dispatch(
 			inventoryApi.endpoints.createRestockRequest.initiate({
-				inventory_id: inventoryResult.data?.id ?? productResult.data?.product_id ?? 0,
-				product_id: productResult.data?.product_id ?? 0,
-				warehouse_id: (warehouseResult.data as any)?.id ?? 0,
-				supplier_id: supplierResult.data?.supplier_id ?? 0,
+				inventory_id: String(
+					inventoryResult.data?.id ?? productResult.data?.product_id ?? 0,
+				),
+				product_id: String(productResult.data?.product_id ?? 0),
+				warehouse_id: String((warehouseResult.data as any)?.id ?? 0),
+				supplier_id: String(supplierResult.data?.supplier_id ?? 0),
 				quantity: 15,
 				notes: 'Replenish fast-moving stock',
 			}),
@@ -298,11 +300,11 @@ describe('Comprehensive business lifecycle flow', () => {
 		const purchaseOrders = await store.dispatch(
 			supplierApi.endpoints.getPurchaseOrders.initiate(),
 		);
-		expect(purchaseOrders.data?.[0]?.status).toBe('approved');
+		expect(purchaseOrders.data?.data?.[0]?.status).toBe('approved');
 
 		await store.dispatch(
 			supplierApi.endpoints.updatePurchaseOrderStatus.initiate({
-				id: purchaseOrders.data?.[0]?.po_id ?? '',
+				id: purchaseOrders.data?.data?.[0]?.po_id ?? '',
 				status: 'received',
 				actualQuantityReceived: 15,
 			}),
@@ -314,7 +316,7 @@ describe('Comprehensive business lifecycle flow', () => {
 				{ subscribe: false, forceRefetch: true },
 			),
 		);
-		expect(inventoryAfterReceipt.data?.[0]?.quantity).toBe(35);
+		expect(inventoryAfterReceipt.data?.data?.[0]?.quantity).toBe(35);
 
 		const saleResult = await store.dispatch(
 			posApi.endpoints.createTransaction.initiate({
@@ -323,8 +325,13 @@ describe('Comprehensive business lifecycle flow', () => {
 				subtotal: 500,
 				tax_amount: 60,
 				total_amount: 560,
-				payment_status: 'paid',
-				order_items: [{ product_id: productResult.data?.product_id ?? 0, quantity: 2, unit_price: 250 }],
+				payment_method: 0,
+				order_items: [{
+					inventory_id: String(inventoryResult.data?.id ?? ''),
+					product_id: String(productResult.data?.product_id ?? 0),
+					quantity: 2,
+					unit_price: 250,
+				}],
 			}),
 		);
 		expect(saleResult.data?.order_id).toBe('701');
@@ -335,6 +342,6 @@ describe('Comprehensive business lifecycle flow', () => {
 				{ subscribe: false, forceRefetch: true },
 			),
 		);
-		expect(inventoryAfterSale.data?.[0]?.quantity).toBe(33);
+		expect(inventoryAfterSale.data?.data?.[0]?.quantity).toBe(33);
 	});
 });

@@ -15,8 +15,8 @@ interface ProductTableProps {
 	isAdmin: boolean;
 	isInventoryManager: boolean;
 	onOpenEditModal: (product: any) => void;
-	onArchiveProduct: (id: string) => void;
-	onRestoreProduct: (id: string) => void;
+	onArchiveProduct: (id: string | number) => void;
+	onRestoreProduct: (id: string | number) => void;
 	onSelect: (product: any) => void;
 	loading: boolean;
 	currentPage?: number;

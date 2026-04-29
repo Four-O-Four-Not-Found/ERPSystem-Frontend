@@ -4,9 +4,9 @@ export type ReportPeriod = "daily" | "weekly" | "monthly" | "yearly";
 export interface OrderItem {
 	item_id?: string;
 	inventory_id: string;
-	product_id?: string;
+	product_id?: string | number;
 	product_name?: string;
-	warehouse_id?: string;
+	warehouse_id?: string | number;
 	quantity: number;
 	unit_price: number;
 	line_total?: number;

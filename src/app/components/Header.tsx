@@ -83,7 +83,7 @@ const Header = ({
 
 	if (!user) return null;
 
-	const showThemeToggle = true;
+	const showThemeToggle = user.staff_type !== "inventory_manager";
 	const isTimedIn = user.staff_type === "admin" || status?.is_timed_in === true;
 
 	const isMobile = useIsMobile();

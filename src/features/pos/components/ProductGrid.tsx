@@ -7,7 +7,7 @@ import { cn } from "../../../app/components/ui/utils";
 interface ProductGridProps {
 	products: Product[];
 	onAddToCart: (product: Product) => void;
-	getAvailableStocks: (productId: string) => number;
+	getAvailableStocks: (productId: string | number) => number;
 }
 
 export default function ProductGrid({

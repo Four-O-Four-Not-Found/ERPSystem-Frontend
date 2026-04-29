@@ -4,7 +4,7 @@ export interface Warehouse {
 	warehouse_id: string;
 	warehouse_name: string;
 	location_address: string;
-	manager_id: string | null;
+	manager_id: string | number | null;
 	latitude?: string;
 	longitude?: string;
 	is_active: boolean;
@@ -12,9 +12,9 @@ export interface Warehouse {
 }
 
 export interface InventorySource {
-	inventory_id: string;
-	product_id: string;
-	warehouse_id: string;
+	inventory_id: string | number;
+	product_id: string | number;
+	warehouse_id: string | number;
 	quantity: number;
 	capacity: number;
 	location_aisle?: string;
@@ -23,21 +23,23 @@ export interface InventorySource {
 }
 
 export interface Product {
-	product_id: string;
+	product_id: string | number;
 	product_name: string;
 	category: string;
 	unit_of_measure: string;
 	pieces_per_unit: number;
 	price: number;
 	cost_price: number;
+	weight_kg?: number;
 	description: string;
 	added_by: string;
-	supplier_id: string | null;
+	supplier_id: string | number | null;
 	status: "approved" | "archived";
 	created_at?: string;
 	is_deleted: boolean;
 	inventory?: InventorySource;
 	warehouse_name?: string;
+	warehouse_id?: string | number;
 	supplier_name?: string;
 	availability?:
 		| "available"
@@ -60,9 +62,9 @@ export interface ProductView extends Product {
 
 export interface InventoryHistoryEntry {
 	transaction_id: string;
-	product_id: string;
+	product_id: string | number;
 	inventory_id?: string;
-	warehouse_id: string;
+	warehouse_id: string | number;
 	transaction_type: string; // sale, restock, void_return, manual_adjustment, transfer_out, transfer_in
 	quantity_change: number;
 	reference_id: string | null;
@@ -93,10 +95,10 @@ export interface InventoryRecord {
 
 export interface RestockRequest {
 	request_id: string;
-	inventory_id?: string;
-	product_id: string;
-	warehouse_id: string;
-	supplier_id: string;
+	inventory_id?: string | number;
+	product_id: string | number;
+	warehouse_id: string | number;
+	supplier_id: string | number;
 	supplier_name?: string;
 	quantity: number;
 	amount: number;

@@ -186,8 +186,8 @@ const Sidebar = ({
 						</AnimatePresence>
 					</div>
 
-					{/* Mobile Actions Consolidation */}
-					{mobileOpen && (
+					{/* Mobile Actions Consolidation & Inventory Manager Actions */}
+					{(mobileOpen || user.staff_type === "inventory_manager") && (
 						<div className="mt-4 flex flex-col gap-2">
 							<S.RoleButton
 								onClick={toggleMode}

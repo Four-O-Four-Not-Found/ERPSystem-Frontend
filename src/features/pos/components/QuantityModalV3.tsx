@@ -11,11 +11,11 @@ import { Product } from "../../../core/types/inventory";
 
 interface QuantityModalV3Props {
 	product: Product | null;
-	defaultWarehouseId?: string;
+	defaultWarehouseId?: string | number;
 	onConfirm: (
 		product: Product,
 		quantity: number,
-		warehouseId: string,
+		warehouseId: string | number,
 		warehouseName: string,
 	) => void;
 	onClose: () => void;

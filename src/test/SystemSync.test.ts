@@ -76,7 +76,7 @@ describe("Live Database Synchronization (System Sync)", () => {
         const updateResult = await store.dispatch(
             staffApi.endpoints.updateStaff.initiate({
                 id: testStaffId,
-                staff: { email: `updated-${uniqueEmail}` } as any
+                data: { email: `updated-${uniqueEmail}` } as any
             })
         );
         expect(updateResult.error).toBeUndefined();

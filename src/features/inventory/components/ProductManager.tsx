@@ -11,8 +11,8 @@ interface ProductManagerProps {
 	onOpenAddProduct: () => void;
 	onImportProducts: () => void;
 	onOpenEditProduct: (p: any) => void;
-	handleArchiveProduct: (id: string) => void;
-	handleRestoreProduct: (id: string) => void;
+	handleArchiveProduct: (id: string | number) => void;
+	handleRestoreProduct: (id: string | number) => void;
 	onSelectProduct: (p: any) => void;
 	loading: boolean;
 	searchQuery: string;

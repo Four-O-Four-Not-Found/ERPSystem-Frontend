@@ -4,7 +4,6 @@ import React, { useMemo, useState } from "react";
 import { faRotateLeft } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import * as S from "./POSTerminalV3.styles";
-import { SystemStatusHeaderV3 } from "../components/SystemStatusHeaderV3";
 import { OrderTicketV3 } from "../components/OrderTicketV3";
 import { ProductCatalogV3 } from "../components/ProductCatalogV3";
 import { ActionPanelV3 } from "../components/ActionPanelV3";
@@ -20,11 +19,10 @@ import OrderTypeModal from "../components/OrderTypeModal";
 import DeliveryFormModal from "../components/DeliveryFormModal";
 import { useGetDeliveryHotspotsQuery } from "../api/posApi";
 import { useGetStaffQuery } from "../../users/api/staffApi";
-import { useCreateUserLogMutation } from "../../users/api/userLogApi";
 
 export default function POSTerminalV3() {
 	const navigate = useNavigate();
-	const { user, logout } = useAuth();
+	const { user } = useAuth();
 	const {
 		products,
 		categories,
@@ -87,7 +85,6 @@ export default function POSTerminalV3() {
 		pageNumber: 1,
 		pageSize: 100,
 	});
-	const [createUserLog] = useCreateUserLogMutation();
 
 	const cashierDisplayName = useMemo(() => {
 		if (!user) return "Unknown Cashier";
@@ -122,7 +119,7 @@ export default function POSTerminalV3() {
 	const handleQuantityConfirm = (
 		product: Product,
 		quantity: number,
-		warehouseId: string,
+		warehouseId: string | number,
 		warehouseName: string,
 	) => {
 		handleAddToCart(product, quantity, warehouseId, warehouseName);
@@ -405,28 +402,9 @@ export default function POSTerminalV3() {
 		} catch {}
 	};
 
-	const handleTimeOut = async () => {
-		try {
-			await createUserLog({ type: "time_out" }).unwrap();
-			toast.success("Shift ended. Logging out...");
-			setTimeout(() => logout(), 1000);
-		} catch (err) {
-			console.error("Time out failed:", err);
-			// Still logout as a fallback
-			logout();
-		}
-	};
-
 	return (
 		<DeviceGuard allowed="any">
 			<S.POSLayout>
-				<SystemStatusHeaderV3
-					cashierName={cashierDisplayName}
-					terminalId="WS-TERM-01"
-					onLogout={() => logout()}
-					onTimeOut={handleTimeOut}
-				/>
-
 				<div className="border-b border-slate-200 bg-white px-8 py-3">
 					<div className="flex items-end gap-4 max-w-2xl">
 						<div className="flex-1">
