@@ -1,6 +1,11 @@
 import React from "react";
 import { useEffect, useMemo } from "react";
-import { faPlus, faMagnifyingGlass, faFilter, faDownload } from "@fortawesome/free-solid-svg-icons";
+import {
+	faPlus,
+	faMagnifyingGlass,
+	faFilter,
+	faDownload,
+} from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import * as B from "../../../core/styles/BaseComponents.styles";
 import * as S from "../pages/InventoryPage.styles";
@@ -43,67 +48,11 @@ export default function ProductManager({
 	setSearchQuery,
 	statusFilter,
 	setStatusFilter,
-	onSelectProduct: (p: any) => void;
-	loading: boolean;
-	searchQuery: string;
-	setSearchQuery: (q: string) => void;
-	statusFilter: string;
-	setStatusFilter: (s: string) => void;
-	currentPage?: number;
-	onPageChange?: (page: number) => void;
-	pageSize?: number;
-	onPageSizeChange?: (size: number) => void;
-	totalPages?: number;
-}
-
-export default function ProductManager({
-	products,
-	isAdmin,
-	isInventoryManager,
-	onOpenAddProduct,
-	onImportProducts,
-	onOpenEditProduct,
-	handleArchiveProduct,
-	handleRestoreProduct,
-	onSelectProduct,
-	loading,
-	searchQuery,
-	setSearchQuery,
-	statusFilter,
-	setStatusFilter,
 	currentPage,
 	onPageChange,
 	pageSize,
 	onPageSizeChange,
 }: ProductManagerProps) {
-	const [localPage, setLocalPage] = React.useState(1);
-	const [localPageSize, setLocalPageSize] = React.useState(20);
-
-	const filteredProducts = React.useMemo(() => {
-		return products.filter((p) => {
-			const term = searchQuery.toLowerCase().trim();
-			const matchesSearch = term
-				? p.product_name?.toLowerCase().includes(term) ||
-				  p.category?.toLowerCase().includes(term) ||
-				  String(p.product_id).includes(term)
-				: true;
-			const matchesStatus = statusFilter === "all" ? true : p.status === statusFilter;
-			return matchesSearch && matchesStatus;
-		});
-	}, [products, searchQuery, statusFilter]);
-
-	const totalPagesLocal = Math.ceil(filteredProducts.length / localPageSize) || 1;
-	
-	const paginatedProducts = React.useMemo(() => {
-		const start = (localPage - 1) * localPageSize;
-		return filteredProducts.slice(start, start + localPageSize);
-	}, [filteredProducts, localPage, localPageSize]);
-
-	React.useEffect(() => {
-		if (localPage > totalPagesLocal) {
-			setLocalPage(1);
-		}
-	}, [totalPagesLocal, localPage]);
 	const filteredProducts = useMemo(() => {
 		const term = searchQuery.trim().toLowerCase();
 
@@ -186,9 +135,13 @@ export default function ProductManager({
 						onChange={(e) => handleSearchChange(e.target.value)}
 					/>
 				</div>
-				
+
 				<div className="flex items-center gap-2 rounded-2xl border border-border bg-card px-4 h-11 shrink-0">
-					<FontAwesomeIcon icon={faFilter} style={{ fontSize: "14px" }} className="text-mutedForeground" />
+					<FontAwesomeIcon
+						icon={faFilter}
+						style={{ fontSize: "14px" }}
+						className="text-mutedForeground"
+					/>
 					<select
 						className="bg-transparent text-[10px] font-black uppercase tracking-widest text-foreground outline-none cursor-pointer"
 						value={statusFilter}
@@ -207,7 +160,11 @@ export default function ProductManager({
 							onClick={onImportProducts}
 							title="Import CSV"
 						>
-							<FontAwesomeIcon icon={faDownload} style={{ fontSize: "18px" }} className="rotate-0" />
+							<FontAwesomeIcon
+								icon={faDownload}
+								style={{ fontSize: "18px" }}
+								className="rotate-0"
+							/>
 						</B.IconButton>
 						<B.IconButton
 							className="h-11 w-11 bg-primary text-white hover:bg-primary/90"
@@ -224,7 +181,6 @@ export default function ProductManager({
 			<S.TableSurface className="min-h-0 flex-1">
 				<ProductTable
 					products={paginatedProducts}
-					products={paginatedProducts}
 					isAdmin={isAdmin}
 					isInventoryManager={isInventoryManager}
 					onOpenEditModal={onOpenEditProduct}
@@ -232,17 +188,10 @@ export default function ProductManager({
 					onRestoreProduct={handleRestoreProduct}
 					onSelect={onSelectProduct}
 					loading={loading}
-					currentPage={localPage}
-					onPageChange={setLocalPage}
-					pageSize={localPageSize}
-					onPageSizeChange={setLocalPageSize}
-					totalPages={totalPagesLocal}
 					currentPage={currentPage !== undefined ? safePage : undefined}
 					onPageChange={onPageChange}
 					pageSize={pageSize}
-					onPageSizeChange={
-						onPageSizeChange ? handlePageSizeChange : undefined
-					}
+					onPageSizeChange={onPageSizeChange ? handlePageSizeChange : undefined}
 					totalPages={currentPage !== undefined ? localTotalPages : undefined}
 				/>
 			</S.TableSurface>

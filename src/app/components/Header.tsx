@@ -70,11 +70,8 @@ const Header = ({
 
 		try {
 			await createUserLog({ type: "time_out" }).unwrap();
-			logout();
 		} catch (error) {
 			console.error("Failed to time out:", error);
-			// Still logout if it fails? Maybe just logout anyway.
-			logout();
 		}
 	};
 
