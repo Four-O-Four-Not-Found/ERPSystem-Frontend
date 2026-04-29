@@ -1,3 +1,4 @@
+import { useEffect, useMemo } from "react";
 import { faPlus, faMagnifyingGlass, faFilter, faDownload } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import * as B from "../../../core/styles/BaseComponents.styles";
@@ -45,9 +46,70 @@ export default function ProductManager({
 	onPageChange,
 	pageSize,
 	onPageSizeChange,
-	totalPages,
 }: ProductManagerProps) {
-	const filteredProducts = products;
+	const filteredProducts = useMemo(() => {
+		const term = searchQuery.trim().toLowerCase();
+
+		return products.filter((product) => {
+			const status = String(
+				product.status || (product.is_deleted ? "archived" : "approved"),
+			).toLowerCase();
+			const matchesStatus = statusFilter === "all" || status === statusFilter;
+
+			if (!matchesStatus) return false;
+			if (!term) return true;
+
+			return [
+				product.product_id,
+				product.product_name,
+				product.name,
+				product.category,
+				product.description,
+				product.unit_of_measure,
+				product.supplier_id,
+				product.price,
+				product.cost_price,
+				status,
+			]
+				.filter((value) => value !== undefined && value !== null)
+				.some((value) => String(value).toLowerCase().includes(term));
+		});
+	}, [products, searchQuery, statusFilter]);
+
+	const activePageSize = pageSize || 10;
+	const localTotalPages = Math.max(
+		1,
+		Math.ceil(filteredProducts.length / activePageSize),
+	);
+	const safePage = Math.min(Math.max(currentPage || 1, 1), localTotalPages);
+	const paginatedProducts =
+		currentPage !== undefined
+			? filteredProducts.slice(
+					(safePage - 1) * activePageSize,
+					safePage * activePageSize,
+				)
+			: filteredProducts;
+
+	useEffect(() => {
+		if (currentPage !== undefined && currentPage !== safePage) {
+			onPageChange?.(safePage);
+		}
+	}, [currentPage, safePage, onPageChange]);
+
+	const handleSearchChange = (value: string) => {
+		setSearchQuery(value);
+		onPageChange?.(1);
+	};
+
+	const handleStatusChange = (value: string) => {
+		setStatusFilter(value);
+		onPageChange?.(1);
+	};
+
+	const handlePageSizeChange = (value: number) => {
+		onPageSizeChange?.(value);
+		onPageChange?.(1);
+	};
 
 	return (
 		<div className="flex h-full min-h-0 flex-col gap-6">
@@ -64,7 +126,7 @@ export default function ProductManager({
 						placeholder="Search product registry..."
 						className="h-11 w-full rounded-2xl border border-border bg-card pl-11 pr-4 text-xs font-bold uppercase tracking-wider text-foreground transition-all focus:border-primary"
 						value={searchQuery}
-						onChange={(e) => setSearchQuery(e.target.value)}
+						onChange={(e) => handleSearchChange(e.target.value)}
 					/>
 				</div>
 				
@@ -73,7 +135,7 @@ export default function ProductManager({
 					<select
 						className="bg-transparent text-[10px] font-black uppercase tracking-widest text-foreground outline-none cursor-pointer"
 						value={statusFilter}
-						onChange={(e) => setStatusFilter(e.target.value)}
+						onChange={(e) => handleStatusChange(e.target.value)}
 					>
 						<option value="all">ALL</option>
 						<option value="approved">ACTIVE</option>
@@ -104,7 +166,7 @@ export default function ProductManager({
 			{/* Main Data Surface */}
 			<S.TableSurface className="min-h-0 flex-1">
 				<ProductTable
-					products={filteredProducts}
+					products={paginatedProducts}
 					isAdmin={isAdmin}
 					isInventoryManager={isInventoryManager}
 					onOpenEditModal={onOpenEditProduct}
@@ -112,11 +174,13 @@ export default function ProductManager({
 					onRestoreProduct={handleRestoreProduct}
 					onSelect={onSelectProduct}
 					loading={loading}
-					currentPage={currentPage}
+					currentPage={currentPage !== undefined ? safePage : undefined}
 					onPageChange={onPageChange}
 					pageSize={pageSize}
-					onPageSizeChange={onPageSizeChange}
-					totalPages={totalPages}
+					onPageSizeChange={
+						onPageSizeChange ? handlePageSizeChange : undefined
+					}
+					totalPages={currentPage !== undefined ? localTotalPages : undefined}
 				/>
 			</S.TableSurface>
 		</div>

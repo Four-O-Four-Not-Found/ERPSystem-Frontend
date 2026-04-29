@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import * as B from "../styles/BaseComponents.styles";
 import { useGetStaffQuery } from "../../features/users/api/staffApi";
-import { useAuth } from "@/app/auth";
 import { X, UserCheck } from "lucide-react";
 
 interface ExportSignerModalProps {
@@ -17,7 +16,6 @@ export default function ExportSignerModal({
 	onConfirm,
 	title = "Select Authorizing Admin",
 }: ExportSignerModalProps) {
-	const { user } = useAuth();
 	const { data: staffData, isLoading } = useGetStaffQuery({
 		pageNumber: 1,
 		pageSize: 1000,
@@ -27,23 +25,74 @@ export default function ExportSignerModal({
 
 	if (!isOpen) return null;
 
+	const getStaffRole = (staff: any) =>
+		String(
+			staff.staff_type ||
+				staff.role ||
+				staff.Role ||
+				staff.user_role ||
+				staff.userRole ||
+				"",
+		)
+			.trim()
+			.toLowerCase()
+			.replace(/[\s-]/g, "_");
+
+	const getStaffId = (staff: any) =>
+		String(
+			staff.staff_id ||
+				staff.staffId ||
+				staff.id ||
+				staff.user_id ||
+				staff.userId ||
+				"",
+		);
+
+	const getStaffName = (staff: any) => {
+		const firstName =
+			staff.firstname ||
+			staff.Firstname ||
+			staff.firstName ||
+			staff.information?.firstname ||
+			staff.information?.Firstname ||
+			"";
+		const lastName =
+			staff.lastname ||
+			staff.Lastname ||
+			staff.lastName ||
+			staff.information?.lastname ||
+			staff.information?.Lastname ||
+			"";
+
+		return (
+			`${firstName} ${lastName}`.trim() ||
+			staff.fullname ||
+			staff.fullName ||
+			staff.name ||
+			staff.username ||
+			staff.Username ||
+			"Authorized Admin"
+		);
+	};
+
+	const isAuthorizingAdminRole = (role: string) =>
+		role === "admin" ||
+		role === "owner" ||
+		role === "administrator" ||
+		role.endsWith("_admin") ||
+		role.includes("administrator");
+
 	const admins = (staffData?.data || []).filter(
 		(staff: any) =>
-			(staff.staff_type || staff.role || "").toLowerCase() === "admin",
+			Boolean(getStaffId(staff)) &&
+			isAuthorizingAdminRole(getStaffRole(staff)),
 	);
 
 	const handleConfirm = () => {
-		const admin = admins.find(
-			(a: any) => String(a.staff_id || a.id) === String(selectedAdminId),
-		);
+		const admin = admins.find((a: any) => getStaffId(a) === selectedAdminId);
 		if (admin) {
-			const firstName = admin.firstname || admin.information?.firstname || "";
-			const lastName = admin.lastname || admin.information?.lastname || "";
 			onConfirm({
-				name:
-					`${firstName} ${lastName}`.trim() ||
-					admin.username ||
-					"Authorized Admin",
+				name: getStaffName(admin),
 				role: "Owner", // As requested by user: "below is the role of owner (for the admin roles)"
 			});
 		}
@@ -103,18 +152,20 @@ export default function ExportSignerModal({
 								setSelectedAdminId(e.target.value)
 							}
 							className="w-full"
+							disabled={isLoading || admins.length === 0}
 						>
-							<option value="">Choose an Admin...</option>
+							<option value="">
+								{isLoading
+									? "Loading administrators..."
+									: admins.length === 0
+										? "No administrators available"
+										: "Choose an Admin..."}
+							</option>
 							{admins.map((admin: any) => {
-								const firstName =
-									admin.firstname || admin.information?.firstname || "";
-								const lastName =
-									admin.lastname || admin.information?.lastname || "";
-								const fullName = `${firstName} ${lastName}`.trim();
-								const staffId = admin.staff_id || admin.id;
+								const staffId = getStaffId(admin);
 								return (
 									<option key={staffId} value={staffId}>
-										{fullName || admin.username}
+										{getStaffName(admin)}
 									</option>
 								);
 							})}

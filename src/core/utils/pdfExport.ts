@@ -7,6 +7,8 @@ interface ExportConfig {
 	filename: string;
 	columns: string[];
 	rows: any[][];
+	orientation?: "portrait" | "landscape";
+	tableOptions?: Record<string, any>;
 	exporter?: {
 		name: string;
 		role: string;
@@ -61,7 +63,7 @@ export const renderSignatures = (doc: any, config: any, sigY: number) => {
 
 export const exportToPDF = async (config: ExportConfig) => {
 	const doc = new jsPDF({
-		orientation: "portrait",
+		orientation: config.orientation || "portrait",
 		unit: "mm",
 		format: "a4",
 	}) as any;
@@ -138,29 +140,37 @@ export const exportToPDF = async (config: ExportConfig) => {
 	}
 
 	// Table
+	const tableOptions = config.tableOptions || {};
+
 	autoTable(doc, {
 		startY: config.exporter ? 70 : 65,
 		head: [config.columns],
 		body: config.rows,
 		theme: "striped",
+		alternateRowStyles: {
+			fillColor: [248, 250, 252],
+		},
+		margin: { left: margin, right: margin },
+		...tableOptions,
 		headStyles: {
 			fillColor: [15, 23, 42],
 			textColor: [255, 255, 255],
 			fontSize: 10,
 			fontStyle: "bold",
 			halign: "left",
+			...(tableOptions.headStyles || {}),
 		},
 		bodyStyles: {
-			fontSize: 8, // Smaller for portrait
+			fontSize: 8,
 			textColor: [51, 65, 85],
+			...(tableOptions.bodyStyles || {}),
 		},
-		alternateRowStyles: {
-			fillColor: [248, 250, 252],
-		},
-		margin: { left: margin, right: margin },
 		styles: {
 			font: "helvetica",
 			cellPadding: 3,
+			overflow: "linebreak",
+			valign: "middle",
+			...(tableOptions.styles || {}),
 		},
 	});
 
