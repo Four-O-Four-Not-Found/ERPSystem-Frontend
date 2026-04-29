@@ -533,7 +533,7 @@ export function useInventoryPage() {
 		supplierId: string;
 		quantity: number;
 		unitCost: number;
-		warehouseId?: string;
+		warehouseId?: string | number;
 		notes?: string;
 		scheduledDate?: string;
 		targetDate?: string;
@@ -601,7 +601,7 @@ export function useInventoryPage() {
 		}
 	};
 
-	const handleArchiveProduct = async (id: string) => {
+	const handleArchiveProduct = async (id: string | number) => {
 		const confirmed = await confirm({
 			title: "Archive Product",
 			message:
@@ -612,14 +612,14 @@ export function useInventoryPage() {
 		if (!confirmed) return;
 
 		try {
-			await archiveProduct(id).unwrap();
+			await archiveProduct(String(id)).unwrap();
 			toast.success("Product moved to archive");
 		} catch (err: any) {
 			toast.error("Failed to archive product");
 		}
 	};
 
-	const handleVerifyStock = async (id: string) => {
+	const handleVerifyStock = async (id: string | number) => {
 		const confirmed = await confirm({
 			title: "Request Verification",
 			message:
@@ -630,14 +630,14 @@ export function useInventoryPage() {
 		if (!confirmed) return;
 
 		try {
-			await requestVerification(id).unwrap();
+			await requestVerification(String(id)).unwrap();
 			toast.success("Verification request sent to manager");
 		} catch (err: any) {
 			toast.error("Failed to send verification request");
 		}
 	};
 
-	const handleRestoreProduct = async (id: string) => {
+	const handleRestoreProduct = async (id: string | number) => {
 		toast.info("Restore is not available in the current API.");
 	};
 
