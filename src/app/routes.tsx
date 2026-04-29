@@ -39,7 +39,9 @@ const SystemSettings = lazy(
 );
 const LoginScreen = lazy(() => import("./components/LoginScreen"));
 const HistoryPage = lazy(() => import("../features/pos/pages/HistoryPage"));
-const ProfileScreen = lazy(() => import("./components/ProfileScreen"));
+const ProfileScreen = lazy(
+	() => import("../features/users/components/ProfileScreen"),
+);
 import { LoadingPage } from "./components/LoadingPage";
 
 const DesignShowcase = lazy(

@@ -205,6 +205,11 @@ export default function DeliveryHistoryPage() {
 													{delivery.recipient}
 												</div>
 												<div
+													className={`text-[9px] font-bold uppercase tracking-widest ${isSelected ? "text-white/60" : "text-blue-600"}`}
+												>
+													Order #{delivery.order_id}
+												</div>
+												<div
 													className={`mt-1 text-xs font-medium ${isSelected ? "text-white/75" : "text-slate-500"}`}
 												>
 													{new Date(
@@ -243,6 +248,9 @@ export default function DeliveryHistoryPage() {
 										<h2 className="mt-1 text-xl font-semibold tracking-tight text-slate-950">
 											{selectedDelivery.recipient}
 										</h2>
+										<div className="text-[10px] font-bold uppercase tracking-widest text-blue-600">
+											Order #{selectedDelivery.order_id}
+										</div>
 										<p className="mt-1 text-sm font-medium text-slate-500">
 											Full delivery history including materials delivered to
 											this customer.

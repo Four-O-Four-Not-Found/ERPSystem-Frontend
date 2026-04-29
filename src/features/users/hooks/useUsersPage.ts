@@ -222,7 +222,7 @@ export function useUsersPage() {
 			};
 
 			if (editingUserId) {
-				await updateStaff({ id: editingUserId, staff: staffPayload }).unwrap();
+				await updateStaff({ id: editingUserId, data: staffPayload }).unwrap();
 				toast.success("User updated successfully");
 			} else {
 				const created = await createStaffWithEmail(staffPayload);
