@@ -112,7 +112,7 @@ export function resolveNotificationRoute(
 		}
 
 		if (directLink.startsWith("/")) {
-			if (path === "admin/dashboard") return "/admin";
+			if (path === "admin/dashboard") return "/";
 			return directLink;
 		}
 
@@ -125,7 +125,7 @@ export function resolveNotificationRoute(
 
 		return getRoutePath(relativeLink).startsWith("admin")
 			? path === "admin/dashboard"
-				? "/admin"
+				? "/"
 				: `/${relativeLink}`
 			: `/admin/${relativeLink}`;
 	}
@@ -191,5 +191,5 @@ export function resolveNotificationRoute(
 		return "/admin/settings";
 	}
 
-	return normalizeRole(userRole) === "logistics" ? "/pending-deliveries" : "/admin";
+	return normalizeRole(userRole) === "logistics" ? "/pending-deliveries" : "/";
 }

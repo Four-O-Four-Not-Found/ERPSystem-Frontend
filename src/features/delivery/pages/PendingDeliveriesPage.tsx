@@ -490,10 +490,17 @@ export default function PendingDeliveriesPage({
 											}`}
 										>
 											<div className="flex justify-between items-start mb-2">
-												<div
-													className={`text-[9px] uppercase font-bold tracking-widest ${selectedDeliveryId === delivery.id ? "text-blue-300" : "text-blue-600"}`}
-												>
-													Order #{delivery.orderId}
+												<div className="flex flex-col gap-0.5">
+													<div
+														className={`text-[9px] uppercase font-bold tracking-widest ${selectedDeliveryId === delivery.id ? "text-blue-300" : "text-blue-600"}`}
+													>
+														Order #{delivery.orderId}
+													</div>
+													<div
+														className={`text-[8px] uppercase tracking-widest font-semibold ${selectedDeliveryId === delivery.id ? "text-white/60" : "text-slate-400"}`}
+													>
+														{delivery.deliveryDate.toLocaleDateString()}
+													</div>
 												</div>
 												<span
 													className={`rounded-full px-2 py-0.5 text-[8px] font-black uppercase tracking-widest ${

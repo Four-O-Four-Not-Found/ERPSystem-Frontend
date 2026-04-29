@@ -1,7 +1,12 @@
 import { useState, useEffect } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faClock, faBars } from "@fortawesome/free-solid-svg-icons";
+import {
+	faClock,
+	faBars,
+	faChevronLeft,
+} from "@fortawesome/free-solid-svg-icons";
 import { useAuth } from "../auth";
+import { useLocation } from "react-router";
 import * as S from "./layout/Header.styles";
 import ThemeToggle from "./ui/ThemeToggle";
 import {
@@ -85,6 +90,7 @@ const Header = ({
 	const isTimedIn = user.staff_type === "admin" || status?.is_timed_in === true;
 
 	const isMobile = useIsMobile();
+	const location = useLocation();
 	const { tabs, activeTab, setActiveTab } = usePageTabs();
 
 	const formatTime = (date: Date) => {
@@ -232,7 +238,25 @@ const Header = ({
 							</div>
 						</InfoTooltip>
 					)}
-
+					{user.staff_type === "logistics" &&
+						(location?.pathname === "/profile" ? (
+							<button
+								onClick={() => (window.location.href = "/logistics")}
+								className="flex h-8 sm:h-9 px-3 items-center justify-center rounded-xl bg-secondary text-secondary-foreground font-black text-[10px] sm:text-xs shadow-sm transition hover:bg-secondary/80 active:scale-95 border border-border gap-2 uppercase tracking-widest"
+								title="Back to Deliveries"
+							>
+								<FontAwesomeIcon icon={faChevronLeft} />
+								<span className="hidden sm:inline">Back</span>
+							</button>
+						) : (
+							<button
+								onClick={() => (window.location.href = "/profile")}
+								className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-primary text-primary-foreground font-black text-xs sm:text-sm shadow-sm transition hover:scale-105 active:scale-95 border-2 border-transparent hover:border-primary/20"
+								title="View Profile"
+							>
+								{user.username?.charAt(0).toUpperCase() || "D"}
+							</button>
+						))}
 				</div>
 			</div>
 		</S.Header>
