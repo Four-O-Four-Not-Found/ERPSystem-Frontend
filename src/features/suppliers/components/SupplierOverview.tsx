@@ -9,11 +9,11 @@ export default function SupplierOverview({
 }: SupplierOverviewProps) {
 	return (
 		<div className="h-full overflow-auto custom-scrollbar bg-slate-50/20 p-5 dark:bg-[#121a25]">
-			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+			<div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
 				{vendorSummary.map((item, idx) => (
 					<div
 						key={idx}
-						className="bg-card border border-border rounded-2xl p-6 shadow-sm group hover:border-primary/20 transition-all flex flex-col justify-between min-h-[120px]"
+						className="bg-card border border-border rounded-2xl p-5 shadow-sm group hover:border-primary/20 transition-all flex flex-col justify-between min-h-[120px]"
 					>
 						<div>
 							<p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">

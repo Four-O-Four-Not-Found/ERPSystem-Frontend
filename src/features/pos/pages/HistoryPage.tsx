@@ -417,55 +417,65 @@ export default function HistoryPage() {
 														<th className="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">
 															Type
 														</th>
-														<th className="px-6 py-4 text-right px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">
+														<th className="px-6 py-4 text-[10px] font-black uppercase text-slate-400 tracking-widest">
+															Status
+														</th>
+														<th className="px-6 py-4 text-right text-[10px] font-black uppercase text-slate-400 tracking-widest">
 															Amount
 														</th>
 													</tr>
 												</thead>
 												<tbody className="divide-y divide-slate-50">
-													{todayMetrics.transactions
-														.slice(0, 10)
-														.map((t: any) => (
-															<tr
-																key={t.id}
-																className="hover:bg-slate-50/50 transition-colors"
-															>
-																<td className="px-6 py-4 text-xs font-bold text-slate-500">
-																	{new Date(t.created_at).toLocaleTimeString(
-																		[],
-																		{
-																			hour: "2-digit",
-																			minute: "2-digit",
-																		},
+													{todayMetrics.transactions.map((t: any) => (
+														<tr
+															key={t.id}
+															className="hover:bg-slate-50/50 transition-colors"
+														>
+															<td className="px-6 py-4 text-xs font-bold text-slate-500">
+																{new Date(t.created_at).toLocaleTimeString([], {
+																	hour: "2-digit",
+																	minute: "2-digit",
+																})}
+															</td>
+															<td className="px-6 py-4 text-xs font-black text-slate-900 uppercase">
+																#{t.id?.slice(0, 8)}
+															</td>
+															<td className="px-6 py-4">
+																<span
+																	className={cn(
+																		"px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest border",
+																		t.order_type === "instore"
+																			? "bg-blue-50 text-blue-600 border-blue-100"
+																			: "bg-indigo-50 text-indigo-600 border-indigo-100",
 																	)}
-																</td>
-																<td className="px-6 py-4 text-xs font-black text-slate-900 uppercase">
-																	#{t.id?.slice(0, 8)}
-																</td>
-																<td className="px-6 py-4">
-																	<span
-																		className={cn(
-																			"px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest border",
-																			t.order_type === "instore"
-																				? "bg-blue-50 text-blue-600 border-blue-100"
-																				: "bg-indigo-50 text-indigo-600 border-indigo-100",
-																		)}
-																	>
-																		{t.order_type}
-																	</span>
-																</td>
-																<td className="px-6 py-4 text-right text-xs font-black text-slate-900">
-																	₱
-																	{t.total_amount.toLocaleString(undefined, {
-																		minimumFractionDigits: 2,
-																	})}
-																</td>
-															</tr>
-														))}
+																>
+																	{t.order_type}
+																</span>
+															</td>
+															<td className="px-6 py-4">
+																<span
+																	className={cn(
+																		"px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest border",
+																		t.is_void
+																			? "bg-red-50 text-red-600 border-red-100"
+																			: "bg-emerald-50 text-emerald-600 border-emerald-100",
+																	)}
+																>
+																	{t.is_void ? "Voided" : "Active"}
+																</span>
+															</td>
+															<td className="px-6 py-4 text-right text-xs font-black text-slate-900">
+																₱
+																{t.total_amount.toLocaleString(undefined, {
+																	minimumFractionDigits: 2,
+																})}
+															</td>
+														</tr>
+													))}
 													{todayMetrics.transactions.length === 0 && (
 														<tr>
 															<td
-																colSpan={4}
+																colSpan={5}
 																className="px-6 py-12 text-center text-slate-400 text-xs font-bold italic"
 															>
 																No sales recorded yet today.

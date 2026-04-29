@@ -71,7 +71,7 @@ const MetricCard = ({ item }: { item: MetricItem }) => {
 					navigate(item.href);
 				}
 			}}
-			className={`group relative overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_24px_60px_rgba(15,23,42,0.12)] dark:border-[rgba(148,163,184,0.2)] dark:bg-[rgba(22,30,42,0.92)] dark:shadow-[0_24px_60px_rgba(3,8,18,0.35)] dark:hover:border-[rgba(120,167,255,0.28)] ${
+			className={`group relative overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white p-4 shadow-[0_18px_44px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_24px_60px_rgba(15,23,42,0.12)] dark:border-[rgba(148,163,184,0.2)] dark:bg-[rgba(22,30,42,0.92)] dark:shadow-[0_24px_60px_rgba(3,8,18,0.35)] dark:hover:border-[rgba(120,167,255,0.28)] ${
 				isClickable
 					? "cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#1e4f85]/30"
 					: ""
@@ -108,7 +108,7 @@ const MetricCard = ({ item }: { item: MetricItem }) => {
 							</Tooltip>
 						</TooltipProvider>
 					</div>
-					<div className="truncate break-all text-2xl font-black tracking-tight text-slate-950 dark:text-[#e8eef8] md:text-[1.85rem]">
+					<div className="truncate break-all text-[1.15rem] font-black tracking-tight text-slate-950 dark:text-[#e8eef8] sm:text-2xl md:text-[1.85rem]">
 						{item.value}
 					</div>
 				</div>
@@ -436,7 +436,7 @@ const Dashboard = () => {
 
 								{statsLoading ? (
 									<div className="space-y-6 p-4">
-										<B.Grid columns={{ default: 1, md: 2, lg: 3 }} gap="1rem">
+										<B.Grid columns={{ default: 2, md: 2, lg: 3 }} gap="1rem">
 											{[1, 2, 3, 4, 5, 6].map((i) => (
 												<Skeleton
 													key={i}
@@ -455,7 +455,7 @@ const Dashboard = () => {
 													(Mixed)
 												</span>
 											</S.SectionHeader>
-											<B.Grid columns={{ default: 1, md: 2, lg: 3 }} gap="1rem">
+											<B.Grid columns={{ default: 2, md: 2, lg: 3 }} gap="1rem">
 												{financeMetrics.map((item, idx) => (
 													<MetricCard key={idx} item={item} />
 												))}
@@ -470,7 +470,7 @@ const Dashboard = () => {
 													(Real-time)
 												</span>
 											</S.SectionHeader>
-											<B.Grid columns={{ default: 1, md: 2, lg: 3 }} gap="1rem">
+											<B.Grid columns={{ default: 2, md: 2, lg: 3 }} gap="1rem">
 												{inventoryMetrics.map((item, idx) => (
 													<MetricCard key={idx} item={item} />
 												))}
@@ -485,7 +485,7 @@ const Dashboard = () => {
 													(Today)
 												</span>
 											</S.SectionHeader>
-											<B.Grid columns={{ default: 1, md: 2, lg: 3 }} gap="1rem">
+											<B.Grid columns={{ default: 2, md: 2, lg: 3 }} gap="1rem">
 												{logisticsMetrics.map((item, idx) => (
 													<MetricCard key={idx} item={item} />
 												))}
@@ -500,7 +500,7 @@ const Dashboard = () => {
 													(Global)
 												</span>
 											</S.SectionHeader>
-											<B.Grid columns={{ default: 1, md: 2, lg: 3 }} gap="1rem">
+											<B.Grid columns={{ default: 2, md: 2, lg: 3 }} gap="1rem">
 												{operationMetrics.map((item, idx) => (
 													<MetricCard key={idx} item={item} />
 												))}

@@ -376,12 +376,12 @@ export default function AdminDeliveriesPage() {
 			label: "Drivers",
 			icon: faLocationArrow,
 			content: (
-				<div className="grid h-full auto-rows-max grid-cols-1 gap-4 overflow-auto p-4 custom-scrollbar md:grid-cols-2 md:gap-6 md:p-8 lg:grid-cols-3">
+				<div className="grid h-full auto-rows-max grid-cols-2 gap-3 overflow-auto p-4 custom-scrollbar md:grid-cols-2 md:gap-6 md:p-8 lg:grid-cols-3">
 					{/* Driver Oversight Cards */}
 					{drivers.map((driver: any, idx: number) => (
 						<div
 							key={idx}
-							className="rounded-2xl border border-border bg-card p-6 shadow-[0_18px_45px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-1"
+						className="rounded-2xl border border-border bg-card p-5 shadow-[0_18px_45px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-1"
 						>
 							<div className="flex items-center justify-between mb-4">
 								<div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">

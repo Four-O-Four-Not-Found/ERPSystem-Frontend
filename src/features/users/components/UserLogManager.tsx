@@ -102,8 +102,8 @@ export default function UserLogManager() {
 			{activeSubTab === "overview" && (
 				<div className="flex-1 overflow-auto p-8 bg-background/5">
 					<div className="max-w-5xl mx-auto space-y-8">
-						<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-							<div className="bg-card border border-border rounded-[2rem] p-8 shadow-sm flex flex-col items-center text-center group hover:border-primary/20 transition-all">
+						<div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
+							<div className="bg-card border border-border rounded-[2rem] p-5 md:p-8 shadow-sm flex flex-col items-center text-center group hover:border-primary/20 transition-all">
 								<div className="h-16 w-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
 									<FontAwesomeIcon icon={faClock} style={{ fontSize: "32px" }} />
 								</div>
@@ -118,7 +118,7 @@ export default function UserLogManager() {
 								</p>
 							</div>
 
-							<div className="bg-card border border-border rounded-[2rem] p-8 shadow-sm flex flex-col items-center text-center group hover:border-emerald-500/20 transition-all">
+							<div className="bg-card border border-border rounded-[2rem] p-5 md:p-8 shadow-sm flex flex-col items-center text-center group hover:border-emerald-500/20 transition-all">
 								<div className="h-16 w-16 rounded-2xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
 									<FontAwesomeIcon icon={faRightToBracket} style={{ fontSize: "32px" }} />
 								</div>
@@ -133,7 +133,7 @@ export default function UserLogManager() {
 								</p>
 							</div>
 
-							<div className="bg-card border border-border rounded-[2rem] p-8 shadow-sm flex flex-col items-center text-center group hover:border-rose-500/20 transition-all">
+							<div className="bg-card border border-border rounded-[2rem] p-5 md:p-8 shadow-sm flex flex-col items-center text-center group hover:border-rose-500/20 transition-all">
 								<div className="h-16 w-16 rounded-2xl bg-rose-500/10 text-rose-600 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
 									<FontAwesomeIcon icon={faRightFromBracket} style={{ fontSize: "32px" }} />
 								</div>
