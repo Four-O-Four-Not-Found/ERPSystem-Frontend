@@ -233,11 +233,12 @@ const Header = ({
 								>
 									Profile Settings
 								</DropdownMenuItem>
-								{isTimedIn && user.staff_type !== "admin" && (
-									<DropdownMenuItem onClick={handleTimeOut}>
-										Log Time Out
-									</DropdownMenuItem>
-								)}
+								{isTimedIn &&
+									!["admin", "logistics"].includes(user.staff_type) && (
+										<DropdownMenuItem onClick={handleTimeOut}>
+											Log Time Out
+										</DropdownMenuItem>
+									)}
 								<DropdownMenuSeparator />
 								<DropdownMenuItem
 									onClick={() => logout()}

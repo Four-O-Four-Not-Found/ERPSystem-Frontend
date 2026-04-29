@@ -86,6 +86,7 @@ const Layout = () => {
 	const showTopProfile = true;
 	const showTopNotifications = user.staff_type !== "cashier";
 	const isDriver = user.staff_type === "logistics";
+	const hideDriverSidebar = isDriver;
 	const isMobile = window.innerWidth < 1024;
 
 	const hideShell =
@@ -129,12 +130,14 @@ const Layout = () => {
 						<div className="absolute inset-0 opacity-[0.03] [background-image:radial-gradient(circle_at_center,_currentColor_1px,_transparent_1px)] [background-size:40px_40px] text-foreground" />
 					</div>
 
-					<S.SidebarOverlay
-						$show={mobileOpen}
-						onClick={() => setMobileOpen(false)}
-					/>
+					{!hideDriverSidebar && (
+						<S.SidebarOverlay
+							$show={mobileOpen}
+							onClick={() => setMobileOpen(false)}
+						/>
+					)}
 
-					{!hideShell && (
+					{!hideShell && !hideDriverSidebar && (
 						<Sidebar
 							collapsed={sidebarCollapsed}
 							mobileOpen={mobileOpen}
@@ -143,13 +146,15 @@ const Layout = () => {
 						/>
 					)}
 
-					<S.MainContent style={{ paddingLeft: hideShell ? 0 : undefined }}>
+					<S.MainContent
+						style={{ paddingLeft: hideShell || hideDriverSidebar ? 0 : undefined }}
+					>
 						<Header
 							showNotifications={showTopNotifications}
 							showProfile={showTopProfile}
 							onOpenMessages={() => setIsMessagesOpen(true)}
 							onMenuClick={() => setMobileOpen(!mobileOpen)}
-							hideMenu={hideShell}
+							hideMenu={hideShell || hideDriverSidebar}
 						/>
 
 						<main
@@ -158,7 +163,9 @@ const Layout = () => {
 							<Outlet />
 						</main>
 
-						{!hideShell && <MobileBottomNav role={user.staff_type} />}
+						{!hideShell && !hideDriverSidebar && (
+							<MobileBottomNav role={user.staff_type} />
+						)}
 					</S.MainContent>
 
 					<MessageDrawer

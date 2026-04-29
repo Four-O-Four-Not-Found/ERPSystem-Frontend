@@ -13,13 +13,13 @@ export default function LogisticsHub() {
 	const tabs = [
 		{
 			id: "pending",
-			label: "Pending Deliveries",
+			label: "Pending",
 			icon: faClipboardList,
 			content: <PendingDeliveriesPage isEmbedded={true} />,
 		},
 		{
 			id: "history",
-			label: "Delivery History",
+			label: "History",
 			icon: faClockRotateLeft,
 			content: <DeliveryHistoryPage isEmbedded={true} />,
 		},

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router";
 import {
 	faBriefcase,
 	faIdCard,
@@ -35,6 +36,7 @@ function getRoleLabel(role: string) {
 }
 
 export default function ProfileScreen() {
+	const navigate = useNavigate();
 	const { user, updateUserProfile } = useAuth();
 	const { users } = useAppSelector((state: any) => state.users);
 
@@ -127,10 +129,11 @@ export default function ProfileScreen() {
 				actions={
 					user?.staff_type === "logistics" && (
 						<button
-							onClick={() => (window.location.href = "/logistics")}
-							className="px-4 py-2 bg-slate-100 dark:bg-white/5 rounded-xl text-[10px] font-black uppercase tracking-widest border border-black/5 hover:bg-slate-200 transition-colors"
+							onClick={() => navigate("/logistics")}
+							className="px-4 py-2 bg-slate-100 dark:bg-white/5 rounded-xl text-[10px] font-black uppercase tracking-widest border border-black/5 hover:bg-slate-200 transition-colors flex items-center gap-2"
 						>
-							Back to Deliveries
+							<FontAwesomeIcon icon={faBriefcase} className="text-[10px]" />
+							Back to Pending Deliveries
 						</button>
 					)
 				}
