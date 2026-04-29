@@ -520,7 +520,15 @@ export default function PendingDeliveriesPage() {
 													<FontAwesomeIcon icon={faClock} />
 													{delivery.window}
 												</div>
-												<span>{delivery.loadMetric}</span>
+												<div className="flex items-center gap-3">
+													<span>{delivery.loadMetric}</span>
+													<span
+														className={`font-black ${selectedDeliveryId === delivery.id ? "text-white" : "text-blue-600"}`}
+													>
+														₱
+														{Number(delivery.deliveryFee || 0).toLocaleString()}
+													</span>
+												</div>
 											</div>
 										</button>
 									))}

@@ -300,7 +300,7 @@ export function usePOSPageV3() {
 		useCreateTransactionMutation();
 	const [voidTransaction, { isLoading: isVoiding }] =
 		useVoidTransactionMutation();
-	const [createDelivery] = useCreateDeliveryMutation();
+	const [createDelivery, { isLoading: isCreatingDelivery }] = useCreateDeliveryMutation();
 
 	const handleFinalizeOrder = async (
 		cashierId: string,
@@ -383,9 +383,11 @@ export function usePOSPageV3() {
 					warehouse_id: fulfillmentWarehouseId,
 					// Preserve some old fields if backend expects them but they'll be empty/standard
 					recipient: deliveryData.recipient || "N/A",
-					recipient_name: deliveryData.recipient_name || deliveryData.recipient || "N/A",
+					recipient_name:
+						deliveryData.recipient_name || deliveryData.recipient || "N/A",
 					phone: deliveryData.phone || "N/A",
-					recipient_phone: deliveryData.recipient_phone || deliveryData.phone || "N/A",
+					recipient_phone:
+						deliveryData.recipient_phone || deliveryData.phone || "N/A",
 				};
 			}
 
@@ -494,7 +496,12 @@ export function usePOSPageV3() {
 		handleFinalizeOrder,
 		handleVoidReceipt,
 		productStocks,
-		loading: inventoryLoading || historyLoading || isCreating || isVoiding,
+		loading:
+			inventoryLoading ||
+			historyLoading ||
+			isCreating ||
+			isVoiding ||
+			isCreatingDelivery,
 		transactions: (historyData?.data || []).map((o: any) => ({
 			...o,
 			id: o.order_id,

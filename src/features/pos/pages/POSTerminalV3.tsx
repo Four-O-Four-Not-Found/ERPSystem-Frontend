@@ -154,6 +154,9 @@ export default function POSTerminalV3() {
 			);
 
 			if (result) {
+				// Close modal immediately to prevent print dialog from blocking UI
+				setShowPaymentModal(false);
+
 				// Normalize items for printing - Fallback to current cart if result items are empty
 				const itemsToPrint =
 					result.order_items && result.order_items.length > 0
@@ -202,7 +205,6 @@ export default function POSTerminalV3() {
 			}
 		} catch (err) {
 			console.error("Order finalization failed:", err);
-		} finally {
 			setShowPaymentModal(false);
 		}
 	};
@@ -363,7 +365,7 @@ export default function POSTerminalV3() {
 					</table>
 						<div style="margin-top: 10px; border-top: 1px solid #eee; padding-top: 10px;">
 							<div><span>Subtotal</span><span>₱ ${subtotalAmount.toFixed(2)}</span></div>
-							<div><span>Tax ({taxPercentage}%)</span><span>₱ ${taxAmount.toFixed(2)}</span></div>
+							<div><span>Tax (${taxPercentage}%)</span><span>₱ ${taxAmount.toFixed(2)}</span></div>
 							${data.delivery_fee ? `<div><span>Delivery Fee</span><span>₱ ${data.delivery_fee.toFixed(2)}</span></div>` : ""}
 							<div class="total"><span>TOTAL</span><span>₱ ${totalAmount.toFixed(2)}</span></div>
 						</div>
@@ -510,6 +512,7 @@ export default function POSTerminalV3() {
 					amountGiven={amountGiven}
 					onAmountGivenChange={setAmountGiven}
 					onFinalize={(payment) => handlePaymentFinalize(payment)}
+					isLoading={loading}
 				/>
 
 				{showOrderTypeModal && (

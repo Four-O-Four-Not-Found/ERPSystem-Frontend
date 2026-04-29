@@ -24,6 +24,7 @@ interface PaymentModalV3Props {
 	amountGiven: string;
 	onAmountGivenChange: (val: string) => void;
 	onFinalize: (payment: POSPaymentDetails) => void;
+	isLoading?: boolean;
 }
 
 export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
@@ -33,6 +34,7 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 	amountGiven,
 	onAmountGivenChange,
 	onFinalize,
+	isLoading = false,
 }) => {
 	const [method, setMethod] = useState<"cash" | "card" | "online">("cash");
 
@@ -241,10 +243,17 @@ export const PaymentModalV3: React.FC<PaymentModalV3Props> = ({
 
 						<button
 							onClick={handleFinalize}
-							disabled={method === "cash" && amountGivenValue < total}
-							className="w-full rounded-2xl bg-black py-5 text-sm font-black uppercase tracking-[0.2em] text-white shadow-xl transition-all hover:bg-[#0b1b33] active:scale-95 disabled:opacity-50"
+							disabled={isLoading || (method === "cash" && amountGivenValue < total)}
+							className="w-full rounded-2xl bg-black py-5 text-sm font-black uppercase tracking-[0.2em] text-white shadow-xl transition-all hover:bg-[#0b1b33] active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
 						>
-							Finalize Sale
+							{isLoading ? (
+								<>
+									<div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+									Processing...
+								</>
+							) : (
+								"Finalize Sale"
+							)}
 						</button>
 					</div>
 				</div>
