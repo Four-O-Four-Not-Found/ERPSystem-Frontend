@@ -33,6 +33,23 @@ export const buildInventoryPdfRows = (products: ExportInventoryRow[]) => {
 	});
 };
 
+const formatPdfStatus = (value: any, fallback = "Pending") =>
+	String(value || fallback)
+		.replace(/_/g, " ")
+		.toUpperCase();
+
+const formatPdfDate = (value: any) => {
+	if (!value) return "N/A";
+	const date = new Date(value);
+	return Number.isNaN(date.getTime()) ? "N/A" : date.toLocaleDateString();
+};
+
+const formatPdfAmount = (value: any) =>
+	Number(value || 0).toLocaleString(undefined, {
+		minimumFractionDigits: 2,
+		maximumFractionDigits: 2,
+	});
+
 export const exportService = {
 	exportInventoryToPDF: (data: any[], exporter?: any, signer?: any) => {
 		exportToPDF({
@@ -175,20 +192,47 @@ export const exportService = {
 			filename: `Logistics_Export_${new Date().toISOString().split("T")[0]}`,
 			columns: [
 				"Delivery ID",
+				"Order ID",
 				"Recipient",
-				"Location",
+				"Drop-off",
 				"Driver",
 				"Status",
-				"Date",
+				"Scheduled",
+				"Fee (PHP)",
 			],
 			rows: data.map((item) => [
-				item.delivery_info_id || item.order_id,
-				item.recipient,
-				item.location,
-				item.driver || "Unassigned",
-				item.delivery_status.toUpperCase(),
-				new Date(item.created_at || item.preferred_time).toLocaleDateString(),
+				item.delivery_info_id || item.id || "N/A",
+				item.order_id || item.orderId || "N/A",
+				item.recipient || item.recipient_name || "N/A",
+				[item.location || item.address, item.barangay, item.purok]
+					.filter(Boolean)
+					.join(", ") || "N/A",
+				item.driver_name || item.driverName || item.driver || "Unassigned",
+				formatPdfStatus(item.delivery_status || item.status),
+				formatPdfDate(
+					item.scheduled_date || item.preferred_time || item.created_at,
+				),
+				formatPdfAmount(item.delivery_fee || item.fee || 0),
 			]),
+			orientation: "landscape",
+			tableOptions: {
+				headStyles: { fontSize: 8 },
+				bodyStyles: { fontSize: 7.5 },
+				styles: {
+					cellPadding: 2,
+					minCellHeight: 7,
+				},
+				columnStyles: {
+					0: { cellWidth: 22 },
+					1: { cellWidth: 25 },
+					2: { cellWidth: 36 },
+					3: { cellWidth: 72 },
+					4: { cellWidth: 34 },
+					5: { cellWidth: 25 },
+					6: { cellWidth: 24 },
+					7: { cellWidth: 22, halign: "right" },
+				},
+			},
 			exporter,
 			signer,
 		});
@@ -234,24 +278,50 @@ export const exportService = {
 			filename: `Purchase_Orders_Export_${new Date().toISOString().split("T")[0]}`,
 			columns: [
 				"PO ID",
-				"Restock Req ID",
-				"Inventory ID",
-				"Warehouse ID",
+				"Restock Req",
 				"Supplier",
+				"Warehouse",
 				"Status",
-				"Actual Qty",
-				"Total (₱)",
+				"Qty Received",
+				"Received Date",
+				"Total (PHP)",
 			],
 			rows: data.map((po: any) => [
-				po.po_id,
+				po.po_id || "N/A",
 				po.restock_request_id || "N/A",
-				po.inventory_id || "N/A",
-				po.warehouse_id || "N/A",
-				po.supplier_name || "Unknown",
-				po.status.toUpperCase(),
-				po.actual_quantity_received ?? "Pending",
-				Number(po.total_amount || 0).toLocaleString(),
+				po.supplier?.supplier_name ||
+					po.supplier_name ||
+					po.supplierName ||
+					"Unknown Supplier",
+				po.destination_warehouse?.warehouse_name ||
+					po.warehouse_name ||
+					po.warehouseName ||
+					po.warehouse_id ||
+					"N/A",
+				formatPdfStatus(po.status),
+				po.actual_quantity_received ?? po.actualQuantityReceived ?? "Pending",
+				formatPdfDate(po.received_date || po.receivedDate),
+				formatPdfAmount(po.total_amount || po.totalAmount || po.total_cost || 0),
 			]),
+			orientation: "landscape",
+			tableOptions: {
+				headStyles: { fontSize: 8 },
+				bodyStyles: { fontSize: 7.5 },
+				styles: {
+					cellPadding: 2,
+					minCellHeight: 7,
+				},
+				columnStyles: {
+					0: { cellWidth: 24 },
+					1: { cellWidth: 32 },
+					2: { cellWidth: 48 },
+					3: { cellWidth: 44 },
+					4: { cellWidth: 25 },
+					5: { cellWidth: 26 },
+					6: { cellWidth: 27 },
+					7: { cellWidth: 24, halign: "right" },
+				},
+			},
 			exporter,
 			signer,
 		});

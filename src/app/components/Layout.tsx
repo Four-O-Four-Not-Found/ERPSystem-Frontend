@@ -90,7 +90,7 @@ const Layout = () => {
 	const hideShell =
 		user.staff_type === "cashier" || user.staff_type === "logistics";
 
-	if (!isRouteAllowed && location.pathname !== "/") {
+	if (!isRouteAllowed) {
 		return <Navigate to={roleDefaultRoute[user.staff_type]} replace />;
 	}
 
