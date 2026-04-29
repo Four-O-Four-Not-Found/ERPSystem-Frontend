@@ -27,14 +27,12 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
-import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { cn } from "./ui/utils";
 import { useIsMobile } from "./ui/use-mobile";
 import { InfoTooltip } from "./ui/tooltip";
 
 interface HeaderProps {
 	showNotifications: boolean;
-	showProfile: boolean;
 	onOpenMessages?: () => void;
 	onMenuClick?: () => void;
 	hideMenu?: boolean;
@@ -42,7 +40,6 @@ interface HeaderProps {
 
 const Header = ({
 	showNotifications,
-	showProfile,
 	onOpenMessages,
 	onMenuClick,
 	hideMenu,
@@ -83,7 +80,8 @@ const Header = ({
 
 	if (!user) return null;
 
-	const showThemeToggle = user.staff_type !== "inventory_manager";
+	const showThemeToggle =
+		user.staff_type !== "inventory_manager" && user.staff_type !== "cashier";
 	const isTimedIn = user.staff_type === "admin" || status?.is_timed_in === true;
 
 	const isMobile = useIsMobile();
@@ -100,10 +98,40 @@ const Header = ({
 
 	return (
 		<S.Header>
-			{!hideMenu && (
-				<S.MobileHamburger onClick={onMenuClick}>
-					<FontAwesomeIcon icon={faBars} className="text-lg" />
-				</S.MobileHamburger>
+			{user.staff_type === "cashier" ? (
+				<div className="pl-2 sm:pl-4 flex items-center gap-4 sm:gap-6">
+					<DropdownMenu>
+						<DropdownMenuTrigger asChild>
+							<button className="flex items-center gap-2 rounded-xl border border-border bg-secondary/10 px-4 py-2 transition-all active:scale-95 hover:bg-secondary/20">
+								<span className="text-[10px] font-black tracking-[0.14em] text-foreground uppercase">
+									{user.username || `${user.firstname} ${user.lastname}`}
+								</span>
+							</button>
+						</DropdownMenuTrigger>
+						<DropdownMenuContent align="start" className="w-56 mt-2">
+							<DropdownMenuLabel>Terminal Session</DropdownMenuLabel>
+							<DropdownMenuSeparator />
+							<DropdownMenuItem
+								onClick={() => (window.location.href = "/profile")}
+							>
+								Profile Settings
+							</DropdownMenuItem>
+							<DropdownMenuSeparator />
+							<DropdownMenuItem
+								onClick={() => logout()}
+								className="text-red-600"
+							>
+								Sign Out
+							</DropdownMenuItem>
+						</DropdownMenuContent>
+					</DropdownMenu>
+				</div>
+			) : (
+				!hideMenu && (
+					<S.MobileHamburger onClick={onMenuClick}>
+						<FontAwesomeIcon icon={faBars} className="text-lg" />
+					</S.MobileHamburger>
+				)
 			)}
 
 			<div className="min-w-0 flex-1 pr-2 sm:pr-4 flex items-center gap-4 lg:gap-8">
@@ -205,50 +233,6 @@ const Header = ({
 						</InfoTooltip>
 					)}
 
-					{showProfile && (
-						<DropdownMenu>
-							<DropdownMenuTrigger asChild>
-								<button className="flex items-center gap-2 outline-none focus:ring-0">
-									<Avatar className="h-8 w-8 ring-1 ring-border">
-										<AvatarFallback className="bg-primary/10 text-primary text-[10px] font-bold">
-											{user?.firstname?.[0]}
-											{user?.lastname?.[0]}
-										</AvatarFallback>
-									</Avatar>
-									<div className="hidden md:block text-left">
-										<p className="text-[10px] font-bold text-foreground">
-											{user?.firstname} {user?.lastname}
-										</p>
-										<p className="text-[8px] text-muted-foreground uppercase font-medium">
-											{user?.staff_type}
-										</p>
-									</div>
-								</button>
-							</DropdownMenuTrigger>
-							<DropdownMenuContent align="end" className="w-56 mt-2">
-								<DropdownMenuLabel>My Account</DropdownMenuLabel>
-								<DropdownMenuSeparator />
-								<DropdownMenuItem
-									onClick={() => (window.location.href = "/profile")}
-								>
-									Profile Settings
-								</DropdownMenuItem>
-								{isTimedIn &&
-									!["admin", "logistics"].includes(user.staff_type) && (
-										<DropdownMenuItem onClick={handleTimeOut}>
-											Log Time Out
-										</DropdownMenuItem>
-									)}
-								<DropdownMenuSeparator />
-								<DropdownMenuItem
-									onClick={() => logout()}
-									className="text-red-600"
-								>
-									Sign Out
-								</DropdownMenuItem>
-							</DropdownMenuContent>
-						</DropdownMenu>
-					)}
 				</div>
 			</div>
 		</S.Header>

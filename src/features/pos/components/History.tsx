@@ -139,18 +139,22 @@ export function History({
 						</div>
 					</div>
 					<div className="flex items-center gap-2">
-						<button
-							onClick={onImport}
-							className="h-10 px-4 flex items-center justify-center gap-2 rounded-xl border border-slate-100 text-slate-600 text-[10px] font-black uppercase tracking-widest hover:bg-slate-50 transition-all"
-						>
-							<FontAwesomeIcon icon={faUpload} className="text-sm" /> Import
-						</button>
-						<button
-							onClick={onExport}
-							className="h-10 px-4 flex items-center justify-center gap-2 rounded-xl bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest hover:bg-black transition-all shadow-lg shadow-slate-100"
-						>
-							<FontAwesomeIcon icon={faDownload} className="text-sm" /> Export
-						</button>
+						{onImport && (
+							<button
+								onClick={onImport}
+								className="h-10 px-4 flex items-center justify-center gap-2 rounded-xl border border-slate-100 text-slate-600 text-[10px] font-black uppercase tracking-widest hover:bg-slate-50 transition-all"
+							>
+								<FontAwesomeIcon icon={faUpload} className="text-sm" /> Import
+							</button>
+						)}
+						{onExport && (
+							<button
+								onClick={onExport}
+								className="h-10 px-4 flex items-center justify-center gap-2 rounded-xl bg-slate-900 text-white text-[10px] font-black uppercase tracking-widest hover:bg-black transition-all shadow-lg shadow-slate-100"
+							>
+								<FontAwesomeIcon icon={faDownload} className="text-sm" /> Export
+							</button>
+						)}
 						<div className="w-px h-6 bg-slate-100 mx-2" />
 						<button
 							onClick={onClose}

@@ -693,7 +693,6 @@ export default function HistoryPage() {
 							}}
 							onPrint={handlePrintReceipt}
 							onExport={handleExport} // Current filtered view
-							onImport={() => {}}
 							onClose={() => {}} // No close needed as it's a page
 							taxPercentage={taxPercentage}
 							filters={filters}

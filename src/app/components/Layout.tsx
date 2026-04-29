@@ -82,7 +82,6 @@ const Layout = () => {
 
 	const currentPage = pageMeta[location.pathname] ?? pageMeta["/"];
 
-	const showTopProfile = user.staff_type !== "inventory_manager";
 	const showTopNotifications = user.staff_type !== "cashier";
 	const isDriver = user.staff_type === "logistics";
 	const hideDriverSidebar = isDriver;
@@ -150,7 +149,6 @@ const Layout = () => {
 					>
 						<Header
 							showNotifications={showTopNotifications}
-							showProfile={showTopProfile}
 							onOpenMessages={() => setIsMessagesOpen(true)}
 							onMenuClick={() => setMobileOpen(!mobileOpen)}
 							hideMenu={hideShell || hideDriverSidebar}

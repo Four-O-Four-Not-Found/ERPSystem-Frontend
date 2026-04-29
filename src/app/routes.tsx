@@ -75,7 +75,7 @@ export const router = createBrowserRouter([
 					{
 						path: "pos",
 						element: (
-							<DeviceGuard allowed="any">
+							<DeviceGuard allowed="desktop-tablet">
 								<POSPage />
 							</DeviceGuard>
 						),
@@ -83,7 +83,7 @@ export const router = createBrowserRouter([
 					{
 						path: "pos-history",
 						element: (
-							<DeviceGuard allowed="any">
+							<DeviceGuard allowed="desktop-tablet">
 								<HistoryPage />
 							</DeviceGuard>
 						),

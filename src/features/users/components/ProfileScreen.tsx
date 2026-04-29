@@ -127,13 +127,23 @@ export default function ProfileScreen() {
 				title="Account Settings"
 				subtitle="Manage your professional profile and security preferences"
 				actions={
-					user?.staff_type === "logistics" && (
+					(user?.staff_type === "logistics" ||
+						user?.staff_type === "cashier") && (
 						<button
-							onClick={() => navigate("/logistics")}
+							onClick={() =>
+								navigate(
+									user.staff_type === "logistics" ? "/logistics" : "/pos",
+								)
+							}
 							className="px-4 py-2 bg-slate-100 dark:bg-white/5 rounded-xl text-[10px] font-black uppercase tracking-widest border border-black/5 hover:bg-slate-200 transition-colors flex items-center gap-2"
 						>
-							<FontAwesomeIcon icon={faBriefcase} className="text-[10px]" />
-							Back to Pending Deliveries
+							<FontAwesomeIcon
+								icon={user.staff_type === "logistics" ? faBriefcase : faIdCard}
+								className="text-[10px]"
+							/>
+							{user.staff_type === "logistics"
+								? "Back to Pending Deliveries"
+								: "Back to POS Terminal"}
 						</button>
 					)
 				}

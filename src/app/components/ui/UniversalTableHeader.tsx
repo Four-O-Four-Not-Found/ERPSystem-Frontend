@@ -21,7 +21,7 @@ const UniversalTableHeader: React.FC<UniversalTableHeaderProps> = ({
   onImportClick,
   onAddClick,
   searchPlaceholder = "Search records...",
-  showAdd = true
+  showAdd = false
 }) => {
   return (
     <S.ActionRow className="sticky top-0 z-30 mb-2 bg-white/80 pb-2 backdrop-blur-md dark:bg-[rgba(18,26,38,0.82)] lg:pb-0 flex items-center justify-between w-full gap-2">
@@ -42,21 +42,25 @@ const UniversalTableHeader: React.FC<UniversalTableHeaderProps> = ({
 
       {/* Actions: Icon-only buttons in one row */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-         <S.IconButton 
-           onClick={onFilterClick} 
-           title="Filters"
-           className="border border-slate-100 bg-slate-50 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(28,37,50,0.92)] dark:text-[#d5e4ff]"
-         >
-            <Filter size={18} />
-         </S.IconButton>
+         {onFilterClick && (
+           <S.IconButton 
+             onClick={onFilterClick} 
+             title="Filters"
+             className="border border-slate-100 bg-slate-50 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(28,37,50,0.92)] dark:text-[#d5e4ff]"
+           >
+              <Filter size={18} />
+           </S.IconButton>
+         )}
          
-         <S.IconButton 
-           onClick={onExportClick} 
-           title="Export"
-           className="border border-slate-100 bg-slate-50 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(28,37,50,0.92)] dark:text-[#d5e4ff]"
-         >
-            <Download size={18} />
-         </S.IconButton>
+         {onExportClick && (
+           <S.IconButton 
+             onClick={onExportClick} 
+             title="Export"
+             className="border border-slate-100 bg-slate-50 dark:border-[rgba(148,163,184,0.16)] dark:bg-[rgba(28,37,50,0.92)] dark:text-[#d5e4ff]"
+           >
+              <Download size={18} />
+           </S.IconButton>
+         )}
 
          {onImportClick && (
            <S.IconButton 
@@ -68,7 +72,7 @@ const UniversalTableHeader: React.FC<UniversalTableHeaderProps> = ({
            </S.IconButton>
          )}
 
-         {showAdd && (
+         {showAdd && onAddClick && (
            <S.IconButton 
              onClick={onAddClick} 
              title="Add New"

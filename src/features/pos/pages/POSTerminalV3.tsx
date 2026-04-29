@@ -403,7 +403,7 @@ export default function POSTerminalV3() {
 	};
 
 	return (
-		<DeviceGuard allowed="any">
+		<DeviceGuard allowed="desktop-tablet">
 			<S.POSLayout>
 				<div className="border-b border-slate-200 bg-white px-8 py-3">
 					<div className="flex items-end gap-4 max-w-2xl">
