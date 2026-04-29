@@ -23,6 +23,7 @@ export type AuthUser = {
 	email: string;
 	firstname: string;
 	lastname: string;
+	phone_number?: string;
 };
 
 type LegacyAuthUser = {
@@ -49,7 +50,7 @@ type AuthContextValue = {
 	logout: () => void;
 	switchRole: (role: UserRole) => void;
 	updateUserProfile: (
-		profile: Partial<Pick<AuthUser, "firstname" | "lastname">>,
+		profile: Partial<Pick<AuthUser, "firstname" | "lastname" | "phone_number">>,
 	) => void;
 };
 
@@ -133,6 +134,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 					email: parsedUser.email,
 					firstname: parsedUser.firstname,
 					lastname: parsedUser.lastname,
+					phone_number: parsedUser.phone_number,
 				};
 			}
 		} catch {
@@ -349,6 +351,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 						decodedName,
 				),
 				lastname: String(response.lastname ?? response.Lastname ?? response.lastName ?? response.LastName ?? ""),
+				phone_number: String(response.phone_number ?? response.PhoneNumber ?? ""),
 			};
 
 			setMemoryToken(bearerToken);
@@ -435,7 +438,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	};
 
 	const updateUserProfile = (
-		profile: Partial<Pick<AuthUser, "firstname" | "lastname">>,
+		profile: Partial<Pick<AuthUser, "firstname" | "lastname" | "phone_number">>,
 	) => {
 		if (!user) {
 			return;
@@ -445,6 +448,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 			...user,
 			firstname: profile.firstname ?? user.firstname,
 			lastname: profile.lastname ?? user.lastname,
+			phone_number: profile.phone_number ?? user.phone_number,
 		};
 
 		setUser(nextUser);

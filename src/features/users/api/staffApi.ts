@@ -18,10 +18,9 @@ export const staffApi = baseApi.injectEndpoints({
 			providesTags: (result: PaginatedResponse<Staff> | undefined) =>
 				result
 					? [
-							...result.data.map(({ staff_id }) => ({
-								type: "Staff" as const,
-								id: staff_id,
-							})),
+							...result.data.map(
+								({ staff_id }: Staff) => ({ type: "Staff", id: staff_id }) as const,
+							),
 							{ type: "Staff", id: "LIST" },
 						]
 					: [{ type: "Staff", id: "LIST" }],
@@ -66,55 +65,39 @@ export const staffApi = baseApi.injectEndpoints({
 			}),
 			invalidatesTags: ["Staff"],
 		}),
-		updateStaff: builder.mutation<void, { id: string; staff: Staff }>({
-			query: ({ id, staff }: { id: string; staff: Staff }) => ({
+		updateStaff: builder.mutation<Staff, { id: string; data: Partial<Staff> }>({
+			query: ({ id, data }) => ({
 				url: `users/${id}`,
 				method: "PUT",
 				body: {
-					username: staff.username || staff.email?.split("@")[0] || `user${id}`,
-					email: staff.email,
-					Firstname: (staff as any).firstname,
-					Lastname: (staff as any).lastname,
-					role:
-						String(staff.staff_type || "cashier").toLowerCase() === "admin"
-							? "admin"
-							: String(staff.staff_type || "cashier").toLowerCase() ===
-								  "inventory_manager"
-								? "inventory_manager"
-								: String(staff.staff_type || "cashier").toLowerCase() ===
-									  "logistics"
-									? "driver"
-									: "cashier",
+					Firstname: data.firstname,
+					Lastname: data.lastname,
+					Email: data.email,
+					Role: data.staff_type,
 				},
+			}),
+			invalidatesTags: (_result, _error, { id }) => [{ type: "Staff", id }],
+		}),
+		toggleStaffStatus: builder.mutation<void, { id: string; status?: string }>({
+			query: ({ id, status }) => ({
+				url: `users/${id}${status ? `?status=${status}` : ""}`,
+				method: "DELETE",
 			}),
 			invalidatesTags: ["Staff"],
 		}),
-		toggleStaffStatus: builder.mutation<Staff, { id: string; status?: string }>(
-			{
-				query: ({ id }: { id: string; status?: string }) => ({
-					url: `users/${id}`,
-					method: "DELETE",
-				}),
-				invalidatesTags: ["Staff"],
-			},
-		),
-		uploadStaffCsv: builder.mutation<any, File>({
-			query: (file: File) => {
-				const formData = new FormData();
-				formData.append("file", file);
-				return {
-					url: "staff/bulk-upload",
-					method: "POST",
-					body: formData,
-				};
-			},
-			invalidatesTags: ["Staff"],
-		}),
 		login: builder.mutation<any, any>({
-			async queryFn(credentials, _api, _extraOptions, fetchWithBQ) {
+			async queryFn(arg, _api, _extraOptions, fetchWithBQ) {
 				const candidateRequests = [
-					{ url: "auth/login", method: "POST", body: credentials },
-					{ url: "staff/login", method: "POST", body: credentials },
+					{
+						url: "auth/login",
+						method: "POST",
+						body: arg,
+					},
+					{
+						url: "users/login",
+						method: "POST",
+						body: arg,
+					},
 				];
 
 				let lastError: any = null;
@@ -181,6 +164,29 @@ export const staffApi = baseApi.injectEndpoints({
 				body,
 			}),
 		}),
+		updateProfile: builder.mutation<void, { firstname: string; lastname: string; email: string; phone_number?: string }>({
+			query: (body) => ({
+				url: "users/profile",
+				method: "PUT",
+				body: {
+					firstname: body.firstname,
+					lastname: body.lastname,
+					email: body.email,
+					phone_number: body.phone_number,
+				},
+			}),
+			invalidatesTags: ["Staff"],
+		}),
+		changePassword: builder.mutation<void, { oldPassword: string; newPassword: string }>({
+			query: (body) => ({
+				url: "users/password",
+				method: "POST",
+				body: {
+					old_password: body.oldPassword,
+					new_password: body.newPassword,
+				},
+			}),
+		}),
 	}),
 });
 
@@ -189,9 +195,10 @@ export const {
 	useCreateStaffMutation,
 	useUpdateStaffMutation,
 	useToggleStaffStatusMutation,
-	useUploadStaffCsvMutation,
 	useLoginMutation,
 	useResetPasswordMutation,
 	useRestoreStaffMutation,
 	useResendCredentialsMutation,
+	useUpdateProfileMutation,
+	useChangePasswordMutation,
 } = staffApi;
