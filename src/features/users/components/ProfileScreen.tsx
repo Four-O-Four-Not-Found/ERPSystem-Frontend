@@ -167,27 +167,16 @@ export default function ProfileScreen() {
 									</span>
 								</div>
 							</div>
-						</UnifiedCard>
-
-						<UnifiedCard className="p-6 border-none shadow-sm ring-1 ring-border bg-card">
-							<div className="flex items-center gap-4 mb-6">
-								<div className="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400">
-									<FontAwesomeIcon icon={faIdCard} className="text-lg" />
-								</div>
-								<h3 className="text-xs font-black uppercase tracking-widest text-foreground">
-									Identification
-								</h3>
-							</div>
-							<div className="space-y-4">
-								<div className="p-4 rounded-2xl bg-secondary/30 border border-border">
+							<div className="mt-8 pt-6 border-t border-border space-y-4 text-left">
+								<div>
 									<p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">
 										Staff Reference ID
 									</p>
-									<p className="mt-1 text-sm font-bold text-foreground font-mono tracking-tighter">
+									<p className="mt-1 text-sm font-bold text-foreground font-mono tracking-tighter truncate">
 										{user?.staff_id}
 									</p>
 								</div>
-								<div className="p-4 rounded-2xl bg-secondary/30 border border-border">
+								<div>
 									<p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">
 										Login Username
 									</p>

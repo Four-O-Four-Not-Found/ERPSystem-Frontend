@@ -429,7 +429,7 @@ export default function PendingDeliveriesPage() {
 						>
 							<div className="flex-1 overflow-y-auto space-y-3 px-4 py-4 sm:px-5 custom-scrollbar">
 								{!isLoading &&
-									activeTab === "today" &&
+									["today", "late"].includes(activeTab) &&
 									deliveries.some(
 										(d: DriverDeliveryItem) => d.rawStatus === "pending",
 									) && (
@@ -684,7 +684,7 @@ export default function PendingDeliveriesPage() {
 													</div>
 												</div>
 											</div>
-										) : activeTab === "today" ? (
+										) : ["today", "late"].includes(activeTab) ? (
 											<div className="space-y-4">
 												<div className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
 													Update Outcome
@@ -884,7 +884,7 @@ export default function PendingDeliveriesPage() {
 							</div>
 
 							{/* Actions in mobile modal */}
-							{activeTab === "today" &&
+							{["today", "late"].includes(activeTab) &&
 								selectedDelivery.rawStatus !== "delivered" && (
 									<div className="grid gap-3 pt-4">
 										<button
@@ -926,6 +926,19 @@ export default function PendingDeliveriesPage() {
 												Reschedule
 											</button>
 										</div>
+										<button
+											onClick={() => {
+												handleAction(
+													activeTab,
+													selectedDelivery.orderId,
+													"Cancelled",
+												);
+												setIsDetailModalOpen(false);
+											}}
+											className="w-full text-red-600 font-bold uppercase tracking-widest text-[10px] py-4"
+										>
+											Cancel Delivery
+										</button>
 									</div>
 								)}
 						</div>
