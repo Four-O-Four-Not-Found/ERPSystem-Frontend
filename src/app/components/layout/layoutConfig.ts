@@ -54,15 +54,9 @@ export const navItems = [
 		roles: ["inventory_manager", "admin"],
 	},
 	{
-		path: "/pending-deliveries",
-		icon: faClipboardList,
-		label: "Pending Deliveries",
-		roles: ["logistics"],
-	},
-	{
-		path: "/delivery-history",
-		icon: faClockRotateLeft,
-		label: "Delivery History",
+		path: "/logistics",
+		icon: faTruck,
+		label: "Logistics Hub",
 		roles: ["logistics"],
 	},
 ];

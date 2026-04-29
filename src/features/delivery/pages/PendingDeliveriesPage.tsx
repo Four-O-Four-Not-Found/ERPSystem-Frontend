@@ -107,7 +107,11 @@ function mapDeliveryToItem(delivery: DeliveryTicket): DriverDeliveryItem {
 	};
 }
 
-export default function PendingDeliveriesPage() {
+export default function PendingDeliveriesPage({
+	isEmbedded,
+}: {
+	isEmbedded?: boolean;
+}) {
 	const { user } = useAuth();
 	const [activeTab, setActiveTab] = useState<DriverTab>("today");
 	const [selectedDeliveryId, setSelectedDeliveryId] = useState<string | null>(
@@ -340,31 +344,33 @@ export default function PendingDeliveriesPage() {
 
 	return (
 		<div
-			className="h-full flex flex-col bg-[linear-gradient(180deg,#ffffff_0%,#f3f3f3_52%,#fafafa_100%)] px-3 py-4 dark:bg-[linear-gradient(180deg,#121923_0%,#0f131a_100%)] sm:px-5 sm:py-5 lg:px-6 overflow-hidden"
+			className={`h-full flex flex-col ${isEmbedded ? "" : "bg-[linear-gradient(180deg,#ffffff_0%,#f3f3f3_52%,#fafafa_100%)] px-3 py-4 dark:bg-[linear-gradient(180deg,#121923_0%,#0f131a_100%)] sm:px-5 sm:py-5 lg:px-6"} overflow-hidden`}
 			style={{
 				fontFamily: '"Poppins", "Inter", ui-sans-serif, system-ui, sans-serif',
 			}}
 		>
-			<div className="mx-auto max-w-6xl space-y-4 flex flex-col h-full">
-				<section className="grid gap-3 md:grid-cols-3">
+			<div
+				className={`${isEmbedded ? "w-full" : "mx-auto max-w-6xl"} space-y-4 flex flex-col h-full`}
+			>
+				<section className="grid gap-2 grid-cols-3 sm:gap-3">
 					{topMetrics.map((item) => (
 						<div
 							key={item.label}
-							className="rounded-xl border border-black/8 bg-white px-4 py-3 text-slate-950 shadow-[0_16px_45px_rgba(15,23,42,0.06)] dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(22,30,42,0.92)] dark:text-[#e8eef8]"
+							className="rounded-xl border border-black/8 bg-white px-2 py-2 sm:px-4 sm:py-3 text-slate-950 shadow-[0_16px_45px_rgba(15,23,42,0.06)] dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(22,30,42,0.92)] dark:text-[#e8eef8] min-w-0 overflow-hidden"
 						>
 							<div className="flex items-start justify-between gap-3">
 								<div>
-									<div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+									<div className="text-[7px] sm:text-[10px] font-semibold uppercase tracking-tight sm:tracking-[0.18em] text-slate-500 truncate">
 										{item.label}
 									</div>
-									<div className="mt-1 text-2xl font-semibold tracking-tight text-slate-950">
+									<div className="mt-0.5 sm:mt-1 text-[11px] sm:text-2xl font-bold sm:font-semibold tracking-tighter sm:tracking-tight text-slate-950">
 										{item.value}
 									</div>
-									<div className="mt-1 text-xs font-medium text-slate-500">
+									<div className="mt-0.5 sm:mt-1 text-[8px] sm:text-xs font-medium text-slate-500 truncate">
 										{item.desc}
 									</div>
 								</div>
-								<div className="flex h-9 w-9 items-center justify-center rounded-xl bg-black/5 text-black dark:bg-[rgba(120,167,255,0.14)] dark:text-[#d5e4ff]">
+								<div className="hidden sm:flex h-9 w-9 items-center justify-center rounded-xl bg-black/5 text-black dark:bg-[rgba(120,167,255,0.14)] dark:text-[#d5e4ff]">
 									<FontAwesomeIcon icon={item.icon} className="text-base" />
 								</div>
 							</div>
@@ -384,11 +390,11 @@ export default function PendingDeliveriesPage() {
 								</p>
 							</div>
 
-							<div className="grid w-full grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-[rgba(28,37,50,0.92)] sm:w-auto sm:inline-flex">
+							<div className="flex w-full gap-1 rounded-xl bg-slate-100 p-1 dark:bg-[rgba(28,37,50,0.92)] sm:w-auto">
 								<button
 									type="button"
 									onClick={() => setActiveTab("late")}
-									className={`rounded-xl px-4 py-2.5 text-[min(10px,2.5vw)] font-black uppercase tracking-[0.16em] transition sm:min-w-[120px] ${
+									className={`flex-1 rounded-xl px-2 py-2.5 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.1em] transition sm:min-w-[120px] ${
 										activeTab === "late"
 											? "bg-red-600 text-white shadow-sm dark:bg-red-500/20 dark:text-red-400"
 											: "text-slate-600 dark:text-[#a6b4c8]"
@@ -399,7 +405,7 @@ export default function PendingDeliveriesPage() {
 								<button
 									type="button"
 									onClick={() => setActiveTab("today")}
-									className={`rounded-xl px-4 py-2.5 text-[min(10px,2.5vw)] font-black uppercase tracking-[0.16em] transition sm:min-w-[120px] ${
+									className={`flex-1 rounded-xl px-2 py-2.5 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.1em] transition sm:min-w-[120px] ${
 										activeTab === "today"
 											? "bg-black text-white shadow-sm dark:bg-[rgba(120,167,255,0.18)] dark:text-[#e8eef8]"
 											: "text-slate-600 dark:text-[#a6b4c8]"
@@ -410,7 +416,7 @@ export default function PendingDeliveriesPage() {
 								<button
 									type="button"
 									onClick={() => setActiveTab("next")}
-									className={`rounded-xl px-4 py-2.5 text-[min(10px,2.5vw)] font-black uppercase tracking-[0.16em] transition sm:min-w-[120px] ${
+									className={`flex-1 rounded-xl px-2 py-2.5 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.1em] transition sm:min-w-[120px] ${
 										activeTab === "next"
 											? "bg-black text-white shadow-sm dark:bg-[rgba(120,167,255,0.18)] dark:text-[#e8eef8]"
 											: "text-slate-600 dark:text-[#a6b4c8]"
@@ -424,9 +430,7 @@ export default function PendingDeliveriesPage() {
 
 					<div className="flex flex-1 min-h-0 overflow-hidden">
 						{/* Left Column: Delivery List */}
-						<div
-							className={`flex flex-col ${selectedDelivery ? "hidden lg:flex" : "flex"} w-full lg:w-[400px] border-r border-slate-200 dark:border-white/5`}
-						>
+						<div className="flex flex-col w-full lg:w-[400px] border-r border-slate-200 dark:border-white/5">
 							<div className="flex-1 overflow-y-auto space-y-3 px-4 py-4 sm:px-5 custom-scrollbar">
 								{!isLoading &&
 									["today", "late"].includes(activeTab) &&
@@ -479,7 +483,7 @@ export default function PendingDeliveriesPage() {
 												setSelectedDeliveryId(delivery.id);
 												setIsDetailModalOpen(true);
 											}}
-											className={`w-full text-left rounded-xl border p-4 transition-all duration-200 ${
+											className={`w-full text-left rounded-xl border p-4 transition-all duration-200 min-w-0 overflow-hidden ${
 												selectedDeliveryId === delivery.id
 													? "border-black bg-black text-white shadow-lg dark:border-[#78a7ff] dark:bg-[rgba(120,167,255,0.18)]"
 													: "border-black/8 bg-[#fcfcfc] text-slate-950 hover:border-black/20 dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(28,37,50,0.92)] dark:text-[#e8eef8] dark:hover:border-white/20"

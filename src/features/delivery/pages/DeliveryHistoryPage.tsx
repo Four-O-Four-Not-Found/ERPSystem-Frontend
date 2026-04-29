@@ -21,11 +21,16 @@ import * as B from "../../../core/styles/BaseComponents.styles";
 import { useExportWithSigner } from "../../../core/hooks/useExportWithSigner";
 import ExportSignerModal from "../../../core/components/ExportSignerModal";
 
-export default function DeliveryHistoryPage() {
+export default function DeliveryHistoryPage({
+	isEmbedded,
+}: {
+	isEmbedded?: boolean;
+}) {
 	const { user } = useAuth();
 	const { startExport, signerModalProps } = useExportWithSigner();
 	const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
 	const [searchQuery, setSearchQuery] = useState("");
+	const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
 
 	const { data: rawDeliveries, isLoading: historyLoading } =
 		useGetAllDeliveriesQuery({
@@ -77,12 +82,14 @@ export default function DeliveryHistoryPage() {
 
 	return (
 		<div
-			className="h-full bg-[linear-gradient(180deg,#ffffff_0%,#f3f3f3_52%,#fafafa_100%)] px-3 py-4 dark:bg-[linear-gradient(180deg,#121923_0%,#0f131a_100%)] sm:px-5 sm:py-5 lg:px-6 overflow-hidden flex flex-col"
+			className={`h-full flex flex-col ${isEmbedded ? "" : "bg-[linear-gradient(180deg,#ffffff_0%,#f3f3f3_52%,#fafafa_100%)] px-3 py-4 dark:bg-[linear-gradient(180deg,#121923_0%,#0f131a_100%)] sm:px-5 sm:py-5 lg:px-6"} overflow-hidden`}
 			style={{
 				fontFamily: '"Poppins", "Inter", ui-sans-serif, system-ui, sans-serif',
 			}}
 		>
-			<div className="mx-auto max-w-7xl space-y-4 flex-1 flex flex-col min-h-0">
+			<div
+				className={`${isEmbedded ? "w-full" : "mx-auto max-w-7xl"} space-y-4 flex-1 flex flex-col min-h-0`}
+			>
 				<section className="grid gap-3 md:grid-cols-3">
 					{[
 						{
@@ -190,7 +197,10 @@ export default function DeliveryHistoryPage() {
 									<button
 										type="button"
 										key={delivery.order_id}
-										onClick={() => setSelectedOrderId(delivery.order_id)}
+										onClick={() => {
+											setSelectedOrderId(delivery.order_id);
+											setIsDetailModalOpen(true);
+										}}
 										className={`w-full rounded-xl border px-4 py-3 text-left transition ${
 											isSelected
 												? "border-black bg-black text-white dark:border-[rgba(120,167,255,0.24)] dark:bg-[rgba(120,167,255,0.18)] dark:text-[#e8eef8]"
@@ -237,7 +247,7 @@ export default function DeliveryHistoryPage() {
 						</div>
 					</div>
 
-					<div className="flex flex-col rounded-xl border border-black/8 bg-white p-4 shadow-[0_16px_45px_rgba(15,23,42,0.06)] dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(22,30,42,0.92)] sm:p-4 overflow-hidden">
+					<div className="flex flex-col rounded-xl border border-black/8 bg-white p-4 shadow-[0_16px_45px_rgba(15,23,42,0.06)] dark:border-[rgba(148,163,184,0.18)] dark:bg-[rgba(22,30,42,0.92)] sm:p-4 overflow-hidden hidden lg:flex">
 						{selectedDelivery ? (
 							<div className="flex-1 overflow-y-auto pr-1 space-y-5 custom-scrollbar">
 								<div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -523,6 +533,140 @@ export default function DeliveryHistoryPage() {
 				</section>
 			</div>
 			<ExportSignerModal {...signerModalProps} />
+
+			{/* Mobile Detail Modal */}
+			{isDetailModalOpen && selectedDelivery && (
+				<div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm lg:hidden">
+					<div className="w-full max-h-[90vh] bg-white dark:bg-[#0f131a] rounded-t-[2rem] flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-300">
+						<div className="h-1.5 w-12 bg-slate-200 dark:bg-white/10 rounded-full mx-auto my-4 shrink-0" />
+
+						<div className="flex-1 overflow-y-auto px-6 pb-8 space-y-6">
+							<div className="flex items-start justify-between">
+								<div>
+									<h3 className="text-2xl font-bold text-slate-900 dark:text-white">
+										{selectedDelivery.recipient}
+									</h3>
+									<div className="text-[10px] font-bold uppercase tracking-widest text-blue-600">
+										Order #{selectedDelivery.order_id}
+									</div>
+								</div>
+								<button
+									onClick={() => setIsDetailModalOpen(false)}
+									className="h-10 w-10 flex items-center justify-center rounded-full bg-slate-100 dark:bg-white/5 text-slate-500"
+								>
+									<FontAwesomeIcon icon={faCircleXmark} />
+								</button>
+							</div>
+
+							<div className="grid gap-3">
+								<div className="rounded-xl bg-slate-50 dark:bg-white/5 p-4 border border-black/5">
+									<div className="flex items-start gap-3">
+										<FontAwesomeIcon
+											icon={faMapPin}
+											className="mt-1 text-blue-600"
+										/>
+										<div>
+											<p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+												Delivery Address
+											</p>
+											<p className="text-sm font-semibold mt-0.5">
+												{selectedDelivery.location}
+											</p>
+										</div>
+									</div>
+								</div>
+
+								<div className="rounded-xl bg-slate-50 dark:bg-white/5 p-4 border border-black/5">
+									<div className="flex items-start gap-3">
+										<FontAwesomeIcon
+											icon={faPhone}
+											className="mt-1 text-blue-600"
+										/>
+										<div>
+											<p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+												Contact Number
+											</p>
+											<p className="text-sm font-semibold mt-0.5">
+												{selectedDelivery.phone}
+											</p>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<div className="space-y-4">
+								<h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+									Order Items
+								</h4>
+								<div className="space-y-2">
+									{(selectedDelivery.order?.order_items || []).map(
+										(item: any) => {
+											const product = products.find(
+												(p: any) => p.product_id === item.product_id,
+											);
+											return (
+												<div
+													key={item.product_id}
+													className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-black/5"
+												>
+													<div className="flex items-center gap-3">
+														<div className="h-10 w-10 flex items-center justify-center rounded-lg bg-white dark:bg-white/10 text-slate-400 border border-black/5">
+															<FontAwesomeIcon icon={faBox} />
+														</div>
+														<div>
+															<p className="text-sm font-bold">
+																{product?.product_name ||
+																	`Item #${item.product_id}`}
+															</p>
+															<p className="text-[10px] font-medium text-slate-500">
+																Qty: {item.quantity} • ₱
+																{Number(item.unit_price).toLocaleString()}
+															</p>
+														</div>
+													</div>
+													<div className="text-right font-black text-sm">
+														₱{Number(item.line_total).toLocaleString()}
+													</div>
+												</div>
+											);
+										},
+									)}
+								</div>
+							</div>
+
+							{/* Totals in mobile modal */}
+							<div className="bg-black text-white p-6 rounded-2xl space-y-2">
+								<div className="flex justify-between text-[10px] opacity-60 uppercase font-bold">
+									<span>Subtotal</span>
+									<span>
+										₱{Number(selectedDelivery.subtotal || 0).toLocaleString()}
+									</span>
+								</div>
+								<div className="flex justify-between text-[10px] opacity-60 uppercase font-bold">
+									<span>Delivery Fee</span>
+									<span>
+										₱
+										{Number(
+											selectedDelivery.delivery_fee || 0,
+										).toLocaleString()}
+									</span>
+								</div>
+								<div className="flex justify-between text-xl font-black pt-2 border-t border-white/10">
+									<span className="uppercase tracking-widest text-sm">
+										Total
+									</span>
+									<span>
+										₱
+										{Number(
+											selectedDelivery.total_amount || 0,
+										).toLocaleString()}
+									</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			)}
 		</div>
 	);
 }

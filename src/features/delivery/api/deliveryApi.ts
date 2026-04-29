@@ -69,7 +69,10 @@ export const deliveryApi = baseApi.injectEndpoints({
 					id: delivery.id || delivery.delivery_info_id,
 					delivery_info_id: delivery.id || delivery.delivery_info_id,
 					order_id: String(delivery.order_id || delivery.orderId),
-					recipient: delivery.recipient_name || delivery.recipientName || `Order #${delivery.order_id || delivery.orderId}`,
+					recipient:
+						delivery.recipient_name ||
+						delivery.recipientName ||
+						`Order #${delivery.order_id || delivery.orderId}`,
 					location: delivery.address || delivery.location,
 					barangay: delivery.barangay || delivery.Barangay,
 					purok: delivery.purok || delivery.Purok,
@@ -111,11 +114,11 @@ export const deliveryApi = baseApi.injectEndpoints({
 					created_at: delivery.created_at || delivery.createdAt,
 					latitude: delivery.latitude,
 					longitude: delivery.longitude,
-					subtotal: delivery.subtotal,
-					total_amount: delivery.total_amount,
+					subtotal: delivery.subtotal || delivery.subTotal || 0,
+					total_amount: delivery.total_amount || delivery.totalAmount || 0,
 					scheduled_date: delivery.scheduled_date || delivery.scheduledDate,
 					order_items: delivery.order_items,
-					delivery_fee: delivery.deliveryFee,
+					delivery_fee: delivery.delivery_fee || delivery.deliveryFee || 0,
 					proofs: (delivery.proofs || []).map((p: any) => ({
 						id: p.id,
 						delivery_id: p.deliveryId || p.delivery_id,
@@ -146,7 +149,10 @@ export const deliveryApi = baseApi.injectEndpoints({
 					id: delivery.id || delivery.delivery_info_id,
 					delivery_info_id: delivery.id || delivery.delivery_info_id,
 					order_id: String(delivery.order_id || delivery.orderId),
-					recipient: delivery.recipient_name || delivery.recipientName || `Order #${delivery.order_id || delivery.orderId}`,
+					recipient:
+						delivery.recipient_name ||
+						delivery.recipientName ||
+						`Order #${delivery.order_id || delivery.orderId}`,
 					location: delivery.address || delivery.location,
 					barangay: delivery.barangay || delivery.Barangay,
 					purok: delivery.purok || delivery.Purok,
@@ -194,7 +200,7 @@ export const deliveryApi = baseApi.injectEndpoints({
 					total_amount: delivery.total_amount,
 					scheduled_date: delivery.scheduled_date || delivery.scheduledDate,
 					order_items: delivery.order_items,
-					delivery_fee: delivery.deliveryFee,
+					delivery_fee: delivery.delivery_fee || delivery.deliveryFee || 0,
 					proofs: (delivery.proofs || delivery.Proofs || []).map((p: any) => ({
 						id: p.id,
 						delivery_id: p.deliveryId || p.delivery_id,

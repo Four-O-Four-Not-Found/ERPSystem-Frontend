@@ -19,6 +19,15 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "./ui/select";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "./ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { cn } from "./ui/utils";
 import { useIsMobile } from "./ui/use-mobile";
 import { InfoTooltip } from "./ui/tooltip";
@@ -28,6 +37,7 @@ interface HeaderProps {
 	showProfile: boolean;
 	onOpenMessages?: () => void;
 	onMenuClick?: () => void;
+	hideMenu?: boolean;
 }
 
 const Header = ({
@@ -35,6 +45,7 @@ const Header = ({
 	showProfile,
 	onOpenMessages,
 	onMenuClick,
+	hideMenu,
 }: HeaderProps) => {
 	const [currentTime, setCurrentTime] = useState(new Date());
 	const { user, logout, isAuthenticated } = useAuth();
@@ -48,7 +59,8 @@ const Header = ({
 	const handleTimeOut = async () => {
 		const confirmed = await confirm({
 			title: "End Shift",
-			message: "Are you sure you want to log time out and end your current shift?",
+			message:
+				"Are you sure you want to log time out and end your current shift?",
 			type: "warning",
 			confirmText: "Log Time Out",
 		});
@@ -88,9 +100,11 @@ const Header = ({
 
 	return (
 		<S.Header>
-			<S.MobileHamburger onClick={onMenuClick}>
-				<FontAwesomeIcon icon={faBars} className="text-lg" />
-			</S.MobileHamburger>
+			{!hideMenu && (
+				<S.MobileHamburger onClick={onMenuClick}>
+					<FontAwesomeIcon icon={faBars} className="text-lg" />
+				</S.MobileHamburger>
+			)}
 
 			<div className="min-w-0 flex-1 pr-2 sm:pr-4 flex items-center gap-4 lg:gap-8">
 				{tabs.length > 0 && (
@@ -189,6 +203,50 @@ const Header = ({
 								<NotificationPopover />
 							</div>
 						</InfoTooltip>
+					)}
+
+					{showProfile && (
+						<DropdownMenu>
+							<DropdownMenuTrigger asChild>
+								<button className="flex items-center gap-2 outline-none focus:ring-0">
+									<Avatar className="h-8 w-8 ring-1 ring-border">
+										<AvatarFallback className="bg-primary/10 text-primary text-[10px] font-bold">
+											{user?.firstname?.[0]}
+											{user?.lastname?.[0]}
+										</AvatarFallback>
+									</Avatar>
+									<div className="hidden md:block text-left">
+										<p className="text-[10px] font-bold text-foreground">
+											{user?.firstname} {user?.lastname}
+										</p>
+										<p className="text-[8px] text-muted-foreground uppercase font-medium">
+											{user?.staff_type}
+										</p>
+									</div>
+								</button>
+							</DropdownMenuTrigger>
+							<DropdownMenuContent align="end" className="w-56 mt-2">
+								<DropdownMenuLabel>My Account</DropdownMenuLabel>
+								<DropdownMenuSeparator />
+								<DropdownMenuItem
+									onClick={() => (window.location.href = "/profile")}
+								>
+									Profile Settings
+								</DropdownMenuItem>
+								{isTimedIn && user.staff_type !== "admin" && (
+									<DropdownMenuItem onClick={handleTimeOut}>
+										Log Time Out
+									</DropdownMenuItem>
+								)}
+								<DropdownMenuSeparator />
+								<DropdownMenuItem
+									onClick={() => logout()}
+									className="text-red-600"
+								>
+									Sign Out
+								</DropdownMenuItem>
+							</DropdownMenuContent>
+						</DropdownMenu>
 					)}
 				</div>
 			</div>

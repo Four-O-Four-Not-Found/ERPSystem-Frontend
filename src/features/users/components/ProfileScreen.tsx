@@ -14,9 +14,9 @@ import {
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useAuth } from "../../../app/auth";
 import { useAppSelector } from "../../../app/store";
-import { Badge, UnifiedCard } from "@/core/styles/Surfaces.styles";
+import { Badge, UnifiedCard } from "../../../core/styles/Surfaces.styles";
 import ResponsiveHeader from "../../../app/components/ui/ResponsiveHeader";
-import { staffApi } from "@/features/users/api/staffApi";
+import { staffApi } from "../api/staffApi";
 import { toast } from "sonner";
 
 function getRoleLabel(role: string) {
@@ -124,6 +124,16 @@ export default function ProfileScreen() {
 			<ResponsiveHeader
 				title="Account Settings"
 				subtitle="Manage your professional profile and security preferences"
+				actions={
+					user?.staff_type === "logistics" && (
+						<button
+							onClick={() => (window.location.href = "/logistics")}
+							className="px-4 py-2 bg-slate-100 dark:bg-white/5 rounded-xl text-[10px] font-black uppercase tracking-widest border border-black/5 hover:bg-slate-200 transition-colors"
+						>
+							Back to Deliveries
+						</button>
+					)
+				}
 			/>
 
 			<div className="mt-8 min-h-0 flex-1 overflow-y-auto pr-2 custom-scrollbar">

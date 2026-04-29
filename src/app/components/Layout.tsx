@@ -85,9 +85,13 @@ const Layout = () => {
 
 	const showTopProfile = true;
 	const showTopNotifications = user.staff_type !== "cashier";
+	const isDriver = user.staff_type === "logistics";
+	const isMobile = window.innerWidth < 1024;
+
 	const hideShell =
-		user.staff_type === "cashier" &&
-		(location.pathname === "/pos" || location.pathname === "/pos-history");
+		(user.staff_type === "cashier" &&
+			(location.pathname === "/pos" || location.pathname === "/pos-history")) ||
+		(isDriver && isMobile);
 
 	if (!isRouteAllowed && location.pathname !== "/") {
 		return <Navigate to={roleDefaultRoute[user.staff_type]} replace />;
@@ -108,7 +112,12 @@ const Layout = () => {
 					onPan={(e, info) => {
 						// Only open if swiping from the extreme left edge (< 40px)
 						// and moving right (+ve deltaX)
-						if (info.point.x < 40 && info.offset.x > 50 && !mobileOpen) {
+						if (
+							info.point.x < 40 &&
+							info.offset.x > 50 &&
+							!mobileOpen &&
+							!hideShell
+						) {
 							setMobileOpen(true);
 						}
 					}}
@@ -135,14 +144,13 @@ const Layout = () => {
 					)}
 
 					<S.MainContent style={{ paddingLeft: hideShell ? 0 : undefined }}>
-						{!hideShell && (
-							<Header
-								showNotifications={showTopNotifications}
-								showProfile={showTopProfile}
-								onOpenMessages={() => setIsMessagesOpen(true)}
-								onMenuClick={() => setMobileOpen(!mobileOpen)}
-							/>
-						)}
+						<Header
+							showNotifications={showTopNotifications}
+							showProfile={showTopProfile}
+							onOpenMessages={() => setIsMessagesOpen(true)}
+							onMenuClick={() => setMobileOpen(!mobileOpen)}
+							hideMenu={hideShell}
+						/>
 
 						<main
 							className={`flex-1 overflow-hidden flex flex-col ${hideShell ? "h-screen w-screen" : ""}`}

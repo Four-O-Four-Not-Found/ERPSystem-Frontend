@@ -100,12 +100,10 @@ export const router = createBrowserRouter([
 						),
 					},
 					{
-						path: "pending-deliveries",
-						Component: PendingDeliveriesPage,
-					},
-					{
-						path: "delivery-history",
-						Component: DeliveryHistoryPage,
+						path: "logistics",
+						Component: lazy(
+							() => import("../features/delivery/pages/LogisticsHub"),
+						),
 					},
 					{
 						path: "admin",
