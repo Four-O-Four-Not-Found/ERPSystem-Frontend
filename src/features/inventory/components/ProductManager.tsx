@@ -1,3 +1,4 @@
+import React from "react";
 import { faPlus, faMagnifyingGlass, faFilter, faDownload } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import * as B from "../../../core/styles/BaseComponents.styles";
@@ -41,13 +42,68 @@ export default function ProductManager({
 	setSearchQuery,
 	statusFilter,
 	setStatusFilter,
+	onSelectProduct: (p: any) => void;
+	loading: boolean;
+	searchQuery: string;
+	setSearchQuery: (q: string) => void;
+	statusFilter: string;
+	setStatusFilter: (s: string) => void;
+	currentPage?: number;
+	onPageChange?: (page: number) => void;
+	pageSize?: number;
+	onPageSizeChange?: (size: number) => void;
+	totalPages?: number;
+}
+
+export default function ProductManager({
+	products,
+	isAdmin,
+	isInventoryManager,
+	onOpenAddProduct,
+	onImportProducts,
+	onOpenEditProduct,
+	handleArchiveProduct,
+	handleRestoreProduct,
+	onSelectProduct,
+	loading,
+	searchQuery,
+	setSearchQuery,
+	statusFilter,
+	setStatusFilter,
 	currentPage,
 	onPageChange,
 	pageSize,
 	onPageSizeChange,
 	totalPages,
 }: ProductManagerProps) {
-	const filteredProducts = products;
+	const [localPage, setLocalPage] = React.useState(1);
+	const [localPageSize, setLocalPageSize] = React.useState(20);
+
+	const filteredProducts = React.useMemo(() => {
+		return products.filter((p) => {
+			const term = searchQuery.toLowerCase().trim();
+			const matchesSearch = term
+				? p.product_name?.toLowerCase().includes(term) ||
+				  p.category?.toLowerCase().includes(term) ||
+				  String(p.product_id).includes(term)
+				: true;
+			const matchesStatus = statusFilter === "all" ? true : p.status === statusFilter;
+			return matchesSearch && matchesStatus;
+		});
+	}, [products, searchQuery, statusFilter]);
+
+	const totalPagesLocal = Math.ceil(filteredProducts.length / localPageSize) || 1;
+	
+	const paginatedProducts = React.useMemo(() => {
+		const start = (localPage - 1) * localPageSize;
+		return filteredProducts.slice(start, start + localPageSize);
+	}, [filteredProducts, localPage, localPageSize]);
+
+	React.useEffect(() => {
+		if (localPage > totalPagesLocal) {
+			setLocalPage(1);
+		}
+	}, [totalPagesLocal, localPage]);
 
 	return (
 		<div className="flex h-full min-h-0 flex-col gap-6">
@@ -104,7 +160,7 @@ export default function ProductManager({
 			{/* Main Data Surface */}
 			<S.TableSurface className="min-h-0 flex-1">
 				<ProductTable
-					products={filteredProducts}
+					products={paginatedProducts}
 					isAdmin={isAdmin}
 					isInventoryManager={isInventoryManager}
 					onOpenEditModal={onOpenEditProduct}
@@ -112,11 +168,11 @@ export default function ProductManager({
 					onRestoreProduct={handleRestoreProduct}
 					onSelect={onSelectProduct}
 					loading={loading}
-					currentPage={currentPage}
-					onPageChange={onPageChange}
-					pageSize={pageSize}
-					onPageSizeChange={onPageSizeChange}
-					totalPages={totalPages}
+					currentPage={localPage}
+					onPageChange={setLocalPage}
+					pageSize={localPageSize}
+					onPageSizeChange={setLocalPageSize}
+					totalPages={totalPagesLocal}
 				/>
 			</S.TableSurface>
 		</div>

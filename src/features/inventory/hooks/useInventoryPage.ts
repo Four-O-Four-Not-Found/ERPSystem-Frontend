@@ -396,67 +396,36 @@ export function useInventoryPage() {
 					price: Number(product.price ?? 0),
 					supplier_id: product.supplier_id,
 					unit_of_measure: product.unit_of_measure,
-				},
+				}
 			});
 		}
 
-		return Array.from(rowsById.values()).filter((row) => {
-			if (
-				selectedWarehouseId &&
-				selectedWarehouseId !== "00000000-0000-0000-0000-000000000000"
-			) {
-				return String(row.warehouse_id) === String(selectedWarehouseId);
-			}
-			if (isInventoryManager && !isAdmin) {
-				return managedWarehouseIds.includes(String(row.warehouse_id));
-			}
-			return true;
-		});
-	}, [
-		healthData,
-		products,
-		catalogData,
-		selectedWarehouseId,
-		isInventoryManager,
-		managedWarehouseIds,
-	]);
+		return Array.from(rowsById.values());
+	}, [products, rawHealth, catalogData, stockThresholdPercent]);
 
 	const filteredInventoryRows = useMemo(() => {
-		return inventoryRows.filter((row) => {
-			const matchesStatus =
-				statusFilter === "all" || row.stock_status === statusFilter;
-
-			// Frontend refinement for quantity and status matching if backend search didn't cover it
-			const term = inventorySearchQuery.toLowerCase().trim();
-			if (term) {
-				const matchesTerm =
-					row.product_name.toLowerCase().includes(term) ||
-					String(row.quantity).includes(term) ||
-					String(row.stocks).includes(term) ||
-					row.stock_status.replace("_", " ").toLowerCase().includes(term) ||
-					(row.stock_status === "low" && "low stock".includes(term)) ||
-					(row.stock_status === "in_stock" && "in stock".includes(term)) ||
-					(row.stock_status === "out" && "out of stock".includes(term));
-
-				if (!matchesTerm) return false;
-			}
-
-			return matchesStatus;
+		return inventoryRows.filter((row: any) => {
+			const matchesWarehouse = !selectedWarehouseId || selectedWarehouseId === "00000000-0000-0000-0000-000000000000" || String(row.warehouse_id) === String(selectedWarehouseId);
+			const matchesStatus = statusFilter === 'all' || row.status === statusFilter;
+			const matchesSearch = !inventorySearchQuery || row.product_name.toLowerCase().includes(inventorySearchQuery.toLowerCase());
+			
+			return matchesWarehouse && matchesStatus && matchesSearch;
 		});
-	}, [inventoryRows, statusFilter, inventorySearchQuery]);
+	}, [inventoryRows, selectedWarehouseId, statusFilter, inventorySearchQuery]);
 
 	const existingCategories = useMemo(() => {
-		const cats = products.map((p) => p.category).filter(Boolean);
-		return Array.from(new Set(cats));
-	}, [products]);
+		const categories = new Set<string>();
+		catalogData?.data?.forEach((p: any) => {
+			if (p.category) categories.add(p.category);
+		});
+		return Array.from(categories);
+	}, [catalogData]);
 
 	const handleSaveProduct = async () => {
-		// 1. Sanitize the form data
 		const sanitizedForm = sanitizeObject(productForm);
 
-		// 2. Comprehensive Validation
-		if (!sanitizedForm.product_name || sanitizedForm.product_name.length < 3) {
-			toast.error("Product Name must be at least 3 characters");
+		if (!sanitizedForm.product_name) {
+			toast.error("Product Name is required");
 			return;
 		}
 
